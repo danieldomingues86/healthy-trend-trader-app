@@ -3220,7 +3220,7 @@
           <div class="sim-header-titles">
             <div class="sim-title-row">
               <div class="sim-hero-eyebrow">
-                <span>SIMULADOR DE TRADES</span>
+                <span class="sim-hero-eyebrow-text">SIMULADOR DE TRADES</span>
                 <button type="button" class="sim-audit-status-pill ${isConsistent ? 'consistent' : 'inconsistent'}" id="simBtnAuditModal" title="Abrir Relatório de Auditoria e Consistência dos Dados">
                   <span>${isConsistent ? '🛡️ 100% Consistente' : `⚠️ ${invalidCount} alerta(s)`}</span>
                 </button>
@@ -9121,10 +9121,12 @@
         <div class="sim-hero-left-presentation">
           <div class="sim-header-titles">
             <div class="sim-title-row">
-              <span>SIMULADOR DE TRADES</span>
-              <button type="button" class="sim-audit-status-pill ${audit.isValid ? 'consistent' : 'inconsistent'}" title="Auditoria de Execução Sem Look-Ahead Bias (Timeframe Diário)">
-                <span>${audit.isValid ? '🛡️ 100% Sem Look-Ahead' : `⚠️ ${audit.issues.length} alerta(s)`}</span>
-              </button>
+              <div class="sim-hero-eyebrow">
+                <span class="sim-hero-eyebrow-text">SIMULADOR DE TRADES</span>
+                <button type="button" class="sim-audit-status-pill ${audit.isValid ? 'consistent' : 'inconsistent'}" title="Auditoria de Execução Sem Look-Ahead Bias (Timeframe Diário)">
+                  <span>${audit.isValid ? '🛡️ 100% Sem Look-Ahead' : `⚠️ ${audit.issues.length} alerta(s)`}</span>
+                </button>
+              </div>
             </div>
             <h1 class="sim-hero-system-title">Volatility Trading</h1>
             <p class="sim-hero-desc">Reversão à média em gráfico Diário: entrada em T+1 (Open) em exaustão de curto prazo e saída na recuperação da média curta ou limite temporal.</p>
@@ -9185,10 +9187,12 @@
         <div class="sim-hero-left-presentation">
           <div class="sim-header-titles">
             <div class="sim-title-row">
-              <span>SIMULADOR DE TRADES</span>
-              <span class="sim-audit-status-pill consistent">
-                <span>🛡️ Backtests Independentes</span>
-              </span>
+              <div class="sim-hero-eyebrow">
+                <span class="sim-hero-eyebrow-text">SIMULADOR DE TRADES</span>
+                <span class="sim-audit-status-pill consistent">
+                  <span>🛡️ Backtests Independentes</span>
+                </span>
+              </div>
             </div>
             <h1 class="sim-hero-system-title">Comparação entre Sistemas</h1>
             <p class="sim-hero-desc">Avaliação lado a lado de Trend Following e Volatility Trading sob a mesma base histórica, período, universo de ativos e capital inicial — sem misturar operações.</p>

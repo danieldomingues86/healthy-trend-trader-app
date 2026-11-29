@@ -10837,46 +10837,90 @@ body[data-theme="gold"] .sim-universe-summary-footer {
 }
 
 .sim-hero-eyebrow {
-  display: flex !important;
+  display: inline-flex !important;
   align-items: center !important;
-  gap: 12px !important;
+  gap: 10px !important;
   margin-bottom: 8px !important;
-  color: #34d399 !important;
-  font-size: 12px !important;
+  padding: 5px 12px 5px 14px !important;
+  border-radius: 9999px !important;
+  background: rgba(0, 0, 0, 0.68) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
+  width: fit-content !important;
+  max-width: 100% !important;
+}
+
+.sim-hero-eyebrow .sim-hero-eyebrow-text,
+.sim-hero-eyebrow > span:first-child {
+  color: #ffffff !important;
+  font-size: 11.5px !important;
   font-weight: 800 !important;
-  letter-spacing: 0.16em !important;
+  letter-spacing: 0.14em !important;
   text-transform: uppercase !important;
-  text-shadow: 0 0 14px rgba(52, 211, 153, 0.8) !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95), 0 2px 10px rgba(0, 0, 0, 0.85) !important;
+  white-space: nowrap !important;
+  line-height: 1 !important;
+}
+
+.env-trend-hero .sim-hero-eyebrow {
+  border-color: rgba(16, 185, 129, 0.45) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.75), 0 0 12px rgba(16, 185, 129, 0.3) !important;
 }
 
 .env-volatility-hero .sim-hero-eyebrow {
-  color: #38bdf8 !important;
-  text-shadow: 0 0 14px rgba(56, 189, 248, 0.8) !important;
+  border-color: rgba(56, 189, 248, 0.5) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.75), 0 0 12px rgba(56, 189, 248, 0.3) !important;
 }
 
 .env-comparison-hero .sim-hero-eyebrow {
-  color: #fbbf24 !important;
-  text-shadow: 0 0 14px rgba(251, 191, 36, 0.8) !important;
+  border-color: rgba(245, 158, 11, 0.5) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.75), 0 0 12px rgba(245, 158, 11, 0.3) !important;
 }
 
 .sim-hero-eyebrow .sim-audit-status-pill {
-  padding: 3px 12px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  height: 24px !important;
+  padding: 0 10px !important;
   font-size: 11px !important;
   font-weight: 700 !important;
   border-radius: 9999px !important;
-  background: rgba(16, 185, 129, 0.28) !important;
-  border: 1px solid rgba(16, 185, 129, 0.6) !important;
-  color: #a7f3d0 !important;
+  white-space: nowrap !important;
   cursor: pointer !important;
   transition: all 0.2s ease !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9) !important;
+  margin-left: 0 !important;
 }
 
-.sim-hero-eyebrow .sim-audit-status-pill:hover {
-  background: rgba(16, 185, 129, 0.45) !important;
+.sim-hero-eyebrow .sim-audit-status-pill.consistent {
+  background: rgba(16, 185, 129, 0.35) !important;
+  border: 1px solid rgba(52, 211, 153, 0.85) !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+}
+
+.sim-hero-eyebrow .sim-audit-status-pill.consistent:hover {
+  background: rgba(16, 185, 129, 0.55) !important;
+  border-color: #34d399 !important;
   transform: translateY(-1px) !important;
 }
 
-/* Força cor BRANCA pura para o título do sistema em qualquer seletor */
+.sim-hero-eyebrow .sim-audit-status-pill.inconsistent {
+  background: rgba(239, 68, 68, 0.4) !important;
+  border: 1px solid rgba(248, 113, 113, 0.95) !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+}
+
+.sim-hero-eyebrow .sim-audit-status-pill.inconsistent:hover {
+  background: rgba(239, 68, 68, 0.6) !important;
+  border-color: #f87171 !important;
+  transform: translateY(-1px) !important;
+}
+
 .sim-env-hero-header h1,
 .sim-env-hero-header .sim-hero-system-title,
 h1.sim-hero-system-title,
