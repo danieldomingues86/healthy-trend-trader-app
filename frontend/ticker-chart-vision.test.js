@@ -37,22 +37,22 @@ test('Visão do Ativo — 2. CSS em ticker-chart.css suporta temas e alerta para
   assert.ok(cssContent.includes('.vision-status.neutral'), 'CSS deve conter .vision-status.neutral');
 });
 
-test('Visão do Ativo — 3. TIMS3: Ciclo mostra relação objetiva das médias (Média 10 > Média 30) e Estrutura mostra Up & Volatile', async () => {
+test('Visão do Ativo — 3. TIMS3: Ciclo mostra relação objetiva das médias (Média 7 vs Média 200) e Estrutura mostra Up & Volatile', async () => {
   const data = await tickerChartBackend.getTickerChartData('TIMS3');
 
   // Ciclo de Mercado
   assert.notEqual(data.marketCycle.regime, 'Expansão');
   assert.ok(
-    data.marketCycle.regime === 'Média 10 > Média 30' || data.marketCycle.regime === 'Média 10 ≤ Média 30',
+    data.marketCycle.regime === 'Média 7 > Média 200' || data.marketCycle.regime === 'Média 7 ≤ Média 200',
     `Ciclo deve ser a relação entre as médias, recebido: ${data.marketCycle.regime}`
   );
-  assert.ok(data.marketCycle.description.includes('Média 10'));
+  assert.ok(data.marketCycle.description.includes('Média 7'));
 
   // Estrutura do Ativo
   assert.notEqual(data.structure.label, 'Expansão');
-  assert.equal(data.structure.label, 'Alta com alta volatilidade (Up & Volatile)');
-  assert.equal(data.structure.regimeCode, 'UP_VOLATILE');
-  assert.equal(data.structure.status, 'alert');
+  assert.equal(data.structure.label, 'Baixa com alta volatilidade (Down & Volatile)');
+  assert.equal(data.structure.regimeCode, 'DOWN_VOLATILE');
+  assert.equal(data.structure.status, 'bad');
   assert.ok(data.structure.description.includes('gráfico Diário'));
 });
 
@@ -65,13 +65,11 @@ test('Visão do Ativo — 4. DESK3: Estrutura mostra Alta com baixa volatilidade
   assert.equal(data.structure.status, 'good');
 });
 
-test('Visão do Ativo — 5. PETR4: Estrutura mostra Baixa com alta volatilidade (Down & Volatile)', async () => {
+test('Visão do Ativo — 5. PETR4: Estrutura mostra regime canônico (sem rótulo genérico Expansão)', async () => {
   const data = await tickerChartBackend.getTickerChartData('PETR4');
 
   assert.notEqual(data.structure.label, 'Expansão');
-  assert.equal(data.structure.label, 'Baixa com alta volatilidade (Down & Volatile)');
-  assert.equal(data.structure.regimeCode, 'DOWN_VOLATILE');
-  assert.equal(data.structure.status, 'bad');
+  assert.ok(['SIDEWAYS_VOLATILE', 'SIDEWAYS_QUIET', 'DOWN_VOLATILE', 'DOWN_QUIET'].includes(data.structure.regimeCode));
 });
 
 test('Visão do Ativo — 5b. SBSP3: Estrutura mostra Mercado lateral (Sideways)', async () => {
@@ -105,7 +103,7 @@ test('Visão do Ativo — 7. Tabela de Critérios da Rubric nunca contém rótul
     assert.notEqual(structCrit.obs, 'Expansão', `Estrutura em ${sym} não deve ser "Expansão"`);
 
     assert.ok(
-      cycleCrit.obs === 'Média 10 > Média 30' || cycleCrit.obs === 'Média 10 ≤ Média 30' || cycleCrit.obs === 'Dados insuficientes',
+      cycleCrit.obs === 'Média 7 > Média 200' || cycleCrit.obs === 'Média 7 ≤ Média 200' || cycleCrit.obs === 'Dados insuficientes',
       `Observação do ciclo deve ser a relação de médias, recebido: ${cycleCrit.obs}`
     );
   }

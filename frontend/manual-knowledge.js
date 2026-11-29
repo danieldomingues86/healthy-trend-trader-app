@@ -93,7 +93,7 @@
       'Cockpit Matinal: comece seu dia revisando as posições abertas, trailing stops ativos e o alinhamento com a sua Política de Risco antes da abertura do pregão.'
     ],
     bdrintelligence: [
-      'A tela Inteligência BDR avalia três fatores independentes antes da execução: 1. Ciclo do mercado internacional (Nasdaq-100 / S&P 500), 2. Força e estrutura individual da ação original nos EUA (EMA 10 e EMA 72), 3. Impacto cambial direto (USD/BRL).',
+      'A tela Inteligência BDR avalia três fatores independentes antes da execução: 1. Ciclo do mercado internacional (Nasdaq-100 / S&P 500 com SMA 7 e SMA 200), 2. Força e estrutura individual da ação original nos EUA (SMA 7 e SMA 200), 3. Impacto cambial direto (USD/BRL).',
       'Matriz de Interpretação e Hierarquia: O câmbio atua como catalisador ou vento contrário, mas nunca compensa fraqueza estrutural ou mercado em baixa. Cenário Ideal exige Mercado Positivo, Empresa Positiva e Câmbio Favorável.',
       'Decomposição Didática do Preço: Apresenta exatamente a contribuição de cada fator na cotação da BDR em reais através da fórmula: Preço BDR = Preço da ação original × USD/BRL × Fator de Paridade.'
     ],
@@ -216,7 +216,7 @@
       'REGRA DE OURO: Descoberta NÃO é compra imediata. Um score alto serve para você colocar o ativo na sua Watchlist de acompanhamento. A compra só deve ser planejada quando a ação formar uma contração no gráfico com setup A e gatilho técnico confirmado.'
     ],
     opportunityradar: [
-      'O Radar de Oportunidades consolida em uma visão rápida e objetiva somente os ativos PRONTOS PARA ENTRADA para o próximo pregão, reutilizando os motores de Força Relativa (3M), Ciclo de Mercado, Tendência Diária (Preço > EMA 10 > EMA 72) e Gatilhos Oficiais.',
+      'O Radar de Oportunidades consolida em uma visão rápida e objetiva somente os ativos PRONTOS PARA ENTRADA para o próximo pregão, reutilizando os motores de Força Relativa (3M), Ciclo de Mercado, Tendência Diária (Preço > SMA 7 > SMA 200), Estocástico Lento (8) e Gatilhos Oficiais.',
       'Filtre por categoria de mercado (IBOV, IFIX ou BDRs), setor e tipo de gatilho (Inside Bar, 123 Buy, PFR de Compra, RBI) e abra diretamente o gráfico do ativo com um clique.',
       'Segurança Operacional: gatilho identificado no fechamento não garante entrada disponível no próximo pregão. Sempre valide o preço de abertura, stop inicial, risco e dimensionamento da posição antes de operar.'
     ],
@@ -278,7 +278,7 @@
     ],
     tradesimulator: [
       'O Simulador de Trades permite testar regras de execução e gestão de risco em um ambiente controlado e sem viés de look-ahead.',
-      'Comparação de Cenários: avalie estratégias como 2R, 2.5R, Pirâmide e Parciais com condução por EMA 10 para descobrir qual abordagem maximiza o seu retorno ajustado ao risco.'
+      'Comparação de Cenários: avalie estratégias como 2R, 2.5R, Pirâmide e Parciais com condução por SMA 7 para descobrir qual abordagem maximiza o seu retorno ajustado ao risco.'
     ],
     researchlab: [
       'O Laboratório de Pesquisa Quantitativa é o ambiente dedicado à descoberta empírica e investigação de hipóteses no Healthy Trend Trader.',

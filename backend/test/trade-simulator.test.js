@@ -80,7 +80,7 @@ test('tradeSimulator backend: criação sempre inicia em WAITING_ENTRY e valida 
       triggerName: 'Inside Bar',
       grade: 'A',
       sector: 'Petróleo e Gás',
-      signalDate: '2026-10-23',
+      signalDate: '2026-10-21',
       entryPrice: 49.80,
       stopLoss: 48.90
     });

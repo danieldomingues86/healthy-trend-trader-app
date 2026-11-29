@@ -8,6 +8,8 @@
   let chartInstance = null;
   let ifrChartInstance = null;
   let ifrLineSeries = null;
+  let stochKSeries = null;
+  let stochDSeries = null;
   let candleSeries = null;
   let lineSeries = null;
   let ema10Series = null;
@@ -15,6 +17,7 @@
   let ema9Series = null;
   let ema30Series = null;
   let sma7Series = null;
+  let sma200Series = null;
   let ema21Series = null;
   let ema50Series = null;
   let ema200Series = null;
@@ -189,50 +192,33 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         return Object.assign({
-          ema10: parsed.ema10 ?? parsed.ema9 ?? true,
-          ema72: parsed.ema72 ?? parsed.ema30 ?? true,
-          sma7: parsed.sma7 ?? false,
-          ema21: false,
-          ema50: false,
-          ema200: false,
+          sma7: true,
+          sma200: true,
+          stochastic: true,
           volume: true,
-          ifr2: parsed.ifr2 ?? false
+          ema10: true,
+          ema72: true,
+          ifr2: true
         }, parsed);
       }
     } catch (e) {}
-    return { ema10: true, ema72: true, sma7: false, ema21: false, ema50: false, ema200: false, volume: true, ifr2: false };
+    return { sma7: true, sma200: true, stochastic: true, volume: true, ema10: true, ema72: true, ifr2: true };
   }
 
-    function applyStrategyDefaultIndicatorProfile(strategy) {
-    if (strategy === 'VOLATILITY_TRADING') {
-      indicatorPrefs = {
-        ema10: false,
-        ema72: false,
-        ema9: false,
-        ema30: false,
-        sma7: true,
-        ema21: false,
-        ema50: false,
-        ema200: false,
-        volume: true,
-        ifr2: true
-      };
-      saveIndicatorPrefs(indicatorPrefs);
-    } else if (strategy === 'TREND_FOLLOWING') {
-      indicatorPrefs = {
-        ema10: true,
-        ema72: true,
-        ema9: true,
-        ema30: true,
-        sma7: false,
-        ema21: false,
-        ema50: false,
-        ema200: false,
-        volume: true,
-        ifr2: false
-      };
-      saveIndicatorPrefs(indicatorPrefs);
-    }
+  function applyStrategyDefaultIndicatorProfile(strategy) {
+    // Configuração oficial unificada em todo o software: SMA 7 + SMA 200 + Estocástico Lento (8)
+    indicatorPrefs = {
+      sma7: true,
+      sma200: true,
+      stochastic: true,
+      volume: true,
+      ema10: true,
+      ema72: true,
+      ema9: true,
+      ema30: true,
+      ifr2: true
+    };
+    saveIndicatorPrefs(indicatorPrefs);
   }
 
   function checkAndApplyPendingStrategyProfile() {
@@ -458,21 +444,27 @@
   }
 
   function applyIndicatorVisibility() {
+    const isStochVis = !!(indicatorPrefs.stochastic ?? indicatorPrefs.ifr2);
     if (typeof toggleIfr2Subpanel === 'function') {
-      toggleIfr2Subpanel(indicatorPrefs.ifr2);
+      toggleIfr2Subpanel(isStochVis);
     }
-    const isEma10Vis = !!(indicatorPrefs.ema10 ?? indicatorPrefs.ema9);
-    const isEma72Vis = !!(indicatorPrefs.ema72 ?? indicatorPrefs.ema30);
-    if (ema10Series) ema10Series.applyOptions({ visible: isEma10Vis });
-    if (ema72Series) ema72Series.applyOptions({ visible: isEma72Vis });
-    if (ema9Series) ema9Series.applyOptions({ visible: isEma10Vis });
-    if (ema30Series) ema30Series.applyOptions({ visible: isEma72Vis });
-    if (volumeSeries) volumeSeries.applyOptions({ visible: !!indicatorPrefs.volume });
+    const isSma7Vis = !!(indicatorPrefs.sma7 ?? indicatorPrefs.ema10 ?? indicatorPrefs.ema9);
+    const isSma200Vis = !!(indicatorPrefs.sma200 ?? indicatorPrefs.ema72 ?? indicatorPrefs.ema30);
     if (sma7Series) {
-      sma7Series.applyOptions({ visible: !!indicatorPrefs.sma7 });
-    } else if (indicatorPrefs.sma7 && chartInstance && tickerData?.ohlc) {
+      sma7Series.applyOptions({ visible: isSma7Vis });
+    } else if (isSma7Vis && chartInstance && tickerData?.ohlc) {
       ensureSma7Series();
     }
+    if (sma200Series) {
+      sma200Series.applyOptions({ visible: isSma200Vis });
+    } else if (isSma200Vis && chartInstance && tickerData?.ohlc) {
+      ensureSma200Series();
+    }
+    if (ema10Series && ema10Series !== sma7Series) ema10Series.applyOptions({ visible: false });
+    if (ema72Series && ema72Series !== sma200Series) ema72Series.applyOptions({ visible: false });
+    if (ema9Series && ema9Series !== sma7Series) ema9Series.applyOptions({ visible: false });
+    if (ema30Series && ema30Series !== sma200Series) ema30Series.applyOptions({ visible: false });
+    if (volumeSeries) volumeSeries.applyOptions({ visible: !!indicatorPrefs.volume });
     if (ema21Series) {
       ema21Series.applyOptions({ visible: !!indicatorPrefs.ema21 });
     } else if (indicatorPrefs.ema21 && chartInstance && tickerData?.ohlc) {
@@ -483,20 +475,16 @@
     } else if (indicatorPrefs.ema50 && chartInstance && tickerData?.ohlc) {
       ensureEma50Series();
     }
-    if (ema200Series) {
+    if (ema200Series && ema200Series !== sma200Series) {
       ema200Series.applyOptions({ visible: !!indicatorPrefs.ema200 });
-    } else if (indicatorPrefs.ema200 && chartInstance && tickerData?.ohlc) {
-      ensureEma200Series();
     }
 
-    const lEma10 = document.querySelector('.legend-ema10, .legend-ema9');
-    if (lEma10) lEma10.style.display = isEma10Vis ? 'inline' : 'none';
-    const lEma72 = document.querySelector('.legend-ema72, .legend-ema30');
-    if (lEma72) lEma72.style.display = isEma72Vis ? 'inline' : 'none';
+    const lSma7 = document.querySelector('.legend-sma7, .legend-ema10');
+    if (lSma7) lSma7.style.display = isSma7Vis ? 'inline' : 'none';
+    const lSma200 = document.querySelector('.legend-sma200, .legend-ema72');
+    if (lSma200) lSma200.style.display = isSma200Vis ? 'inline' : 'none';
     const lVol = document.querySelector('.legend-vol');
     if (lVol) lVol.style.display = indicatorPrefs.volume ? 'inline' : 'none';
-    const lSma7 = document.querySelector('.legend-sma7');
-    if (lSma7) lSma7.style.display = indicatorPrefs.sma7 ? 'inline' : 'none';
     const lEma21 = document.querySelector('.legend-ema21');
     if (lEma21) lEma21.style.display = indicatorPrefs.ema21 ? 'inline' : 'none';
     const lEma50 = document.querySelector('.legend-ema50');
@@ -505,11 +493,13 @@
     if (lEma200) lEma200.style.display = indicatorPrefs.ema200 ? 'inline' : 'none';
   }
 
-    function calculateSmaSeriesFromCloses(ohlc, period = 7) {
+  function calculateSmaSeriesFromCloses(ohlc, period = 7) {
     if (!Array.isArray(ohlc) || ohlc.length < period) return [];
     const closes = ohlc.map(c => c.close);
     let rawSma = null;
-    if (window.TickerChartModel && typeof window.TickerChartModel.calculateSma === 'function') {
+    if (window.TechnicalAnalysisConfig && typeof window.TechnicalAnalysisConfig.calculateSMA === 'function') {
+      rawSma = window.TechnicalAnalysisConfig.calculateSMA(closes, period);
+    } else if (window.TickerChartModel && typeof window.TickerChartModel.calculateSma === 'function') {
       rawSma = window.TickerChartModel.calculateSma(closes, period);
     } else {
       rawSma = new Array(closes.length).fill(null);
@@ -531,10 +521,10 @@
     if (!chartInstance || !d?.ohlc) return;
     if (!sma7Series) {
       sma7Series = chartInstance.addLineSeries({
-        color: '#f59e0b',
+        color: '#0d9488',
         lineWidth: 2,
         title: 'SMA 7',
-        visible: !!indicatorPrefs.sma7
+        visible: !!(indicatorPrefs.sma7 ?? indicatorPrefs.ema10)
       });
     }
     const smaData = (d.indicators?.sma7 && d.indicators.sma7.length)
@@ -543,7 +533,27 @@
     if (smaData && smaData.length) {
       sma7Series.setData(smaData);
     }
-    sma7Series.applyOptions({ visible: !!indicatorPrefs.sma7 });
+    sma7Series.applyOptions({ visible: !!(indicatorPrefs.sma7 ?? indicatorPrefs.ema10) });
+  }
+
+  function ensureSma200Series(sourceData) {
+    const d = sourceData || tickerData;
+    if (!chartInstance || !d?.ohlc) return;
+    if (!sma200Series) {
+      sma200Series = chartInstance.addLineSeries({
+        color: '#d97706',
+        lineWidth: 2,
+        title: 'SMA 200',
+        visible: !!(indicatorPrefs.sma200 ?? indicatorPrefs.ema72)
+      });
+    }
+    const smaData = (d.indicators?.sma200 && d.indicators.sma200.length)
+      ? d.indicators.sma200
+      : calculateSmaSeriesFromCloses(d.ohlc, 200);
+    if (smaData && smaData.length) {
+      sma200Series.setData(smaData);
+    }
+    sma200Series.applyOptions({ visible: !!(indicatorPrefs.sma200 ?? indicatorPrefs.ema72) });
   }
 
   function ensureEma21Series() {
@@ -1467,44 +1477,23 @@
                     <label class="chart-indicator-item">
                       <div class="chart-indicator-left">
                         <span class="indicator-color-dot" style="background: #0d9488;"></span>
-                        <span>EMA 10 (Curta / Rastreio)</span>
+                        <span>SMA 7 (Curta / Rastreio)</span>
                       </div>
-                      <input type="checkbox" id="chkIndEma10" ${(indicatorPrefs.ema10 ?? indicatorPrefs.ema9) ? 'checked' : ''} />
+                      <input type="checkbox" id="chkIndSma7" ${(indicatorPrefs.sma7 ?? indicatorPrefs.ema10) ? 'checked' : ''} />
                     </label>
                     <label class="chart-indicator-item">
                       <div class="chart-indicator-left">
                         <span class="indicator-color-dot" style="background: #d97706;"></span>
-                        <span>EMA 72 (Longa / Estrutural)</span>
+                        <span>SMA 200 (Longa / Estrutural)</span>
                       </div>
-                      <input type="checkbox" id="chkIndEma72" ${(indicatorPrefs.ema72 ?? indicatorPrefs.ema30) ? 'checked' : ''} />
+                      <input type="checkbox" id="chkIndSma200" ${(indicatorPrefs.sma200 ?? indicatorPrefs.ema72) ? 'checked' : ''} />
                     </label>
                     <label class="chart-indicator-item">
                       <div class="chart-indicator-left">
-                        <span class="indicator-color-dot" style="background: #f59e0b;"></span>
-                        <span>SMA 7</span>
+                        <span class="indicator-color-dot" style="background: #38bdf8;"></span>
+                        <span>Estocástico Lento (8)</span>
                       </div>
-                      <input type="checkbox" id="chkIndSma7" ${indicatorPrefs.sma7 ? 'checked' : ''} />
-                    </label>
-                    <label class="chart-indicator-item">
-                      <div class="chart-indicator-left">
-                        <span class="indicator-color-dot" style="background: #3b82f6;"></span>
-                        <span>EMA 21</span>
-                      </div>
-                      <input type="checkbox" id="chkIndEma21" ${indicatorPrefs.ema21 ? 'checked' : ''} />
-                    </label>
-                    <label class="chart-indicator-item">
-                      <div class="chart-indicator-left">
-                        <span class="indicator-color-dot" style="background: #a855f7;"></span>
-                        <span>EMA 50</span>
-                      </div>
-                      <input type="checkbox" id="chkIndEma50" ${indicatorPrefs.ema50 ? 'checked' : ''} />
-                    </label>
-                    <label class="chart-indicator-item">
-                      <div class="chart-indicator-left">
-                        <span class="indicator-color-dot" style="background: #ef4444;"></span>
-                        <span>EMA 200</span>
-                      </div>
-                      <input type="checkbox" id="chkIndEma200" ${indicatorPrefs.ema200 ? 'checked' : ''} />
+                      <input type="checkbox" id="chkIndStoch" ${(indicatorPrefs.stochastic ?? indicatorPrefs.ifr2) ? 'checked' : ''} />
                     </label>
                     <label class="chart-indicator-item">
                       <div class="chart-indicator-left">
@@ -1512,13 +1501,6 @@
                         <span>Volume Diário</span>
                       </div>
                       <input type="checkbox" id="chkIndVolume" ${indicatorPrefs.volume ? 'checked' : ''} />
-                    </label>
-                    <label class="chart-indicator-item">
-                      <div class="chart-indicator-left">
-                        <span class="indicator-color-dot" style="background: #eab308;"></span>
-                        <span>IFR (2) — Volatility Trading</span>
-                      </div>
-                      <input type="checkbox" id="chkIndIfr2" ${indicatorPrefs.ifr2 ? 'checked' : ''} />
                     </label>
                   </div>
                 </div>
@@ -1612,17 +1594,17 @@
             </div>
           </div>
 
-          <!-- SUBPAINEL OSCILADOR IFR(2) VOLATILITY TRADING -->
-          <div class="chart-oscillator-wrapper" id="chartOscillatorWrapper" style="display: ${indicatorPrefs.ifr2 ? 'flex' : 'none'};">
+          <!-- SUBPAINEL OSCILADOR ESTOCÁSTICO LENTO (8) -->
+          <div class="chart-oscillator-wrapper" id="chartOscillatorWrapper" style="display: ${(indicatorPrefs.stochastic ?? indicatorPrefs.ifr2) ? 'flex' : 'none'};">
             <div class="oscillator-head">
               <div class="oscillator-title-row">
-                <span class="oscillator-tag">IFR 2</span>
-                <span class="oscillator-name">Volatility Trading · Reversão à Média</span>
+                <span class="oscillator-tag">ESTOCÁSTICO (8)</span>
+                <span class="oscillator-name">Estocástico Lento (8) · %K e %D</span>
                 <span class="oscillator-current-val" id="oscillatorCurrentVal">—</span>
-                <span class="oscillator-status-badge" id="oscillatorStatusBadge" style="display: none;">⚡ SOBREVENDA (IFR 2 ≤ 10)</span>
+                <span class="oscillator-status-badge" id="oscillatorStatusBadge" style="display: none;">⚡ SOBREVENDA (%K ≤ 20)</span>
               </div>
               <div class="oscillator-levels-legend">
-                <span style="font-size: 10px; color: #9ca3af;">Sobrecompra: <strong style="color: #ef4444;">90</strong> · Sobrevenda: <strong style="color: #10b981;">10</strong></span>
+                <span style="font-size: 10px; color: #9ca3af;"><span style="color: #38bdf8; font-weight: 600;">%K (8)</span> · <span style="color: #f59e0b; font-weight: 600;">%D (3)</span> · Sobrecompra: <strong style="color: #ef4444;">80</strong> · Sobrevenda: <strong style="color: #10b981;">20</strong></span>
               </div>
             </div>
             <div class="chart-oscillator-canvas" id="ifr2SubChartContainer" style="width: 100%; height: 120px;"></div>
@@ -1803,12 +1785,12 @@
             <div class="trend-formula-pill ${trendStatus}">${escapeHtml(tickerData.trend.formula)}</div>
             <div class="method-checklist-mini">
               <div>
-                <span class="check-icon-circle">${(tickerData.trend.priceAboveEma10 ?? tickerData.trend.priceAboveEma9) ? ICONS.checkCircle : ICONS.dashCircle}</span>
-                <span>Preço acima da EMA 10</span>
+                <span class="check-icon-circle">${(tickerData.trend.priceAboveSma7 ?? tickerData.trend.priceAboveEma10 ?? tickerData.trend.priceAboveEma9) ? ICONS.checkCircle : ICONS.dashCircle}</span>
+                <span>Preço acima da SMA 7</span>
               </div>
               <div>
-                <span class="check-icon-circle">${(tickerData.trend.ema10AboveEma72 ?? tickerData.trend.ema9AboveEma30) ? ICONS.checkCircle : ICONS.dashCircle}</span>
-                <span>EMA 10 acima da EMA 72</span>
+                <span class="check-icon-circle">${(tickerData.trend.sma7AboveSma200 ?? tickerData.trend.ema10AboveEma72 ?? tickerData.trend.ema9AboveEma30) ? ICONS.checkCircle : ICONS.dashCircle}</span>
+                <span>SMA 7 acima da SMA 200</span>
               </div>
               <div>
                 <span class="check-icon-circle">${tickerData.trend.bothSlopingUp ? ICONS.checkCircle : ICONS.dashCircle}</span>
@@ -2294,7 +2276,7 @@
   }
 
 
-  function updateIfrLegendAndBadge(val) {
+  function updateIfrLegendAndBadge(val, valD) {
     const currentValEl = document.getElementById('oscillatorCurrentVal');
     const badgeEl = document.getElementById('oscillatorStatusBadge');
     if (!currentValEl) return;
@@ -2303,17 +2285,20 @@
       if (badgeEl) badgeEl.style.display = 'none';
       return;
     }
-    const num = Number(val);
-    currentValEl.textContent = num.toFixed(2);
+    const numK = Number(val);
+    const numD = valD != null && Number.isFinite(Number(valD)) ? Number(valD) : null;
+    currentValEl.textContent = numD !== null
+      ? `%K ${numK.toFixed(1)} · %D ${numD.toFixed(1)}`
+      : `%K ${numK.toFixed(1)}`;
     if (badgeEl) {
-      if (num <= 10) {
+      if (numK <= 20) {
         badgeEl.style.display = 'inline-flex';
         badgeEl.className = 'oscillator-status-badge is-oversold';
-        badgeEl.textContent = '⚡ SOBREVENDA (IFR 2 ≤ 10)';
-      } else if (num <= 20) {
+        badgeEl.textContent = '⚡ SOBREVENDA (Estocástico ≤ 20)';
+      } else if (numK >= 80) {
         badgeEl.style.display = 'inline-flex';
         badgeEl.className = 'oscillator-status-badge is-near';
-        badgeEl.textContent = 'PRÓXIMO DA SOBREVENDA (≤ 20)';
+        badgeEl.textContent = '🔥 SOBRECOMPRA (Estocástico ≥ 80)';
       } else {
         badgeEl.style.display = 'none';
       }
@@ -2339,6 +2324,8 @@
         try { ifrChartInstance.remove(); } catch (_) {}
         ifrChartInstance = null;
         ifrLineSeries = null;
+        stochKSeries = null;
+        stochDSeries = null;
       }
     }
   }
@@ -2352,53 +2339,42 @@
       try { ifrChartInstance.remove(); } catch (_) {}
       ifrChartInstance = null;
       ifrLineSeries = null;
+      stochKSeries = null;
+      stochDSeries = null;
     }
 
-    if (!indicatorPrefs.ifr2) {
+    const isOscVis = !!(indicatorPrefs.stochastic ?? indicatorPrefs.ifr2);
+    if (!isOscVis) {
       wrapper.style.display = 'none';
       return;
     }
 
     wrapper.style.display = 'flex';
 
-    // Calcula ou extrai série IFR(2)
-    let ifrSeriesData = [];
-    if (Array.isArray(data.indicators?.ifr2) && data.indicators.ifr2.length > 0) {
-      ifrSeriesData = data.indicators.ifr2;
-    } else if (Array.isArray(data.ohlc)) {
-      const closes = data.ohlc.map(c => c.close);
-      let ifrArr = null;
-      if (window.VolatilityTradingEngineModel && typeof window.VolatilityTradingEngineModel.calculateRSI === 'function') {
-        ifrArr = window.VolatilityTradingEngineModel.calculateRSI(closes, 2, 'WILDER');
-      } else {
-        // Fallback robusto Welles Wilder RSI 2
-        ifrArr = new Array(closes.length).fill(null);
-        if (closes.length > 2) {
-          let g = 0, l = 0;
-          for (let i = 1; i <= 2; i++) {
-            const d = closes[i] - closes[i - 1];
-            if (d > 0) g += d; else if (d < 0) l += Math.abs(d);
-          }
-          let avgG = g / 2, avgL = l / 2;
-          ifrArr[2] = avgL === 0 ? 100 : Number((100 - (100 / (1 + avgG / avgL))).toFixed(2));
-          for (let i = 3; i < closes.length; i++) {
-            const d = closes[i] - closes[i - 1];
-            const gain = d > 0 ? d : 0;
-            const loss = d < 0 ? Math.abs(d) : 0;
-            avgG = (avgG * 1 + gain) / 2;
-            avgL = (avgL * 1 + loss) / 2;
-            ifrArr[i] = avgL === 0 ? 100 : Number((100 - (100 / (1 + avgG / avgL))).toFixed(2));
-          }
+    // Calcula ou extrai série Estocástico Lento (8)
+    let kSeriesData = [];
+    let dSeriesData = [];
+
+    if (Array.isArray(data.indicators?.stochK) && data.indicators.stochK.length > 0) {
+      kSeriesData = data.indicators.stochK;
+      if (Array.isArray(data.indicators?.stochD)) dSeriesData = data.indicators.stochD;
+    } else if (Array.isArray(data.indicators?.stochastic) && data.indicators.stochastic.length > 0) {
+      kSeriesData = data.indicators.stochastic;
+      if (Array.isArray(data.indicators?.stochD)) dSeriesData = data.indicators.stochD;
+    } else if (Array.isArray(data.ohlc) && data.ohlc.length > 0) {
+      if (window.TechnicalAnalysisConfig && typeof window.TechnicalAnalysisConfig.calculateSlowStochastic === 'function') {
+        const calcRes = window.TechnicalAnalysisConfig.calculateSlowStochastic(data.ohlc, 8, 3, 3);
+        for (let i = 0; i < data.ohlc.length; i++) {
+          const t = data.ohlc[i].time;
+          if (calcRes.k[i] !== null && Number.isFinite(calcRes.k[i])) kSeriesData.push({ time: t, value: calcRes.k[i] });
+          if (calcRes.d[i] !== null && Number.isFinite(calcRes.d[i])) dSeriesData.push({ time: t, value: calcRes.d[i] });
         }
-      }
-      for (let i = 0; i < data.ohlc.length; i++) {
-        if (ifrArr[i] !== null && Number.isFinite(ifrArr[i])) {
-          ifrSeriesData.push({ time: data.ohlc[i].time, value: ifrArr[i] });
-        }
+      } else if (Array.isArray(data.indicators?.ifr2)) {
+        kSeriesData = data.indicators.ifr2;
       }
     }
 
-    if (!ifrSeriesData.length) return;
+    if (!kSeriesData.length) return;
 
     const isDark = document.body.getAttribute('data-theme') === 'gold';
     const chartBg = isDark ? '#181612' : '#ffffff';
@@ -2431,10 +2407,11 @@
       }
     });
 
-    ifrLineSeries = ifrChartInstance.addLineSeries({
-      color: '#10b981',
+    stochKSeries = ifrChartInstance.addLineSeries({
+      color: '#38bdf8',
       lineWidth: 2,
       priceScaleId: 'right',
+      title: '%K (8)',
       autoscaleInfoProvider: () => ({
         priceRange: {
           minValue: 0,
@@ -2442,30 +2419,43 @@
         }
       })
     });
+    ifrLineSeries = stochKSeries;
 
-    // Linhas horizontais de referência (90 sobrecompra / 10 sobrevenda)
-    ifrLineSeries.createPriceLine({
-      price: 90,
-      color: 'rgba(239, 68, 68, 0.65)',
+    // Linha horizontal de sobrecompra (80)
+    stochKSeries.createPriceLine({
+      price: 80,
+      color: 'rgba(239, 68, 68, 0.7)',
       lineWidth: 1,
       lineStyle: 2, // Dashed
       axisLabelVisible: true,
-      title: '90'
+      title: '80 (Sobrecompra)'
     });
 
-    ifrLineSeries.createPriceLine({
-      price: 10,
+    // Linha horizontal de sobrevenda (20)
+    stochKSeries.createPriceLine({
+      price: 20,
       color: '#10b981',
       lineWidth: 1.5,
       lineStyle: 2, // Dashed
       axisLabelVisible: true,
-      title: '10 (Sobrevenda)'
+      title: '20 (Sobrevenda)'
     });
 
-    ifrLineSeries.setData(ifrSeriesData);
+    stochKSeries.setData(kSeriesData);
 
-    const lastIfr = ifrSeriesData[ifrSeriesData.length - 1]?.value;
-    updateIfrLegendAndBadge(lastIfr);
+    if (dSeriesData.length > 0) {
+      stochDSeries = ifrChartInstance.addLineSeries({
+        color: '#f59e0b',
+        lineWidth: 1.5,
+        priceScaleId: 'right',
+        title: '%D (3)'
+      });
+      stochDSeries.setData(dSeriesData);
+    }
+
+    const lastK = kSeriesData[kSeriesData.length - 1]?.value;
+    const lastD = dSeriesData[dSeriesData.length - 1]?.value;
+    updateIfrLegendAndBadge(lastK, lastD);
 
     // Sincroniza faixa visível entre o gráfico principal e o oscilador
     if (chartInstance) {
@@ -2496,12 +2486,13 @@
       // Sincroniza crosshair move
       chartInstance.subscribeCrosshairMove(param => {
         if (!param || !param.time) {
-          updateIfrLegendAndBadge(ifrSeriesData[ifrSeriesData.length - 1]?.value);
+          updateIfrLegendAndBadge(kSeriesData[kSeriesData.length - 1]?.value, dSeriesData[dSeriesData.length - 1]?.value);
           return;
         }
-        const match = ifrSeriesData.find(item => item.time === param.time);
-        if (match) {
-          updateIfrLegendAndBadge(match.value);
+        const matchK = kSeriesData.find(item => item.time === param.time);
+        const matchD = dSeriesData.find(item => item.time === param.time);
+        if (matchK) {
+          updateIfrLegendAndBadge(matchK.value, matchD?.value);
         }
       });
     }
@@ -2598,41 +2589,39 @@
     const lineData = data.ohlc.map(c => ({ time: c.time, value: c.close }));
     lineSeries.setData(lineData);
 
-    // EMA 10 Line (Curta / Rastreio)
-    const isEma10Vis = !!(indicatorPrefs.ema10 ?? indicatorPrefs.ema9);
-    ema10Series = chartInstance.addLineSeries({
+    // SMA 7 Line (Média Móvel Simples 7 - Curta / Rastreio)
+    const isSma7Vis = !!(indicatorPrefs.sma7 ?? indicatorPrefs.ema10);
+    sma7Series = chartInstance.addLineSeries({
       color: '#0d9488',
       lineWidth: 2,
-      title: 'EMA 10',
-      visible: isEma10Vis
-    });
-    ema10Series.setData(data.indicators.ema10 || data.indicators.ema9);
-    ema9Series = ema10Series;
-
-    // EMA 72 Line (Longa / Estrutural)
-    const isEma72Vis = !!(indicatorPrefs.ema72 ?? indicatorPrefs.ema30);
-    ema72Series = chartInstance.addLineSeries({
-      color: '#d97706',
-      lineWidth: 2,
-      title: 'EMA 72',
-      visible: isEma72Vis
-    });
-    ema72Series.setData(data.indicators.ema72 || data.indicators.ema30);
-    ema30Series = ema72Series;
-
-    // SMA 7 Line (Média Móvel Simples - Default para Volatility Trading)
-    sma7Series = chartInstance.addLineSeries({
-      color: '#f59e0b',
-      lineWidth: 2,
       title: 'SMA 7',
-      visible: !!indicatorPrefs.sma7
+      visible: isSma7Vis
     });
-    const smaData = (data.indicators?.sma7 && data.indicators.sma7.length)
+    const sma7Data = (data.indicators?.sma7 && data.indicators.sma7.length)
       ? data.indicators.sma7
       : calculateSmaSeriesFromCloses(data.ohlc, 7);
-    if (smaData && smaData.length) {
-      sma7Series.setData(smaData);
+    if (sma7Data && sma7Data.length) {
+      sma7Series.setData(sma7Data);
     }
+    ema10Series = sma7Series;
+    ema9Series = sma7Series;
+
+    // SMA 200 Line (Média Móvel Simples 200 - Longa / Estrutural)
+    const isSma200Vis = !!(indicatorPrefs.sma200 ?? indicatorPrefs.ema72);
+    sma200Series = chartInstance.addLineSeries({
+      color: '#d97706',
+      lineWidth: 2,
+      title: 'SMA 200',
+      visible: isSma200Vis
+    });
+    const sma200Data = (data.indicators?.sma200 && data.indicators.sma200.length)
+      ? data.indicators.sma200
+      : calculateSmaSeriesFromCloses(data.ohlc, 200);
+    if (sma200Data && sma200Data.length) {
+      sma200Series.setData(sma200Data);
+    }
+    ema72Series = sma200Series;
+    ema30Series = sma200Series;
 
     // EMA 21 Line (se ativada pelo usuário)
     if (indicatorPrefs.ema21) {
@@ -2741,16 +2730,12 @@
           </span>
         `;
       }
-      if (e10 || e72 || vol || s7 || e21 || e50 || e200) {
-        const isEma10Vis = !!(indicatorPrefs.ema10 ?? indicatorPrefs.ema9);
-        const isEma72Vis = !!(indicatorPrefs.ema72 ?? indicatorPrefs.ema30);
+      if (e10 || e72 || vol || s7 || s200 || e21 || e50 || e200) {
+        const isSma7Vis = !!(indicatorPrefs.sma7 ?? indicatorPrefs.ema10);
+        const isSma200Vis = !!(indicatorPrefs.sma200 ?? indicatorPrefs.ema72);
         legendInd.innerHTML = `
-          <span class="legend-ema10" style="display: ${isEma10Vis ? 'inline' : 'none'}">EMA 10: ${formatNumber(e10?.value)}</span>
-          <span class="legend-ema72" style="display: ${isEma72Vis ? 'inline' : 'none'}">EMA 72: ${formatNumber(e72?.value)}</span>
-          <span class="legend-sma7" style="display: ${indicatorPrefs.sma7 ? 'inline' : 'none'}; color: #f59e0b; font-weight: 700;">SMA 7: ${formatNumber(s7?.value ?? data.indicators.sma7?.at(-1)?.value)}</span>
-          <span class="legend-ema21" style="display: ${indicatorPrefs.ema21 ? 'inline' : 'none'}; color: #3b82f6; font-weight: 700;">EMA 21: ${formatNumber(e21?.value)}</span>
-          <span class="legend-ema50" style="display: ${indicatorPrefs.ema50 ? 'inline' : 'none'}; color: #a855f7; font-weight: 700;">EMA 50: ${formatNumber(e50?.value)}</span>
-          <span class="legend-ema200" style="display: ${indicatorPrefs.ema200 ? 'inline' : 'none'}; color: #ef4444; font-weight: 700;">EMA 200: ${formatNumber(e200?.value)}</span>
+          <span class="legend-sma7" style="display: ${isSma7Vis ? 'inline' : 'none'}; color: #0d9488; font-weight: 700;">SMA 7: ${formatNumber(s7?.value ?? e10?.value ?? data.indicators.sma7?.at(-1)?.value)}</span>
+          <span class="legend-sma200" style="display: ${isSma200Vis ? 'inline' : 'none'}; color: #d97706; font-weight: 700;">SMA 200: ${formatNumber(s200?.value ?? e72?.value ?? data.indicators.sma200?.at(-1)?.value)}</span>
           <span class="legend-vol" style="display: ${indicatorPrefs.volume ? 'inline' : 'none'}">Volume: ${vol?.value ? (vol.value / 1e6).toFixed(1) + 'M' : '—'}</span>
           <span id="legendCompareTag" style="display: ${activeBenchmark ? 'inline-block' : 'none'};" class="chart-comparison-active-tag">${activeBenchmark ? 'vs ' + activeBenchmark : ''}</span>
         `;
@@ -2993,35 +2978,36 @@
       };
     }
 
-    const chkE10 = document.getElementById('chkIndEma10') || document.getElementById('chkIndEma9');
-    const chkE72 = document.getElementById('chkIndEma72') || document.getElementById('chkIndEma30');
-    const chkE21 = document.getElementById('chkIndEma21');
-    const chkE50 = document.getElementById('chkIndEma50');
-    const chkE200 = document.getElementById('chkIndEma200');
+    const chkSma7 = document.getElementById('chkIndSma7') || document.getElementById('chkIndEma10');
+    const chkSma200 = document.getElementById('chkIndSma200') || document.getElementById('chkIndEma72');
+    const chkStoch = document.getElementById('chkIndStoch') || document.getElementById('chkIndIfr2');
     const chkVol = document.getElementById('chkIndVolume');
 
-    if (chkE10) chkE10.onchange = () => { indicatorPrefs.ema10 = chkE10.checked; indicatorPrefs.ema9 = chkE10.checked; saveIndicatorPrefs(indicatorPrefs); applyIndicatorVisibility(); };
-    if (chkE72) chkE72.onchange = () => { indicatorPrefs.ema72 = chkE72.checked; indicatorPrefs.ema30 = chkE72.checked; saveIndicatorPrefs(indicatorPrefs); applyIndicatorVisibility(); };
-    const chkSma7 = document.getElementById('chkIndSma7');
     if (chkSma7) {
       chkSma7.onchange = () => {
         indicatorPrefs.sma7 = chkSma7.checked;
+        indicatorPrefs.ema10 = chkSma7.checked;
         saveIndicatorPrefs(indicatorPrefs);
         applyIndicatorVisibility();
       };
     }
-    if (chkE21) chkE21.onchange = () => { indicatorPrefs.ema21 = chkE21.checked; saveIndicatorPrefs(indicatorPrefs); applyIndicatorVisibility(); };
-    if (chkE50) chkE50.onchange = () => { indicatorPrefs.ema50 = chkE50.checked; saveIndicatorPrefs(indicatorPrefs); applyIndicatorVisibility(); };
-    if (chkE200) chkE200.onchange = () => { indicatorPrefs.ema200 = chkE200.checked; saveIndicatorPrefs(indicatorPrefs); applyIndicatorVisibility(); };
+    if (chkSma200) {
+      chkSma200.onchange = () => {
+        indicatorPrefs.sma200 = chkSma200.checked;
+        indicatorPrefs.ema72 = chkSma200.checked;
+        saveIndicatorPrefs(indicatorPrefs);
+        applyIndicatorVisibility();
+      };
+    }
+    if (chkStoch) {
+      chkStoch.onchange = () => {
+        indicatorPrefs.stochastic = chkStoch.checked;
+        indicatorPrefs.ifr2 = chkStoch.checked;
+        saveIndicatorPrefs(indicatorPrefs);
+        applyIndicatorVisibility();
+      };
+    }
     if (chkVol) chkVol.onchange = () => { indicatorPrefs.volume = chkVol.checked; saveIndicatorPrefs(indicatorPrefs); applyIndicatorVisibility(); };
-    const chkIfr2 = document.getElementById('chkIndIfr2');
-    if (chkIfr2) {
-      chkIfr2.onchange = () => {
-        indicatorPrefs.ifr2 = chkIfr2.checked;
-        saveIndicatorPrefs(indicatorPrefs);
-        applyIndicatorVisibility();
-      };
-    }
 
     // 3. Settings Popover
     const btnSettings = document.getElementById('btnChartSettings');

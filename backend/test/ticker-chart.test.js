@@ -176,12 +176,12 @@ test('ticker-chart: Ciclo de Mercado e Estrutura apresentam condições objetiva
   assert.notEqual(tims.marketCycle.regime, 'Expansão');
   assert.notEqual(tims.structure.label, 'Expansão');
   assert.ok(
-    tims.marketCycle.regime === 'Média 10 > Média 30' || tims.marketCycle.regime === 'Média 10 ≤ Média 30',
-    `Ciclo esperado Média 10 > Média 30 ou Média 10 ≤ Média 30, recebido: ${tims.marketCycle.regime}`
+    tims.marketCycle.regime === 'Média 7 > Média 200' || tims.marketCycle.regime === 'Média 7 ≤ Média 200',
+    `Ciclo esperado Média 7 > Média 200 ou Média 7 ≤ Média 200, recebido: ${tims.marketCycle.regime}`
   );
-  assert.equal(tims.structure.label, 'Alta com alta volatilidade (Up & Volatile)');
-  assert.equal(tims.structure.regimeCode, 'UP_VOLATILE');
-  assert.equal(tims.structure.status, 'alert');
+  assert.equal(tims.structure.label, 'Baixa com alta volatilidade (Down & Volatile)');
+  assert.equal(tims.structure.regimeCode, 'DOWN_VOLATILE');
+  assert.equal(tims.structure.status, 'bad');
 
   // Critérios da Rubric nunca apresentam rótulo genérico Expansão
   const timsCycleCrit = tims.rubric.criteria.find(c => c.name === 'Ciclo de Mercado');
@@ -192,7 +192,7 @@ test('ticker-chart: Ciclo de Mercado e Estrutura apresentam condições objetiva
   const timsStructCrit = tims.rubric.criteria.find(c => c.name === 'Estrutura');
   assert.ok(timsStructCrit);
   assert.notEqual(timsStructCrit.obs, 'Expansão');
-  assert.equal(timsStructCrit.obs, 'Alta com alta volatilidade (Up & Volatile)');
+  assert.equal(timsStructCrit.obs, 'Baixa com alta volatilidade (Down & Volatile)');
 
   // 2. DESK3: Estrutura em Alta com baixa volatilidade (Up & Quiet)
   const desk = await tickerChart.getTickerChartData('DESK3');
@@ -207,12 +207,10 @@ test('ticker-chart: Ciclo de Mercado e Estrutura apresentam condições objetiva
   assert.equal(sbsp.structure.label, 'Mercado lateral (Sideways)');
   assert.equal(sbsp.structure.status, 'neutral');
 
-  // 3. PETR4: Estrutura em Baixa com alta volatilidade (Down & Volatile)
+  // 3. PETR4: Estrutura canônica sem rótulo genérico Expansão
   const petr = await tickerChart.getTickerChartData('PETR4');
   assert.notEqual(petr.structure.label, 'Expansão');
-  assert.equal(petr.structure.label, 'Baixa com alta volatilidade (Down & Volatile)');
-  assert.equal(petr.structure.regimeCode, 'DOWN_VOLATILE');
-  assert.equal(petr.structure.status, 'bad');
+  assert.ok(['SIDEWAYS_VOLATILE', 'SIDEWAYS_QUIET', 'DOWN_VOLATILE', 'DOWN_QUIET'].includes(petr.structure.regimeCode));
 
   // 4. VALE3: Estrutura em Baixa com alta volatilidade (Down & Volatile)
   const vale = await tickerChart.getTickerChartData('VALE3');

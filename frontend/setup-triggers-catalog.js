@@ -17,7 +17,7 @@
       concept: 'Representa uma pausa, contração de volatilidade ou indecisão momentânea após um movimento prévio. Comprime a volatilidade antes de uma retomada expansiva a favor da tendência.',
       conditions: [
         'Ocorre preferencialmente em tendência de alta alinhada (médias móveis inclinadas para cima).',
-        'Surge em região de repouso ou suporte dinâmico (próximo à EMA 20/21 ou topo anterior rompido).',
+        'Surge em região de repouso ou suporte dinâmico (próximo à SMA 7 ou topo anterior rompido).',
         'O candle anterior (mãe) estabelece o intervalo máximo de referência para o rompimento.'
       ],
       entryTrigger: 'Compra 1 tick/ponto acima da máxima da Inside Bar.',
@@ -42,7 +42,7 @@
       howToIdentify: 'Observe uma perna de recuo corretivo. O candle de sinal renova a mínima dos dois candles anteriores (fazendo a menor mínima da formação de 3 candles), mas os compradores reagem com força e fecharam o candle acima do fechamento do candle prévio.',
       concept: 'Mostra que os vendedores tentaram empurrar o preço para baixo fazendo a menor mínima local, mas os compradores absorveram toda a pressão vendedora e fecharam o candle acima do patamar anterior, rejeitando as cotações mais baixas e confirmando suporte de reversão.',
       conditions: [
-        'Ocorre após um recuo corretivo em direção a uma média ascendente (ex: EMA 10 ou EMA 72).',
+        'Ocorre após um recuo corretivo em direção a uma média ascendente (ex: SMA 7 ou SMA 200).',
         'Mínima do candle de sinal é estritamente menor que as mínimas dos dois candles anteriores (c1.low < c2.low e c1.low < c3.low).',
         'Fechamento do candle de sinal é estritamente maior que o fechamento do candle anterior (c1.close > c2.close).',
         'Candle de sinal apresenta fechamento comprador ou positivo (c1.close >= c1.open).'
@@ -58,7 +58,7 @@
         '         | Mínima          | Mínima            └───┘',
         '                                                 | Menor Mínima (< Mínima 2 e < Mínima 3) <-- STOP'
       ].join('\n'),
-      observations: 'O PFR é especialmente potente quando ocorre com cauda inferior evidente (rejeição de preço) em suporte de médias móveis (EMA 10 / EMA 72) ou retração de Fibonacci. Sequências ascendentes contínuas sem formação de fundo são categoricamente rejeitadas.'
+      observations: 'O PFR é especialmente potente quando ocorre com cauda inferior evidente (rejeição de preço) em suporte de médias móveis (SMA 7 / SMA 200) ou retração de Fibonacci. Sequências ascendentes contínuas sem formação de fundo são categoricamente rejeitadas.'
     },
     {
       id: '123_COMPRA',

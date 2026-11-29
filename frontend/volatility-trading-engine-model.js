@@ -44,13 +44,16 @@
   const StrategyConfig = typeof module === 'object' && module.exports
     ? require('./strategy-configuration-model')
     : (root && root.StrategyConfigurationModel);
+  const TechConfig = typeof module === 'object' && module.exports
+    ? require('./technical-analysis-config')
+    : (root && root.TechnicalAnalysisConfig);
 
   if (typeof module === 'object' && module.exports) {
-    module.exports = factory(LiquidityGate, StrategyConfig);
+    module.exports = factory(LiquidityGate, StrategyConfig, TechConfig);
   } else {
-    root.VolatilityTradingEngineModel = factory(LiquidityGate, StrategyConfig);
+    root.VolatilityTradingEngineModel = factory(LiquidityGate, StrategyConfig, TechConfig);
   }
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (LiquidityGateModel, StrategyConfigurationModel) {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (LiquidityGateModel, StrategyConfigurationModel, TechnicalAnalysisConfig) {
   'use strict';
 
   const STRATEGY_TYPE = 'VOLATILITY_TRADING';
@@ -314,6 +317,16 @@
     const smaLongArr = calculateSMA(closes, longMaPeriod);
     const ifrArr = calculateRSI(closes, rsiPeriod, rsiMethod);
 
+    let stochKArr = new Array(candles.length).fill(null);
+    let stochDArr = new Array(candles.length).fill(null);
+    if (TechnicalAnalysisConfig && typeof TechnicalAnalysisConfig.calculateSlowStochastic === 'function') {
+      const stochRes = TechnicalAnalysisConfig.calculateSlowStochastic(candles, 8, 3, 3);
+      if (stochRes) {
+        stochKArr = stochRes.k || stochRes.kArray || stochKArr;
+        stochDArr = stochRes.d || stochRes.dArray || stochDArr;
+      }
+    }
+
     // Cálculo causal de Força Relativa (RS) por barra para uso apenas quando rsFilterMode for ativado em experimentos
     const rsScoreArr = new Array(candles.length).fill(null);
     for (let i = 0; i < candles.length; i++) {
@@ -342,6 +355,9 @@
         smaShort: smaShortArr[i],
         smaLong: smaLongArr[i],
         ifr: ifrArr[i],
+        stochastic: stochKArr[i],
+        stochK: stochKArr[i],
+        stochD: stochDArr[i],
         rsScore: rsNow,
         rsPrev5,
         rsPositive,
@@ -1138,6 +1154,7 @@
     normalizeCandles,
     calculateSMA,
     calculateRSI,
+    calculateSlowStochastic: TechnicalAnalysisConfig ? TechnicalAnalysisConfig.calculateSlowStochastic : null,
     computeIndicators,
     evaluateSignal,
     simulateTradeLifecycle,

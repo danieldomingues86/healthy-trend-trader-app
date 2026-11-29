@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { performance } = require('node:perf_hooks');
 
+const TechnicalAnalysisConfig = require('./technical-analysis-config');
 const LiquidityGateModel = require('./liquidity-gate-model');
 const MarketCycleModel = require('./market-cycle-model');
 const TickerChartModel = require('./ticker-chart-model');
@@ -24,11 +25,11 @@ test('Performance & Equivalência Matemática — 1. buildMarketCycleReadingsSer
   const fastSeries = MarketCycleModel.buildMarketCycleReadingsSeries(sample);
   assert.equal(fastSeries.length, sample.length);
 
-  for (let i = 0; i < 29; i++) {
+  for (let i = 0; i < 6; i++) {
     assert.equal(fastSeries[i], null);
   }
 
-  for (let i = 29; i < sample.length; i++) {
+  for (let i = 6; i < sample.length; i++) {
     const expected = MarketCycleModel.scoreMarketCycleFromCandles(sample.slice(0, i + 1));
     assert.deepEqual(fastSeries[i], expected, `Divergência na barra ${i}`);
   }
@@ -38,9 +39,11 @@ test('Performance & Equivalência Matemática — 2. Fast-path O(1) de validateD
   const b3Map = tickerChart.loadB3History();
   const weg = b3Map.get('WEGE3') || [];
   const bova = b3Map.get('BOVA11') || [];
-  assert.ok(weg.length >= 120 && bova.length >= 120);
+  assert.ok(weg.length >= 210 && bova.length >= 120);
 
   const closes = weg.map(c => Number(c.close));
+  const sma7Series = TechnicalAnalysisConfig.calculateSMA(closes, 7);
+  const sma200Series = TechnicalAnalysisConfig.calculateSMA(closes, 200);
   const ema10Series = TradeSimulatorModel.calculateEmaSeriesRaw(closes, 10);
   const ema72Series = TradeSimulatorModel.calculateEmaSeriesRaw(closes, 72);
 
@@ -48,7 +51,7 @@ test('Performance & Equivalência Matemática — 2. Fast-path O(1) de validateD
     const slice = weg.slice(0, idx + 1);
 
     const alignSlow = TickerChartModel.validateDailyEmaAlignment(slice);
-    const alignFast = TickerChartModel.validateDailyEmaAlignment(weg, ema10Series, ema72Series, idx);
+    const alignFast = TickerChartModel.validateDailyEmaAlignment(weg, sma7Series, sma200Series, idx);
     assert.deepEqual(alignFast, alignSlow, `Divergência em validateDailyEmaAlignment no índice ${idx}`);
 
     const rsSlow = TradeSimulatorModel.calculateHistoricalRsScore(slice, bova);

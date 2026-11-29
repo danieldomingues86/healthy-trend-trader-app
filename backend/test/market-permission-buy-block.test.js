@@ -32,9 +32,9 @@ test('Regra Central P0: validateMarketPermissionForBuy exige Preço > EMA 10 AND
   assert.equal(belowEma10.isPermitted, false);
   assert.equal(belowEma10.aboveEma10, false);
   assert.match(belowEma10.reason, /ENTRADA BLOQUEADA/);
-  assert.ok(belowEma10.reasons.some(r => r.includes('abaixo da EMA 10')));
+  assert.ok(belowEma10.reasons.some(r => r.includes('abaixo da SMA 7')));
 
-  // 3. Preço abaixo da EMA 72 -> Bloqueia
+  // 3. Preço abaixo da SMA 200 -> Bloqueia
   const belowEma72 = MarketCycleModel.validateMarketPermissionForBuy({
     regime: 'healthy',
     indexPrice: 96,
@@ -45,7 +45,7 @@ test('Regra Central P0: validateMarketPermissionForBuy exige Preço > EMA 10 AND
   assert.equal(belowEma72.isPermitted, false);
   assert.equal(belowEma72.aboveEma72, false);
   assert.match(belowEma72.reason, /ENTRADA BLOQUEADA/);
-  assert.ok(belowEma72.reasons.some(r => r.includes('abaixo da EMA 72')));
+  assert.ok(belowEma72.reasons.some(r => r.includes('abaixo da SMA 200')));
 
   // 4. Preço acima das duas, mas regime é defensivo -> Bloqueia
   const defensiveRegime = MarketCycleModel.validateMarketPermissionForBuy({

@@ -280,6 +280,21 @@
     'refresh': '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>'
   };
 
+  function calculateSmaSeries(values, period) {
+    if (!Array.isArray(values) || values.length < period) return [];
+    if (window.TechnicalAnalysisConfig && typeof window.TechnicalAnalysisConfig.calculateSMA === 'function') {
+      return window.TechnicalAnalysisConfig.calculateSMA(values, period);
+    }
+    const result = new Array(values.length).fill(null);
+    let sum = 0;
+    for (let i = 0; i < values.length; i++) {
+      sum += Number(values[i]) || 0;
+      if (i >= period) sum -= Number(values[i - period]) || 0;
+      if (i >= period - 1) result[i] = Number((sum / period).toFixed(2));
+    }
+    return result;
+  }
+
   function calculateEmaSeries(values, period) {
     if (!Array.isArray(values) || values.length < period) return [];
     const k = 2 / (period + 1);
@@ -300,8 +315,10 @@
       const raw = localStorage.getItem('mcv2_emas');
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && parsed.showEma30 !== undefined) {
+        if (parsed) {
           return {
+            showSma7: parsed.showSma7 !== undefined ? Boolean(parsed.showSma7) : (parsed.showEma10 !== undefined ? Boolean(parsed.showEma10) : true),
+            showSma200: parsed.showSma200 !== undefined ? Boolean(parsed.showSma200) : (parsed.showEma30 !== undefined ? Boolean(parsed.showEma30) : true),
             showEma10: parsed.showEma10 !== undefined ? Boolean(parsed.showEma10) : true,
             showEma20: Boolean(parsed.showEma20),
             showEma30: Boolean(parsed.showEma30),
@@ -313,6 +330,8 @@
       }
     } catch (_) {}
     return {
+      showSma7: true,
+      showSma200: true,
       showEma10: true,
       showEma20: false,
       showEma30: true,
@@ -325,6 +344,8 @@
   function saveEmaPrefs() {
     try {
       localStorage.setItem('mcv2_emas', JSON.stringify({
+        showSma7: state.showSma7,
+        showSma200: state.showSma200,
         showEma10: state.showEma10,
         showEma20: state.showEma20,
         showEma30: state.showEma30,
@@ -343,6 +364,8 @@
     performance: null,
     loading: false,
     error: null,
+    showSma7: initialEmaPrefs.showSma7 ?? true,
+    showSma200: initialEmaPrefs.showSma200 ?? true,
     showEma10: initialEmaPrefs.showEma10,
     showEma20: initialEmaPrefs.showEma20,
     showEma30: initialEmaPrefs.showEma30,
@@ -630,12 +653,12 @@
     const volLabel = isVolatile ? t('Alta Volatilidade', 'High Volatility') : t('Baixa Volatilidade', 'Low Volatility');
 
     const price = Number(currentRegime?.close_price);
-    const ema10 = Number(currentRegime?.ema_10 ?? currentRegime?.ema10);
-    const ema30 = Number(currentRegime?.ema_30 ?? currentRegime?.ema30 ?? currentRegime?.ema_72 ?? currentRegime?.ema72);
+    const sma7 = Number(currentRegime?.sma_7 ?? currentRegime?.sma7 ?? currentRegime?.ema_10 ?? currentRegime?.ema10);
+    const sma200 = Number(currentRegime?.sma_200 ?? currentRegime?.sma200 ?? currentRegime?.ema_30 ?? currentRegime?.ema30 ?? currentRegime?.ema_72 ?? currentRegime?.ema72);
 
-    const hasEmas = Number.isFinite(price) && Number.isFinite(ema10) && Number.isFinite(ema30);
-    const isAlignedUp = hasEmas && ema10 > ema30;
-    const isPriceAboveBoth = hasEmas && price > ema10 && price > ema30;
+    const hasSmas = Number.isFinite(price) && Number.isFinite(sma7) && Number.isFinite(sma200);
+    const isAlignedUp = hasSmas && sma7 > sma200;
+    const isPriceAboveBoth = hasSmas && price > sma7 && price > sma200;
     const isConfirmedFavorable = isAlignedUp && isPriceAboveBoth;
 
     // Detecção e explicação transparente de divergência legítima entre Regime e Ciclo
@@ -644,32 +667,32 @@
 
     if (isConfirmedFavorable) {
       tfGuidance = t(
-        'Ambiente favorável (EMA 10 e EMA 30 no Diário): médias alinhadas (Média 10 > Média 30) e preço acima das médias para condução, expansão e novos setups em confluência.',
-        'Favorable environment (EMA 10 and EMA 30 on Daily): aligned moving averages (EMA 10 > EMA 30) and price above averages for trend continuation and setups.'
+        'Ambiente favorável (SMA 7 e SMA 200 no Diário): médias alinhadas (Média 7 > Média 200) e preço acima das médias para condução, expansão e novos setups em confluência.',
+        'Favorable environment (SMA 7 and SMA 200 on Daily): aligned moving averages (SMA 7 > SMA 200) and price above averages for trend continuation and setups.'
       );
-    } else if (hasEmas && isPriceAboveBoth && !isAlignedUp) {
-      // Divergência clássica: preço repicou acima das médias, mas alinhamento EMA 10/30 ainda negativo
+    } else if (hasSmas && isPriceAboveBoth && !isAlignedUp) {
+      // Divergência clássica: preço repicou acima das médias, mas alinhamento SMA 7/200 ainda negativo
       tfGuidance = t(
-        'Regime em repique/recuperação de preços acima das médias, mas alinhamento EMA 10/30 ainda negativo (Média 10 ≤ Média 30 no Diário) — aguardar confirmação do cruzamento para novos setups em confluência.',
-        'Regime in price recovery above moving averages, but EMA 10/30 alignment is still negative (EMA 10 ≤ EMA 30 on Daily) — await crossover confirmation for new trend setups.'
+        'Regime em repique/recuperação de preços acima das médias, mas alinhamento SMA 7/200 ainda negativo (Média 7 ≤ Média 200 no Diário) — aguardar confirmação do cruzamento para novos setups em confluência.',
+        'Regime in price recovery above moving averages, but SMA 7/200 alignment is still negative (SMA 7 ≤ SMA 200 on Daily) — await crossover confirmation for new trend setups.'
       );
       divergenceNotice = `<div class="mre-divergence-alert" title="${t('Divergência entre Preço e Alinhamento de Médias', 'Divergence between Price and Moving Average Alignment')}">
         <span class="mre-divergence-icon">⚠️</span>
         <div class="mre-divergence-text">
-          <strong>${t('Repique com Médias Invertidas:', 'Price Bounce with Inverted EMAs:')}</strong>
-          ${t('Preço acima das médias, porém EMA 10 ≤ EMA 30 no Diário. O Ciclo requer alinhamento positivo para autorizar novos setups em confluência.', 'Price is above averages, but EMA 10 ≤ EMA 30 on Daily. Cycle requires positive alignment to authorize new setups.')}
+          <strong>${t('Repique com Médias Invertidas:', 'Price Bounce with Inverted SMAs:')}</strong>
+          ${t('Preço acima das médias, porém SMA 7 ≤ SMA 200 no Diário. O Ciclo requer alinhamento positivo para autorizar novos setups em confluência.', 'Price is above averages, but SMA 7 ≤ SMA 200 on Daily. Cycle requires positive alignment to authorize new setups.')}
         </div>
       </div>`;
     } else {
       tfGuidance = t(
-        'Contexto cauteloso no índice (EMA 10/30): dimensionar risco com disciplina, aguardando alinhamento positivo e preço acima das médias. Avaliar cada ativo líder por sua própria estrutura (EMA 10/72) e força.',
-        'Cautious index context (EMA 10/30): size risk with discipline, awaiting positive alignment and price above averages. Evaluate each leader by its own structure (EMA 10/72) and strength.'
+        'Contexto cauteloso no índice (SMA 7 e SMA 200): dimensionar risco com disciplina, aguardando alinhamento positivo e preço acima das médias.',
+        'Cautious index context (SMA 7 and SMA 200): size risk with discipline, awaiting positive alignment and price above averages.'
       );
     }
 
     const vtGuidance = isVolatile
-      ? t('Requer atenção estrita ao filtro estrutural (preço > SMA200 do próprio ativo), operando reações táticas com saída temporal D7.', 'Requires strict structural filter adherence, operating tactical reactions with D7 time stop.')
-      : t('Oscilações contidas: reversão à média com stops curtos e saídas ágeis nas bandas.', 'Contained swings: mean reversion with tight stops and swift band exits.');
+      ? t('Requer atenção estrita ao filtro estrutural (preço > SMA 200 do próprio ativo), operando com Estocástico Lento (8) e saída temporal D7.', 'Requires strict structural filter adherence, operating with Slow Stochastic (8) and D7 time stop.')
+      : t('Oscilações contidas: reversão à média com Estocástico Lento (8), stops curtos e saídas ágeis nas bandas.', 'Contained swings: mean reversion with Slow Stochastic (8), tight stops and swift band exits.');
 
     const refDate = currentRegime?.reference_date || dataDate;
 
@@ -751,40 +774,36 @@
   }
 
   /**
-   * 6b. Card Explicativo Metodológico: Por que fazemos essa distinção? (Ciclo EMA 10/30 vs Ativos EMA 10/72)
+   * 6b. Card Metodológico: Metodologia Técnica Unificada (SMA 7 + SMA 200 + Estocástico Lento 8)
    */
   function renderMethodologyDistinctionCard() {
     return `<div class="mre-card mre-distinction-card" data-methodology-distinction>
       <div class="mre-card-header mre-distinction-header">
         <div class="mre-card-title-group">
           <span class="mre-card-header-icon">${svgIcons.info}</span>
-          <h2 class="mre-card-title">${t('Por que fazemos essa distinção?', 'Why do we make this distinction?')}</h2>
+          <h2 class="mre-card-title">${t('Metodologia Técnica Unificada', 'Unified Technical Methodology')}</h2>
         </div>
         <div class="mre-distinction-badges">
           <span class="mre-distinction-pill mre-pill-market-emas">
-            <strong>${t('Ciclo de Mercado (Diário):', 'Market Cycle (Daily):')}</strong> EMA 10 e EMA 30
+            <strong>${t('Ciclos de Mercado (Diário):', 'Market Cycles (Daily):')}</strong> SMA 7 e SMA 200
           </span>
           <span class="mre-distinction-pill mre-pill-asset-emas">
-            <strong>${t('Gráficos dos Ativos (Diário):', 'Asset Charts (Daily):')}</strong> EMA 10 e EMA 72
+            <strong>${t('Gráficos e Ativos (Diário):', 'Asset Charts (Daily):')}</strong> SMA 7, SMA 200 e Estocástico Lento (8)
           </span>
         </div>
       </div>
       <div class="mre-distinction-body">
         <p>${t(
-          'O mercado e os ativos não se movimentam na mesma velocidade. Em momentos de queda, muitos ativos tendem a cair juntos e apresentar estruturas semelhantes. Porém, quando começa uma recuperação, alguns ativos — especialmente os líderes — podem voltar a performar antes dos demais e antes de o mercado confirmar uma tendência de alta mais madura.',
-          'The market and individual assets do not move at the same speed. During downturns, many assets tend to fall together and display similar structures. However, when a recovery begins, some assets — especially leaders — may start outperforming before the rest and before the market confirms a more mature uptrend.'
+          'Todo o software The Healthy Trend Trader adota uma configuração técnica única e padronizada para eliminar divergências de análise entre índices de mercado e ativos individuais.',
+          'The entire Healthy Trend Trader platform adopts a single unified technical setup to eliminate analytical divergences between market benchmarks and individual assets.'
         )}</p>
         <p>${t(
-          'Se utilizássemos a mesma leitura estrutural e mais lenta para o mercado e para os ativos, o sistema poderia demorar a reconhecer essa mudança. O ciclo geral ainda poderia indicar recuperação ou uma condição não totalmente confirmada, enquanto determinados ativos já estariam demonstrando força e apresentando oportunidades técnicas.',
-          'If we used the same slower structural reading for both the market and individual assets, the system could take too long to recognize this shift. The broader cycle might still indicate recovery or an unconfirmed condition while specific assets are already demonstrating strength and presenting technical opportunities.'
+          'Utilizamos estritamente a Média Móvel Simples de 7 períodos (SMA 7) para o rastreio rápido da tendência, a Média Móvel Simples de 200 períodos (SMA 200) como filtro direcional estrutural e o Estocástico Lento de 8 períodos (Estocástico 8) como oscilador canônico de sobrecompra e sobrevenda.',
+          'We strictly use the 7-period Simple Moving Average (SMA 7) for responsive trend tracking, the 200-period Simple Moving Average (SMA 200) as the structural directional filter, and the Slow Stochastic (8) as the canonical oscillator.'
         )}</p>
         <p>${t(
-          'Por isso, usamos médias mais curtas (EMA 10 e EMA 30) no ciclo de mercado, para perceber as transições do ambiente com maior agilidade. Nos gráficos individuais, mantemos EMA 10 e EMA 72, pois precisamos de uma leitura estrutural mais ampla para avaliar cada ativo.',
-          'Therefore, we use shorter moving averages (EMA 10 and EMA 30) in the market cycle to perceive environment transitions with greater agility. On individual charts, we keep EMA 10 and EMA 72 because we need a broader structural reading to evaluate each asset.'
-        )}</p>
-        <p>${t(
-          'O ciclo de mercado contextualiza; não deve impedir a leitura individual dos ativos. O mercado ajuda a dimensionar o contexto e o risco, enquanto cada ativo precisa ser avaliado por sua própria estrutura e força. Assim, conseguimos reconhecer líderes e possíveis antecipações sem esperar que todo o mercado esteja alinhado.',
-          'The market cycle contextualizes; it should not prevent the individual reading of assets. The market helps size context and risk, while each asset must be evaluated by its own structure and strength. This way, we can recognize leaders and early recoveries without waiting for the entire market to align.'
+          'Essa convergência garante alinhamento absoluto entre a leitura do Ciclo de Mercado, os Gráficos dos Ativos, o Radar de Oportunidades, os Simuladores e as Regras do Trading Rubric.',
+          'This convergence ensures complete alignment across Market Cycle readings, Asset Charts, Opportunity Radar, Simulators, and Trading Rubric rules.'
         )}</p>
       </div>
     </div>`;
@@ -840,44 +859,22 @@
             </span>
           </div>
           <div class="mre-chart-emas-inline">
-            ${state.showEma10 && hasNumber(ema10Val) ? `<span class="mre-stat-ema mre-stat-ema10">EMA 10 <strong>${number(ema10Val, 2)}</strong></span>` : ''}
-            ${state.showEma20 && hasNumber(ema20Val) ? `<span class="mre-stat-ema mre-stat-ema20">EMA 20 <strong>${number(ema20Val, 2)}</strong></span>` : ''}
-            ${state.showEma30 && hasNumber(ema30Val) ? `<span class="mre-stat-ema mre-stat-ema30">EMA 30 <strong>${number(ema30Val, 2)}</strong></span>` : ''}
-            ${state.showEma50 && hasNumber(ema50Val) ? `<span class="mre-stat-ema mre-stat-ema50">EMA 50 <strong>${number(ema50Val, 2)}</strong></span>` : ''}
-            ${state.showEma72 && hasNumber(ema72Val) ? `<span class="mre-stat-ema mre-stat-ema72">EMA 72 <strong>${number(ema72Val, 2)}</strong></span>` : ''}
-            ${state.showEma200 && hasNumber(ema200Val) ? `<span class="mre-stat-ema mre-stat-ema200">EMA 200 <strong>${number(ema200Val, 2)}</strong></span>` : ''}
+            ${(state.showSma7 ?? state.showEma10) && hasNumber(ema10Val) ? `<span class="mre-stat-ema mre-stat-ema10">SMA 7 <strong>${number(ema10Val, 2)}</strong></span>` : ''}
+            ${(state.showSma200 ?? state.showEma200 ?? state.showEma30) && hasNumber(ema200Val || ema30Val) ? `<span class="mre-stat-ema mre-stat-ema200">SMA 200 <strong>${number(ema200Val || ema30Val, 2)}</strong></span>` : ''}
           </div>
         </div>
 
         <div class="mre-chart-toolbar">
-          <label class="mre-toggle-pill mre-toggle-ema10 ${state.showEma10 ? 'is-checked' : ''}" title="${t('Habilitar/Desabilitar EMA 10 (Oficial do Ciclo de Mercado)', 'Toggle EMA 10 (Official Market Cycle)')}">
-            <input type="checkbox" data-toggle-ema="10" ${state.showEma10 ? 'checked' : ''} style="display:none;">
+          <label class="mre-toggle-pill mre-toggle-ema10 ${(state.showSma7 ?? state.showEma10) ? 'is-checked' : ''}" title="${t('Habilitar/Desabilitar SMA 7 (Média Curta Oficial)', 'Toggle SMA 7 (Official Short SMA)')}">
+            <input type="checkbox" data-toggle-sma="7" ${(state.showSma7 ?? state.showEma10) ? 'checked' : ''} style="display:none;">
             <span class="mre-toggle-check">${svgIcons.check}</span>
-            <span class="mre-toggle-text">EMA 10</span>
+            <span class="mre-toggle-text">SMA 7</span>
           </label>
 
-          <label class="mre-toggle-pill mre-toggle-ema20 ${state.showEma20 ? 'is-checked' : ''}" title="${t('Habilitar/Desabilitar EMA 20', 'Toggle EMA 20')}">
-            <input type="checkbox" data-toggle-ema="20" ${state.showEma20 ? 'checked' : ''} style="display:none;">
+          <label class="mre-toggle-pill mre-toggle-ema200 ${(state.showSma200 ?? state.showEma200 ?? state.showEma30) ? 'is-checked' : ''}" title="${t('Habilitar/Desabilitar SMA 200 (Média Longa Oficial)', 'Toggle SMA 200 (Official Long SMA)')}">
+            <input type="checkbox" data-toggle-sma="200" ${(state.showSma200 ?? state.showEma200 ?? state.showEma30) ? 'checked' : ''} style="display:none;">
             <span class="mre-toggle-check">${svgIcons.check}</span>
-            <span class="mre-toggle-text">EMA 20</span>
-          </label>
-
-          <label class="mre-toggle-pill mre-toggle-ema30 ${state.showEma30 ? 'is-checked' : ''}" title="${t('Habilitar/Desabilitar EMA 30 (Oficial do Ciclo de Mercado)', 'Toggle EMA 30 (Official Market Cycle)')}">
-            <input type="checkbox" data-toggle-ema="30" ${state.showEma30 ? 'checked' : ''} style="display:none;">
-            <span class="mre-toggle-check">${svgIcons.check}</span>
-            <span class="mre-toggle-text">EMA 30</span>
-          </label>
-
-          <label class="mre-toggle-pill mre-toggle-ema50 ${state.showEma50 ? 'is-checked' : ''}" title="${t('Habilitar/Desabilitar EMA 50', 'Toggle EMA 50')}">
-            <input type="checkbox" data-toggle-ema="50" ${state.showEma50 ? 'checked' : ''} style="display:none;">
-            <span class="mre-toggle-check">${svgIcons.check}</span>
-            <span class="mre-toggle-text">EMA 50</span>
-          </label>
-
-          <label class="mre-toggle-pill mre-toggle-ema200 ${state.showEma200 ? 'is-checked' : ''}" title="${t('Habilitar/Desabilitar EMA 200', 'Toggle EMA 200')}">
-            <input type="checkbox" data-toggle-ema="200" ${state.showEma200 ? 'checked' : ''} style="display:none;">
-            <span class="mre-toggle-check">${svgIcons.check}</span>
-            <span class="mre-toggle-text">EMA 200</span>
+            <span class="mre-toggle-text">SMA 200</span>
           </label>
 
           <div class="mre-badge-candles">
@@ -1173,29 +1170,17 @@
             <strong>${number(hc.ema20, 2)}</strong>
           </div>`);
         }
-        const hcEma30 = hasNumber(hc.ema30) ? hc.ema30 : (hasNumber(hc.ema72) ? hc.ema72 : null);
-        if (state.showEma30 && hasNumber(hcEma30)) {
+        if ((state.showSma7 ?? state.showEma10) && hasNumber(hc.sma7 || hc.ema10)) {
           tipEmaRows.push(`<div class="mre-tip-row">
-            <span class="mre-tip-ema30" style="color:#3b82f6;">— EMA 30</span>
-            <strong>${number(hcEma30, 2)}</strong>
+            <span class="mre-tip-ema10" style="color:#10b981;">— SMA 7</span>
+            <strong>${number(hc.sma7 || hc.ema10, 2)}</strong>
           </div>`);
         }
-        if (state.showEma50 && hasNumber(hc.ema50)) {
+        const hcSma200 = hasNumber(hc.sma200) ? hc.sma200 : (hasNumber(hc.ema200) ? hc.ema200 : (hasNumber(hc.ema30) ? hc.ema30 : hc.ema72));
+        if ((state.showSma200 ?? state.showEma200 ?? state.showEma30) && hasNumber(hcSma200)) {
           tipEmaRows.push(`<div class="mre-tip-row">
-            <span class="mre-tip-ema50" style="color:#a855f7;">— EMA 50</span>
-            <strong>${number(hc.ema50, 2)}</strong>
-          </div>`);
-        }
-        if (state.showEma72 && hasNumber(hc.ema72)) {
-          tipEmaRows.push(`<div class="mre-tip-row">
-            <span class="mre-tip-ema72" style="color:#3b82f6;">— EMA 72</span>
-            <strong>${number(hc.ema72, 2)}</strong>
-          </div>`);
-        }
-        if (state.showEma200 && hasNumber(hc.ema200)) {
-          tipEmaRows.push(`<div class="mre-tip-row">
-            <span class="mre-tip-ema200" style="color:#f97316;">— EMA 200</span>
-            <strong>${number(hc.ema200, 2)}</strong>
+            <span class="mre-tip-ema200" style="color:#f97316;">— SMA 200</span>
+            <strong>${number(hcSma200, 2)}</strong>
           </div>`);
         }
 
@@ -1231,12 +1216,8 @@
       <svg viewBox="0 0 ${W} ${H}" class="mre-candlestick-svg" preserveAspectRatio="none" data-chart-svg>
         <g class="mre-grid-lines">${gridLines.join('')}</g>
         <g class="mre-candles-group">${candleElements.join('')}</g>
-        ${state.showEma200 && ema200Points.length > 1 ? `<polyline points="${ema200Points.join(' ')}" fill="none" stroke="#f97316" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>` : ''}
-        ${state.showEma72 && ema72Points.length > 1 ? `<polyline points="${ema72Points.join(' ')}" fill="none" stroke="#60a5fa" stroke-width="2.0" stroke-dasharray="4 3" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>` : ''}
-        ${state.showEma50 && ema50Points.length > 1 ? `<polyline points="${ema50Points.join(' ')}" fill="none" stroke="#a855f7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>` : ''}
-        ${state.showEma30 && ema30Points.length > 1 ? `<polyline points="${ema30Points.join(' ')}" fill="none" stroke="#3b82f6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>` : ''}
-        ${state.showEma20 && ema20Points.length > 1 ? `<polyline points="${ema20Points.join(' ')}" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>` : ''}
-        ${state.showEma10 && ema10Points.length > 1 ? `<polyline points="${ema10Points.join(' ')}" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>` : ''}
+        ${(state.showSma200 ?? state.showEma200 ?? state.showEma30) && (ema200Points.length > 1 || ema30Points.length > 1) ? `<polyline points="${(ema200Points.length > 1 ? ema200Points : ema30Points).join(' ')}" fill="none" stroke="#f97316" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>` : ''}
+        ${(state.showSma7 ?? state.showEma10) && ema10Points.length > 1 ? `<polyline points="${ema10Points.join(' ')}" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>` : ''}
         <g class="mre-crosshair-group">${crosshairHtml}</g>
         ${tooltipHtml}
         <g class="mre-dates-axis">${dateLabels.join('')}</g>
@@ -1505,6 +1486,8 @@
 
   async function load(benchmarkInput = state.currentBenchmark, force = false) {
     const prefs = loadSavedEmaPrefs();
+    state.showSma7 = prefs.showSma7;
+    state.showSma200 = prefs.showSma200;
     state.showEma10 = prefs.showEma10;
     state.showEma20 = prefs.showEma20;
     state.showEma30 = prefs.showEma30;
@@ -1637,16 +1620,20 @@
   });
 
   root.addEventListener('change', event => {
-    // Toggle de EMAs (10, 20, 50, 72, 200)
-    const emaToggle = event.target.closest('[data-toggle-ema]');
-    if (emaToggle) {
-      const type = emaToggle.getAttribute('data-toggle-ema');
-      if (type === '10') state.showEma10 = emaToggle.checked;
-      if (type === '20') state.showEma20 = emaToggle.checked;
-      if (type === '30') state.showEma30 = emaToggle.checked;
-      if (type === '50') state.showEma50 = emaToggle.checked;
-      if (type === '72') state.showEma72 = emaToggle.checked;
-      if (type === '200') state.showEma200 = emaToggle.checked;
+    // Toggle de SMAs / EMAs
+    const smaToggle = event.target.closest('[data-toggle-sma]') || event.target.closest('[data-toggle-ema]');
+    if (smaToggle) {
+      const type = smaToggle.getAttribute('data-toggle-sma') || smaToggle.getAttribute('data-toggle-ema');
+      if (type === '7' || type === '10') {
+        state.showSma7 = smaToggle.checked;
+        state.showEma10 = smaToggle.checked;
+      }
+      if (type === '200' || type === '30' || type === '72') {
+        state.showSma200 = smaToggle.checked;
+        state.showEma30 = smaToggle.checked;
+        state.showEma72 = smaToggle.checked;
+        state.showEma200 = smaToggle.checked;
+      }
       saveEmaPrefs();
       render();
       return;

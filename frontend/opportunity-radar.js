@@ -877,6 +877,23 @@
             </span>
           </td>
           <td class="col-center">
+            <span class="radar-price-val font-numeric">${formatCurrency(item.price || item.lastPrice || item.entry)}</span>
+          </td>
+          <td class="col-center">
+            <span class="radar-indicator-val font-numeric" style="color: #10b981; font-weight: 600;">${item.sma7 != null ? formatCurrency(item.sma7) : '—'}</span>
+          </td>
+          <td class="col-center">
+            <span class="radar-indicator-val font-numeric" style="color: #ef4444; font-weight: 600;">${item.sma200 != null ? formatCurrency(item.sma200) : '—'}</span>
+          </td>
+          <td class="col-center">
+            <span class="radar-green-pill font-numeric" title="${esc(item.stochStatus || 'Oscilador Oficial')}">
+              ${item.stochK != null ? '%K: ' + Number(item.stochK).toFixed(1) : (item.ifr2 != null ? Number(item.ifr2).toFixed(1) : '—')}
+            </span>
+          </td>
+          <td class="col-center">
+            <span class="radar-green-pill">✓ SMA 7 &gt; 200</span>
+          </td>
+          <td class="col-center">
             <span class="radar-market-badge market-${esc(marketLower)}">${esc(item.market)}</span>
           </td>
           <td class="col-center">
@@ -887,9 +904,6 @@
           </td>
           <td class="col-center">
             <span class="radar-green-pill" title="${esc(MARKET_CYCLE_DEFINITION)}">${esc(item.marketCycle)}</span>
-          </td>
-          <td class="col-center">
-            <span class="radar-green-pill">${esc(item.trend)}</span>
           </td>
           <td class="col-center">
             <span class="radar-liquidity-pill" title="${esc(liqTooltip)}">
@@ -947,10 +961,14 @@
             <tr>
               <th>ATIVO</th>
               <th class="col-center">GRADE</th>
+              <th class="col-center">PREÇO</th>
+              <th class="col-center" title="Média Móvel Simples de 7 períodos">SMA 7</th>
+              <th class="col-center" title="Média Móvel Simples de 200 períodos">SMA 200</th>
+              <th class="col-center" title="Estocástico Lento (8 períodos)">ESTOCÁSTICO (8)</th>
+              <th class="col-center" title="Alinhamento das médias móveis simples">TENDÊNCIA (SMA 7 &gt; 200)</th>
               <th class="col-center">MERCADO</th>
               <th class="col-center">RS (3M)</th>
               <th class="col-center" title="${esc(MARKET_CYCLE_DEFINITION)}">CICLO DE MERCADO</th>
-              <th class="col-center">TENDÊNCIA (EMA 10 &gt; 72)</th>
               <th class="col-center">LIQUIDEZ</th>
               <th class="col-center" title="Número de negócios realizados pelo ativo no dia">NEGÓCIOS (DIA)</th>
               <th>GATILHO</th>
@@ -1358,154 +1376,10 @@
     const container = document.getElementById('opportunityRadarRoot');
     if (!container) return;
 
-    const isVol = state.strategy === 'VOLATILITY_TRADING';
     const activeCycle = getActiveMarketCycle();
     const updatedLabel = formatUpdatedAt(state.updatedAt, state.dataAsOf);
 
-    // Strategy selector component (matches Novo Trade visual language)
-    const strategySelectorHtml = `
-      <section class="radar-strategy-row" aria-label="Seletor de Estratégia Operacional">
-        <div class="radar-strategy-control-wrap">
-          <div class="radar-strategy-label">
-            <span>Estratégia Operacional</span>
-            <span class="trade-strat-badge ${isVol ? 'is-vol' : 'is-trend'}">${isVol ? 'Volatility Trading (IFR 2)' : 'Trend Following (Tendência)'}</span>
-          </div>
-          <div class="radar-strategy-control">
-            <button type="button" class="strat-select-btn is-vol ${isVol ? 'is-active' : ''}" id="btnRadarStratVol" onclick="window.selectRadarStrategy('VOLATILITY_TRADING')">
-              ⚡ Volatility Trading (IFR 2 · Reversão à Média)
-            </button>
-            <button type="button" class="strat-select-btn is-trend ${!isVol ? 'is-active' : ''}" id="btnRadarStratTrend" onclick="window.selectRadarStrategy('TREND_FOLLOWING')">
-              🌿 Trend Following (Tendência)
-            </button>
-          </div>
-        </div>
-      </section>
-    `;
-
-    if (isVol) {
-      const filteredVol = getFilteredVolatilityItems();
-      const oversoldCount = filteredVol.filter(i => i.statusCode === 'OVERSOLD').length;
-
-      container.innerHTML = `
-        <div class="radar-shell">
-          <div class="radar-breadcrumb">
-            Análise de Mercado <span>›</span> <strong>Radar de Oportunidades</strong>
-          </div>
-
-          <header class="radar-header">
-            <div class="radar-header-left">
-              <div class="radar-target-circle" aria-hidden="true">⚡</div>
-              <div class="radar-header-titles">
-                <h1>Radar de Oportunidades</h1>
-                <p>Oportunidades de retorno à média identificadas pelo IFR(2) no gráfico Diário.</p>
-              </div>
-            </div>
-
-            <div class="radar-header-right">
-              <div id="radarHeaderCycleContainer">
-                ${renderHeaderCyclePill()}
-              </div>
-
-              <div class="radar-engine-badge">
-                <div class="radar-engine-icon" aria-hidden="true">⚡</div>
-                <div class="radar-engine-text">
-                  <strong>Motor de Volatilidade (IFR 2)</strong>
-                  <span>Sobrevenda Diária · Reversão à Média · Independente do Modo Defesa</span>
-                </div>
-              </div>
-
-              <div class="radar-updated-card">
-                <div class="radar-updated-icon" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
-                    <line x1="16" y1="2" x2="16" y2="6"/>
-                    <line x1="8" y1="2" x2="8" y2="6"/>
-                    <line x1="3" y1="10" x2="21" y2="10"/>
-                  </svg>
-                </div>
-                <div class="radar-updated-info">
-                  <small>Última atualização</small>
-                  <strong id="radarUpdatedValue">${esc(updatedLabel)}</strong>
-                </div>
-                <button type="button" id="radarRefreshBtn" class="radar-refresh-btn ${state.loading ? 'spinning' : ''}" title="Atualizar oportunidades" onclick="window.refreshOpportunityRadar()">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-                    <path d="M3 3v5h5"/>
-                    <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
-                    <path d="M16 16h5v5"/>
-                  </svg>
-                </button>
-              </div>
-            </div>
-          </header>
-
-          ${strategySelectorHtml}
-
-          <!-- Filtros de Volatilidade -->
-          <section class="radar-filters-row" aria-label="Filtros do Radar de Volatilidade">
-            <div class="radar-filter-card">
-              <label for="radarFilterMarket">Mercado</label>
-              <select id="radarFilterMarket">
-                <option value="ALL" ${state.volatilityFilters.market === 'ALL' ? 'selected' : ''}>Todos (IBOV, IFIX, BDRs)</option>
-                <option value="IBOV" ${state.volatilityFilters.market === 'IBOV' ? 'selected' : ''}>IBOV</option>
-                <option value="IFIX" ${state.volatilityFilters.market === 'IFIX' ? 'selected' : ''}>IFIX</option>
-                <option value="BDRs" ${state.volatilityFilters.market === 'BDRs' ? 'selected' : ''}>BDRs</option>
-              </select>
-            </div>
-
-            <div class="radar-filter-card">
-              <label>Filtro de Entrada</label>
-              <div class="radar-vol-filter-badge" title="Somente ativos 100% em Sobrevenda (IFR 2 ≤ 10)">
-                <span class="radar-vol-filter-dot"></span>
-                <span>⚡ Sobrevenda (IFR 2 ≤ 10)</span>
-              </div>
-            </div>
-
-            <div class="radar-search-card">
-              <div class="radar-search-input-wrap">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="11" cy="11" r="8"/>
-                  <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                </svg>
-                <input type="text" id="radarSearchInput" placeholder="Buscar por ticker ou nome..." value="${esc(state.volatilityFilters.search)}" autocomplete="off" style="text-transform: uppercase;" />
-              </div>
-            </div>
-          </section>
-
-          <!-- Painel de Contexto Volatility Trading -->
-          ${renderVolatilityContextCard(state.volatilitySummary, updatedLabel)}
-
-          ${activeCycle.isDefensive ? `
-            <div class="radar-vol-defense-notice" style="margin-bottom: 16px;">
-              <span class="radar-vol-defense-badge">Atenção Contextual</span>
-              <span>O mercado em geral está em Modo Defesa. Estratégias de Volatility Trading (IFR 2) operam contra-tendência em sobrevenda extrema, mas exigem disciplina rigorosa nos alvos curtos e controle de stop.</span>
-            </div>
-          ` : ''}
-
-          <!-- Tabela Principal de Volatilidade -->
-          <section class="radar-main-card">
-            <div class="radar-ready-banner">
-              <div class="radar-ready-left">
-                <span class="radar-ready-icon" aria-hidden="true">⚡</span>
-                <span class="radar-ready-title">Ativos em Sobrevenda (IFR 2 ≤ 10)</span>
-                <span class="radar-ready-count" id="radarReadyCountBadge">${oversoldCount}</span>
-              </div>
-              <span class="radar-ready-desc" id="radarReadyDesc">Ativos com liquidez operacional confirmada e IFR(2) Diário em níveis estatísticos de exaustão vendedora.</span>
-            </div>
-
-            <div id="radarTableRegion">
-              ${renderVolatilityTable(filteredVol)}
-            </div>
-          </section>
-        </div>
-      `;
-
-      bindFilterEvents();
-      initRenderedLogos(container);
-      return;
-    }
-
-    // MODO TREND FOLLOWING (Comportamento Oficial Preservado)
+    // MODO UNIFICADO DE ANÁLISE TÉCNICA (SMA 7 + SMA 200 + Estocástico Lento 8)
     const filteredItems = getFilteredItems();
     const options = getFilterOptions();
 
@@ -1546,7 +1420,7 @@
             </div>
             <div class="radar-header-titles">
               <h1>Radar de Oportunidades</h1>
-              <p>Ativos prontos para entrada de acordo com o seu método no gráfico Diário.</p>
+              <p>Oportunidades operacionais com a metodologia unificada (SMA 7 · SMA 200 · Estocástico Lento 8) no gráfico Diário.</p>
             </div>
           </div>
 
@@ -1563,8 +1437,8 @@
                 </svg>
               </div>
               <div class="radar-engine-text">
-                <strong>Baseado em todo o motor do sistema</strong>
-                <span>RS &gt; 80 · Ciclo · Tendência · Gatilhos · Grade Oficial</span>
+                <strong>Metodologia Técnica Unificada</strong>
+                <span>SMA 7 · SMA 200 · Estocástico Lento (8) · Gatilhos Oficiais</span>
               </div>
             </div>
 
@@ -1592,8 +1466,6 @@
             </div>
           </div>
         </header>
-
-        ${strategySelectorHtml}
 
         <section class="radar-filters-row" aria-label="Filtros do Radar de Oportunidades">
           <div class="radar-filter-card">
