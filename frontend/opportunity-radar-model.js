@@ -154,7 +154,7 @@
   ];
 
   const MARKET_CYCLE_DEFINITION =
-    'Ciclo de Mercado Positivo: mercado com tendência predominante de alta, caracterizada pelo alinhamento das EMAs 10 e 30 no gráfico Diário, ambas com inclinação favorável. O comportamento do preço e a persistência do alinhamento também são considerados. Após correções, o sistema observa sinais de retomada da tendência.';
+    'Ciclo de Mercado Positivo: regime de alta e expansão validado pelo Market Regime Engine oficial (SMA 7 e SMA 200 no gráfico Diário, com inclinação estrutural favorável e timing do Estocástico Lento 8). Ativos em modo defesa têm novas compras bloqueadas.';
 
   /**
    * Resolve a URL de alta fidelidade do logo oficial para qualquer ativo negociado na B3.
@@ -337,100 +337,554 @@
   }
 
   /**
-   * Avalia estritamente se um ativo cumpre TODOS os critérios obrigatórios para entrada no gráfico Diário.
-   * Retorna null caso qualquer critério não seja atendido.
+   * Calcula a inclinação da SMA 200 comparando o valor atual com 5 pregões anteriores.
+   *
+   * Regras Oficiais:
+   * - SMA 200 ascendente: estrutura favorável para procurar compras (diff > 0.0001).
+   * - SMA 200 lateralizada: não classificar como estrutura compradora confirmada (|diff| <= 0.0001).
+   * - SMA 200 descendente: bloquear novas oportunidades de compra (diff < -0.0001).
+   *
+   * @param {Array<number>} sma200Arr - Array de valores da SMA 200
+   * @returns {Object} { slope, slopePct, state, label, isAscending, isDescending, isSideways, isFavorable, current, prev5 }
    */
-  function evaluateAssetReadiness(item, candles, marketCycleState = 'healthy', policy) {
-    if (!item || !item.symbol || !Array.isArray(candles) || candles.length < 30) {
-      return null;
-    }
-    if (!TickerChartModel || typeof TickerChartModel.calculateEma !== 'function' || typeof TickerChartModel.detectSetupTriggers !== 'function') {
-      return null;
+  function calculateSma200Slope(sma200Arr) {
+    if (!Array.isArray(sma200Arr) || sma200Arr.length < 6) {
+      return {
+        slope: 0,
+        slopePct: 0,
+        state: 'INSUFFICIENT_DATA',
+        label: 'Dados Insuficientes',
+        isAscending: false,
+        isDescending: false,
+        isSideways: false,
+        isFavorable: false,
+        current: null,
+        prev5: null
+      };
     }
 
-    // 1. Ciclo de mercado: somente Ciclo Positivo é aceito no Radar de Oportunidades.
-    // Ativos em ciclo 'defensive', 'riskoff' ou 'transition' (Em Transição) são rigorosamente excluídos.
+    const current = sma200Arr[sma200Arr.length - 1];
+    const prev5 = sma200Arr[sma200Arr.length - 6];
+
+    if (!Number.isFinite(current) || !Number.isFinite(prev5)) {
+      return {
+        slope: 0,
+        slopePct: 0,
+        state: 'INSUFFICIENT_DATA',
+        label: 'Dados Insuficientes',
+        isAscending: false,
+        isDescending: false,
+        isSideways: false,
+        isFavorable: false,
+        current: Number.isFinite(current) ? current : null,
+        prev5: Number.isFinite(prev5) ? prev5 : null
+      };
+    }
+
+    const diff = Number((current - prev5).toFixed(4));
+    const slopePct = prev5 > 0 ? Number(((diff / prev5) * 100).toFixed(4)) : 0;
+
+    let state = 'SIDEWAYS';
+    let label = 'Lateralizada';
+    let isAscending = false;
+    let isDescending = false;
+    let isSideways = false;
+
+    if (diff > 0.0001) {
+      state = 'ASCENDING';
+      label = 'Ascendente';
+      isAscending = true;
+    } else if (diff < -0.0001) {
+      state = 'DESCENDING';
+      label = 'Descendente';
+      isDescending = true;
+    } else {
+      state = 'SIDEWAYS';
+      label = 'Lateralizada';
+      isSideways = true;
+    }
+
+    return {
+      slope: diff,
+      slopePct,
+      state,
+      label,
+      isAscending,
+      isDescending,
+      isSideways,
+      isFavorable: isAscending,
+      current,
+      prev5
+    };
+  }
+
+  /**
+   * Reconhece os gatilhos oficiais de entrada exclusivamente no gráfico Diário:
+   * - Inside Bar
+   * - 123 Buy (1-2-3 de Compra)
+   * - PFR de Compra
+   */
+  function detectRadarTriggers(candles, sma7Arr, sma200Arr) {
+    if (!Array.isArray(candles) || candles.length < 3) return null;
+    const c1 = candles[candles.length - 1];
+    const c2 = candles[candles.length - 2];
+    const c3 = candles[candles.length - 3];
+
+    // 1. Inside Bar: candle atual contido no candle anterior
+    if (Number(c1.high) < Number(c2.high) && Number(c1.low) > Number(c2.low)) {
+      return {
+        id: 'INSIDE_BAR',
+        name: 'Inside Bar',
+        hasTrigger: true,
+        entry: Number((Number(c1.high) + 0.01).toFixed(2)),
+        stop: Number((Number(c2.low) - 0.01).toFixed(2)),
+        description: 'Contração de volatilidade (Inside Bar) no gráfico Diário.',
+        detail: 'Rompimento da máxima ativa compra com stop na mínima da barra-mãe.',
+        grade: 'A'
+      };
+    }
+
+    // 2. 1-2-3 de Compra: formação clássica de fundo em 3 candles
+    if (TickerChartModel && typeof TickerChartModel.validateOneTwoThreeBuyPattern === 'function') {
+      const s123 = TickerChartModel.validateOneTwoThreeBuyPattern(c1, c2, c3);
+      if (s123 && s123.isValid) {
+        return {
+          id: '123_COMPRA',
+          name: '1-2-3 de Compra',
+          hasTrigger: true,
+          entry: s123.entryPrice,
+          stop: s123.stopLoss,
+          description: 'Formação clássica de fundo em 3 candles (1-2-3 de Compra).',
+          detail: 'Candle 2 fez o fundo e candle 3 confirmou sustentação.',
+          grade: 'A'
+        };
+      }
+    }
+
+    // 3. PFR de Compra: Preço de Fechamento de Reversão de fundo
+    if (TickerChartModel && typeof TickerChartModel.validatePfrBuyPattern === 'function') {
+      const pfr = TickerChartModel.validatePfrBuyPattern(c1, c2, c3);
+      if (pfr && pfr.isValid) {
+        return {
+          id: 'PFR_COMPRA',
+          name: 'PFR de Compra',
+          hasTrigger: true,
+          entry: Number((Number(c1.high) + 0.01).toFixed(2)),
+          stop: Number((Number(c1.low) - 0.01).toFixed(2)),
+          description: 'Padrão de Fechamento de Reversão de fundo (PFR de Compra).',
+          detail: 'Reversão de fundo com menor mínima e fechamento de reversão.',
+          grade: 'A'
+        };
+      }
+    }
+
+    // Fallback: TickerChartModel.detectSetupTriggers
+    if (TickerChartModel && typeof TickerChartModel.detectSetupTriggers === 'function') {
+      const trig = TickerChartModel.detectSetupTriggers(candles, sma7Arr, sma200Arr);
+      if (trig && trig.hasTrigger && trig.id && trig.id !== 'NONE') {
+        return {
+          ...trig,
+          grade: trig.grade === 'A+' ? 'A' : trig.grade
+        };
+      }
+    }
+
+    return null;
+  }
+
+  /**
+   * Avalia um ativo contra as regras operacionais oficiais do Radar na ordem estrita:
+   * 1. Verificar permissão do ciclo de mercado.
+   * 2. Verificar inclinação da SMA 200.
+   * 3. Verificar força relativa.
+   * 4. Verificar quantidade de negócios e liquidez.
+   * 5. Identificar gatilhos de compra no Diário.
+   * 6. Classificar e apresentar as oportunidades válidas.
+   */
+  function auditAssetOpportunity(item, candles, marketCycleState = 'healthy', policy = {}) {
+    const sym = String(item?.symbol || '').trim().toUpperCase();
+    const market = resolveMarketCategory(item);
+    const sector = translateSector(item?.sector);
+
+    if (!item || !sym || !Array.isArray(candles) || candles.length < 30) {
+      return {
+        symbol: sym,
+        market,
+        sector,
+        isEligible: false,
+        isApproved: false,
+        failedFilter: 'INSUFFICIENT_HISTORY',
+        reason: 'Reprovado: Histórico de candles ausente ou insuficiente (< 30 candles)',
+        rejectionReason: 'Histórico insuficiente para análise técnica',
+        approvalReason: null,
+        readyItem: null
+      };
+    }
+
+    // PASSO 1: Verificar permissão do ciclo de mercado
     const cycleNorm = String(marketCycleState || 'healthy').trim().toLowerCase();
-    if (cycleNorm !== 'healthy' && cycleNorm !== 'positive' && !cycleNorm.includes('positivo')) {
-      return null;
-    }
-    const itemCycle = String(item.marketCycleState || item.cycleState || item.cycle || item.marketCycle || '').trim().toLowerCase();
-    if (itemCycle && itemCycle !== 'healthy' && itemCycle !== 'positive' && !itemCycle.includes('positivo')) {
-      return null;
+    const isCyclePositive = (
+      cycleNorm === 'healthy' ||
+      cycleNorm === 'positive' ||
+      cycleNorm === 'positivo' ||
+      cycleNorm === 'expansão' ||
+      cycleNorm === 'expansao' ||
+      cycleNorm === 'expansion'
+    );
+    const itemCycleNorm = String(item?.marketCycleState || item?.cycleState || item?.cycle || '').trim().toLowerCase();
+    const isItemCycleDefensive = itemCycleNorm && (
+      itemCycleNorm === 'defensive' ||
+      itemCycleNorm === 'defensivo' ||
+      itemCycleNorm === 'defesa' ||
+      itemCycleNorm === 'transition' ||
+      itemCycleNorm.includes('transição') ||
+      itemCycleNorm.includes('transicao') ||
+      itemCycleNorm === 'riskoff' ||
+      itemCycleNorm === 'down'
+    );
+
+    const isMarketCycleApproved = isCyclePositive && !isItemCycleDefensive;
+    const marketCycleStatus = isMarketCycleApproved ? 'Positivo' : (itemCycleNorm.includes('trans') || cycleNorm.includes('trans') ? 'Transição' : 'Defesa');
+
+    if (!isMarketCycleApproved) {
+      return {
+        symbol: sym,
+        market,
+        sector,
+        isEligible: false,
+        isApproved: false,
+        failedFilter: 'MARKET_CYCLE',
+        marketCycle: 'Modo Defesa',
+        marketCycleState: 'defensive',
+        marketCycleStatus,
+        isMarketCycleApproved: false,
+        reason: 'Reprovado: Mercado em modo defesa (novas entradas compradoras bloqueadas)',
+        rejectionReason: 'Ciclo de mercado desfavorável — aguardar retomada para ciclo positivo',
+        approvalReason: null,
+        readyItem: null
+      };
     }
 
-    // 2. Força Relativa (3M) mínima obrigatória (> 80)
-    const rsScore = Math.round(Number(item.score ?? item.rsScore ?? 0));
-    if (!Number.isFinite(rsScore) || rsScore <= 80) {
-      return null;
-    }
-
-    // 3. Tendência no Diário: Preço > SMA 7 > SMA 200
+    // Médias móveis canônicas: SMA 7 e SMA 200
     const closes = candles.map((c) => Number(c.close));
+    const latestCandle = candles[candles.length - 1];
+    const latestClose = Number(latestCandle?.close);
+
     const sma7Arr = (TechnicalAnalysisConfig && typeof TechnicalAnalysisConfig.calculateSMA === 'function')
       ? TechnicalAnalysisConfig.calculateSMA(closes, 7)
       : (TickerChartModel && typeof TickerChartModel.calculateSma === 'function' ? TickerChartModel.calculateSma(closes, 7) : []);
-    const longPeriod = closes.length >= 200 ? 200 : Math.max(2, Math.min(30, closes.length - 5));
+    const longPeriod = closes.length >= 200 ? 200 : Math.max(5, Math.min(30, closes.length - 5));
     const sma200Arr = (TechnicalAnalysisConfig && typeof TechnicalAnalysisConfig.calculateSMA === 'function')
       ? TechnicalAnalysisConfig.calculateSMA(closes, longPeriod)
       : (TickerChartModel && typeof TickerChartModel.calculateSma === 'function' ? TickerChartModel.calculateSma(closes, longPeriod) : []);
 
-    const latestCandle = candles[candles.length - 1];
-    const latestClose = Number(latestCandle?.close);
     const latestSma7 = sma7Arr[sma7Arr.length - 1];
     const latestSma200 = sma200Arr[sma200Arr.length - 1];
 
-    if (
-      !Number.isFinite(latestClose) ||
-      latestSma7 === null ||
-      latestSma200 === null ||
-      !(latestClose > latestSma7 && latestSma7 > latestSma200)
-    ) {
-      return null;
+    // PASSO 2: Verificar inclinação da SMA 200 (Filtro de Estrutura)
+    const sma200SlopeInfo = calculateSma200Slope(sma200Arr);
+
+    const priceAboveSma200 = Number.isFinite(latestClose) && Number.isFinite(latestSma200) && latestClose > latestSma200;
+    const priceVsSma200 = priceAboveSma200 ? 'Acima' : 'Abaixo';
+    const priceAboveSma7 = Number.isFinite(latestClose) && Number.isFinite(latestSma7) && latestClose > latestSma7;
+    const priceVsSma7 = priceAboveSma7 ? 'Acima' : 'Abaixo';
+    const sma7AboveSma200 = Number.isFinite(latestSma7) && Number.isFinite(latestSma200) && latestSma7 > latestSma200;
+    const sma7VsSma200 = sma7AboveSma200 ? 'Acima' : 'Abaixo';
+
+    // Regra Soberana:
+    // SMA 200 ascendente: estrutura favorável para compras.
+    // SMA 200 lateralizada: não classificar como estrutura compradora confirmada.
+    // SMA 200 descendente: bloquear novas oportunidades de compra.
+    if (sma200SlopeInfo.state === 'DESCENDING') {
+      return {
+        symbol: sym,
+        market,
+        sector,
+        isEligible: false,
+        isApproved: false,
+        failedFilter: 'STRUCTURE_SMA200',
+        marketCycle: 'Ciclo Positivo',
+        marketCycleState: 'healthy',
+        marketCycleStatus: 'Positivo',
+        isMarketCycleApproved: true,
+        price: latestClose,
+        sma7: latestSma7,
+        sma200: latestSma200,
+        sma200Slope: sma200SlopeInfo.slope,
+        sma200SlopeState: sma200SlopeInfo.state,
+        sma200SlopeLabel: sma200SlopeInfo.label,
+        isStructureApproved: false,
+        priceVsSma200,
+        priceAboveSma200,
+        priceVsSma7,
+        priceAboveSma7,
+        sma7VsSma200,
+        sma7AboveSma200,
+        reason: 'Reprovado: Estrutura desfavorável (SMA 200 descendente comparada a 5 pregões anteriores)',
+        rejectionReason: 'SMA 200 descendente — proibido abrir novas compras contra a estrutura',
+        approvalReason: null,
+        readyItem: null
+      };
     }
 
-    // Estocástico Lento (8)
-    const stochData = (TechnicalAnalysisConfig && typeof TechnicalAnalysisConfig.calculateSlowStochastic === 'function')
-      ? TechnicalAnalysisConfig.calculateSlowStochastic(candles, 8, 3, 3)
-      : null;
+    if (sma200SlopeInfo.state === 'SIDEWAYS') {
+      return {
+        symbol: sym,
+        market,
+        sector,
+        isEligible: false,
+        isApproved: false,
+        failedFilter: 'STRUCTURE_SMA200',
+        marketCycle: 'Ciclo Positivo',
+        marketCycleState: 'healthy',
+        marketCycleStatus: 'Positivo',
+        isMarketCycleApproved: true,
+        price: latestClose,
+        sma7: latestSma7,
+        sma200: latestSma200,
+        sma200Slope: sma200SlopeInfo.slope,
+        sma200SlopeState: sma200SlopeInfo.state,
+        sma200SlopeLabel: sma200SlopeInfo.label,
+        isStructureApproved: false,
+        priceVsSma200,
+        priceAboveSma200,
+        priceVsSma7,
+        priceAboveSma7,
+        sma7VsSma200,
+        sma7AboveSma200,
+        reason: 'Reprovado: Estrutura indefinida (SMA 200 lateralizada não confirma compra)',
+        rejectionReason: 'SMA 200 lateralizada — estrutura compradora não confirmada',
+        approvalReason: null,
+        readyItem: null
+      };
+    }
 
-    // 4. Gatilho de entrada válido e confirmado pelo motor oficial
-    const trigger = TickerChartModel.detectSetupTriggers(candles, sma7Arr, sma200Arr);
+    if (!sma200SlopeInfo.isAscending) {
+      return {
+        symbol: sym,
+        market,
+        sector,
+        isEligible: false,
+        isApproved: false,
+        failedFilter: 'STRUCTURE_SMA200',
+        marketCycle: 'Ciclo Positivo',
+        marketCycleState: 'healthy',
+        marketCycleStatus: 'Positivo',
+        isMarketCycleApproved: true,
+        price: latestClose,
+        sma7: latestSma7,
+        sma200: latestSma200,
+        sma200Slope: sma200SlopeInfo.slope,
+        sma200SlopeState: sma200SlopeInfo.state,
+        sma200SlopeLabel: sma200SlopeInfo.label,
+        isStructureApproved: false,
+        priceVsSma200,
+        priceAboveSma200,
+        priceVsSma7,
+        priceAboveSma7,
+        sma7VsSma200,
+        sma7AboveSma200,
+        reason: 'Reprovado: Estrutura compradora não confirmada (SMA 200 não é ascendente)',
+        rejectionReason: 'SMA 200 não é ascendente',
+        approvalReason: null,
+        readyItem: null
+      };
+    }
+
+    // PASSO 3: Verificar Força Relativa
+    const rsScore = Math.round(Number(item.score ?? item.rsScore ?? 0));
+    const rsClass = classifyRsScore(rsScore);
+    const minRs = Number(policy?.minRelativeStrength ?? policy?.minRs ?? 80);
+
+    if (!Number.isFinite(rsScore) || rsScore <= minRs) {
+      return {
+        symbol: sym,
+        market,
+        sector,
+        isEligible: false,
+        isApproved: false,
+        failedFilter: 'RELATIVE_STRENGTH',
+        marketCycle: 'Ciclo Positivo',
+        marketCycleState: 'healthy',
+        marketCycleStatus: 'Positivo',
+        isMarketCycleApproved: true,
+        price: latestClose,
+        sma7: latestSma7,
+        sma200: latestSma200,
+        sma200Slope: sma200SlopeInfo.slope,
+        sma200SlopeState: sma200SlopeInfo.state,
+        sma200SlopeLabel: sma200SlopeInfo.label,
+        isStructureApproved: true,
+        priceVsSma200,
+        priceAboveSma200,
+        priceVsSma7,
+        priceAboveSma7,
+        sma7VsSma200,
+        sma7AboveSma200,
+        rsScore,
+        rsLabel: rsClass.label,
+        isRsApproved: false,
+        reason: `Reprovado: Força Relativa (${rsScore}) abaixo do critério mínimo de ativo líder (> ${minRs})`,
+        rejectionReason: `Força Relativa insuficiente (${rsScore} <= ${minRs})`,
+        approvalReason: null,
+        readyItem: null
+      };
+    }
+
+    // PASSO 4: Verificar Quantidade de Negócios e Liquidez
+    let liquidityResult = item.liquidity || null;
+    if (LiquidityGateModel && typeof LiquidityGateModel.evaluateLiquidity === 'function') {
+      const liqCheck = LiquidityGateModel.evaluateLiquidity({
+        candles,
+        symbol: sym,
+        market,
+        policy: { ...policy, minDailyFinancialVolumeB3: 0 } // Volume não é obrigatório para descartar se trades >= 500
+      });
+      if (liqCheck) {
+        liquidityResult = liqCheck;
+      }
+    }
+
+    const rawLastTrades = Number(latestCandle?.trades ?? latestCandle?.negocios ?? item.tradesCount ?? item.dailyTrades ?? item.trades);
+    const fallbackTrades = Number(liquidityResult?.metrics?.lastDayTrades ?? liquidityResult?.metrics?.averageDailyTrades ?? item.liquidity?.metrics?.lastDayTrades ?? item.liquidity?.metrics?.averageDailyTrades ?? item.dailyTrades ?? item.tradesCount);
+    const tradesCount = Number.isFinite(rawLastTrades) && rawLastTrades > 0
+      ? Math.round(rawLastTrades)
+      : (Number.isFinite(fallbackTrades) && fallbackTrades > 0 ? Math.round(fallbackTrades) : null);
+
+    const avgDailyVolume = Number(liquidityResult?.metrics?.averageDailyVolume ?? item.averageDailyVolume ?? item.volume ?? 0);
+    const avgDailyVolumeCompact = liquidityResult?.metrics?.averageDailyVolumeCompact || (avgDailyVolume > 0 ? `R$ ${(avgDailyVolume / 1000000).toFixed(1)}M/dia` : '—');
+
+    // Regra obrigatória: Mínimo de 500 negócios por dia
+    const minDailyTrades = 500;
+    if (!tradesCount || tradesCount < minDailyTrades) {
+      return {
+        symbol: sym,
+        market,
+        sector,
+        isEligible: false,
+        isApproved: false,
+        failedFilter: 'LIQUIDITY',
+        marketCycle: 'Ciclo Positivo',
+        marketCycleState: 'healthy',
+        marketCycleStatus: 'Positivo',
+        isMarketCycleApproved: true,
+        price: latestClose,
+        sma7: latestSma7,
+        sma200: latestSma200,
+        sma200Slope: sma200SlopeInfo.slope,
+        sma200SlopeState: sma200SlopeInfo.state,
+        sma200SlopeLabel: sma200SlopeInfo.label,
+        isStructureApproved: true,
+        priceVsSma200,
+        priceAboveSma200,
+        priceVsSma7,
+        priceAboveSma7,
+        sma7VsSma200,
+        sma7AboveSma200,
+        rsScore,
+        rsLabel: rsClass.label,
+        isRsApproved: true,
+        financialVolume: avgDailyVolume,
+        financialVolumeFormatted: avgDailyVolumeCompact,
+        dailyTrades: tradesCount || 0,
+        tradesCount: tradesCount || 0,
+        isLiquidityApproved: false,
+        reason: `Reprovado: Quantidade média de negócios (${tradesCount || 0}/dia) abaixo do mínimo obrigatório (${minDailyTrades} neg/dia)`,
+        rejectionReason: `Liquidez insuficiente: menos de ${minDailyTrades} negócios por dia`,
+        approvalReason: null,
+        readyItem: null
+      };
+    }
+
+    // PASSO 5: Identificar Gatilhos de Compra no Diário
+    const trigger = detectRadarTriggers(candles, sma7Arr, sma200Arr);
     if (!trigger || !trigger.hasTrigger || !trigger.id || trigger.id === 'NONE') {
-      return null;
+      return {
+        symbol: sym,
+        market,
+        sector,
+        isEligible: false,
+        isApproved: false,
+        failedFilter: 'TRIGGER',
+        marketCycle: 'Ciclo Positivo',
+        marketCycleState: 'healthy',
+        marketCycleStatus: 'Positivo',
+        isMarketCycleApproved: true,
+        price: latestClose,
+        sma7: latestSma7,
+        sma200: latestSma200,
+        sma200Slope: sma200SlopeInfo.slope,
+        sma200SlopeState: sma200SlopeInfo.state,
+        sma200SlopeLabel: sma200SlopeInfo.label,
+        isStructureApproved: true,
+        priceVsSma200,
+        priceAboveSma200,
+        priceVsSma7,
+        priceAboveSma7,
+        sma7VsSma200,
+        sma7AboveSma200,
+        rsScore,
+        rsLabel: rsClass.label,
+        isRsApproved: true,
+        financialVolume: avgDailyVolume,
+        financialVolumeFormatted: avgDailyVolumeCompact,
+        dailyTrades: tradesCount,
+        tradesCount,
+        isLiquidityApproved: true,
+        triggerId: null,
+        triggerName: 'Sem gatilho',
+        hasTrigger: false,
+        isTriggerApproved: false,
+        reason: 'Reprovado: Ausência de gatilho operacional de compra (Inside Bar, 123 Buy ou PFR) no gráfico Diário',
+        rejectionReason: 'Nenhum gatilho operacional válido identificado no fechamento diário',
+        approvalReason: null,
+        readyItem: null
+      };
     }
 
     const entry = Number(trigger.entry);
     const stop = Number(trigger.stop);
     if (!Number.isFinite(entry) || !Number.isFinite(stop) || entry <= 0 || stop <= 0 || entry <= stop) {
-      return null;
+      return {
+        symbol: sym,
+        market,
+        sector,
+        isEligible: false,
+        isApproved: false,
+        failedFilter: 'TRIGGER',
+        reason: 'Reprovado: Parâmetros numéricos de entrada e stop inválidos no gatilho',
+        rejectionReason: 'Níveis de entrada e stop inconsistentes',
+        approvalReason: null,
+        readyItem: null
+      };
     }
 
     const stopPct = Number((((entry - stop) / entry) * 100).toFixed(1));
-    // Salvaguarda mandatória: Liquidity Gate (Hard Gate global)
-    let liquidityResult = item.liquidity || null;
-    if (LiquidityGateModel && typeof LiquidityGateModel.evaluateLiquidity === 'function') {
-      const liqCheck = LiquidityGateModel.evaluateLiquidity({
-        candles,
-        symbol: item.symbol,
-        market: resolveMarketCategory(item),
-        policy
-      });
-      if (!liqCheck || !liqCheck.isEligible) return null;
-      liquidityResult = liqCheck;
-    }
-
     const rr = calculateRiskReward(entry, stop, candles);
     if (!rr || rr < 1.5) {
-      return null;
+      return {
+        symbol: sym,
+        market,
+        sector,
+        isEligible: false,
+        isApproved: false,
+        failedFilter: 'RISK_REWARD',
+        reason: `Reprovado: Relação Risco:Retorno insuficiente (${rr != null ? rr.toFixed(1) : 'desconhecido'} < 1.5)`,
+        rejectionReason: 'Relação Risco:Retorno abaixo do patamar mínimo aceito (1.5)',
+        approvalReason: null,
+        readyItem: null
+      };
     }
 
-    const rsClass = classifyRsScore(rsScore);
-    const market = resolveMarketCategory(item);
-    const sector = translateSector(item.sector);
+    // PASSO 6: Classificar e Apresentar as Oportunidades Válidas
     const triggerLabel = formatTriggerDisplayName(trigger);
 
-    // 5. Avaliação oficial da Rubric (Grade do Ativo) com 100% de paridade com o Gráfico e Novo Trade
+    // Oscilador Estocástico Lento (8, 3, 3)
+    const stochData = (TechnicalAnalysisConfig && typeof TechnicalAnalysisConfig.calculateSlowStochastic === 'function')
+      ? TechnicalAnalysisConfig.calculateSlowStochastic(candles, 8, 3, 3)
+      : null;
+
+    // Avaliação oficial da Rubric (Grade do Ativo)
     let grade = 'B';
     let rubricScore = 80;
     let rubricSummary = '';
@@ -442,15 +896,15 @@
 
       const tickerData = {
         tickerInfo: {
-          symbol: String(item.symbol).trim().toUpperCase(),
-          name: item.name || item.symbol,
+          symbol: sym,
+          name: item.name || sym,
           price: latestClose
         },
         trigger: {
           hasTrigger: true,
           id: trigger.id,
           name: trigger.name,
-          grade: trigger.grade || 'A',
+          grade: trigger.grade === 'A+' ? 'A' : (trigger.grade || 'A'),
           entry,
           stop
         },
@@ -459,15 +913,15 @@
           classification: rsClass.label
         },
         marketCycle: {
-          regime: cycleNorm,
-          description: cycleNorm === 'transition' ? 'Transição' : 'Positivo'
+          regime: 'healthy',
+          description: 'Positivo'
         },
         trend: {
           status: 'Alta',
-          priceAboveSma7: true,
-          sma7AboveSma200: true,
-          priceAboveEma10: true,
-          ema10AboveEma72: true
+          priceAboveSma7,
+          sma7AboveSma200,
+          priceAboveSma200,
+          sma200SlopeState: sma200SlopeInfo.state
         },
         volatility: {
           atr21: latestAtr,
@@ -477,12 +931,10 @@
           atr21: latestAtr,
           atrPct: latestAtrPct,
           sma7: latestSma7,
-          sma200: latestSma200,
-          ema10: latestSma7,
-          ema72: latestSma200
+          sma200: latestSma200
         },
         fundamentals: item.fundamentals || (
-          (market === 'IFIX' || item.assetClass === 'fii' || /11$/.test(String(item.symbol).trim()))
+          (market === 'IFIX' || item.assetClass === 'fii' || /11$/.test(sym))
             ? { available: false, status: 'neutral', evaluation: 'Neutro' }
             : undefined
         )
@@ -491,28 +943,20 @@
       const activePolicy = policy || (typeof window !== 'undefined' ? (window.riskPolicyState || window.tradingRubricPolicy) : undefined);
       const evalRubric = TickerChartModel.evaluateChartRubric(tickerData, activePolicy);
       if (evalRubric && evalRubric.finalGrade) {
-        grade = evalRubric.finalGrade;
+        // Regra do sistema: A+ não existe e D é bloqueado
+        grade = evalRubric.finalGrade === 'A+' ? 'A' : evalRubric.finalGrade;
         rubricScore = evalRubric.score;
         rubricSummary = evalRubric.summaryText;
       }
     }
 
-    const rawLastTrades = Number(latestCandle?.trades ?? latestCandle?.negocios ?? item.tradesCount ?? item.dailyTrades ?? item.trades);
-    const fallbackTrades = Number(liquidityResult?.metrics?.lastDayTrades ?? liquidityResult?.metrics?.averageDailyTrades ?? item.liquidity?.metrics?.lastDayTrades ?? item.liquidity?.metrics?.averageDailyTrades);
-    const tradesCount = Number.isFinite(rawLastTrades) && rawLastTrades > 0
-      ? Math.round(rawLastTrades)
-      : (Number.isFinite(fallbackTrades) && fallbackTrades > 0 ? Math.round(fallbackTrades) : null);
+    const approvalReason = `Aprovado: Ciclo Positivo, SMA 200 ascendente (+${sma200SlopeInfo.slope}), Força Relativa líder (${rsScore}), Liquidez adequada (${tradesCount.toLocaleString('pt-BR')} neg/dia) e gatilho ${triggerLabel} confirmado.`;
 
-    // Hard Gate obrigatório: Mínimo de 500 negócios por dia
-    if (!tradesCount || tradesCount < 500) {
-      return null;
-    }
-
-    return {
-      symbol: String(item.symbol).trim().toUpperCase(),
-      name: cleanCompanyName(item.symbol, item.name),
-      fullName: String(item.name || item.symbol).trim(),
-      logoUrl: resolveAssetLogoUrl(item.symbol),
+    const readyItem = {
+      symbol: sym,
+      name: cleanCompanyName(sym, item.name),
+      fullName: String(item.name || sym).trim(),
+      logoUrl: resolveAssetLogoUrl(sym),
       grade,
       rubricScore,
       rubricSummary,
@@ -525,20 +969,28 @@
       rs3m: Number.isFinite(Number(item.m3)) ? Number(Number(item.m3).toFixed(1)) : null,
       marketCycle: 'Ciclo Positivo',
       marketCycleState: 'healthy',
+      marketCycleStatus: 'Positivo',
+      isMarketCycleApproved: true,
       trend: 'Alinhada',
-      trendFormula: 'Preço > SMA 7 > SMA 200',
+      trendFormula: 'SMA 200 Ascendente',
       price: latestClose,
       sma7: latestSma7,
       sma200: latestSma200,
+      sma200Slope: sma200SlopeInfo.slope,
+      sma200SlopeState: sma200SlopeInfo.state,
+      sma200SlopeLabel: sma200SlopeInfo.label,
+      isStructureApproved: true,
+      priceVsSma200,
+      priceAboveSma200,
+      priceVsSma7,
+      priceAboveSma7,
+      sma7VsSma200,
+      sma7AboveSma200,
       stochastic: stochData,
       stochK: stochData?.currentK != null ? Number(stochData.currentK) : null,
       stochD: stochData?.currentD != null ? Number(stochData.currentD) : null,
       stochStatus: stochData?.statusLabel || 'Normal',
       isOversold: Boolean(stochData?.isOversold),
-      ema10: latestSma7,
-      ema72: latestSma200,
-      ema9: latestSma7,
-      ema30: latestSma200,
       triggerId: trigger.id,
       triggerName: triggerLabel,
       triggerRawName: trigger.name,
@@ -550,11 +1002,76 @@
       status: 'Pronto para entrada',
       liquidity: liquidityResult,
       liquidityEligible: true,
+      financialVolume: avgDailyVolume,
+      financialVolumeFormatted: avgDailyVolumeCompact,
       tradesCount,
       dailyTrades: tradesCount,
       lastCandleDate: latestCandle.time || null,
-      lastPrice: latestClose
+      lastPrice: latestClose,
+      reason: approvalReason,
+      approvalReason,
+      rejectionReason: null
     };
+
+    return {
+      symbol: sym,
+      market,
+      sector,
+      isEligible: true,
+      isApproved: true,
+      failedFilter: null,
+      marketCycle: 'Ciclo Positivo',
+      marketCycleState: 'healthy',
+      marketCycleStatus: 'Positivo',
+      isMarketCycleApproved: true,
+      price: latestClose,
+      sma7: latestSma7,
+      sma200: latestSma200,
+      sma200Slope: sma200SlopeInfo.slope,
+      sma200SlopeState: sma200SlopeInfo.state,
+      sma200SlopeLabel: sma200SlopeInfo.label,
+      isStructureApproved: true,
+      priceVsSma200,
+      priceAboveSma200,
+      priceVsSma7,
+      priceAboveSma7,
+      sma7VsSma200,
+      sma7AboveSma200,
+      rsScore: rsClass.score,
+      rsLabel: rsClass.label,
+      isRsApproved: true,
+      financialVolume: avgDailyVolume,
+      financialVolumeFormatted: avgDailyVolumeCompact,
+      dailyTrades: tradesCount,
+      tradesCount,
+      isLiquidityApproved: true,
+      triggerId: trigger.id,
+      triggerName: triggerLabel,
+      hasTrigger: true,
+      isTriggerApproved: true,
+      entry,
+      stop,
+      stopPct,
+      rr,
+      grade,
+      rubricScore,
+      reason: approvalReason,
+      approvalReason,
+      rejectionReason: null,
+      readyItem
+    };
+  }
+
+  /**
+   * Avalia estritamente se um ativo cumpre TODOS os critérios obrigatórios para entrada no gráfico Diário.
+   * Retorna os dados completos do ativo quando aprovado ou null quando reprovado.
+   */
+  function evaluateAssetReadiness(item, candles, marketCycleState = 'healthy', policy, options = {}) {
+    const audit = auditAssetOpportunity(item, candles, marketCycleState, policy);
+    if (options && options.returnAudit) {
+      return audit;
+    }
+    return audit.isEligible ? audit.readyItem : null;
   }
 
   /**
@@ -1052,6 +1569,9 @@
     formatTriggerDisplayName,
     classifyRsScore,
     calculateRiskReward,
+    calculateSma200Slope,
+    detectRadarTriggers,
+    auditAssetOpportunity,
     evaluateAssetReadiness,
     filterOpportunities,
     extractFilterOptions,

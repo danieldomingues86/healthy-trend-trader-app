@@ -105,7 +105,7 @@ async function getOpportunityRadarData(cache, options = {}) {
         liquidity: liquidityResult
       };
 
-      const evaluated = OpportunityRadarModel.evaluateAssetReadiness(enrichedItem, candles, item.marketCycleState || 'healthy');
+      const evaluated = OpportunityRadarModel.evaluateAssetReadiness(enrichedItem, candles, item.marketCycleState || group.cycleState);
       if (evaluated) {
         evaluated.macroCycle = group.cycleState;
         if (!evaluated.liquidity && liquidityResult) {
