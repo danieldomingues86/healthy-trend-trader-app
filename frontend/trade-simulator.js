@@ -141,12 +141,26 @@
       }
     })(),
     rubricComparisonExpanded: false,
-    dynamicRiskConfig: {
-      gradeA: 1.00,
-      gradeB: 0.50,
-      gradeC: 0.25,
-      minSampleTrades: 15
-    },
+    dynamicRiskConfig: (function() {
+      try {
+        const saved = localStorage.getItem('healthy-trade-simulator-dynamic-risk');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          return {
+            gradeA: Number(parsed.gradeA != null ? parsed.gradeA : 1.00),
+            gradeB: Number(parsed.gradeB != null ? parsed.gradeB : 0.50),
+            gradeC: Number(parsed.gradeC != null ? parsed.gradeC : 0.25),
+            minSampleTrades: Number(parsed.minSampleTrades || 15)
+          };
+        }
+      } catch (_) {}
+      return {
+        gradeA: 1.00,
+        gradeB: 0.50,
+        gradeC: 0.25,
+        minSampleTrades: 15
+      };
+    })(),
   };
 
   function escapeHtml(str) {
@@ -2384,13 +2398,17 @@
     const topEffGrade = qs.topEfficiencyGrade || 'A';
     const minTrades = Number(state.dynamicRiskConfig?.minSampleTrades || 15);
 
+    const actualRiskA = gb.A?.configuredRiskPct != null ? Number(gb.A.configuredRiskPct) : 0.40;
+    const actualRiskB = gb.B?.configuredRiskPct != null ? Number(gb.B.configuredRiskPct) : 0.20;
+    const actualRiskC = gb.C?.configuredRiskPct != null ? Number(gb.C.configuredRiskPct) : 0.10;
+
     // Executa simulação comparativa de alocação de risco (Cenário A vs Cenário B)
     let dynamicSim = null;
     if (root.TradeSimulatorModel && typeof root.TradeSimulatorModel.simulateDynamicRiskAllocation === 'function') {
       try {
         dynamicSim = root.TradeSimulatorModel.simulateDynamicRiskAllocation(scopedSims, {
           initialCapital: rubricReport?.initialCapital || state.initialCapital || 500000,
-          scenarioRiskA: { A: 0.40, B: 0.20, C: 0.10 },
+          scenarioRiskA: { A: actualRiskA, B: actualRiskB, C: actualRiskC },
           scenarioRiskB: {
             A: Number(state.dynamicRiskConfig?.gradeA != null ? state.dynamicRiskConfig.gradeA : 1.00),
             B: Number(state.dynamicRiskConfig?.gradeB != null ? state.dynamicRiskConfig.gradeB : 0.50),
@@ -2508,21 +2526,21 @@
               <div class="sim-lab-input-item">
                 <label for="simRiskGradeA">Risco Grade A:</label>
                 <div class="input-pct-wrap">
-                  <input type="number" id="simRiskGradeA" min="0.10" max="3.00" step="0.05" value="${(state.dynamicRiskConfig?.gradeA != null ? state.dynamicRiskConfig.gradeA : 1.00).toFixed(2)}">
+                  <input type="number" id="simRiskGradeA" min="0.05" max="10.00" step="0.05" value="${(state.dynamicRiskConfig?.gradeA != null ? state.dynamicRiskConfig.gradeA : 1.00).toFixed(2)}">
                   <span>%</span>
                 </div>
               </div>
               <div class="sim-lab-input-item">
                 <label for="simRiskGradeB">Risco Grade B:</label>
                 <div class="input-pct-wrap">
-                  <input type="number" id="simRiskGradeB" min="0.10" max="2.00" step="0.05" value="${(state.dynamicRiskConfig?.gradeB != null ? state.dynamicRiskConfig.gradeB : 0.50).toFixed(2)}">
+                  <input type="number" id="simRiskGradeB" min="0.05" max="10.00" step="0.05" value="${(state.dynamicRiskConfig?.gradeB != null ? state.dynamicRiskConfig.gradeB : 0.50).toFixed(2)}">
                   <span>%</span>
                 </div>
               </div>
               <div class="sim-lab-input-item">
                 <label for="simRiskGradeC">Risco Grade C:</label>
                 <div class="input-pct-wrap">
-                  <input type="number" id="simRiskGradeC" min="0.05" max="1.00" step="0.05" value="${(state.dynamicRiskConfig?.gradeC != null ? state.dynamicRiskConfig.gradeC : 0.25).toFixed(2)}">
+                  <input type="number" id="simRiskGradeC" min="0.05" max="10.00" step="0.05" value="${(state.dynamicRiskConfig?.gradeC != null ? state.dynamicRiskConfig.gradeC : 0.25).toFixed(2)}">
                   <span>%</span>
                 </div>
               </div>
@@ -2537,8 +2555,14 @@
               <thead>
                 <tr>
                   <th style="width: 220px;">Métrica de Portfólio</th>
-                  <th style="text-align: center; width: 200px;">Cenário A (Risco Atual / Uniforme)</th>
-                  <th style="text-align: center; width: 220px;">Cenário B (Alocação Diferenciada)</th>
+                  <th style="text-align: center; width: 200px;">
+                    <div>Cenário A (Risco Atual)</div>
+                    <div style="font-size: 11px; font-weight: 500; opacity: 0.85; margin-top: 2px;">A: ${actualRiskA.toFixed(2)}% | B: ${actualRiskB.toFixed(2)}% | C: ${actualRiskC.toFixed(2)}%</div>
+                  </th>
+                  <th style="text-align: center; width: 220px;">
+                    <div>Cenário B (Alocação Diferenciada)</div>
+                    <div style="font-size: 11px; font-weight: 500; opacity: 0.85; margin-top: 2px;">A: ${Number(state.dynamicRiskConfig?.gradeA != null ? state.dynamicRiskConfig.gradeA : 1.00).toFixed(2)}% | B: ${Number(state.dynamicRiskConfig?.gradeB != null ? state.dynamicRiskConfig.gradeB : 0.50).toFixed(2)}% | C: ${Number(state.dynamicRiskConfig?.gradeC != null ? state.dynamicRiskConfig.gradeC : 0.25).toFixed(2)}%</div>
+                  </th>
                   <th style="text-align: center; width: 160px;">Impacto Comparativo (Δ)</th>
                 </tr>
               </thead>
@@ -7848,6 +7872,72 @@
         }
       });
     }
+
+    // Simulação de Alocação de Risco por Grade (Laboratório de Cenários Comparativos)
+    const applyDynamicRisk = () => {
+      const inputA = container.querySelector('#simRiskGradeA');
+      const inputB = container.querySelector('#simRiskGradeB');
+      const inputC = container.querySelector('#simRiskGradeC');
+
+      const valA = inputA ? parseFloat(String(inputA.value).replace(',', '.')) : 1.00;
+      const valB = inputB ? parseFloat(String(inputB.value).replace(',', '.')) : 0.50;
+      const valC = inputC ? parseFloat(String(inputC.value).replace(',', '.')) : 0.25;
+
+      state.dynamicRiskConfig = {
+        gradeA: (!isNaN(valA) && valA > 0) ? Math.max(0.01, Math.min(10.0, valA)) : 1.00,
+        gradeB: (!isNaN(valB) && valB > 0) ? Math.max(0.01, Math.min(10.0, valB)) : 0.50,
+        gradeC: (!isNaN(valC) && valC > 0) ? Math.max(0.01, Math.min(10.0, valC)) : 0.25,
+        minSampleTrades: state.dynamicRiskConfig?.minSampleTrades || 15
+      };
+
+      try {
+        localStorage.setItem('healthy-trade-simulator-dynamic-risk', JSON.stringify(state.dynamicRiskConfig));
+      } catch (_) {}
+
+      const prevScrollY = typeof window !== 'undefined' ? window.scrollY : 0;
+      render();
+      if (typeof window !== 'undefined') {
+        window.scrollTo(0, prevScrollY);
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(() => {
+            window.scrollTo(0, prevScrollY);
+          });
+        }
+      }
+
+      if (typeof root.showToast === 'function') {
+        root.showToast(`✓ Cenários recalculados: Grade A (${state.dynamicRiskConfig.gradeA.toFixed(2)}%), Grade B (${state.dynamicRiskConfig.gradeB.toFixed(2)}%), Grade C (${state.dynamicRiskConfig.gradeC.toFixed(2)}%)`);
+      }
+    };
+
+    const recalcRiskBtn = container.querySelector('#simBtnRecalculateDynamicRisk');
+    if (recalcRiskBtn) {
+      recalcRiskBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        applyDynamicRisk();
+      });
+    }
+
+    ['#simRiskGradeA', '#simRiskGradeB', '#simRiskGradeC'].forEach(sel => {
+      const inp = container.querySelector(sel);
+      if (inp) {
+        inp.addEventListener('input', (e) => {
+          const val = parseFloat(String(e.target.value).replace(',', '.'));
+          if (!isNaN(val) && val > 0) {
+            if (sel === '#simRiskGradeA') state.dynamicRiskConfig.gradeA = val;
+            if (sel === '#simRiskGradeB') state.dynamicRiskConfig.gradeB = val;
+            if (sel === '#simRiskGradeC') state.dynamicRiskConfig.gradeC = val;
+          }
+        });
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            e.stopPropagation();
+            applyDynamicRisk();
+          }
+        });
+      }
+    });
 
     // Alternância entre Modo Oficial e Laboratório de Pesquisa Quantitativa
     const switchToOfficial = (e) => {

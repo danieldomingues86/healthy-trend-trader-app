@@ -141,3 +141,25 @@ test('Etapa 2 — Simulação de Alocação de Risco: compara Cenário A uniform
   assert.ok(simResult.governanceNotes && simResult.governanceNotes.length > 0, 'Deve conter notas de governança');
   assert.match(simResult.governanceNotes[0], /hipotéticos/i);
 });
+
+test('Etapa 2 — Recálculo Dinâmico: recalcular com diferentes orçamentos de risco altera os cenários e deltas', () => {
+  const trades = createControlledGradeTrades();
+  const baseResult = TradeSimulatorModel.simulateDynamicRiskAllocation(trades, {
+    initialCapital: 500000,
+    scenarioRiskA: { A: 0.40, B: 0.20, C: 0.10 },
+    scenarioRiskB: { A: 1.00, B: 0.50, C: 0.25 },
+    minTradesForEfficiency: 5
+  });
+
+  const customResult = TradeSimulatorModel.simulateDynamicRiskAllocation(trades, {
+    initialCapital: 500000,
+    scenarioRiskA: { A: 0.40, B: 0.20, C: 0.10 },
+    scenarioRiskB: { A: 2.00, B: 1.00, C: 0.50 },
+    minTradesForEfficiency: 5
+  });
+
+  assert.ok(customResult.scenarioB.finalEquity > baseResult.scenarioB.finalEquity, 'Aumento de risco no Cenário B deve refletir no patrimônio final');
+  assert.notEqual(customResult.deltas.deltaFinalEquity, baseResult.deltas.deltaFinalEquity, 'Delta de patrimônio deve ser recalculado');
+  assert.ok(customResult.scenarioB.maxPortfolioHeatPct > 0, 'Heat do portfólio deve ser computado no recálculo');
+});
+
