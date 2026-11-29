@@ -140,7 +140,13 @@
         return true;
       }
     })(),
-    rubricComparisonExpanded: false
+    rubricComparisonExpanded: false,
+    dynamicRiskConfig: {
+      gradeA: 1.00,
+      gradeB: 0.50,
+      gradeC: 0.25,
+      minSampleTrades: 15
+    },
   };
 
   function escapeHtml(str) {
@@ -2056,6 +2062,9 @@
     const maxDrawdownPct = Number(rubricReport?.risk?.maxDrawdownPct != null ? rubricReport.risk.maxDrawdownPct : (stats.maxDrawdownPct || 0));
     const avgPnLPerTrade = executedCount > 0 ? (totalNetPnL / executedCount) : 0;
     const topGrade = rubricReport?.topPositiveGrade || 'A';
+    const topEfficiencyGrade = rubricReport?.topEfficiencyGrade || rubricReport?.qualityAndSizing?.topEfficiencyGrade || 'A';
+    const topPosData = gradeBreakdown[topGrade] || {};
+    const topEffData = gradeBreakdown[topEfficiencyGrade] || {};
 
     const gradeBreakdown = rubricReport?.qualityAndSizing?.gradeBreakdown || {};
 
@@ -2089,6 +2098,12 @@
             <span class="sim-rebuild-grade-badge grade-${gr.toLowerCase().replace('+', '-plus')}">${gr}</span>
           </td>
           <td style="text-align: center; font-weight: 600;">${gData.count}</td>
+          <td style="text-align: center; font-weight: 700; color: ${hasTrades && (gData.rPerTrade || 0) >= 0 ? '#059669' : (hasTrades ? '#ef4444' : '#64748b')};" title="Eficiência: ${hasTrades ? ((gData.rPerTrade || 0) >= 0 ? '+' : '') + (gData.rPerTrade || 0).toFixed(3).replace('.', ',') + 'R por trade' : '—'}">
+            <div style="display: flex; align-items: center; justify-content: center; gap: 6px;">
+              <span>${hasTrades ? `${(gData.rPerTrade || 0) >= 0 ? '+' : ''}${(gData.rPerTrade || 0).toFixed(2).replace('.', ',')}R` : '—'}</span>
+              ${hasTrades && gData.efficiencyRank ? `<span class="sim-efficiency-rank-pill ${gData.isTopEfficiency ? 'top' : ''}">${gData.efficiencyRank}º</span>` : ''}
+            </div>
+          </td>
           <td style="text-align: center; font-weight: 600; color: #0f172a;" title="Percentual nominal oficial da Política de Risco">${configuredRiskFormatted}</td>
           <td style="text-align: center; color: #475569;" title="Média real executada com lote padrão (100 ações na B3)">${avgRiskFormatted}</td>
           <td style="text-align: center; font-weight: 700; color: ${hasTrades && gData.totalR >= 0 ? '#059669' : (hasTrades ? '#ef4444' : '#64748b')};">
@@ -2134,6 +2149,7 @@
           </div>
 
           <!-- 2 Subcards de Destaque Superior -->
+          <!-- 3 Subcards de Destaque Superior: Total, Maior Contribuição Financeira e Maior Eficiência por Trade -->
           <div class="sim-summary-subcards-row">
             <!-- Subcard 1: Resultado Total -->
             <div class="sim-subcard-box subcard-total">
@@ -2159,7 +2175,7 @@
               </div>
             </div>
 
-            <!-- Subcard 2: Destaque da Maior Contribuição -->
+            <!-- Subcard 2: Destaque da Maior Contribuição Financeira Acumulada -->
             <div class="sim-subcard-box subcard-trophy">
               <div class="sim-subcard-icon icon-trophy">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -2172,22 +2188,46 @@
               </div>
               <div class="sim-subcard-body">
                 <div class="sim-subcard-trophy-title">
-                  ${topGrade ? `Grade ${topGrade}: maior contribuição positiva` : 'Resultado por Qualidade do Rubric'}
+                  Grade ${topGrade}: maior contribuição positiva
+                </div>
+                <div class="sim-subcard-main-val pos" style="font-size: 20px; margin-bottom: 2px;">
+                  + R$ ${formatMoney(Math.abs(topPosData.netPnL || 0)).replace('R$ ', '')}
                 </div>
                 <p class="sim-subcard-trophy-text">
-                  ${topGrade ? 'Trades de alta qualidade, com melhor relação risco-retorno e maior consistência, foram os principais responsáveis pelo resultado.' : 'Avalie a distribuição das operações em cada classificação do Rubric.'}
+                  Líder em volume acumulado (${(topPosData.contribPct || 0).toFixed(1).replace('.', ',')}% do total) em ${topPosData.count || 0} trades executados.
+                </p>
+              </div>
+            </div>
+
+            <!-- Subcard 3: Destaque da Maior Eficiência por Trade -->
+            <div class="sim-subcard-box subcard-efficiency">
+              <div class="sim-subcard-icon icon-efficiency">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <circle cx="12" cy="12" r="6"></circle>
+                  <circle cx="12" cy="12" r="2"></circle>
+                </svg>
+              </div>
+              <div class="sim-subcard-body">
+                <div class="sim-subcard-trophy-title">
+                  Grade ${topEfficiencyGrade}: maior eficiência
+                </div>
+                <div class="sim-subcard-main-val pos" style="font-size: 20px; margin-bottom: 2px;">
+                  ${(topEffData.rPerTrade || 0) >= 0 ? '+' : ''}${(topEffData.rPerTrade || 0).toFixed(2).replace('.', ',')}R / trade
+                </div>
+                <p class="sim-subcard-trophy-text">
+                  Maior resultado médio por operação (${topEffData.count || 0} trades | total de ${(topEffData.totalR || 0) >= 0 ? '+' : ''}${(topEffData.totalR || 0).toFixed(2).replace('.', ',')}R).
                 </p>
               </div>
             </div>
           </div>
-
-          <!-- Tabela Comparativa de Grades -->
           <div class="sim-rebuild-table-wrap">
             <table class="sim-rebuild-grade-table">
               <thead>
                 <tr>
                   <th style="width: 70px;">Grade</th>
                   <th style="text-align: center; width: 75px;">Trades</th>
+                  <th style="text-align: center; width: 140px;" title="R médio gerado por operação = Resultado em R / Quantidade de trades">Eficiência (R/trade)</th>
                   <th style="text-align: center; width: 135px;" title="Percentual nominal configurado na Política de Risco para este Grade">Risco configurado</th>
                   <th style="text-align: center; width: 145px;" title="Média real executada com lote padrão (100 ações na B3), onde o risco configurado por Grade é o risco-alvo soberano">Risco médio aplicado</th>
                   <th style="text-align: center; width: 125px;">Resultado em R</th>
@@ -2321,6 +2361,9 @@
         </div>
 
         <!-- System Quality Analytics (SQN - Metodologia Van K. Tharp) -->
+        <!-- Rubric Intelligence & Alocação Inteligente de Risco (Etapa 1 & Etapa 2) -->
+        ${renderRubricIntelligenceAndDynamicRiskSection(rubricReport, stats, getScopedSimulations())}
+
         ${renderSimulatorSqnCard(stats)}
         ${renderExtremeEventSummarySection(stats)}
       </div>
@@ -2330,6 +2373,237 @@
   /**
    * Renderiza o painel de estatísticas e calendário de Proteção Obrigatória contra Eventos Extremos na aba Resumo.
    */
+
+  /**
+   * Renderiza a Seção Avançada: Rubric Intelligence & Alocação Inteligente de Risco (Etapa 1 & Etapa 2)
+   */
+  function renderRubricIntelligenceAndDynamicRiskSection(rubricReport, stats, scopedSims) {
+    const qs = rubricReport?.qualityAndSizing || {};
+    const gb = qs.gradeBreakdown || {};
+    const gradesList = ['A', 'B', 'C'];
+    const isCanonical = Boolean(qs.isCanonicalRubric);
+    const topEffGrade = qs.topEfficiencyGrade || 'A';
+    const minTrades = Number(state.dynamicRiskConfig?.minSampleTrades || 15);
+
+    // Executa simulação comparativa de alocação de risco (Cenário A vs Cenário B)
+    let dynamicSim = null;
+    if (root.TradeSimulatorModel && typeof root.TradeSimulatorModel.simulateDynamicRiskAllocation === 'function') {
+      try {
+        dynamicSim = root.TradeSimulatorModel.simulateDynamicRiskAllocation(scopedSims, {
+          initialCapital: rubricReport?.initialCapital || state.initialCapital || 500000,
+          scenarioRiskA: { A: 0.40, B: 0.20, C: 0.10 },
+          scenarioRiskB: {
+            A: Number(state.dynamicRiskConfig?.gradeA != null ? state.dynamicRiskConfig.gradeA : 1.00),
+            B: Number(state.dynamicRiskConfig?.gradeB != null ? state.dynamicRiskConfig.gradeB : 0.50),
+            C: Number(state.dynamicRiskConfig?.gradeC != null ? state.dynamicRiskConfig.gradeC : 0.25)
+          },
+          minTradesForEfficiency: minTrades,
+          maxPortfolioHeatPct: 5.0
+        });
+      } catch (err) {
+        console.warn('Erro ao executar simulação de risco dinâmico:', err);
+      }
+    }
+
+    const scA = dynamicSim?.scenarioA || {};
+    const scB = dynamicSim?.scenarioB || {};
+    const deltas = dynamicSim?.deltas || {};
+
+    let diagnosisBadge = isCanonical ? 'Validação Canônica Confirmada' : 'Evidência Empírica da Amostra';
+    let diagnosisClass = isCanonical ? 'canonical' : 'empirical';
+    let diagnosisText = '';
+    if (isCanonical) {
+      diagnosisText = `Comprovação Estatística: A eficiência média por trade seguiu estritamente a hierarquia de qualidade do Rubric (Grade A entregou ${gb.A?.rPerTradeFormatted || '+0,00R'}, Grade B entregou ${gb.B?.rPerTradeFormatted || '+0,00R'} e Grade C entregou ${gb.C?.rPerTradeFormatted || '+0,00R'}). Todas as classes atingiram a amostra mínima confiável (≥ ${minTrades} trades).`;
+    } else {
+      const topData = gb[topEffGrade] || {};
+      diagnosisText = `Resultado Empírico na Amostra: A Grade ${topEffGrade} apresentou a maior eficiência individual (+${(topData.rPerTrade || 0).toFixed(2).replace('.', ',')}R/trade em ${topData.count || 0} trades). Avalie a dispersão amostral e os intervalos de confiança antes de alterar o orçamento de risco.`;
+    }
+
+    const statRowsHtml = gradesList.map(gr => {
+      const g = gb[gr] || { count: 0, rPerTrade: 0, winRate: 0, payoff: 0, profitFactor: 0, maxDrawdownPct: 0, stdDevR: 0 };
+      const hasTrades = g.count > 0;
+      const ciText = (g.ci95Low != null && g.ci95High != null)
+        ? `[${g.ci95Low >= 0 ? '+' : ''}${g.ci95Low.toFixed(2).replace('.', ',')}R a ${g.ci95High >= 0 ? '+' : ''}${g.ci95High.toFixed(2).replace('.', ',')}R]`
+        : '—';
+      const reliabilityBadgeClass = g.sampleReliability === 'high' ? 'pos' : (g.sampleReliability === 'moderate' ? 'warn' : 'neutral');
+
+      return `
+        <tr>
+          <td><span class="sim-rebuild-grade-badge grade-${gr.toLowerCase()}">${gr}</span></td>
+          <td style="text-align: center; font-weight: 600;">
+            ${g.count}
+            <span class="sim-reliability-chip ${reliabilityBadgeClass}">${g.sampleReliabilityLabel || '—'}</span>
+          </td>
+          <td style="text-align: center; font-weight: 700; color: ${g.rPerTrade >= 0 ? '#059669' : '#ef4444'};">
+            ${hasTrades ? `${g.rPerTrade >= 0 ? '+' : ''}${g.rPerTrade.toFixed(2).replace('.', ',')}R` : '—'}
+            ${hasTrades && g.efficiencyRank ? `<span class="sim-efficiency-rank-pill ${g.isTopEfficiency ? 'top' : ''}">${g.efficiencyRank}º</span>` : ''}
+          </td>
+          <td style="text-align: center; font-size: 12px; color: #475569;">${ciText}</td>
+          <td style="text-align: center; font-weight: 600;">${hasTrades ? `${g.winRate.toFixed(1).replace('.', ',')}%` : '—'}</td>
+          <td style="text-align: center; font-weight: 600;">${hasTrades ? g.payoff.toFixed(2).replace('.', ',') : '—'}</td>
+          <td style="text-align: center; font-weight: 600;">${hasTrades ? (g.profitFactor >= 99 ? '∞' : g.profitFactor.toFixed(2).replace('.', ',')) : '—'}</td>
+          <td style="text-align: center; font-weight: 600; color: #ef4444;">${hasTrades ? `-${g.maxDrawdownPct.toFixed(1).replace('.', ',')}%` : '—'}</td>
+          <td style="text-align: center; color: #64748b;">${hasTrades ? `±${g.stdDevR.toFixed(2).replace('.', ',')}R` : '—'}</td>
+        </tr>
+      `;
+    }).join('');
+
+    return `
+      <div class="sim-rebuild-card sim-rubric-intelligence-card" id="simRubricIntelligenceCard">
+        <div class="sim-rebuild-card-head">
+          <div class="sim-rebuild-card-head-left">
+            <span class="sim-rebuild-head-icon icon-brain">🧠</span>
+            <div>
+              <h2 class="sim-rebuild-card-title">Rubric Intelligence & Alocação Inteligente de Risco</h2>
+              <p class="sim-rebuild-card-desc">Validação estatística da eficiência por Grade e laboratório de simulação de alocação de risco</p>
+            </div>
+          </div>
+          <div class="sim-intelligence-status-badge ${diagnosisClass}">
+            <span class="sim-status-dot"></span>
+            <strong>${diagnosisBadge}</strong>
+          </div>
+        </div>
+
+        <div class="sim-intelligence-diagnosis-box ${diagnosisClass}">
+          <div class="diagnosis-icon">📈</div>
+          <div class="diagnosis-content">
+            <div class="diagnosis-title">Diagnóstico de Qualidade do Rubric</div>
+            <p class="diagnosis-text">${diagnosisText}</p>
+          </div>
+        </div>
+
+        <div class="sim-rebuild-table-wrap" style="margin-top: 18px;">
+          <div class="sim-intelligence-section-title">
+            <span>Métricas Estatísticas e Incerteza Amostral por Grade</span>
+          </div>
+          <table class="sim-rebuild-grade-table sim-stat-val-table">
+            <thead>
+              <tr>
+                <th style="width: 70px;">Grade</th>
+                <th style="text-align: center; width: 150px;">Amostra (N)</th>
+                <th style="text-align: center; width: 140px;">Eficiência (R/trade)</th>
+                <th style="text-align: center; width: 170px;" title="Intervalo de Confiança de 95% para o retorno médio esperado">IC 95% (Expectativa)</th>
+                <th style="text-align: center; width: 110px;">Taxa de Acerto</th>
+                <th style="text-align: center; width: 110px;" title="Relação ganho médio vs perda média">Payoff Médio</th>
+                <th style="text-align: center; width: 110px;">Profit Factor</th>
+                <th style="text-align: center; width: 110px;">Drawdown Máx</th>
+                <th style="text-align: center; width: 110px;" title="Desvio padrão amostral dos resultados em R">Dispersão (σ)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${statRowsHtml}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="sim-risk-allocation-lab-box">
+          <div class="sim-lab-header">
+            <div class="sim-lab-header-left">
+              <span class="sim-lab-icon">⚖️</span>
+              <div>
+                <h3 class="sim-lab-title">Simulação de Alocação de Risco (Cenários Comparativos)</h3>
+                <p class="sim-lab-desc">Compare a política de risco uniforme versus uma alocação diferenciada calibrada pela qualidade do Rubric.</p>
+              </div>
+            </div>
+            <div class="sim-lab-controls-group">
+              <div class="sim-lab-input-item">
+                <label for="simRiskGradeA">Risco Grade A:</label>
+                <div class="input-pct-wrap">
+                  <input type="number" id="simRiskGradeA" min="0.10" max="3.00" step="0.05" value="${(state.dynamicRiskConfig?.gradeA != null ? state.dynamicRiskConfig.gradeA : 1.00).toFixed(2)}">
+                  <span>%</span>
+                </div>
+              </div>
+              <div class="sim-lab-input-item">
+                <label for="simRiskGradeB">Risco Grade B:</label>
+                <div class="input-pct-wrap">
+                  <input type="number" id="simRiskGradeB" min="0.10" max="2.00" step="0.05" value="${(state.dynamicRiskConfig?.gradeB != null ? state.dynamicRiskConfig.gradeB : 0.50).toFixed(2)}">
+                  <span>%</span>
+                </div>
+              </div>
+              <div class="sim-lab-input-item">
+                <label for="simRiskGradeC">Risco Grade C:</label>
+                <div class="input-pct-wrap">
+                  <input type="number" id="simRiskGradeC" min="0.05" max="1.00" step="0.05" value="${(state.dynamicRiskConfig?.gradeC != null ? state.dynamicRiskConfig.gradeC : 0.25).toFixed(2)}">
+                  <span>%</span>
+                </div>
+              </div>
+              <button type="button" class="sim-btn-recalc-risk" id="simBtnRecalculateDynamicRisk">
+                <span>🔄 Recalcular</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="sim-rebuild-table-wrap">
+            <table class="sim-rebuild-grade-table sim-scenario-comp-table">
+              <thead>
+                <tr>
+                  <th style="width: 220px;">Métrica de Portfólio</th>
+                  <th style="text-align: center; width: 200px;">Cenário A (Risco Atual / Uniforme)</th>
+                  <th style="text-align: center; width: 220px;">Cenário B (Alocação Diferenciada)</th>
+                  <th style="text-align: center; width: 160px;">Impacto Comparativo (Δ)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Patrimônio Final</strong></td>
+                  <td style="text-align: center; font-weight: 600;">R$ ${formatMoney(scA.finalEquity || 500000).replace('R$ ', '')}</td>
+                  <td style="text-align: center; font-weight: 700; color: #047857;">R$ ${formatMoney(scB.finalEquity || 500000).replace('R$ ', '')}</td>
+                  <td style="text-align: center; font-weight: 700; color: ${deltas.deltaFinalEquity >= 0 ? '#059669' : '#ef4444'};">
+                    ${deltas.deltaFinalEquity >= 0 ? '+' : '-'}R$ ${formatMoney(Math.abs(deltas.deltaFinalEquity || 0)).replace('R$ ', '')}
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Retorno Percentual Líquido</strong></td>
+                  <td style="text-align: center; font-weight: 600;">${(scA.netReturnPct || 0) >= 0 ? '+' : ''}${(scA.netReturnPct || 0).toFixed(2).replace('.', ',')}%</td>
+                  <td style="text-align: center; font-weight: 700; color: #047857;">${(scB.netReturnPct || 0) >= 0 ? '+' : ''}${(scB.netReturnPct || 0).toFixed(2).replace('.', ',')}%</td>
+                  <td style="text-align: center; font-weight: 700; color: ${deltas.deltaNetReturnPct >= 0 ? '#059669' : '#ef4444'};">
+                    ${deltas.deltaNetReturnPct >= 0 ? '+' : ''}${(deltas.deltaNetReturnPct || 0).toFixed(2).replace('.', ',')} pp
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Resultado Acumulado em R</strong></td>
+                  <td style="text-align: center; font-weight: 600;">${(scA.totalR || 0) >= 0 ? '+' : ''}${(scA.totalR || 0).toFixed(2).replace('.', ',')}R</td>
+                  <td style="text-align: center; font-weight: 700; color: #047857;">${(scB.totalR || 0) >= 0 ? '+' : ''}${(scB.totalR || 0).toFixed(2).replace('.', ',')}R</td>
+                  <td style="text-align: center; font-weight: 700; color: ${deltas.deltaTotalR >= 0 ? '#059669' : '#ef4444'};">
+                    ${deltas.deltaTotalR >= 0 ? '+' : ''}${(deltas.deltaTotalR || 0).toFixed(2).replace('.', ',')}R
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Drawdown Máximo</strong></td>
+                  <td style="text-align: center; font-weight: 600; color: #ef4444;">-${Math.abs(scA.maxDrawdownPct || 0).toFixed(2).replace('.', ',')}%</td>
+                  <td style="text-align: center; font-weight: 600; color: #ef4444;">-${Math.abs(scB.maxDrawdownPct || 0).toFixed(2).replace('.', ',')}%</td>
+                  <td style="text-align: center; font-weight: 600; color: ${deltas.deltaMaxDrawdownPct <= 0 ? '#059669' : '#f59e0b'};">
+                    ${deltas.deltaMaxDrawdownPct <= 0 ? '' : '+'}${(deltas.deltaMaxDrawdownPct || 0).toFixed(2).replace('.', ',')} pp
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Exposição Máxima (Heat de Portfólio)</strong></td>
+                  <td style="text-align: center; font-weight: 600;">${(scA.maxPortfolioHeatPct || 0).toFixed(2).replace('.', ',')}%</td>
+                  <td style="text-align: center; font-weight: 600;">
+                    ${(scB.maxPortfolioHeatPct || 0).toFixed(2).replace('.', ',')}%
+                    <span class="sim-heat-badge ${(scB.maxPortfolioHeatPct || 0) <= 5.0 ? 'safe' : 'warn'}">
+                      ${(scB.maxPortfolioHeatPct || 0) <= 5.0 ? '✓ Limite 5% OK' : '⚠️ Alerta de Heat'}
+                    </span>
+                  </td>
+                  <td style="text-align: center; font-weight: 600;">
+                    ${deltas.deltaMaxHeatPct >= 0 ? '+' : ''}${(deltas.deltaMaxHeatPct || 0).toFixed(2).replace('.', ',')} pp
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="sim-governance-guardrail-banner">
+          <div class="guardrail-icon">🛡️</div>
+          <div class="guardrail-text">
+            <strong>Segurança & Governança do Capital:</strong> Esta simulação de alocação de risco é estritamente analítica e hipotética para estudo de eficiência estatística. Ela <strong>NÃO</strong> altera automaticamente a sua Política de Risco real e <strong>NÃO</strong> executa ordens. Toda calibração de risco deve ser uma decisão consciente e soberana do trader após validação robusta da estabilidade temporal do sistema.
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   function renderExtremeEventSummarySection(stats) {
     const extStats = (stats && stats.extremeEventStats) || {
       count: stats?.extremeEventExitsCount || 0,

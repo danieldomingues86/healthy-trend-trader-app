@@ -7813,7 +7813,7 @@ body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-snapshot-vision
 /* Subcards de Destaque */
 .sim-summary-subcards-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 18px;
   margin-bottom: 24px;
 }
@@ -11224,4 +11224,325 @@ h1.sim-hero-system-title,
     flex-wrap: wrap !important;
     gap: 10px !important;
   }
+}
+
+/* ==========================================================================
+   Rubric Intelligence & Dynamic Risk Allocation (Etapa 1 & Etapa 2)
+   ========================================================================== */
+
+/* Subcard 3: Maior Eficiência por Trade */
+.sim-subcard-box.subcard-efficiency {
+  background: #f0fdf4;
+  border: 1.5px solid #86efac;
+  box-shadow: 0 1px 4px rgba(16, 185, 129, 0.08);
+}
+
+.sim-subcard-icon.icon-efficiency {
+  background: #dcfce7;
+  color: #059669;
+  border: 1px solid #86efac;
+}
+
+/* Ranking Pill de Eficiência */
+.sim-efficiency-rank-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 7px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+}
+
+.sim-efficiency-rank-pill.top {
+  background: #dcfce7;
+  color: #15803d;
+  border-color: #86efac;
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.25);
+}
+
+/* Card Rubric Intelligence */
+.sim-rubric-intelligence-card {
+  margin-top: 24px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.sim-intelligence-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.sim-intelligence-status-badge.canonical {
+  background: #dcfce7;
+  color: #15803d;
+  border: 1px solid #86efac;
+}
+
+.sim-intelligence-status-badge.empirical {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+}
+
+.sim-intelligence-status-badge .sim-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.sim-intelligence-diagnosis-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px 20px;
+  border-radius: 14px;
+  margin-top: 16px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.sim-intelligence-diagnosis-box.canonical {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.sim-intelligence-diagnosis-box .diagnosis-icon {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.sim-intelligence-diagnosis-box .diagnosis-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 4px;
+}
+
+.sim-intelligence-diagnosis-box .diagnosis-text {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #334155;
+  margin: 0;
+}
+
+.sim-intelligence-section-title {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #475569;
+  margin-bottom: 10px;
+}
+
+.sim-reliability-chip {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.sim-reliability-chip.pos {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.sim-reliability-chip.warn {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.sim-reliability-chip.neutral {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+/* Laboratório de Simulação de Risco */
+.sim-risk-allocation-lab-box {
+  margin-top: 24px;
+  padding: 20px 22px;
+  background: #fafaf9;
+  border: 1px solid #e7e5e4;
+  border-radius: 16px;
+}
+
+.sim-lab-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.sim-lab-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sim-lab-icon {
+  font-size: 24px;
+}
+
+.sim-lab-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1c1917;
+  margin: 0 0 2px 0;
+}
+
+.sim-lab-desc {
+  font-size: 12.5px;
+  color: #78716c;
+  margin: 0;
+}
+
+.sim-lab-controls-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.sim-lab-input-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #44403c;
+}
+
+.sim-lab-input-item .input-pct-wrap {
+  display: inline-flex;
+  align-items: center;
+  background: #ffffff;
+  border: 1px solid #d6d3d1;
+  border-radius: 8px;
+  padding: 4px 8px;
+}
+
+.sim-lab-input-item input {
+  width: 52px;
+  border: none;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 700;
+  color: #0c0a09;
+  text-align: right;
+  outline: none;
+}
+
+.sim-lab-input-item span {
+  font-size: 12px;
+  color: #78716c;
+  margin-left: 2px;
+}
+
+.sim-btn-recalc-risk {
+  padding: 7px 16px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  background: #059669;
+  color: #ffffff;
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.sim-btn-recalc-risk:hover {
+  background: #047857;
+  transform: translateY(-1px);
+}
+
+.sim-heat-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.sim-heat-badge.safe {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.sim-heat-badge.warn {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* Banner de Governança */
+.sim-governance-guardrail-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  margin-top: 20px;
+}
+
+.sim-governance-guardrail-banner .guardrail-icon {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.sim-governance-guardrail-banner .guardrail-text {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #92400e;
+}
+
+/* Suporte aos Temas Gold e Pigeon */
+body[data-theme="gold"] .sim-subcard-box.subcard-efficiency,
+.gold-theme .sim-subcard-box.subcard-efficiency {
+  background: rgba(217, 119, 6, 0.08);
+  border-color: rgba(217, 119, 6, 0.3);
+}
+
+body[data-theme="gold"] .sim-rubric-intelligence-card,
+.gold-theme .sim-rubric-intelligence-card {
+  background: #18181b;
+  border-color: #27272a;
+}
+
+body[data-theme="gold"] .sim-risk-allocation-lab-box,
+.gold-theme .sim-risk-allocation-lab-box {
+  background: #27272a;
+  border-color: #3f3f46;
+}
+
+body[data-theme="gold"] .sim-lab-title,
+.gold-theme .sim-lab-title {
+  color: #f4f4f5;
+}
+
+body[data-theme="pigeon"] .sim-subcard-box.subcard-efficiency {
+  background: #f0f9ff;
+  border-color: #bae6fd;
+}
+
+body[data-theme="pigeon"] .sim-rubric-intelligence-card {
+  background: #ffffff;
+  border-color: #e2e8f0;
 }

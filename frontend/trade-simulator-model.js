@@ -12923,6 +12923,7 @@ if (marketPermission && !marketPermission.isPermitted && !allowDefensiveCycle) {
     ['A', 'B', 'C'].forEach(gr => {
       const gTrades = executedTrades.filter(t => normalizeSimulatorGrade((t.evaluation && t.evaluation.grade) || t.grade) === gr);
       const gWins = gTrades.filter(t => (t.netPnL != null ? t.netPnL : 0) > 0);
+      const gLossesTrades = gTrades.filter(t => (t.netPnL != null ? t.netPnL : 0) < 0);
       const gTotalR = gTrades.reduce((acc, t) => acc + (t.netResultR != null ? t.netResultR : (t.resultR != null ? t.resultR : 0)), 0);
       const gNetPnL = gTrades.reduce((acc, t) => acc + (t.netPnL != null ? t.netPnL : 0), 0);
       const gGrossPnL = gTrades.reduce((acc, t) => acc + (t.grossPnL != null ? t.grossPnL : 0), 0);
@@ -12944,6 +12945,64 @@ if (marketPermission && !marketPermission.isPermitted && !allowDefensiveCycle) {
       const avgCapitalPct = gTrades.length > 0 ? gTotalCapitalPct / gTrades.length : 0;
       const contribPct = totalNetPnL !== 0 ? Number(((gNetPnL / totalNetPnL) * 100).toFixed(1)) : 0;
 
+      // Métricas de Eficiência e Validação Estatística por Grade (Etapa 1 & Etapa 2)
+      const rPerTrade = gTrades.length > 0 ? Number((gTotalR / gTrades.length).toFixed(3)) : 0;
+      const gWinsCash = gWins.reduce((acc, t) => acc + (t.netPnL > 0 ? t.netPnL : 0), 0);
+      const gLossesCash = Math.abs(gLossesTrades.reduce((acc, t) => acc + t.netPnL, 0));
+      const profitFactor = gLossesCash > 0 ? Number((gWinsCash / gLossesCash).toFixed(2)) : (gWinsCash > 0 ? 99 : 0);
+
+      const gWinsR = gWins.reduce((acc, t) => acc + (t.netResultR != null ? t.netResultR : (t.resultR || 0)), 0);
+      const gLossesR = Math.abs(gLossesTrades.reduce((acc, t) => acc + (t.netResultR != null ? t.netResultR : (t.resultR || 0)), 0));
+      const avgWinR = gWins.length > 0 ? gWinsR / gWins.length : 0;
+      const avgLossR = gLossesTrades.length > 0 ? gLossesR / gLossesTrades.length : 0;
+      const payoff = avgLossR > 0 ? Number((avgWinR / avgLossR).toFixed(2)) : (avgWinR > 0 ? 99 : 0);
+
+      // Desvio padrão dos resultados em R (dispersão amostral)
+      let stdDevR = 0;
+      if (gTrades.length > 1) {
+        const meanR = gTotalR / gTrades.length;
+        const sumSqDiff = gTrades.reduce((acc, t) => {
+          const val = t.netResultR != null ? t.netResultR : (t.resultR != null ? t.resultR : 0);
+          return acc + Math.pow(val - meanR, 2);
+        }, 0);
+        stdDevR = Number(Math.sqrt(sumSqDiff / (gTrades.length - 1)).toFixed(2));
+      }
+
+      // Intervalo de Confiança 95% para a média de R (Expectativa)
+      let ci95Low = null;
+      let ci95High = null;
+      if (gTrades.length >= 2 && stdDevR > 0) {
+        const se = stdDevR / Math.sqrt(gTrades.length);
+        const tCrit = gTrades.length >= 30 ? 1.96 : (gTrades.length >= 15 ? 2.14 : 2.78);
+        ci95Low = Number(((gTotalR / gTrades.length) - tCrit * se).toFixed(2));
+        ci95High = Number(((gTotalR / gTrades.length) + tCrit * se).toFixed(2));
+      }
+
+      // Drawdown máximo exclusivo da Grade
+      let gPeak = 0;
+      let gDD = 0;
+      let gRunning = 0;
+      gTrades.forEach(t => {
+        gRunning += (t.netPnL || 0);
+        if (gRunning > gPeak) gPeak = gRunning;
+        const dd = gPeak - gRunning;
+        if (dd > gDD) gDD = dd;
+      });
+      const maxDrawdownPct = initialCapital > 0 ? Number(((gDD / initialCapital) * 100).toFixed(1)) : 0;
+
+      let sampleReliability = 'preliminary';
+      let sampleReliabilityLabel = 'Amostra Reduzida';
+      if (gTrades.length >= 30) {
+        sampleReliability = 'high';
+        sampleReliabilityLabel = 'Alta Confiabilidade (N ≥ 30)';
+      } else if (gTrades.length >= 15) {
+        sampleReliability = 'moderate';
+        sampleReliabilityLabel = 'Confiabilidade Moderada (15 ≤ N < 30)';
+      } else {
+        sampleReliability = 'preliminary';
+        sampleReliabilityLabel = 'Amostra Reduzida (N < 15)';
+      }
+
       if (gNetPnL > maxGradePnL && gTrades.length > 0) {
         maxGradePnL = gNetPnL;
         topPositiveGrade = gr;
@@ -12953,8 +13012,20 @@ if (marketPermission && !marketPermission.isPermitted && !allowDefensiveCycle) {
         grade: gr,
         count: gTrades.length,
         winRate: gTrades.length > 0 ? Number(((gWins.length / gTrades.length) * 100).toFixed(1)) : 0,
+        winsCount: gWins.length,
+        lossesCount: gLossesTrades.length,
         totalR: Number(gTotalR.toFixed(2)),
         expectancyR: gTrades.length > 0 ? Number((gTotalR / gTrades.length).toFixed(2)) : 0,
+        rPerTrade,
+        rPerTradeFormatted: `${rPerTrade >= 0 ? '+' : ''}${rPerTrade.toFixed(2).replace('.', ',')}R`,
+        profitFactor,
+        payoff,
+        stdDevR,
+        ci95Low,
+        ci95High,
+        maxDrawdownPct,
+        sampleReliability,
+        sampleReliabilityLabel,
         netPnL: Number(gNetPnL.toFixed(2)),
         grossPnL: Number(gGrossPnL.toFixed(2)),
         totalCosts: Number(gTotalCosts.toFixed(2)),
@@ -12978,6 +13049,49 @@ if (marketPermission && !marketPermission.isPermitted && !allowDefensiveCycle) {
         }
       });
     }
+
+    // Determinação da Grade de Maior Eficiência e Ranking
+    const minTradesForEfficiency = Number(options.minTradesForEfficiency || 15);
+    let topEfficiencyGrade = null;
+    let maxRPerTrade = -Infinity;
+
+    // Primeiro busca entre as que atendem a amostra mínima para não promover amostras insignificantes
+    ['A', 'B', 'C'].forEach(gr => {
+      const g = gradeBreakdown[gr];
+      if (g && g.count >= minTradesForEfficiency && g.rPerTrade > maxRPerTrade) {
+        maxRPerTrade = g.rPerTrade;
+        topEfficiencyGrade = gr;
+      }
+    });
+
+    // Se nenhuma atingiu a amostra mínima, busca a de maior média geral (com count > 0)
+    if (!topEfficiencyGrade) {
+      maxRPerTrade = -Infinity;
+      ['A', 'B', 'C'].forEach(gr => {
+        const g = gradeBreakdown[gr];
+        if (g && g.count > 0 && g.rPerTrade > maxRPerTrade) {
+          maxRPerTrade = g.rPerTrade;
+          topEfficiencyGrade = gr;
+        }
+      });
+    }
+
+    const sortedByEfficiency = ['A', 'B', 'C']
+      .filter(gr => gradeBreakdown[gr] && gradeBreakdown[gr].count > 0)
+      .sort((a, b) => gradeBreakdown[b].rPerTrade - gradeBreakdown[a].rPerTrade);
+
+    sortedByEfficiency.forEach((gr, idx) => {
+      if (gradeBreakdown[gr]) {
+        gradeBreakdown[gr].efficiencyRank = idx + 1;
+        gradeBreakdown[gr].isTopEfficiency = (gr === topEfficiencyGrade);
+      }
+    });
+
+    const isCanonicalRubric = (
+      (gradeBreakdown.A?.count >= minTradesForEfficiency && gradeBreakdown.B?.count >= minTradesForEfficiency && gradeBreakdown.C?.count >= minTradesForEfficiency) &&
+      (gradeBreakdown.A?.rPerTrade > gradeBreakdown.B?.rPerTrade) &&
+      (gradeBreakdown.B?.rPerTrade > gradeBreakdown.C?.rPerTrade)
+    );
 
     // Análise por Ativo (Asset Breakdown)
     const assetMap = new Map();
@@ -13068,6 +13182,9 @@ if (marketPermission && !marketPermission.isPermitted && !allowDefensiveCycle) {
       netPnL: totalNetPnL,
       netReturnPct,
       topPositiveGrade,
+      topEfficiencyGrade,
+      efficiencyRanking: sortedByEfficiency,
+      isCanonicalRubric,
       assetBreakdown,
       setupBreakdown,
       performance: {
@@ -13108,7 +13225,11 @@ if (marketPermission && !marketPermission.isPermitted && !allowDefensiveCycle) {
         gradeBreakdown,
         assetBreakdown,
         setupBreakdown,
-        topPositiveGrade
+        topPositiveGrade,
+        topEfficiencyGrade,
+        efficiencyRanking: sortedByEfficiency,
+        isCanonicalRubric,
+        minTradesForEfficiency
       },
       executedTrades,
       equityCurve,
@@ -13122,6 +13243,123 @@ if (marketPermission && !marketPermission.isPermitted && !allowDefensiveCycle) {
    * @param {Object} options Configurações compartilhadas
    * @returns {Object} Comparação auditável
    */
+  /**
+   * Simula o impacto de uma alocação inteligente de risco diferenciada por Grade
+   * comparando com a política uniforme atual, respeitando todas as regras de risco.
+   * @param {Array} simulations Lista de trades simulados
+   * @param {Object} options Configurações de risco
+   * @returns {Object} Comparação auditável entre Cenário A (Uniforme) e Cenário B (Diferenciado)
+   */
+  function simulateDynamicRiskAllocation(simulations = [], options = {}) {
+    const initialCapital = Math.max(1000, Number(options.initialCapital || 500000));
+    const scenarioRiskA = options.scenarioRiskA || { A: 0.40, B: 0.20, C: 0.10 };
+    const scenarioRiskB = options.scenarioRiskB || { A: 1.00, B: 0.50, C: 0.25 };
+    const minTradesForEfficiency = Number(options.minTradesForEfficiency || 15);
+
+    // Executa Cenário A (Uniforme / Configurado)
+    const policyA = {
+      grades: [
+        { grade: 'A', riskPct: (scenarioRiskA.A != null ? scenarioRiskA.A : 0.40) / 100 },
+        { grade: 'B', riskPct: (scenarioRiskA.B != null ? scenarioRiskA.B : 0.20) / 100 },
+        { grade: 'C', riskPct: (scenarioRiskA.C != null ? scenarioRiskA.C : 0.10) / 100 },
+        { grade: 'D', riskPct: 0.00 }
+      ],
+      maxPortfolioHeatPct: options.maxPortfolioHeatPct || 5.0
+    };
+    const reportA = runRubricPortfolioSimulation(simulations, {
+      ...options,
+      policy: policyA,
+      initialCapital,
+      minTradesForEfficiency
+    });
+
+    // Executa Cenário B (Diferenciado por Grade)
+    const policyB = {
+      grades: [
+        { grade: 'A', riskPct: (scenarioRiskB.A != null ? scenarioRiskB.A : 1.00) / 100 },
+        { grade: 'B', riskPct: (scenarioRiskB.B != null ? scenarioRiskB.B : 0.50) / 100 },
+        { grade: 'C', riskPct: (scenarioRiskB.C != null ? scenarioRiskB.C : 0.25) / 100 },
+        { grade: 'D', riskPct: 0.00 }
+      ],
+      maxPortfolioHeatPct: options.maxPortfolioHeatPct || 5.0
+    };
+    const reportB = runRubricPortfolioSimulation(simulations, {
+      ...options,
+      policy: policyB,
+      initialCapital,
+      minTradesForEfficiency
+    });
+
+    const netPnLA = reportA.netPnL || 0;
+    const netPnLB = reportB.netPnL || 0;
+    const finalEquityA = reportA.finalEquity || initialCapital;
+    const finalEquityB = reportB.finalEquity || initialCapital;
+    const retPctA = reportA.performance?.netReturnPct || 0;
+    const retPctB = reportB.performance?.netReturnPct || 0;
+    const totalRA = reportA.performance?.totalR || 0;
+    const totalRB = reportB.performance?.totalR || 0;
+    const maxDdA = reportA.risk?.maxDrawdownPct || 0;
+    const maxDdB = reportB.risk?.maxDrawdownPct || 0;
+    const maxHeatA = reportA.risk?.maxPortfolioHeatPct || 0;
+    const maxHeatB = reportB.risk?.maxPortfolioHeatPct || 0;
+    const winRateA = reportA.performance?.winRate || 0;
+    const winRateB = reportB.performance?.winRate || 0;
+    const profitFactorA = reportA.performance?.profitFactor || 0;
+    const profitFactorB = reportB.performance?.profitFactor || 0;
+
+    return {
+      scenarioA: {
+        id: 'UNIFORM',
+        name: 'Cenário A — Política Atual / Uniforme',
+        description: 'Orçamento de risco configurado atual',
+        gradesRisk: scenarioRiskA,
+        finalEquity: finalEquityA,
+        netPnL: netPnLA,
+        netReturnPct: retPctA,
+        totalR: totalRA,
+        winRate: winRateA,
+        profitFactor: profitFactorA,
+        maxDrawdownPct: maxDdA,
+        maxPortfolioHeatPct: maxHeatA,
+        executedCount: reportA.performance?.executedCount || 0,
+        gradeBreakdown: reportA.qualityAndSizing?.gradeBreakdown || {},
+        topPositiveGrade: reportA.topPositiveGrade,
+        topEfficiencyGrade: reportA.topEfficiencyGrade
+      },
+      scenarioB: {
+        id: 'DYNAMIC_RUBRIC',
+        name: 'Cenário B — Alocação Inteligente por Grade',
+        description: 'Risco calibrado pela qualidade do Rubric (A: 1,00% | B: 0,50% | C: 0,25%)',
+        gradesRisk: scenarioRiskB,
+        finalEquity: finalEquityB,
+        netPnL: netPnLB,
+        netReturnPct: retPctB,
+        totalR: totalRB,
+        winRate: winRateB,
+        profitFactor: profitFactorB,
+        maxDrawdownPct: maxDdB,
+        maxPortfolioHeatPct: maxHeatB,
+        executedCount: reportB.performance?.executedCount || 0,
+        gradeBreakdown: reportB.qualityAndSizing?.gradeBreakdown || {},
+        topPositiveGrade: reportB.topPositiveGrade,
+        topEfficiencyGrade: reportB.topEfficiencyGrade
+      },
+      deltas: {
+        deltaFinalEquity: Number((finalEquityB - finalEquityA).toFixed(2)),
+        deltaNetPnL: Number((netPnLB - netPnLA).toFixed(2)),
+        deltaNetReturnPct: Number((retPctB - retPctA).toFixed(2)),
+        deltaTotalR: Number((totalRB - totalRA).toFixed(2)),
+        deltaMaxDrawdownPct: Number((maxDdB - maxDdA).toFixed(2)),
+        deltaMaxHeatPct: Number((maxHeatB - maxHeatA).toFixed(2))
+      },
+      governanceNotes: [
+        'Resultados estritamente hipotéticos e simulados para estudo de eficiência estatística.',
+        'A Política de Risco real e as operações em conta permanecem inalteradas.',
+        'Qualquer ajuste de risco deve ser uma decisão consciente do trader baseada na robustez dos dados.'
+      ]
+    };
+  }
+
   function compareRubricModes(simulations = [], options = {}) {
     const withRubric = runRubricPortfolioSimulation(simulations, { ...options, rubricMode: true });
     const withoutRubric = runRubricPortfolioSimulation(simulations, { ...options, rubricMode: false });
@@ -14018,6 +14256,7 @@ if (marketPermission && !marketPermission.isPermitted && !allowDefensiveCycle) {
     classifyRsCapitalPriority,
     evaluateTradeRubricAndSizing,
     runRubricPortfolioSimulation,
+    simulateDynamicRiskAllocation,
     compareRubricModes,
     analyzeGradeByTrigger,
     runRubricRiskScenarios,
