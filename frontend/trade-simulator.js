@@ -2061,12 +2061,11 @@
     const profitFactor = Number(rubricReport?.performance?.profitFactor != null ? rubricReport.performance.profitFactor : (stats.profitFactor || 0));
     const maxDrawdownPct = Number(rubricReport?.risk?.maxDrawdownPct != null ? rubricReport.risk.maxDrawdownPct : (stats.maxDrawdownPct || 0));
     const avgPnLPerTrade = executedCount > 0 ? (totalNetPnL / executedCount) : 0;
+    const gradeBreakdown = rubricReport?.qualityAndSizing?.gradeBreakdown || {};
     const topGrade = rubricReport?.topPositiveGrade || 'A';
     const topEfficiencyGrade = rubricReport?.topEfficiencyGrade || rubricReport?.qualityAndSizing?.topEfficiencyGrade || 'A';
     const topPosData = gradeBreakdown[topGrade] || {};
     const topEffData = gradeBreakdown[topEfficiencyGrade] || {};
-
-    const gradeBreakdown = rubricReport?.qualityAndSizing?.gradeBreakdown || {};
 
     const gradesList = ['A', 'B', 'C'];
     const rowsHtml = gradesList.map(gr => {
