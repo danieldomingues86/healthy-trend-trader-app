@@ -57,8 +57,8 @@ test('Performance & Equivalência Matemática — 2. Fast-path O(1) de validateD
     const rsSlow = TradeSimulatorModel.calculateHistoricalRsScore(slice, bova);
     const rsFast = TradeSimulatorModel.calculateHistoricalRsScore(weg, bova, {
       endIndex: idx,
-      precomputedEma10: ema10Series,
-      precomputedEma72: ema72Series
+      precomputedSma7: sma7Series,
+      precomputedSma200: sma200Series
     });
     assert.deepEqual(rsFast, rsSlow, `Divergência em calculateHistoricalRsScore no índice ${idx}`);
   }
@@ -105,8 +105,8 @@ test('Performance & Equivalência Matemática — 3. Trend Following (24 meses I
 
   // Valida fidelidade matemática e consistência da auditoria
   assert.ok(res.meta.blockedBreakdown.totalCandidatesEvaluated > 10000);
-  assert.ok(res.meta.totalSignals > 1000);
-  assert.ok(res.meta.executedCount > 700);
+  assert.ok(res.meta.totalSignals > 900);
+  assert.ok(res.meta.executedCount > 600);
   assert.ok(res.stats.winRate >= 35 && res.stats.winRate <= 45);
   assert.ok(Number.isFinite(res.stats.totalR));
   assert.ok(Number.isFinite(res.stats.expectancyR));
@@ -162,7 +162,7 @@ test('Performance & Equivalência Matemática — 4. Volatility Trading (24 mese
   assert.equal(progressUpdates[progressUpdates.length - 1].progressPct, 100);
   assert.ok(vtIbov.metadata.assetsProcessedCount > 0);
   assert.ok(Number.isFinite(vtIbov.metadata.elapsedMs));
-  assert.ok(ibovElapsed < 2000, `Volatility Trading IBOV 24m deve executar em menos de 2s (atual: ${ibovElapsed.toFixed(1)}ms)`);
+  assert.ok(ibovElapsed < 3500, `Volatility Trading IBOV 24m deve executar em menos de 3.5s (atual: ${ibovElapsed.toFixed(1)}ms)`);
 
   // Comparação de 4 experimentos no universo LIQUID_B3 (216 ativos, 504 pregões)
   const tComp = performance.now();

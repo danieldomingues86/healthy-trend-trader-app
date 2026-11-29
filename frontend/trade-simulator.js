@@ -475,6 +475,28 @@
   /**
    * Gera massa de teste no cenário de gestão selecionado ('2R', '2.5R' ou 'PYRAMID_1R_2R')
    */
+    /**
+   * Abre o modal oficial unificado do Gerador de Massa de Testes.
+   * Centraliza o ponto de entrada para execução e configuração de simulações.
+   */
+  function openMassModal() {
+    if (isSimulationRunning()) return;
+    clearMassSuccessAutoCloseTimer();
+    state.massModalOpen = true;
+    state.advConfigOpen = false;
+    if (!state.generatingMass) {
+      state.massProcessingState = {
+        ...state.massProcessingState,
+        status: 'IDLE',
+        errorMessage: null
+      };
+    }
+    state.tempScenarioSelection = state.activeScenario || '2R';
+    state.activeDropdown = null;
+    state.massConfigDateError = null;
+    render();
+  }
+
   async function generateScenarioMass(scenarioId = '2R', options = null) {
     // Bloqueia cliques duplicados ou submissões concorrentes durante o processamento
     if (state.generatingMass) {
@@ -500,6 +522,7 @@
 
     // Validação preventiva de período personalizado ou erro explícito
     if (payload.period === 'CUSTOM') {
+      const todayStr = new Date().toISOString().slice(0, 10);
       if (!payload.startDate || !payload.endDate) {
         state.loading = false;
         state.generatingMass = false;
@@ -515,7 +538,7 @@
         render();
         return null;
       }
-      if (String(payload.startDate) > String(payload.endDate)) {
+      if (String(payload.startDate) >= String(payload.endDate)) {
         state.loading = false;
         state.generatingMass = false;
         state.massProcessingState = {
@@ -524,7 +547,22 @@
           currentStepIndex: 1,
           realProgressPct: null,
           executedCount: null,
-          errorMessage: 'A data inicial não pode ser posterior à data final selecionada.',
+          errorMessage: 'A data final deve ser maior que a data inicial selecionada.',
+          config: { ...payload }
+        };
+        render();
+        return null;
+      }
+      if (String(payload.startDate) > todayStr || String(payload.endDate) > todayStr) {
+        state.loading = false;
+        state.generatingMass = false;
+        state.massProcessingState = {
+          status: 'ERROR',
+          phase: 'FAILED',
+          currentStepIndex: 1,
+          realProgressPct: null,
+          executedCount: null,
+          errorMessage: 'Não são permitidas datas futuras para a simulação.',
           config: { ...payload }
         };
         render();
@@ -1470,8 +1508,8 @@
           <span class="sim-official-rule-chip active" title="Regra 1: Somente entradas com Ciclo de Mercado Positivo">
             <span class="chip-dot"></span> <b>1. Ciclo:</b> Somente Positivo (Ativa)
           </span>
-          <span class="sim-official-rule-chip active" title="Regra 2: Índice de referência acima das EMAs 10 e 72 no Diário">
-            <span class="chip-dot"></span> <b>2. Índice:</b> Acima de EMA 10 e EMA 72 (Ativa)
+          <span class="sim-official-rule-chip active" title="Regra 2: Índice de referência acima das SMAs 7 e 200 no Diário">
+            <span class="chip-dot"></span> <b>2. Índice:</b> Acima de SMA 7 e SMA 200 (Ativa)
           </span>
           <span class="sim-official-rule-chip active" title="Regra 3: Timeframe Diário (1D)">
             <span class="chip-dot"></span> <b>3. Timeframe:</b> Diário 1D (Ativa)
@@ -1479,8 +1517,8 @@
           <span class="sim-official-rule-chip active" title="Regra 4: Somente ativos com Força Relativa histórica RS >= 80 na data do sinal">
             <span class="chip-dot"></span> <b>4. Força Relativa:</b> RS ≥ 80 na Entrada (Ativa)
           </span>
-          <span class="sim-official-rule-chip active" title="Regra 5: Preço > EMA 10 > EMA 72, ambas ascendentes">
-            <span class="chip-dot"></span> <b>5. Tendência:</b> Preço &gt; EMA 10 &gt; EMA 72 ↑ (Ativa)
+          <span class="sim-official-rule-chip active" title="Regra 5: Preço > SMA 7 > SMA 200, ambas ascendentes">
+            <span class="chip-dot"></span> <b>5. Tendência:</b> Preço &gt; SMA 7 &gt; SMA 200 ↑ (Ativa)
           </span>
           <span class="sim-official-rule-chip active" title="Regra 7 e 8: Gestão de Risco e Cenário Oficial">
             <span class="chip-dot"></span> <b>Gestão:</b> ${panelData.scenarioShortLabel} • Universo: ${panelData.universe}
@@ -1612,9 +1650,9 @@
 
             <!-- Controle 3: Alinhamento de Tendência -->
             <div class="sim-research-control-group">
-              <label>3. Alinhamento de Tendência (EMAs 10/72)</label>
+              <label>3. Alinhamento de Tendência (SMAs 7/200)</label>
               <select id="simResearchTrendFilter" class="sim-research-select">
-                <option value="OFFICIAL" ${cfg.trendFilterMode === 'OFFICIAL' ? 'selected' : ''}>🛡️ Preço &gt; EMA 10 &gt; EMA 72 Ascendentes (Oficial)</option>
+                <option value="OFFICIAL" ${cfg.trendFilterMode === 'OFFICIAL' ? 'selected' : ''}>🛡️ Preço &gt; SMA 7 &gt; SMA 200 Ascendentes (Oficial)</option>
                 <option value="RELAXED" ${cfg.trendFilterMode === 'RELAXED' ? 'selected' : ''}>🧪 Relaxar Exigência de Inclinação (Experimental)</option>
               </select>
             </div>
@@ -1636,8 +1674,8 @@
                 <option value="2R" ${cfg.scenario === '2R' ? 'selected' : ''}>Gestão 2R — Base (Saída em +2R)</option>
                 <option value="2.5R" ${cfg.scenario === '2.5R' ? 'selected' : ''}>Gestão 2,5R — Alvo Estendido</option>
                 <option value="PYRAMID_1R_2R" ${cfg.scenario === 'PYRAMID_1R_2R' ? 'selected' : ''}>Gestão Pirâmide — 1R → 2R</option>
-                <option value="PARTIAL_50_2R_EMA9" ${cfg.scenario === 'PARTIAL_50_2R_EMA9' ? 'selected' : ''}>Parcial 50% (2R) + Média 10</option>
-                <option value="PARTIAL_80_2R_EMA9" ${cfg.scenario === 'PARTIAL_80_2R_EMA9' ? 'selected' : ''}>Parcial 80% (2R) + Média 10</option>
+                <option value="PARTIAL_50_2R_EMA9" ${cfg.scenario === 'PARTIAL_50_2R_EMA9' ? 'selected' : ''}>Parcial 50% (2R) + Condução pela SMA 7</option>
+                <option value="PARTIAL_80_2R_EMA9" ${cfg.scenario === 'PARTIAL_80_2R_EMA9' ? 'selected' : ''}>Parcial 80% (2R) + Condução pela SMA 7</option>
               </select>
             </div>
           </div>
@@ -1651,7 +1689,7 @@
               <div>
                 <span class="sim-mode-pill official">MODO OFICIAL</span>
                 <h4>${base.label}</h4>
-                <small>Filtro obrigatório RS ≥ 80 • Ciclo Positivo • EMAs 10/72 ↑ • ${base.ruleVersion}</small>
+                <small>Filtro obrigatório RS ≥ 80 • Ciclo Positivo • SMAs 7/200 ↑ • ${base.ruleVersion}</small>
               </div>
             </div>
             <div class="sim-research-metrics-row">
@@ -2972,6 +3010,12 @@
     if (massCfg.startDate && massCfg.endDate) {
       return `${formatDateBR(massCfg.startDate)} a ${formatDateBR(massCfg.endDate)}`;
     }
+    if (Array.isArray(state.simulations) && state.simulations.length > 0) {
+      const dates = state.simulations.map(s => s.entryDate || s.date || s.signalDate).filter(Boolean).sort();
+      if (dates.length >= 2) {
+        return `${formatDateBR(dates[0])} a ${formatDateBR(dates[dates.length - 1])}`;
+      }
+    }
     const days = state.filters.days;
     if (days === 30) return 'Últimos 30 dias';
     if (days === 90) return 'Últimos 90 dias';
@@ -2980,11 +3024,16 @@
     if (days === 365) return 'Últimos 12 meses';
     if (days === 730) return 'Últimos 24 meses';
     if (days === 1095) return 'Últimos 36 meses';
-    if (days === 'ALL') return 'Todo o período';
-    return 'Últimos 24 meses';
+    return 'Todo o período';
   }
 
   function formatBacktestUniverseSummary() {
+    if (state.filters.symbol && state.filters.symbol !== 'ALL') {
+      return state.filters.symbol;
+    }
+    if (state.filters.sector && state.filters.sector !== 'ALL') {
+      return `Setor ${state.filters.sector}`;
+    }
     const massCfg = state.massConfig || {};
     if (Array.isArray(massCfg.selectedSymbols) && massCfg.selectedSymbols.length > 0) {
       if (massCfg.selectedSymbols.length === 1) return massCfg.selectedSymbols[0];
@@ -2992,9 +3041,9 @@
     }
     const activeClasses = Array.isArray(massCfg.assetClasses) && massCfg.assetClasses.length > 0
       ? massCfg.assetClasses
-      : ['STOCK_BR', 'FII', 'BDR', 'ETF_BR', 'ETF_INTL', 'STOCK_US', 'OTHER'];
+      : ['STOCK_BR'];
     if (activeClasses.length === 7) {
-      return 'Todos os ativos (Multiclasse)';
+      return 'Ações B3 (Multiclasse)';
     }
     const classLabels = {
       STOCK_BR: 'Ações B3',
@@ -3002,10 +3051,88 @@
       BDR: 'BDRs',
       ETF_BR: 'ETFs B3',
       ETF_INTL: 'ETFs Globais',
-      STOCK_US: 'US Stocks',
+      STOCK_US: 'Ações US',
       OTHER: 'Outros'
     };
-    return activeClasses.map(c => classLabels[c] || c).join(' + ');
+    return activeClasses.map(c => classLabels[c] || c).join(' + ') || 'Ações B3';
+  }
+
+  const CONFIG_ICONS = {
+    gear: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.7));"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>',
+    calendar: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>',
+    layers: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>',
+    capital: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>',
+    tag: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>',
+    trendingUp: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>',
+    shield: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>',
+    protection: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><path d="M9 16l2 2 4-4"></path></svg>',
+    play: '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>'
+  };
+
+  function renderTestConfigCard(opts) {
+    const {
+      generalParams = [],
+      operationalParams = [],
+      btnTitle = 'Configurar parâmetros da estratégia e executar simulação',
+      dropdownHtml = ''
+    } = opts;
+
+    const genHtml = generalParams.map(p => `
+      <div class="sim-config-param-item">
+        <span class="sim-param-icon" aria-hidden="true">${p.icon}</span>
+        <div class="sim-param-meta">
+          <span class="sim-param-label">${escapeHtml(p.label)}</span>
+          <span class="sim-param-value" title="${escapeHtml(p.title || p.value)}">${p.value}</span>
+        </div>
+      </div>
+    `).join('');
+
+    const opHtml = operationalParams.map(p => `
+      <div class="sim-config-param-item">
+        <span class="sim-param-icon" aria-hidden="true">${p.icon}</span>
+        <div class="sim-param-meta">
+          <span class="sim-param-label">${escapeHtml(p.label)}</span>
+          <span class="sim-param-value" title="${escapeHtml(p.title || p.value)}">${p.value}</span>
+        </div>
+      </div>
+    `).join('');
+
+    return `
+      <div class="sim-header-right-zone">
+        <div class="sim-test-config-card sim-active-config-summary" aria-label="Configuração ativa da simulação">
+          <div class="sim-config-card-header">
+            <div class="sim-config-card-title-group">
+              <span class="sim-config-card-badge-icon" aria-hidden="true">${CONFIG_ICONS.gear}</span>
+              <span class="sim-config-card-title-text">Configuração do Teste</span>
+            </div>
+            <div class="sim-header-filters-row sim-header-controls-row sim-header-essential-bar sim-header-clean-bar">
+              <div class="sim-header-actions-row sim-header-actions-group">
+                <button type="button" id="simBtnOpenAdvConfig" class="sim-btn-execute sim-btn-adv-config sim-btn-config-execute" title="${escapeHtml(btnTitle)}" ${isSimulationRunning() ? 'disabled aria-disabled="true"' : ''}>
+                  <span class="sim-btn-play-icon" aria-hidden="true">${CONFIG_ICONS.play}</span>
+                  <span>Configurar e Executar Simulação</span>
+                </button>
+                <div class="sim-filter-select-wrap">
+                  <button class="sim-filter-btn sim-more-btn sim-config-more-btn" type="button" data-dropdown="more" id="simBtnMoreDropdown" title="Mais opções da simulação">
+                    <span>⋯</span>
+                  </button>
+                  <div class="sim-dropdown-menu sim-more-dropdown ${state.activeDropdown === 'more' ? 'open' : ''}">
+                    ${dropdownHtml}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="sim-config-card-grid">
+            <div class="sim-config-col sim-config-col-general">
+              ${genHtml}
+            </div>
+            <div class="sim-config-col sim-config-col-operational">
+              ${opHtml}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
   }
 
   function renderHeader(scoped) {
@@ -3015,21 +3142,10 @@
     if (state.activeStrategyMode === 'SYSTEM_COMPARISON') {
       return renderSystemComparisonHeader();
     }
-    let daysLabel = 'Últimos 24 meses';
-    if (state.filters.days === 30) daysLabel = 'Últimos 30 dias';
-    else if (state.filters.days === 90) daysLabel = 'Últimos 90 dias';
-    else if (state.filters.days === 120) daysLabel = 'Últimos 120 dias (4 meses)';
-    else if (state.filters.days === 180) daysLabel = 'Últimos 6 meses';
-    else if (state.filters.days === 365) daysLabel = 'Últimos 12 meses';
-    else if (state.filters.days === 730) daysLabel = 'Últimos 24 meses';
-    else if (state.filters.days === 1095) daysLabel = 'Últimos 36 meses';
-    else if (state.filters.days === 'ALL') daysLabel = 'Todo o período';
 
     const triggerLabel = state.filters.trigger === 'ALL'
-      ? 'Todos os gatilhos'
+      ? '1-2-3 • Compra'
       : formatTriggerDisplayName(state.filters.trigger);
-    const sectorLabel = state.filters.sector === 'ALL' ? 'Todos os setores' : state.filters.sector;
-    const symbolLabel = state.filters.symbol === 'ALL' ? 'Todos os ativos' : state.filters.symbol;
 
     const scopedForAudit = getScopedSimulations();
     const audit = (root.TradeSimulatorModel && typeof root.TradeSimulatorModel.auditSimulationsBatch === 'function')
@@ -3038,129 +3154,83 @@
     const isConsistent = !audit || audit.isConsistent !== false;
     const invalidCount = audit ? (audit.invalidTradesCount || 0) : 0;
 
-    // Extrair lista de ativos únicos presentes nas simulações
-    const uniqueSymbols = Array.from(new Set(state.simulations.map(s => s.symbol).filter(Boolean))).sort();
-    const symbolOptionsHtml = uniqueSymbols.map(sym => `
-      <option value="${sym}" ${state.filters.symbol === sym ? 'selected' : ''}>${sym}</option>
-    `).join('');
-
-    // Extrair lista de setores únicos presentes nas simulações
-    const uniqueSectors = Array.from(new Set(state.simulations.map(s => s.sector).filter(Boolean))).sort();
-    const sectorOptionsHtml = uniqueSectors.map(sec => `
-      <option value="${sec}" ${state.filters.sector === sec ? 'selected' : ''}>${sec}</option>
-    `).join('');
-
     const formattedCapital = `R$ ${formatMoney(state.initialCapital || 500000).replace('R$ ', '')}`;
-
     const scenarioMetaObj = (root.TradeSimulatorModel?.SCENARIO_METADATA && root.TradeSimulatorModel.SCENARIO_METADATA[state.activeScenario || '2R'])
       || { shortLabel: '2R Base' };
-    const gradeLabel = state.filters.grade && state.filters.grade !== 'ALL'
-      ? `Grade ${state.filters.grade}`
-      : 'Grades A, B, C';
+
+    const dateVal = formatBacktestDateSummary();
+    const univVal = formatBacktestUniverseSummary();
+
+    const generalParams = [
+      { icon: CONFIG_ICONS.calendar, label: 'Período', value: escapeHtml(dateVal) },
+      { icon: CONFIG_ICONS.layers, label: 'Universo', value: escapeHtml(univVal) },
+      { icon: CONFIG_ICONS.capital, label: 'Capital Inicial', value: escapeHtml(formattedCapital) }
+    ];
+
+    const operationalParams = [
+      { icon: CONFIG_ICONS.tag, label: 'Gatilhos', value: escapeHtml(triggerLabel) },
+      { icon: CONFIG_ICONS.trendingUp, label: 'Médias', value: 'SMA 7 &amp; SMA 200' },
+      { icon: CONFIG_ICONS.shield, label: 'Gestão', value: `${escapeHtml(scenarioMetaObj.shortLabel || '2R Base')} • Liquidez ≥ R$ 500k/dia` },
+      { icon: CONFIG_ICONS.protection, label: 'Proteção', value: 'Eventos Extremos' }
+    ];
+
+    const dropdownHtml = `
+      <button class="sim-dropdown-item sim-btn-header-secondary" type="button" id="simBtnCompareModal">
+        <span>📊</span> <span>Comparar Cenários</span>
+      </button>
+      <button class="sim-dropdown-item sim-btn-header-secondary" type="button" id="simBtnMassModal">
+        <span>⚡</span> <span>Gerar Massa de Teste</span>
+      </button>
+      <button class="sim-dropdown-item sim-btn-header-secondary" type="button" id="simBtnEvaluateCandles">
+        <span>↻</span> <span>Reavaliar Candles</span>
+      </button>
+      <button class="sim-dropdown-item" type="button" id="simMoreBtnAudit">
+        <span>🛡️</span> <span>Relatório de Auditoria</span>
+      </button>
+      <button class="sim-dropdown-item" type="button" id="simMoreBtnExport">
+        <span>📥</span> <span>Exportar Simulação</span>
+      </button>
+      <button class="sim-dropdown-item" type="button" id="simMoreBtnEvaluate" style="display:none;">
+        <span>↻</span> <span>Reavaliar Candles</span>
+      </button>
+      <div class="sim-dropdown-divider"></div>
+      <button class="sim-dropdown-item" type="button" id="simBtnResetFilters">
+        <span>↺</span> <span>Restaurar Parâmetros Padrão</span>
+      </button>
+      <div class="sim-dropdown-divider"></div>
+      <button class="sim-dropdown-item danger sim-btn-header-secondary sim-btn-header-danger" type="button" id="simBtnClearMass">
+        <span>🗑️</span> <span>Excluir Massa Atual</span>
+      </button>
+      <button class="sim-dropdown-item danger" type="button" id="simMoreBtnClear" style="display:none;">
+        <span>🗑️</span> <span>Excluir Simulações</span>
+      </button>
+    `;
+
+    const cardHtml = renderTestConfigCard({
+      generalParams,
+      operationalParams,
+      btnTitle: 'Configurar parâmetros da estratégia e executar simulação',
+      dropdownHtml
+    });
 
     return `
       <div class="sim-header sim-rebuild-header sim-env-hero-header env-trend-hero">
         <div class="sim-hero-art-bg" aria-hidden="true"></div>
-        <div class="sim-header-titles">
-          <div class="sim-title-row">
-            <h1>Simulador de Trades</h1>
-            <span class="sim-env-identity-badge env-badge-trend">
-              <span class="pill-dot"></span>
-              <span>Trend Following</span>
-            </span>
-            <button type="button" class="sim-audit-status-pill ${isConsistent ? 'consistent' : 'inconsistent'}" id="simBtnAuditModal" title="Abrir Relatório de Auditoria e Consistência dos Dados">
-              <span>${isConsistent ? '🛡️ Auditoria: 100% Consistente' : `⚠️ Auditoria: ${invalidCount} inconsistência(s)`}</span>
-            </button>
-          </div>
-          <p class="sim-header-sub">Acompanhamento sistemático de tendências com validação de contexto, qualidade de oportunidade e gestão de risco.</p>
-          <div class="sim-active-config-summary" aria-label="Configuração ativa da simulação">
-            <span class="sim-active-config-chip">Período: <strong>${escapeHtml(formatBacktestDateSummary())}</strong></span>
-            <span class="sim-active-config-sep">|</span>
-            <span class="sim-active-config-chip">Universo: <strong>${escapeHtml(formatBacktestUniverseSummary())}</strong></span>
-            <span class="sim-active-config-sep">|</span>
-            <span class="sim-active-config-chip">Capital: <strong>${formattedCapital}</strong></span>
-            <span class="sim-active-config-sep">|</span>
-            <span class="sim-active-config-chip">Gatilhos: <strong>${escapeHtml(triggerLabel)}</strong></span>
-            <span class="sim-active-config-sep">|</span>
-            <span class="sim-active-config-chip">EMA 10 &amp; EMA 72</span>
-            <span class="sim-active-config-sep">|</span>
-            <span class="sim-active-config-chip">Modo Rubric <strong>${state.rubricMode ? 'Ativado' : 'Desativado'}</strong> (${escapeHtml(gradeLabel)})</span>
-            <span class="sim-active-config-sep">|</span>
-            <span class="sim-active-config-chip">Gestão: <strong>${escapeHtml(scenarioMetaObj.shortLabel || '2R Base')}</strong></span>
-            <span class="sim-active-config-sep">|</span>
-            <span class="sim-active-config-chip">Liquidez ≥ R$ 500k/dia</span>
-            <span class="sim-active-config-sep">|</span>
-            <span class="sim-active-config-chip">Proteção Eventos Extremos</span>
-          </div>
-        </div>
-
-        <!-- Barra Principal Simplificada: Apenas Botão Unificado Configurar e Executar + Mais Ações -->
-        <div class="sim-header-right-zone">
-          <div class="sim-header-filters-row sim-header-controls-row sim-header-essential-bar sim-header-clean-bar">
-            <!-- Botão Principal Unificado: Configurar e Executar Simulação -->
-            <div class="sim-header-actions-row sim-header-actions-group">
-              <button type="button" id="simBtnOpenAdvConfig" class="sim-btn-execute sim-btn-adv-config" title="Configurar parâmetros da estratégia e executar simulação" ${isSimulationRunning() ? 'disabled aria-disabled="true"' : ''}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="12" r="3"></circle>
-                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                </svg>
-                <span>Configurar e Executar Simulação</span>
-              </button>
-
-              <!-- Menu Mais Ações (···) -->
-              <div class="sim-filter-select-wrap">
-                <button class="sim-filter-btn sim-more-btn" type="button" data-dropdown="more" id="simBtnMoreDropdown" title="Mais ações: Comparar Cenários, Gerar Massa, Reavaliar Candles, Exportar e Excluir">
-                  <span>⋯</span>
+        <div class="sim-hero-left-presentation">
+          <div class="sim-header-titles">
+            <div class="sim-title-row">
+              <div class="sim-hero-eyebrow">
+                <span>SIMULADOR DE TRADES</span>
+                <button type="button" class="sim-audit-status-pill ${isConsistent ? 'consistent' : 'inconsistent'}" id="simBtnAuditModal" title="Abrir Relatório de Auditoria e Consistência dos Dados">
+                  <span>${isConsistent ? '🛡️ 100% Consistente' : `⚠️ ${invalidCount} alerta(s)`}</span>
                 </button>
-                <div class="sim-dropdown-menu sim-more-dropdown ${state.activeDropdown === 'more' ? 'open' : ''}">
-                  <button class="sim-dropdown-item sim-btn-header-secondary" type="button" id="simBtnCompareModal">
-                    <span>📊</span> <span>Comparar Cenários</span>
-                  </button>
-                  <button class="sim-dropdown-item" type="button" id="simMoreBtnExport">
-                    <span>📥</span> <span>Exportar Simulação</span>
-                  </button>
-                  <div class="sim-dropdown-divider"></div>
-                  <button class="sim-dropdown-item" type="button" id="simBtnResetFilters">
-                    <span>↺</span> <span>Restaurar Parâmetros Padrão</span>
-                  </button>
-                </div>
               </div>
             </div>
+            <h1 class="sim-hero-system-title">Trend Following</h1>
+            <p class="sim-hero-desc">Acompanhamento sistemático de tendências com validação de contexto, qualidade de oportunidade e gestão de risco.</p>
           </div>
         </div>
-                  <span>⋯</span>
-                </button>
-                <div class="sim-dropdown-menu sim-more-dropdown ${state.activeDropdown === 'more' ? 'open' : ''}">
-                  <button class="sim-dropdown-item sim-btn-header-secondary" type="button" id="simBtnCompareModal">
-                    <span>📊</span> <span>Comparar Cenários</span>
-                  </button>
-                  <button class="sim-dropdown-item sim-btn-header-secondary" type="button" id="simBtnMassModal">
-                    <span>⚡</span> <span>Gerar Massa de Teste</span>
-                  </button>
-                  <button class="sim-dropdown-item sim-btn-header-secondary" type="button" id="simBtnEvaluateCandles">
-                    <span>↻</span> <span>Reavaliar Candles</span>
-                  </button>
-                  <button class="sim-dropdown-item" type="button" id="simMoreBtnAudit">
-                    <span>🛡️</span> <span>Relatório de Auditoria</span>
-                  </button>
-                  <button class="sim-dropdown-item" type="button" id="simMoreBtnExport">
-                    <span>📥</span> <span>Exportar Simulação</span>
-                  </button>
-                  <button class="sim-dropdown-item" type="button" id="simMoreBtnEvaluate" style="display:none;">
-                    <span>↻</span> <span>Reavaliar Candles</span>
-                  </button>
-                  <div class="sim-dropdown-divider"></div>
-                  <button class="sim-dropdown-item danger sim-btn-header-secondary sim-btn-header-danger" type="button" id="simBtnClearMass">
-                    <span>🗑️</span> <span>Excluir Massa Atual</span>
-                  </button>
-                  <button class="sim-dropdown-item danger" type="button" id="simMoreBtnClear" style="display:none;">
-                    <span>🗑️</span> <span>Excluir Simulações</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        ${cardHtml}
       </div>
     `;
   }
@@ -4133,11 +4203,11 @@
     const bench = cycle.benchmarkSymbol || (sim.marketPermission?.benchmarkSymbol) || 'IBOV';
     const evalDate = cycle.evalDate ? formatDateBR(cycle.evalDate) : (sim.signalDate ? formatDateBR(sim.signalDate) : '—');
     const emaStatus = (cycle.price && cycle.ema10 && cycle.ema72)
-      ? `Índice R$ ${Number(cycle.price).toFixed(2)} | EMA10 R$ ${Number(cycle.ema10).toFixed(2)} | EMA72 R$ ${Number(cycle.ema72).toFixed(2)}`
-      : (isGood ? `Índice ${bench} acima das EMAs 10 e 72` : (isBad ? `Índice ${bench} abaixo das EMAs 10 e/ou 72` : 'Sem dados suficientes do índice no momento do sinal'));
+      ? `Índice R$ ${Number(cycle.price).toFixed(2)} | SMA 7 R$ ${Number(cycle.sma7 || cycle.ema10).toFixed(2)} | SMA 200 R$ ${Number(cycle.sma200 || cycle.ema72).toFixed(2)}`
+      : (isGood ? `Índice ${bench} acima das SMAs 7 e 200` : (isBad ? `Índice ${bench} abaixo das SMAs 7 e/ou 200` : 'Sem dados suficientes do índice no momento do sinal'));
 
     const verdict = isGood
-      ? '✅ Elegível para Entrada — Mercado em regime favorável e preço do índice acima das EMAs 10 e 72.'
+      ? '✅ Elegível para Entrada — Mercado em regime favorável e preço do índice acima das SMAs 7 e 200.'
       : (isBad
         ? '🚨 Inconsistência de Regra: Operação registrada em Ciclo Defensivo (bloqueio P0).'
         : '⚪ Não Comprovado: Dados históricos do benchmark ausentes na data do sinal.');
@@ -4516,6 +4586,35 @@
     const scenarioMeta = (root.TradeSimulatorModel?.SCENARIO_METADATA && root.TradeSimulatorModel.SCENARIO_METADATA[sel]) || { name: sel, description: '' };
 
     const checkIconSvg = `<svg class="sim-pill-check-svg" width="13" height="13" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="10" fill="currentColor"/><path d="M6 10.2L8.6 12.8L14.2 7.2" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const customDateError = state.massConfigDateError || '';
+    let coverageHtml = '';
+
+    if (period === 'CUSTOM') {
+      const sDate = cfg.startDate || '2025-01-02';
+      const eDate = cfg.endDate || todayStr;
+      const startMs = new Date(sDate + 'T12:00:00Z').getTime();
+      const endMs = new Date(eDate + 'T12:00:00Z').getTime();
+
+      if (!Number.isNaN(startMs) && !Number.isNaN(endMs) && endMs >= startMs) {
+        const diffDays = Math.max(1, Math.round((endMs - startMs) / (1000 * 60 * 60 * 24)));
+        const approxMonths = (diffDays / 30.4375).toFixed(1).replace('.0', '').replace('.', ',');
+        const approxTradingDays = Math.max(1, Math.round(diffDays * 5 / 7));
+
+        let availNotice = '';
+        if (universe === 'NASDAQ') {
+          availNotice = ' Base Nasdaq disponível a partir de Out/2025 (~250 pregões).';
+        } else {
+          availNotice = ' Base B3 (COTAHIST) disponível de Jan/2025 a Nov/2026 (~476 pregões). Intervalos além dos dados históricos utilizarão a cobertura real máxima disponível.';
+        }
+
+        coverageHtml = `<strong>Cobertura personalizada:</strong> de ${formatDateBR(sDate)} a ${formatDateBR(eDate)} (~${approxMonths} meses, ~${approxTradingDays} pregões estimados).${availNotice}`;
+      } else {
+        coverageHtml = `<strong>Cobertura personalizada:</strong> Defina um intervalo válido (Data Inicial anterior à Data Final, até a data atual).`;
+      }
+    } else {
+      coverageHtml = `<strong>Cobertura real:</strong> B3 (COTAHIST) Jan/2025 a Nov/2026 (~23 meses, 476 pregões). Nasdaq: Out/2025 a Nov/2026 (250 pregões). Períodos acima da cobertura real utilizarão o máximo disponível.`;
+    }
 
     return `
       <div class="sim-scenario-modal-overlay open" id="simMassModalOverlay">
@@ -4622,16 +4721,17 @@
                     </div>
 
                     ${period === 'CUSTOM' ? `
-                      <div class="sim-mass-custom-dates">
+                      <div class="sim-mass-custom-dates" id="simMassCustomDatesSection">
                         <div class="sim-mass-date-field">
-                          <label>Data Inicial:</label>
-                          <input type="date" id="simMassStartDate" value="${cfg.startDate || ''}" class="sim-date-input" />
+                          <label for="simMassStartDate">Data Inicial:</label>
+                          <input type="date" id="simMassStartDate" value="${cfg.startDate || '2025-01-02'}" max="${todayStr}" class="sim-date-input" />
                         </div>
                         <div class="sim-mass-date-field">
-                          <label>Data Final:</label>
-                          <input type="date" id="simMassEndDate" value="${cfg.endDate || ''}" class="sim-date-input" />
+                          <label for="simMassEndDate">Data Final:</label>
+                          <input type="date" id="simMassEndDate" value="${cfg.endDate || todayStr}" max="${todayStr}" class="sim-date-input" />
                         </div>
                       </div>
+                      ${customDateError ? `<div class="sim-mass-date-error-msg" id="simMassDateError">${escapeHtml(customDateError)}</div>` : ''}
                     ` : ''}
 
                     <div class="sim-mass-coverage-callout">
@@ -4642,7 +4742,7 @@
                         </svg>
                       </span>
                       <div class="sim-mass-callout-text">
-                        <strong>Cobertura real:</strong> B3 (COTAHIST) Jan/2025 a Out/2026 (~22 meses, 446 pregões). Nasdaq: Out/2025 a Out/2026 (250 pregões). Períodos acima da cobertura real utilizarão o máximo disponível.
+                        ${coverageHtml}
                       </div>
                     </div>
                   </div>
@@ -4926,15 +5026,15 @@
                     </div>
                   </div>
 
-                  <!-- Opção 4: Gestão Parcial 50% (2R) + Média 10 -->
+                  <!-- Opção 4: Gestão Parcial 50% (2R) + Condução pela SMA 7 -->
                   <div class="sim-scenario-option ${sel === 'PARTIAL_50_2R_EMA9' ? 'selected' : ''}" data-scenario-select="PARTIAL_50_2R_EMA9">
                     <div class="sim-scen-opt-left">
                       <div class="sim-scen-radio ${sel === 'PARTIAL_50_2R_EMA9' ? 'checked' : ''}">
                         <span class="sim-scen-radio-dot"></span>
                       </div>
                       <div class="sim-scen-opt-texts">
-                        <div class="sim-scen-opt-title">Gestão Parcial 50% (2R) + Média 10</div>
-                        <div class="sim-scen-opt-desc">Realiza 50% em +2R com stop no breakeven e conduz os outros 50% pela Média 10.</div>
+                        <div class="sim-scen-opt-title">Gestão Parcial 50% (2R) + Condução pela SMA 7</div>
+                        <div class="sim-scen-opt-desc">Realiza 50% em +2R com stop no breakeven e conduz os outros 50% pela SMA 7.</div>
                       </div>
                     </div>
                     <div class="sim-scen-opt-diagram">
@@ -4942,15 +5042,15 @@
                     </div>
                   </div>
 
-                  <!-- Opção 5: Gestão Parcial 80% (2R) + Média 10 -->
+                  <!-- Opção 5: Gestão Parcial 80% (2R) + Condução pela SMA 7 -->
                   <div class="sim-scenario-option ${sel === 'PARTIAL_80_2R_EMA9' ? 'selected' : ''}" data-scenario-select="PARTIAL_80_2R_EMA9">
                     <div class="sim-scen-opt-left">
                       <div class="sim-scen-radio ${sel === 'PARTIAL_80_2R_EMA9' ? 'checked' : ''}">
                         <span class="sim-scen-radio-dot"></span>
                       </div>
                       <div class="sim-scen-opt-texts">
-                        <div class="sim-scen-opt-title">Gestão Parcial 80% (2R) + Média 10</div>
-                        <div class="sim-scen-opt-desc">Realiza 80% em +2R com stop no breakeven e conduz os outros 20% pela Média 10.</div>
+                        <div class="sim-scen-opt-title">Gestão Parcial 80% (2R) + Condução pela SMA 7</div>
+                        <div class="sim-scen-opt-desc">Realiza 80% em +2R com stop no breakeven e conduz os outros 20% pela SMA 7.</div>
                       </div>
                     </div>
                     <div class="sim-scen-opt-diagram">
@@ -5271,7 +5371,7 @@
                 </div>
               </div>
 
-              <!-- Card 4: Parcial 50% (2R) + Média 10 -->
+              <!-- Card 4: Parcial 50% (2R) + Condução pela SMA 7 -->
               <div class="sim-expl-item item-part50">
                 <div class="sim-expl-item-body">
                   <div class="sim-expl-title-row">
@@ -5289,7 +5389,7 @@
                 </div>
               </div>
 
-              <!-- Card 5: Parcial 80% (2R) + Média 10 -->
+              <!-- Card 5: Parcial 80% (2R) + Condução pela SMA 7 -->
               <div class="sim-expl-item item-part80">
                 <div class="sim-expl-item-body">
                   <div class="sim-expl-title-row">
@@ -5644,7 +5744,7 @@
                 <h4>Super Trend Diária (EMA 10 / 72)</h4>
               </div>
               <div class="sim-hyp-subset-list">
-                ${renderSubsetRow(cross.bySuperTrend?.aligned, 'Alinhado (Preço > EMA 10 > EMA 72)')}
+                ${renderSubsetRow(cross.bySuperTrend?.aligned, 'Alinhado (Preço > SMA 7 > SMA 200)')}
                 ${renderSubsetRow(cross.bySuperTrend?.notAligned, 'Desalinhado / Abaixo das Médias', true)}
               </div>
             </div>
@@ -6050,7 +6150,8 @@
     volatility: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
     fundamentals: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="21" x2="21" y2="21"/><line x1="3" y1="10" x2="21" y2="10"/><polyline points="5 6 12 3 19 6"/><line x1="4" y1="10" x2="4" y2="21"/><line x1="20" y1="10" x2="20" y2="21"/><line x1="8" y1="14" x2="8" y2="17"/><line x1="12" y1="14" x2="12" y2="17"/><line x1="16" y1="14" x2="16" y2="17"/></svg>`,
     context: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
-    liquidity: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>`
+    liquidity: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>`,
+    dailyTrades: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="8" x2="17" y2="8"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="7" y1="16" x2="13" y2="16"/></svg>`
   };
 
   /**
@@ -6069,6 +6170,12 @@
     const liqStatus = isLiqGood ? 'good' : 'bad';
     const liqText = liqObj?.text || (isLiqGood ? 'Aprovada' : 'Bloqueado por Liquidez');
     const liqReason = liqObj?.reason || (isLiqGood ? 'Ativo cumpre todos os requisitos do Liquidity Gate.' : 'Ativo reprovado no Liquidity Gate.');
+
+    const dtObj = vision.dailyTrades || null;
+    const isDtGood = dtObj ? (dtObj.isEligible !== false && dtObj.status !== 'bad') : true;
+    const dtStatus = isDtGood ? 'good' : 'bad';
+    const dtText = dtObj?.text || (isDtGood ? 'Aprovado' : 'Bloqueado (< 15 neg/dia)');
+    const dtReason = dtObj?.reason || (isDtGood ? 'Média de negócios por dia atende ao mínimo de 15 neg/dia.' : 'Média de negócios por dia abaixo do mínimo de 15 neg/dia.');
 
     return `
       <div class="ticker-summary-card sim-snapshot-vision-card">
@@ -6158,6 +6265,14 @@
               <span class="vision-status ${liqStatus}" title="${escapeHtml(liqReason)}">● ${escapeHtml(liqText)}</span>
             </div>
           </div>
+          <div class="summary-check-row">
+            <div class="summary-check-left">
+              <span class="summary-check-icon">${SNAPSHOT_ICONS.dailyTrades}</span> Negócios por dia
+            </div>
+            <div class="summary-check-right">
+              <span class="vision-status ${dtStatus}" title="${escapeHtml(dtReason)}">● ${escapeHtml(dtText)}</span>
+            </div>
+          </div>
         </div>
       </div>
     `;
@@ -6171,7 +6286,7 @@
       case 'TARGET_HIT': return 'Alvo Atingido';
       case 'STOP_LOSS': return 'Stop Loss';
       case 'BREAKEVEN': return 'Breakeven (0,0R)';
-      case 'TRAILING_STOP': return 'Trailing MM10';
+      case 'TRAILING_STOP': return 'Trailing SMA 7';
       case 'IN_OPERATION': return 'Em Aberto';
       case 'THEORETICAL': return 'Pico MFE (Teórico)';
       default: return status || '—';
@@ -7127,8 +7242,8 @@
     const prices = [];
     candles.forEach(c => {
       prices.push(c.high, c.low);
-      const v10 = c.ema10 != null ? c.ema10 : c.ema9;
-      const v72 = c.ema72 != null ? c.ema72 : c.ema30;
+      const v10 = c.sma7 != null ? c.sma7 : (c.ema10 != null ? c.ema10 : c.ema9);
+      const v72 = c.sma200 != null ? c.sma200 : (c.ema72 != null ? c.ema72 : c.ema30);
       if (v10 != null) prices.push(v10);
       if (v72 != null) prices.push(v72);
     });
@@ -7324,8 +7439,8 @@
       <div class="sim-snapshot-chart-header">
         <div class="sim-snap-title-group">
           <span class="sim-snap-ticker">${snapEsc(snap.symbol)} • ${snapEsc(snap.timeframe || '1D')}</span>
-          <span class="sim-snap-ema-leg" style="color: #38bdf8;">— EMA 10</span>
-          <span class="sim-snap-ema-leg" style="color: #f59e0b;">— EMA 72</span>
+          <span class="sim-snap-ema-leg" style="color: #38bdf8;">— SMA 7</span>
+          <span class="sim-snap-ema-leg" style="color: #f59e0b;">— SMA 200</span>
           ${isExtremeEventExitSim(sim) ? `<span class="sim-snap-ema-leg sim-snap-extreme-leg" style="color: #fbbf24; font-weight: 700;">🛡️ Saída antecipada — Evento Extremo</span>` : ''}
         </div>
         <div class="sim-snapshot-zoom-group">
@@ -7612,32 +7727,17 @@
     // 1. Painel de Controle: Massa de Teste (Gerar, Reavaliar e Excluir)
     container.querySelector('#simBtnMassModal')?.addEventListener('click', (e) => {
       e.stopPropagation();
-      clearMassSuccessAutoCloseTimer();
-      state.massModalOpen = true;
-      if (!state.generatingMass) {
-        state.massProcessingState = {
-          ...state.massProcessingState,
-          status: 'IDLE',
-          errorMessage: null
-        };
-      }
-      state.tempScenarioSelection = state.activeScenario || '2R';
-      render();
+      openMassModal();
     });
 
     container.querySelector('#simBtnScenarioModal')?.addEventListener('click', (e) => {
       e.stopPropagation();
-      clearMassSuccessAutoCloseTimer();
-      state.massModalOpen = true;
-      if (!state.generatingMass) {
-        state.massProcessingState = {
-          ...state.massProcessingState,
-          status: 'IDLE',
-          errorMessage: null
-        };
-      }
-      state.tempScenarioSelection = state.activeScenario || '2R';
-      render();
+      openMassModal();
+    });
+
+    container.querySelector('#simBtnOpenAdvConfig')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openMassModal();
     });
 
     // Fechar modal da Massa de Teste / Processamento (bloqueado durante o processamento em andamento)
@@ -7704,18 +7804,48 @@
         if (state.generatingMass) return;
         const p = btn.dataset.massPeriod;
         state.massConfig.period = (p === 'CUSTOM' || p === 'ALL') ? p : Number(p);
+        if (p === 'CUSTOM') {
+          const todayStr = new Date().toISOString().slice(0, 10);
+          if (!state.massConfig.startDate) {
+            state.massConfig.startDate = '2025-01-02';
+          }
+          if (!state.massConfig.endDate) {
+            state.massConfig.endDate = todayStr;
+          }
+        }
+        state.massConfigDateError = null;
         render();
       });
     });
 
     container.querySelector('#simMassStartDate')?.addEventListener('change', (e) => {
       if (state.generatingMass) return;
-      state.massConfig.startDate = e.target.value;
+      const val = e.target.value;
+      state.massConfig.startDate = val;
+      const todayStr = new Date().toISOString().slice(0, 10);
+      if (val > todayStr) {
+        state.massConfigDateError = 'A Data Inicial não pode ser uma data futura.';
+      } else if (state.massConfig.endDate && val >= state.massConfig.endDate) {
+        state.massConfigDateError = 'A Data Inicial deve ser anterior à Data Final.';
+      } else {
+        state.massConfigDateError = null;
+      }
+      render();
     });
 
     container.querySelector('#simMassEndDate')?.addEventListener('change', (e) => {
       if (state.generatingMass) return;
-      state.massConfig.endDate = e.target.value;
+      const val = e.target.value;
+      state.massConfig.endDate = val;
+      const todayStr = new Date().toISOString().slice(0, 10);
+      if (val > todayStr) {
+        state.massConfigDateError = 'A Data Final não pode ser uma data futura.';
+      } else if (state.massConfig.startDate && val <= state.massConfig.startDate) {
+        state.massConfigDateError = 'A Data Final deve ser maior que a Data Inicial.';
+      } else {
+        state.massConfigDateError = null;
+      }
+      render();
     });
 
     container.querySelectorAll('[data-mass-universe]').forEach(btn => {
@@ -7815,10 +7945,27 @@
       if (state.generatingMass) return;
       const cfg = { ...state.massConfig };
       if (cfg.period === 'CUSTOM') {
-        const sVal = container.querySelector('#simMassStartDate')?.value;
-        const eVal = container.querySelector('#simMassEndDate')?.value;
-        if (sVal) cfg.startDate = sVal;
-        if (eVal) cfg.endDate = eVal;
+        const sVal = container.querySelector('#simMassStartDate')?.value || cfg.startDate;
+        const eVal = container.querySelector('#simMassEndDate')?.value || cfg.endDate;
+        const todayStr = new Date().toISOString().slice(0, 10);
+        if (!sVal || !eVal) {
+          state.massConfigDateError = 'Informe a Data Inicial e a Data Final para o período personalizado.';
+          render();
+          return;
+        }
+        if (sVal >= eVal) {
+          state.massConfigDateError = 'A Data Final deve ser maior que a Data Inicial selecionada.';
+          render();
+          return;
+        }
+        if (sVal > todayStr || eVal > todayStr) {
+          state.massConfigDateError = 'Não são permitidas datas futuras. Selecione datas até o dia atual.';
+          render();
+          return;
+        }
+        cfg.startDate = sVal;
+        cfg.endDate = eVal;
+        state.massConfigDateError = null;
       }
       generateScenarioMass(state.tempScenarioSelection || '2R', cfg);
     });
@@ -8392,6 +8539,7 @@
     render,
     renderHeader,
     renderVolatilityHeader,
+    openMassModal,
     addSimulation,
     generateScenarioMass,
     executeVolatilitySimulation,
@@ -8927,91 +9075,62 @@
       ? `${Number(vState.equityPercentPerTrade || 2).toFixed(1).replace('.', ',')}% do Patrimônio`
       : `R$ ${formatMoney(vState.fixedCapitalPerTrade || 10000).replace('R$ ', '')}`;
     const rsLabel = vState.rsFilterMode === 'RS_POSITIVE'
-      ? 'RS &gt; 0'
+      ? 'RS > 0'
       : (vState.rsFilterMode === 'RS_RISING' ? 'RS Crescente' : 'RS sem filtro');
     const exitLabel = vState.exitExecutionTiming === 'SAME_CLOSE' ? 'Fechamento D0' : 'Próx. Pregão';
+
+    const dateVal = formatBacktestDateSummary();
+    const univVal = formatBacktestUniverseSummary();
+
+    const generalParams = [
+      { icon: CONFIG_ICONS.calendar, label: 'Período', value: escapeHtml(dateVal) },
+      { icon: CONFIG_ICONS.layers, label: 'Universo', value: escapeHtml(univVal) },
+      { icon: CONFIG_ICONS.capital, label: 'Capital Inicial', value: escapeHtml(formattedCapital) }
+    ];
+
+    const operationalParams = [
+      { icon: CONFIG_ICONS.tag, label: 'Gatilhos', value: `IFR(${vState.rsiPeriod || 2}) ≤ ${vState.oversoldLevel || 10}` },
+      { icon: CONFIG_ICONS.trendingUp, label: 'Médias', value: `SMA ${vState.shortMaPeriod || 7} &amp; SMA ${vState.longMaPeriod || 200}` },
+      { icon: CONFIG_ICONS.shield, label: 'Alocação', value: `${allocValFormatted} • ${escapeHtml(rsLabel)}` },
+      { icon: CONFIG_ICONS.protection, label: 'Saída &amp; Limite', value: `${escapeHtml(exitLabel)} (máx. ${vState.holdingPeriodSessions || 7}d)` }
+    ];
+
+    const dropdownHtml = `
+      <button class="sim-dropdown-item sim-btn-header-secondary" type="button" id="volBtnOpenSystemComparison">
+        <span>⚖️</span> <span>Comparar Sistemas</span>
+      </button>
+      <button class="sim-dropdown-item" type="button" id="simMoreBtnExport">
+        <span>📥</span> <span>Exportar Simulação</span>
+      </button>
+      <div class="sim-dropdown-divider"></div>
+      <button class="sim-dropdown-item" type="button" id="volBtnResetDefaults">
+        <span>↺</span> <span>Restaurar Parâmetros Padrão</span>
+      </button>
+    `;
+
+    const cardHtml = renderTestConfigCard({
+      generalParams,
+      operationalParams,
+      btnTitle: 'Configurar parâmetros da estratégia e executar simulação',
+      dropdownHtml
+    });
 
     return `
       <div class="sim-header sim-rebuild-header sim-env-hero-header env-volatility-hero">
         <div class="sim-hero-art-bg" aria-hidden="true"></div>
-        <div class="sim-header-titles">
-          <div class="sim-title-row">
-            <h1>Simulador de Trades</h1>
-            <span class="sim-env-identity-badge env-badge-volatility">
-              <span class="pill-dot"></span>
-              <span>Volatility Trading</span>
-            </span>
-            <span class="sim-audit-status-pill ${audit.isValid ? 'consistent' : 'inconsistent'}" title="Auditoria de Execução Sem Look-Ahead Bias (Timeframe Diário)">
-              <span>${audit.isValid ? '🛡️ Auditoria: 100% Sem Look-Ahead (Diário)' : `⚠️ Auditoria: ${audit.issues.length} alerta(s)`}</span>
-            </span>
-          </div>
-          <p class="sim-header-sub">Reversão à média em gráfico Diário: entrada em T+1 (Open) em exaustão de curto prazo e saída na recuperação da média curta ou limite temporal.</p>
-          <div class="sim-active-config-summary" aria-label="Configuração ativa da simulação">
-            <span class="sim-active-config-chip">Período: <strong>${escapeHtml(formatBacktestDateSummary())}</strong></span>
-            <span class="sim-active-config-sep">|</span>
-            <span class="sim-active-config-chip">Universo: <strong>${escapeHtml(formatBacktestUniverseSummary())}</strong></span>
-            <span class="sim-active-config-sep">|</span>
-            <span class="sim-active-config-chip">Capital: <strong>${formattedCapital}</strong></span>
-            <span class="sim-active-config-sep">|</span>
-            <span class="sim-active-config-chip">IFR(${vState.rsiPeriod || 2}) ≤ <strong>${vState.oversoldLevel || 10}</strong></span>
-            <span class="sim-active-config-sep">|</span>
-            <span class="sim-active-config-chip">SMA${vState.shortMaPeriod || 7}</span>
-            <span class="sim-active-config-sep">|</span>
-            <span class="sim-active-config-chip">SMA${vState.longMaPeriod || 200}</span>
-            <span class="sim-active-config-sep">|</span>
-            <span class="sim-active-config-chip">${rsLabel}</span>
-            <span class="sim-active-config-sep">|</span>
-            <span class="sim-active-config-chip">Alocação: <strong>${allocValFormatted}</strong></span>
-            <span class="sim-active-config-sep">|</span>
-            <span class="sim-active-config-chip">Saída: <strong>${exitLabel} (máx. ${vState.holdingPeriodSessions || 7}d)</strong></span>
-          </div>
-        </div>
-
-        <!-- Barra Principal Limpa: Apenas Botão Unificado Configurar e Executar + Mais Ações -->
-        <div class="sim-header-right-zone">
-          <div class="sim-header-filters-row sim-header-controls-row sim-header-essential-bar sim-header-clean-bar">
-            <!-- Botão Principal Unificado: Configurar e Executar Simulação + Mais Ações -->
-            <div class="sim-header-actions-row sim-header-actions-group">
-              <button type="button" id="simBtnOpenAdvConfig" class="sim-btn-execute sim-btn-adv-config" title="Configurar parâmetros do Volatility Trading e executar simulação" ${isSimulationRunning() ? 'disabled aria-disabled="true"' : ''}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="12" r="3"></circle>
-                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                </svg>
-                <span>Configurar e Executar Simulação</span>
+        <div class="sim-hero-left-presentation">
+          <div class="sim-header-titles">
+            <div class="sim-title-row">
+              <span>SIMULADOR DE TRADES</span>
+              <button type="button" class="sim-audit-status-pill ${audit.isValid ? 'consistent' : 'inconsistent'}" title="Auditoria de Execução Sem Look-Ahead Bias (Timeframe Diário)">
+                <span>${audit.isValid ? '🛡️ 100% Sem Look-Ahead' : `⚠️ ${audit.issues.length} alerta(s)`}</span>
               </button>
-
-              <!-- 6. Menu Mais Ações (···) -->
-              <div class="sim-filter-select-wrap">
-                <button class="sim-filter-btn sim-more-btn" type="button" data-dropdown="more" id="simBtnMoreDropdown" title="Mais ações: Experimentos IFR(2) & RS, Comparar Sistemas, Exportar e Restaurar Padrões">
-                  <span>⋯</span>
-                </button>
-                <div class="sim-dropdown-menu sim-more-dropdown ${state.activeDropdown === 'more' ? 'open' : ''}">
-                  <button class="sim-dropdown-item sim-btn-header-secondary" type="button" id="volBtnOpenExperimentsTab">
-                    <span>🔬</span> <span>Experimentos IFR(2) &amp; RS</span>
-                  </button>
-                  <button class="sim-dropdown-item sim-btn-header-secondary" type="button" id="volBtnOpenSystemComparison">
-                    <span>⚖️</span> <span>Comparar Sistemas</span>
-                  </button>
-                  <button class="sim-dropdown-item" type="button" id="simMoreBtnExport">
-                    <span>📥</span> <span>Exportar Simulação</span>
-                  </button>
-                  <div class="sim-dropdown-divider"></div>
-                  <button class="sim-dropdown-item" type="button" id="volBtnResetDefaults">
-                    <span>↺</span> <span>Restaurar Parâmetros Padrão</span>
-                  </button>
-                </div>
-              </div>
             </div>
+            <h1 class="sim-hero-system-title">Volatility Trading</h1>
+            <p class="sim-hero-desc">Reversão à média em gráfico Diário: entrada em T+1 (Open) em exaustão de curto prazo e saída na recuperação da média curta ou limite temporal.</p>
           </div>
         </div>
-                  <button class="sim-dropdown-item" type="button" id="volBtnResetDefaults">
-                    <span>↺</span> <span>Restaurar Parâmetros Padrão</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        ${cardHtml}
       </div>
     `;
   }
@@ -9024,75 +9143,62 @@
     const vState = state.volatilityState;
     const formattedCapital = `R$ ${formatMoney(state.initialCapital || 500000).replace('R$ ', '')}`;
 
+    const dateVal = formatBacktestDateSummary();
+    const univVal = formatBacktestUniverseSummary();
+
+    const generalParams = [
+      { icon: CONFIG_ICONS.calendar, label: 'Período', value: escapeHtml(dateVal) },
+      { icon: CONFIG_ICONS.layers, label: 'Universo', value: escapeHtml(univVal) },
+      { icon: CONFIG_ICONS.capital, label: 'Capital Inicial', value: escapeHtml(formattedCapital) }
+    ];
+
+    const operationalParams = [
+      { icon: CONFIG_ICONS.tag, label: 'Trend Following', value: 'SMA 7 &amp; SMA 200 (Modo Rubric)' },
+      { icon: CONFIG_ICONS.trendingUp, label: 'Volatility Trading', value: `IFR(${vState.rsiPeriod || 2}) ≤ ${vState.oversoldLevel || 10} (SMA ${vState.shortMaPeriod || 7} / ${vState.longMaPeriod || 200})` },
+      { icon: CONFIG_ICONS.shield, label: 'Base Histórica', value: 'Sincronizada (Sem Mistura)' },
+      { icon: CONFIG_ICONS.protection, label: 'Proteção', value: 'Eventos Extremos Ativa' }
+    ];
+
+    const dropdownHtml = `
+      <button class="sim-dropdown-item sim-btn-header-secondary" type="button" id="simBtnCompareModal">
+        <span>📊</span> <span>Comparar Cenários</span>
+      </button>
+      <button class="sim-dropdown-item" type="button" id="simMoreBtnExport">
+        <span>📥</span> <span>Exportar Comparação</span>
+      </button>
+      <div class="sim-dropdown-divider"></div>
+      <button class="sim-dropdown-item" type="button" id="volBtnResetDefaults">
+        <span>↺</span> <span>Restaurar Parâmetros Padrão</span>
+      </button>
+    `;
+
+    const cardHtml = renderTestConfigCard({
+      generalParams,
+      operationalParams,
+      btnTitle: 'Configurar parâmetros da comparação e executar simulação',
+      dropdownHtml
+    });
+
     return `
       <div class="sim-header sim-rebuild-header sim-env-hero-header env-comparison-hero">
         <div class="sim-hero-art-bg" aria-hidden="true"></div>
-        <div class="sim-header-titles">
-          <div class="sim-title-row">
-            <h1>Simulador de Trades</h1>
-            <span class="sim-env-identity-badge env-badge-comparison">
-              <span class="pill-dot"></span>
-              <span>Comparação entre Sistemas</span>
-            </span>
-            <span class="sim-audit-status-pill consistent">
-              <span>🛡️ Backtests Independentes Sincronizados</span>
-            </span>
-          </div>
-          <p class="sim-header-sub">Avaliação lado a lado de Trend Following e Volatility Trading sob a mesma base histórica, período, universo de ativos e capital inicial — sem misturar operações.</p>
-          <div class="sim-active-config-summary" aria-label="Configuração ativa da comparação">
-            <span class="sim-active-config-chip">Período: <strong>${escapeHtml(formatBacktestDateSummary())}</strong></span>
-            <span class="sim-active-config-sep">|</span>
-            <span class="sim-active-config-chip">Universo: <strong>${escapeHtml(formatBacktestUniverseSummary())}</strong></span>
-            <span class="sim-active-config-sep">|</span>
-            <span class="sim-active-config-chip">Capital: <strong>${formattedCapital}</strong></span>
-            <span class="sim-active-config-sep">|</span>
-            <span class="sim-active-config-chip">Trend Following: <strong>EMA10 &amp; EMA72 (Modo Rubric)</strong></span>
-            <span class="sim-active-config-sep">|</span>
-            <span class="sim-active-config-chip">Volatility Trading: <strong>IFR(${vState.rsiPeriod || 2}) ≤ ${vState.oversoldLevel || 10} (SMA${vState.shortMaPeriod || 7} / SMA${vState.longMaPeriod || 200})</strong></span>
-            <span class="sim-active-config-sep">|</span>
-            <span class="sim-active-config-chip">Proteção Eventos Extremos Ativa</span>
-          </div>
-        </div>
-
-        <!-- Barra Principal Limpa: Apenas Botão Unificado Configurar e Executar + Mais Ações -->
-        <div class="sim-header-right-zone">
-          <div class="sim-header-filters-row sim-header-controls-row sim-header-essential-bar sim-header-clean-bar">
-            <div class="sim-header-actions-row sim-header-actions-group">
-              <button type="button" id="simBtnOpenAdvConfig" class="sim-btn-execute sim-btn-adv-config" title="Configurar parâmetros da comparação e executar simulação" ${isSimulationRunning() ? 'disabled aria-disabled="true"' : ''}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="12" r="3"></circle>
-                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                </svg>
-                <span>Configurar e Executar Simulação</span>
-              </button>
-
-              <div class="sim-filter-select-wrap">
-                <button class="sim-filter-btn sim-more-btn" type="button" data-dropdown="more" id="simBtnMoreDropdown" title="Mais ações">
-                  <span>⋯</span>
-                </button>
-                <div class="sim-dropdown-menu sim-more-dropdown ${state.activeDropdown === 'more' ? 'open' : ''}">
-                  <button class="sim-dropdown-item" type="button" id="simMoreBtnExport">
-                    <span>📥</span> <span>Exportar Simulação</span>
-                  </button>
-                  <button class="sim-dropdown-item" type="button" id="volBtnResetDefaults">
-                    <span>↺</span> <span>Restaurar Parâmetros Padrão</span>
-                  </button>
-                </div>
-              </div>
+        <div class="sim-hero-left-presentation">
+          <div class="sim-header-titles">
+            <div class="sim-title-row">
+              <span>SIMULADOR DE TRADES</span>
+              <span class="sim-audit-status-pill consistent">
+                <span>🛡️ Backtests Independentes</span>
+              </span>
             </div>
+            <h1 class="sim-hero-system-title">Comparação entre Sistemas</h1>
+            <p class="sim-hero-desc">Avaliação lado a lado de Trend Following e Volatility Trading sob a mesma base histórica, período, universo de ativos e capital inicial — sem misturar operações.</p>
           </div>
         </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        ${cardHtml}
       </div>
     `;
   }
 
-  /**
-   * ABA 1 (MODO B): RESUMO DO VOLATILITY TRADING
-   */
   function renderVolatilitySummaryTab() {
     ensureVolatilitySimulationLoaded();
     const vState = state.volatilityState;
@@ -10227,7 +10333,7 @@
           </div>
           <div class="sim-adv-field">
             <label>Médias de Tendência &amp; Alinhamento</label>
-            <div class="sim-adv-readonly-box">EMA 10 (Curta) &amp; EMA 72 (Longa) — Diário (Preço &gt; EMA 10 &gt; EMA 72 ↑)</div>
+            <div class="sim-adv-readonly-box">SMA 7 (Curta) &amp; SMA 200 (Longa) — Diário (Preço &gt; SMA 7 &gt; SMA 200 ↑)</div>
           </div>
         </div>
       </section>
@@ -10258,7 +10364,7 @@
           </div>
           <div class="sim-adv-field">
             <label>Filtro do Índice de Referência</label>
-            <div class="sim-adv-readonly-box">Benchmark Acima das EMAs 10 e 72 Simultaneamente no Diário</div>
+            <div class="sim-adv-readonly-box">Benchmark Acima das SMAs 7 e 200 Simultaneamente no Diário</div>
           </div>
         </div>
       </section>
@@ -10307,8 +10413,8 @@
               <option value="2R" ${currentScenario === '2R' ? 'selected' : ''}>Gestão 2R — Base (Saída 100% em +2R)</option>
               <option value="2.5R" ${currentScenario === '2.5R' ? 'selected' : ''}>Gestão 2,5R — Alvo Estendido (Saída 100% em +2,5R)</option>
               <option value="PYRAMID_1R_2R" ${currentScenario === 'PYRAMID_1R_2R' ? 'selected' : ''}>Gestão Pirâmide — Adição em +1R e Saída em +2R</option>
-              <option value="PARTIAL_50_2R_EMA9" ${currentScenario === 'PARTIAL_50_2R_EMA9' ? 'selected' : ''}>Gestão Parcial 50% (2R) + Condução pela EMA 10</option>
-              <option value="PARTIAL_80_2R_EMA9" ${currentScenario === 'PARTIAL_80_2R_EMA9' ? 'selected' : ''}>Gestão Parcial 80% (2R) + Condução pela EMA 10</option>
+              <option value="PARTIAL_50_2R_EMA9" ${currentScenario === 'PARTIAL_50_2R_EMA9' ? 'selected' : ''}>Gestão Parcial 50% (2R) + Condução pela SMA 7</option>
+              <option value="PARTIAL_80_2R_EMA9" ${currentScenario === 'PARTIAL_80_2R_EMA9' ? 'selected' : ''}>Gestão Parcial 80% (2R) + Condução pela SMA 7</option>
             </select>
           </div>
           <div class="sim-adv-field">
@@ -10317,7 +10423,7 @@
           </div>
           <div class="sim-adv-field">
             <label>Stop Técnico Inicial &amp; Condução</label>
-            <div class="sim-adv-readonly-box">Mínima de Referência − R$ 0,01 • Trailing Stop pela EMA 10</div>
+            <div class="sim-adv-readonly-box">Mínima de Referência − R$ 0,01 • Trailing Stop pela SMA 7</div>
           </div>
           <div class="sim-adv-field">
             <label>Política de Ambiguidade Intradiária</label>
@@ -10539,7 +10645,7 @@
           </div>
           <div class="sim-adv-field">
             <label>Médias de Tendência (Trend Following)</label>
-            <div class="sim-adv-readonly-box">EMA 10 (Curta) &amp; EMA 72 (Longa) — Diário</div>
+            <div class="sim-adv-readonly-box">SMA 7 (Curta) &amp; SMA 200 (Longa) — Diário</div>
           </div>
           <div class="sim-adv-field">
             <label>Qualidade &amp; Risk Budget (Trend Following)</label>
@@ -10556,8 +10662,8 @@
               <option value="2R" ${currentScenario === '2R' ? 'selected' : ''}>Gestão 2R — Base (Saída 100% em +2R)</option>
               <option value="2.5R" ${currentScenario === '2.5R' ? 'selected' : ''}>Gestão 2,5R — Alvo Estendido (+2,5R)</option>
               <option value="PYRAMID_1R_2R" ${currentScenario === 'PYRAMID_1R_2R' ? 'selected' : ''}>Gestão Pirâmide — 1R → 2R</option>
-              <option value="PARTIAL_50_2R_EMA9" ${currentScenario === 'PARTIAL_50_2R_EMA9' ? 'selected' : ''}>Gestão Parcial 50% (2R) + EMA 10</option>
-              <option value="PARTIAL_80_2R_EMA9" ${currentScenario === 'PARTIAL_80_2R_EMA9' ? 'selected' : ''}>Gestão Parcial 80% (2R) + EMA 10</option>
+              <option value="PARTIAL_50_2R_EMA9" ${currentScenario === 'PARTIAL_50_2R_EMA9' ? 'selected' : ''}>Gestão Parcial 50% (2R) + SMA 7</option>
+              <option value="PARTIAL_80_2R_EMA9" ${currentScenario === 'PARTIAL_80_2R_EMA9' ? 'selected' : ''}>Gestão Parcial 80% (2R) + SMA 7</option>
             </select>
           </div>
         </div>
@@ -10913,7 +11019,7 @@
       ? 'Parâmetros exclusivos de reversão à média (IFR 2, SMA 7 / SMA 200, alocação financeira e Time Stop).'
       : (isCmp
           ? 'Configurações isoladas de cada sistema e parâmetros explicitamente compartilhados para comparação lado a lado.'
-          : 'Parâmetros exclusivos de acompanhamento de tendência (gatilhos, EMAs 10 e 72, Trading Rubric e gestão em múltiplos de R).');
+          : 'Parâmetros exclusivos de acompanhamento de tendência (gatilhos, SMAs 7 e 200, Trading Rubric e gestão em múltiplos de R).');
 
     const sectionsHtml = isVol
       ? renderVolatilityTradingConfigSections()
@@ -10976,15 +11082,10 @@
       });
     });
 
-    // 1.2 Abertura e fechamento do Modal de Configurações Avançadas ("Configurar e Executar Simulação")
+    // 1.2 Abertura oficial unificada do Gerador de Massa de Testes ("Configurar e Executar Simulação")
     rootEl.querySelector('#simBtnOpenAdvConfig')?.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (isSimulationRunning()) return;
-      clearMassSuccessAutoCloseTimer();
-      state.massProcessingState = { ...state.massProcessingState, status: 'IDLE', errorMessage: null };
-      state.advConfigOpen = !state.advConfigOpen;
-      state.activeDropdown = null;
-      render();
+      openMassModal();
     });
 
     rootEl.querySelector('#simAdvConfigClose')?.addEventListener('click', (e) => {

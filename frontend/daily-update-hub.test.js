@@ -431,6 +431,19 @@ test('DailyUpdateHub Card [04]: fechamento, snapshots históricos, ressalvas e a
   assert.equal(controller.model.closingStatus, 'CORRECTED');
 });
 
+test('DailyUpdateHub: remoção do campo obrigatório Motivo da Correção no modal de fechamento diário', () => {
+  const code = fs.readFileSync(path.join(__dirname, 'daily-update.js'), 'utf8');
+
+  // Verifica que o campo e validação de texto foram completamente removidos
+  assert.equal(code.includes('correctionReasonInput'), false);
+  assert.equal(code.includes('Motivo da Correção (obrigatório para trilha de auditoria)'), false);
+  assert.equal(code.includes('Informe o motivo da correção para preservar a trilha de auditoria'), false);
+
+  // Verifica que as ações Cancelar e Salvar Correção Versionada estão presentes
+  assert.ok(code.includes('Salvar Correção Versionada'));
+  assert.ok(code.includes('closeModal(\'dailyUpdateCorrectionModal\')'));
+});
+
 test('DailyUpdateHub Card [05]: renderização da coluna % do Total, badges de participação e recálculo live', () => {
   const code = fs.readFileSync(path.join(__dirname, 'daily-update.js'), 'utf8');
 

@@ -5863,8 +5863,8 @@
       "symbol": "QQQ",
       "name": "Nasdaq-100 (QQQ)",
       "provider": "twelve_data",
-      "updatedAt": "2026-11-28T02:45:46.983Z",
-      "lastReferenceDate": "2026-11-27",
+      "updatedAt": "2026-11-25T16:30:00.000Z",
+      "lastReferenceDate": "2026-11-24",
       "candles": [
         {
           "date": "2024-01-02",
@@ -11697,22 +11697,6 @@
           "open": 640.039978,
           "high": 648,
           "low": 631.15002
-        },
-        {
-          "date": "2026-11-25",
-          "close": 633.92999,
-          "volume": 81996700,
-          "open": 617.099976,
-          "high": 634.89001,
-          "low": 607.73999
-        },
-        {
-          "date": "2026-11-27",
-          "close": 650.98999,
-          "volume": 35503690,
-          "open": 645.72198,
-          "high": 651.34003,
-          "low": 636.71997
         }
       ]
     }

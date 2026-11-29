@@ -4463,19 +4463,59 @@ body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-snapshot-vision
 .sim-mass-custom-dates {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 7px 12px;
-  background: #f1f5f9;
+  gap: 16px;
+  padding: 8px 14px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
   border-radius: 8px;
+  margin-top: 4px;
 }
 
 .sim-mass-date-field {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 600;
   color: #334155;
+}
+
+.sim-mass-date-field label {
+  white-space: nowrap;
+  font-size: 11.5px;
+  color: #475569;
+}
+
+.sim-mass-date-field input[type="date"] {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-family: inherit;
+  font-weight: 500;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sim-mass-date-field input[type="date"]:focus {
+  border-color: #10b981;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+}
+
+.sim-mass-date-error-msg {
+  color: #ef4444;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 6px 10px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .sim-mass-coverage-callout {
@@ -9576,7 +9616,7 @@ body.gold-theme .sim-extreme-cal-chip {
 }
 
 .sim-env-hero-header h1 {
-  color: var(--sim-env-dark) !important;
+  color: #ffffff !important;
 }
 
 /* Badge de Identidade do Ambiente no Hero */
@@ -10588,4 +10628,556 @@ body[data-theme="gold"] .sim-asset-pill-card.selected {
 
 body[data-theme="gold"] .sim-universe-summary-footer {
   color: #94a3b8;
+}
+
+
+/* ==========================================================================
+   NOVO PAINEL VISUAL DE IDENTIFICAÇÃO E CONFIGURAÇÃO DO TESTE (HERO HEADER)
+   ========================================================================== */
+
+/* 1. TOP SELECTOR — AS 3 ABAS COM MÁXIMO CONTRASTE E VISIBILIDADE */
+.sim-method-card-btn {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 16px !important;
+  min-height: 72px !important;
+  padding: 16px 24px !important;
+  border-radius: 20px !important;
+  cursor: pointer !important;
+  text-align: left !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06) !important;
+  position: relative !important;
+  overflow: hidden !important;
+}
+
+/* Abas Inativas: Fundo branco, borda escura nítida, texto preto e ícone de alto contraste */
+.sim-method-card-btn:not(.active) {
+  background: #ffffff !important;
+  border: 2px solid #94a3b8 !important;
+}
+
+.sim-method-card-btn:not(.active) .sim-method-title {
+  color: #0f172a !important;
+  font-size: 17.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.015em !important;
+}
+
+.sim-method-card-btn:not(.active) .sim-method-icon {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+.sim-method-card-btn:not(.active) .sim-method-active-dot {
+  background: #cbd5e1 !important;
+}
+
+/* Hover nas abas inativas */
+.sim-method-card-btn.mode-trend:hover:not(.active) {
+  border-color: #0D9B70 !important;
+  background: #f0fdf4 !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 8px 20px rgba(13, 155, 112, 0.18) !important;
+}
+
+.sim-method-card-btn.mode-volatility:hover:not(.active) {
+  border-color: #2878C7 !important;
+  background: #f0f9ff !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 8px 20px rgba(40, 120, 199, 0.18) !important;
+}
+
+.sim-method-card-btn.mode-comparison:hover:not(.active) {
+  border-color: #D6A32A !important;
+  background: #fffbeb !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 8px 20px rgba(214, 163, 42, 0.18) !important;
+}
+
+/* Abas Ativas: Cores do sistema ricas, texto branco puro */
+.sim-method-card-btn.active .sim-method-title {
+  color: #ffffff !important;
+  font-size: 17.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.015em !important;
+}
+
+.sim-method-card-btn.mode-trend.active {
+  background: linear-gradient(135deg, #063D2E 0%, #0D9B70 100%) !important;
+  border: 2px solid #063D2E !important;
+  box-shadow: 0 10px 26px rgba(6, 61, 46, 0.35) !important;
+}
+
+.sim-method-card-btn.mode-trend.active .sim-method-icon {
+  background: rgba(221, 245, 233, 0.25) !important;
+  color: #DDF5E9 !important;
+}
+
+.sim-method-card-btn.mode-trend.active .sim-method-active-dot {
+  background: #4ade80 !important;
+  box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.35) !important;
+}
+
+.sim-method-card-btn.mode-volatility.active {
+  background: linear-gradient(135deg, #0c2d48 0%, #0284c7 100%) !important;
+  border: 2px solid #0c2d48 !important;
+  box-shadow: 0 10px 26px rgba(18, 52, 91, 0.35) !important;
+}
+
+.sim-method-card-btn.mode-volatility.active .sim-method-icon {
+  background: rgba(220, 235, 250, 0.25) !important;
+  color: #DCEBFA !important;
+}
+
+.sim-method-card-btn.mode-volatility.active .sim-method-active-dot {
+  background: #38bdf8 !important;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.35) !important;
+}
+
+.sim-method-card-btn.mode-comparison.active {
+  background: linear-gradient(135deg, #3d2703 0%, #d97706 100%) !important;
+  border: 2px solid #3d2703 !important;
+  box-shadow: 0 10px 26px rgba(115, 82, 10, 0.35) !important;
+}
+
+.sim-method-card-btn.mode-comparison.active .sim-method-icon {
+  background: rgba(255, 241, 199, 0.25) !important;
+  color: #FFF1C7 !important;
+}
+
+.sim-method-card-btn.mode-comparison.active .sim-method-active-dot {
+  background: #fbbf24 !important;
+  box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.35) !important;
+}
+
+/* 2. HERO CONTAINER AMPLIADO */
+.sim-env-hero-header {
+  position: relative !important;
+  display: flex !important;
+  align-items: stretch !important;
+  justify-content: space-between !important;
+  gap: 36px !important;
+  min-height: 330px !important;
+  padding: 30px 40px !important;
+  border-radius: 28px !important;
+  overflow: hidden !important;
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.72), 0 0 32px rgba(16, 185, 129, 0.22) !important;
+  margin-bottom: 26px !important;
+}
+
+.sim-env-hero-header.env-trend-hero {
+  background: linear-gradient(90deg, 
+                transparent 0%, 
+                transparent 44%, 
+                rgba(1, 20, 13, 0.60) 56%, 
+                rgba(1, 20, 13, 0.95) 72%, 
+                #01140d 88%),
+              url('../assets/simulator-hero-bull-panorama.jpg') left center / cover no-repeat,
+              #01140d !important;
+  border: 1.5px solid rgba(16, 185, 129, 0.45) !important;
+}
+
+.sim-env-hero-header.env-volatility-hero {
+  background: linear-gradient(90deg, 
+                transparent 0%, 
+                transparent 44%, 
+                rgba(5, 24, 46, 0.60) 56%, 
+                rgba(5, 24, 46, 0.95) 72%, 
+                #04162a 88%),
+              url('../assets/simulator-hero-bull-panorama.jpg') left center / cover no-repeat,
+              #04162a !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.45) !important;
+}
+
+.sim-env-hero-header.env-comparison-hero {
+  background: linear-gradient(90deg, 
+                transparent 0%, 
+                transparent 44%, 
+                rgba(24, 16, 3, 0.60) 56%, 
+                rgba(24, 16, 3, 0.95) 72%, 
+                #160f02 88%),
+              url('../assets/simulator-hero-bull-panorama.jpg') left center / cover no-repeat,
+              #160f02 !important;
+  border: 1.5px solid rgba(245, 158, 11, 0.45) !important;
+}
+
+/* 3. LADO ESQUERDO — APRESENTAÇÃO DO SISTEMA COM CONTAINER FROSTED GLASS E CONTRASTE ABSOLUTO */
+.sim-hero-left-presentation {
+  flex: 1 1 42% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  padding-left: 270px !important;
+  position: relative !important;
+  z-index: 5 !important;
+}
+
+.sim-hero-titles {
+  background: rgba(1, 20, 13, 0.84) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border: 1px solid rgba(16, 185, 129, 0.35) !important;
+  border-radius: 20px !important;
+  padding: 20px 26px !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75) !important;
+  max-width: 490px !important;
+}
+
+.env-volatility-hero .sim-hero-titles {
+  background: rgba(4, 22, 42, 0.86) !important;
+  border-color: rgba(56, 189, 248, 0.35) !important;
+}
+
+.env-comparison-hero .sim-hero-titles {
+  background: rgba(22, 15, 3, 0.86) !important;
+  border-color: rgba(245, 158, 11, 0.35) !important;
+}
+
+.sim-hero-eyebrow {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  margin-bottom: 8px !important;
+  color: #34d399 !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.16em !important;
+  text-transform: uppercase !important;
+  text-shadow: 0 0 14px rgba(52, 211, 153, 0.8) !important;
+}
+
+.env-volatility-hero .sim-hero-eyebrow {
+  color: #38bdf8 !important;
+  text-shadow: 0 0 14px rgba(56, 189, 248, 0.8) !important;
+}
+
+.env-comparison-hero .sim-hero-eyebrow {
+  color: #fbbf24 !important;
+  text-shadow: 0 0 14px rgba(251, 191, 36, 0.8) !important;
+}
+
+.sim-hero-eyebrow .sim-audit-status-pill {
+  padding: 3px 12px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  border-radius: 9999px !important;
+  background: rgba(16, 185, 129, 0.28) !important;
+  border: 1px solid rgba(16, 185, 129, 0.6) !important;
+  color: #a7f3d0 !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+}
+
+.sim-hero-eyebrow .sim-audit-status-pill:hover {
+  background: rgba(16, 185, 129, 0.45) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* Força cor BRANCA pura para o título do sistema em qualquer seletor */
+.sim-env-hero-header h1,
+.sim-env-hero-header .sim-hero-system-title,
+h1.sim-hero-system-title,
+.sim-hero-left-presentation h1 {
+  font-size: 42px !important;
+  font-weight: 900 !important;
+  color: #ffffff !important;
+  margin: 0 0 12px 0 !important;
+  letter-spacing: -0.025em !important;
+  line-height: 1.12 !important;
+  text-shadow: 0 3px 20px rgba(0, 0, 0, 0.95), 0 1px 4px #000000 !important;
+}
+
+.sim-hero-desc {
+  font-size: 15px !important;
+  line-height: 1.6 !important;
+  color: #e2e8f0 !important;
+  opacity: 0.98 !important;
+  margin: 0 !important;
+  max-width: 450px !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95) !important;
+}
+
+/* 4. LADO DIREITO — CARD DE CONFIGURAÇÃO AMPLIADO */
+.sim-env-hero-header .sim-header-right-zone {
+  flex: 0 0 54% !important;
+  max-width: 760px !important;
+  min-width: 580px !important;
+  display: flex !important;
+  align-items: center !important;
+  position: relative !important;
+  z-index: 10 !important;
+}
+
+.sim-test-config-card {
+  width: 100% !important;
+  background: rgba(1, 20, 13, 0.94) !important;
+  border: 1.5px solid #10b981 !important;
+  border-radius: 24px !important;
+  padding: 22px 28px 24px 28px !important;
+  box-shadow: 0 0 40px rgba(16, 185, 129, 0.38), 0 0 16px rgba(245, 158, 11, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.25) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  position: relative !important;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease !important;
+}
+
+.env-volatility-hero .sim-test-config-card {
+  background: rgba(4, 22, 42, 0.94) !important;
+  border-color: #38bdf8 !important;
+  box-shadow: 0 0 40px rgba(56, 189, 248, 0.38), 0 0 16px rgba(56, 189, 248, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.25) !important;
+}
+
+.env-comparison-hero .sim-test-config-card {
+  background: rgba(22, 15, 3, 0.94) !important;
+  border-color: #f59e0b !important;
+  box-shadow: 0 0 40px rgba(245, 158, 11, 0.38), 0 0 16px rgba(245, 158, 11, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.25) !important;
+}
+
+.sim-config-card-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+  margin-bottom: 20px !important;
+  padding-bottom: 16px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+.sim-config-card-title-group {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  color: #10b981 !important;
+}
+
+.env-volatility-hero .sim-config-card-title-group {
+  color: #38bdf8 !important;
+}
+
+.env-comparison-hero .sim-config-card-title-group {
+  color: #f59e0b !important;
+}
+
+.sim-config-card-badge-icon {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.sim-config-card-title-text {
+  font-size: 16.5px !important;
+  font-weight: 800 !important;
+  color: #ffffff !important;
+  letter-spacing: 0.02em !important;
+}
+
+.sim-test-config-card .sim-header-clean-bar {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+
+.sim-test-config-card .sim-header-actions-group {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+
+/* Botão Executar e Configurar em Formato Pill Verde Neon */
+.sim-btn-config-execute {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 9px !important;
+  background: #10b981 !important;
+  color: #022c1c !important;
+  font-weight: 800 !important;
+  font-size: 13.5px !important;
+  padding: 9px 20px !important;
+  border-radius: 9999px !important;
+  border: none !important;
+  box-shadow: 0 0 20px rgba(16, 185, 129, 0.65) !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+  white-space: nowrap !important;
+}
+
+.sim-btn-config-execute:hover {
+  background: #34d399 !important;
+  box-shadow: 0 0 28px rgba(52, 211, 153, 0.85) !important;
+  transform: translateY(-1px) !important;
+}
+
+.env-volatility-hero .sim-btn-config-execute {
+  background: #38bdf8 !important;
+  color: #042037 !important;
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.65) !important;
+}
+
+.env-volatility-hero .sim-btn-config-execute:hover {
+  background: #7dd3fc !important;
+  box-shadow: 0 0 28px rgba(125, 211, 252, 0.85) !important;
+}
+
+.env-comparison-hero .sim-btn-config-execute {
+  background: #f59e0b !important;
+  color: #241400 !important;
+  box-shadow: 0 0 20px rgba(245, 158, 11, 0.65) !important;
+}
+
+.env-comparison-hero .sim-btn-config-execute:hover {
+  background: #fbbf24 !important;
+  box-shadow: 0 0 28px rgba(251, 191, 36, 0.85) !important;
+}
+
+.sim-btn-play-icon {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* Botão Mais Ações Circular */
+.sim-config-more-btn {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  color: #ffffff !important;
+  font-size: 17px !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+}
+
+.sim-config-more-btn:hover {
+  background: rgba(255, 255, 255, 0.2) !important;
+  border-color: rgba(255, 255, 255, 0.4) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* Grid de Parâmetros de 2 Colunas com Espaçamento e Tipografia Ampliada */
+.sim-config-card-grid {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 18px 32px !important;
+}
+
+.sim-config-col {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+}
+
+.sim-config-param-item {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 12px !important;
+  min-width: 0 !important;
+}
+
+.sim-param-icon {
+  flex-shrink: 0 !important;
+  width: 24px !important;
+  height: 24px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #10b981 !important;
+  margin-top: 2px !important;
+}
+
+.env-volatility-hero .sim-param-icon {
+  color: #38bdf8 !important;
+}
+
+.env-comparison-hero .sim-param-icon {
+  color: #f59e0b !important;
+}
+
+.sim-param-meta {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 3px !important;
+  min-width: 0 !important;
+}
+
+.sim-param-label {
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.07em !important;
+  color: #94a3b8 !important;
+  line-height: 1.2 !important;
+}
+
+.sim-param-value {
+  font-size: 15px !important;
+  font-weight: 800 !important;
+  color: #ffffff !important;
+  line-height: 1.35 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* 5. AS 4 ABAS INFERIORES COM TIPOGRAFIA ROBUSTA */
+.sim-screen-tab-btn {
+  height: 50px !important;
+  padding: 0 24px !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: #1e293b !important;
+}
+
+.sim-screen-tab-btn.active {
+  font-weight: 800 !important;
+  color: #ffffff !important;
+}
+
+/* Responsividade */
+@media (max-width: 1280px) {
+  .sim-env-hero-header {
+    flex-direction: column !important;
+    gap: 24px !important;
+    min-height: auto !important;
+  }
+
+  .sim-hero-left-presentation {
+    padding-left: 200px !important;
+    flex: 1 1 auto !important;
+  }
+
+  .sim-env-hero-header .sim-header-right-zone {
+    flex: 1 1 auto !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+}
+
+@media (max-width: 680px) {
+  .sim-env-hero-header {
+    padding: 20px 16px !important;
+  }
+
+  .sim-hero-left-presentation {
+    padding-left: 0 !important;
+  }
+
+  .sim-config-card-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  .sim-config-card-header {
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+  }
 }

@@ -362,15 +362,15 @@ test('tradeSimulator backend: buildSnapshot usa histórico real injetado e nunca
   await assert.rejects(() => tradeSimulator.buildSnapshot('user-1', {}), /inválida/);
 });
 
-test('tradeSimulator backend: snapshot do PRIO3 em 28/09/2026 reproduz o 1-2-3 real do histórico B3 (quando o cache existe)', async (t) => {
+test('tradeSimulator backend: snapshot do PRIO3 em 05/10/2026 reproduz o 1-2-3 real do histórico B3 (quando o cache existe)', async (t) => {
   let tickerChart;
   try { tickerChart = require('../src/ticker-chart'); } catch { return t.skip('ticker-chart indisponível'); }
   const history = tickerChart.loadB3History().get('PRIO3');
-  if (!history || !history.some(c => c.time === '2026-09-28')) return t.skip('histórico real de PRIO3 indisponível');
+  if (!history || !history.some(c => c.time === '2026-10-05')) return t.skip('histórico real de PRIO3 indisponível');
 
   const sim = {
-    id: 'sim-prio3', symbol: 'PRIO3', triggerName: '1-2-3 de Compra', signalDate: '2026-09-28',
-    entryPrice: 62.11, stopLoss: 59.07, status: 'WAITING_ENTRY'
+    id: 'sim-prio3', symbol: 'PRIO3', triggerName: '1-2-3 de Compra', signalDate: '2026-10-05',
+    entryPrice: 65.34, stopLoss: 60.21, status: 'WAITING_ENTRY'
   };
   const { snapshot } = await tradeSimulator.buildSnapshot('user-1', { simulation: sim });
   assert.equal(snapshot.available, true);
@@ -382,7 +382,7 @@ test('tradeSimulator backend: snapshot do PRIO3 em 28/09/2026 reproduz o 1-2-3 r
     assert.equal(c.close, real.close);
     assert.equal(c.low, real.low);
   });
-  assert.deepEqual(snapshot.patternMarkers.map(m => m.time), ['2026-09-24', '2026-09-25', '2026-09-28']);
+  assert.deepEqual(snapshot.patternMarkers.map(m => m.time), ['2026-10-01', '2026-10-02', '2026-10-05']);
 });
 
 test('tradeSimulator backend: list() e create() bloqueiam categoricamente Grade D no Modo Oficial', async () => {
@@ -399,8 +399,8 @@ test('tradeSimulator backend: list() e create() bloqueiam categoricamente Grade 
               trigger_name: 'Inside Bar',
               grade: 'A',
               status: 'CLOSED_GAIN',
-              signal_date: '2026-09-01',
-              entry_date: '2026-09-02',
+              signal_date: '2026-09-02',
+              entry_date: '2026-09-03',
               exit_date: '2026-09-15',
               entry_price: 60.00,
               stop_loss: 58.00,

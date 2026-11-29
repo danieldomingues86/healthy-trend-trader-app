@@ -144,6 +144,17 @@
       descEn: 'Build and track professional trading habits.',
       proOnly: false
     },
+    {
+      id: 'marketreading',
+      page: 'marketreading',
+      label: 'Minha Leitura de Mercado',
+      labelEn: 'Market Reading',
+      category: 'daily',
+      icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>`,
+      desc: 'Carta pessoal de leitura do mercado e compromisso operacional.',
+      descEn: 'Personal letter of market reading and operational commitment.',
+      proOnly: false
+    },
 
     // Treinamento
     {
@@ -642,9 +653,9 @@
       id: 'fast',
       label: 'Fast',
       labelEn: 'Fast',
-      desc: 'Acesso ultrarrápido às ferramentas mais frequentes (Atualização Diária, Dashboard, Novo Trade, Diário, Watchlist, Gráficos, Hábitos), com categorias organizadas para fluxo ágil.',
+      desc: 'Acesso ultrarrápido às ferramentas mais frequentes (Atualização Diária, Dashboard, Novo Trade, Diário, Watchlist, Gráficos, Hábitos, Minha Leitura de Mercado), com categorias organizadas para fluxo ágil.',
       descEn: 'Lightning-fast access to most frequent tools with streamlined categories.',
-      quickAccess: ['dailyupdate', 'today', 'newtrade', 'journal', 'watchlist', 'charts', 'habits'],
+      quickAccess: ['dailyupdate', 'today', 'newtrade', 'journal', 'watchlist', 'charts', 'habits', 'marketreading'],
       categoryOrder: ['market-analysis', 'daily', 'portfolio-risk', 'training-recovery', 'simulators', 'data-performance', 'mindset', 'resources'],
       collapsedCategories: [...ALL_CATEGORY_IDS]
     },
@@ -654,7 +665,7 @@
       labelEn: 'Trader Focus',
       desc: 'Organização estritamente orientada à execução do pregão, enfatizando Operação, Risco, Mercado e Treinamento.',
       descEn: 'Strict execution-focused hierarchy emphasizing Daily Trading, Risk, Market and Training.',
-      quickAccess: ['dailyupdate', 'today', 'newtrade', 'watchlist', 'charts', 'positions', 'journal', 'habits'],
+      quickAccess: ['dailyupdate', 'today', 'newtrade', 'watchlist', 'charts', 'positions', 'journal', 'habits', 'marketreading'],
       categoryOrder: ['market-analysis', 'daily', 'portfolio-risk', 'training-recovery', 'data-performance', 'simulators', 'mindset', 'resources'],
       collapsedCategories: [...ALL_CATEGORY_IDS]
     },
@@ -664,7 +675,7 @@
       labelEn: 'Professional / Full',
       desc: 'Visão integral de todas as dimensões da plataforma: Operação, Treinamento, Mercado, Simuladores, Risco, Performance e Mindset.',
       descEn: 'Complete structured view of all platform pillars.',
-      quickAccess: ['dailyupdate', 'today', 'newtrade', 'journal', 'watchlist', 'charts', 'habits'],
+      quickAccess: ['dailyupdate', 'today', 'newtrade', 'journal', 'watchlist', 'charts', 'habits', 'marketreading'],
       categoryOrder: ['market-analysis', 'daily', 'training-recovery', 'simulators', 'portfolio-risk', 'data-performance', 'mindset', 'resources'],
       collapsedCategories: [...ALL_CATEGORY_IDS]
     }
@@ -715,7 +726,7 @@
       const isEn = lang === 'en-US';
 
       // Migration guard: ensure 'dashboard' (Patrimônio) is NEVER in quickAccess (belongs in data-performance)
-      // and ensure 'dailyupdate' and 'habits' are present in quickAccess
+      // and ensure 'dailyupdate', 'habits' and 'marketreading' are present in quickAccess
       if (state && Array.isArray(state.quickAccess)) {
         state.quickAccess = state.quickAccess.filter(id => id !== 'dashboard');
         if (!state.quickAccess.includes('dailyupdate')) {
@@ -723,6 +734,9 @@
         }
         if (!state.quickAccess.includes('habits')) {
           state.quickAccess.push('habits');
+        }
+        if (!state.quickAccess.includes('marketreading')) {
+          state.quickAccess.push('marketreading');
         }
       }
 

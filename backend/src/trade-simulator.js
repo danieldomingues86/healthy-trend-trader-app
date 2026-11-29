@@ -220,7 +220,7 @@ async function list(userId, client = database, options = {}) {
   } else {
     simulations = result.rows.map(mapSimulation).filter(s => s && s.triggerName !== 'Pullback');
     const benchmarkCycleMap = getPrecomputedBenchmarkCycleMap();
-    if (tickerChart && typeof model.validateDailyEmaAlignment === 'function') {
+    if (tickerChart && (typeof model.validateDailySmaAlignment === 'function' || typeof model.validateDailyEmaAlignment === 'function')) {
       try {
         const seedKeys = new Set(
           (model.getDefaultSeedSimulations('2R') || []).map(s => `${String(s.symbol).toUpperCase()}:${String(s.signalDate).slice(0, 10)}`)
@@ -258,7 +258,8 @@ async function list(userId, client = database, options = {}) {
           if (!hist || !sDate) return true;
           const idx = hist.findIndex(c => c.time === sDate);
           if (idx < 2) return true;
-          const alignment = model.validateDailyEmaAlignment(hist.slice(0, idx + 1));
+          const validator = model.validateDailySmaAlignment || model.validateDailyEmaAlignment;
+          const alignment = validator(hist.slice(0, idx + 1));
           if (alignment && alignment.isValid) {
             s.trendAlignment = alignment;
             if (typeof model.getTradeVisionAtivo === 'function') {
@@ -614,6 +615,8 @@ async function reset(userId, options = {}, client = database) {
       benchmarkSymbol: cycleInfo.benchmarkSymbol,
       evalDate: cycleInfo.evalDate,
       price: cycleInfo.price,
+      sma7: cycleInfo.sma7 || cycleInfo.ema10,
+      sma200: cycleInfo.sma200 || cycleInfo.ema72,
       ema10: cycleInfo.ema10,
       ema72: cycleInfo.ema72
     }) : null);
@@ -939,6 +942,8 @@ async function generateMass(userId, payload = {}, client = database) {
         benchmarkSymbol: cycleInfo.benchmarkSymbol,
         evalDate: cycleInfo.evalDate,
         price: cycleInfo.price,
+        sma7: cycleInfo.sma7 || cycleInfo.ema10,
+        sma200: cycleInfo.sma200 || cycleInfo.ema72,
         ema10: cycleInfo.ema10,
         ema72: cycleInfo.ema72
       }) : null);

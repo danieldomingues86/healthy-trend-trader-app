@@ -52,6 +52,15 @@
     }
   }
 
+  let TechnicalAnalysisConfig = (typeof root !== 'undefined' && root && root.TechnicalAnalysisConfig) || null;
+  if (!TechnicalAnalysisConfig && typeof require === 'function') {
+    try {
+      TechnicalAnalysisConfig = require('./technical-analysis-config');
+    } catch {
+      // Ignora se não estiver acessível
+    }
+  }
+
   const STATUS = {
     WAITING_ENTRY: 'WAITING_ENTRY',         // Aguardando entrada (amarelo)
     IN_OPERATION: 'IN_OPERATION',           // Em operação (legado/operacional)
@@ -105,6 +114,8 @@
     BASE_2R: '2R',
     EXTENDED_2_5R: '2.5R',
     PYRAMID_1R_2R: 'PYRAMID_1R_2R',
+    PARTIAL_50_2R_SMA7: 'PARTIAL_50_2R_EMA9',
+    PARTIAL_80_2R_SMA7: 'PARTIAL_80_2R_EMA9',
     PARTIAL_50_2R_EMA9: 'PARTIAL_50_2R_EMA9',
     PARTIAL_80_2R_EMA9: 'PARTIAL_80_2R_EMA9',
     PARTIAL_50_2R_EMA10: 'PARTIAL_50_2R_EMA9',
@@ -150,10 +161,10 @@
     },
     'PARTIAL_50_2R_EMA9': {
       id: 'PARTIAL_50_2R_EMA9',
-      name: 'Gestão Parcial 50% (2R) + Média 10',
-      shortLabel: 'Parcial 50% + MM10',
-      sub: '50% em 2R → 50% na MM10',
-      description: 'Risco 1R. Embolsa metade (50%) em +2R e move o stop para breakeven. Os 50% restantes correm até o preço perder a média móvel de 10 períodos.',
+      name: 'Gestão Parcial 50% (2R) + Condução pela SMA 7',
+      shortLabel: 'Parcial 50% + SMA 7',
+      sub: '50% em 2R → 50% na SMA 7',
+      description: 'Risco 1R. Embolsa metade (50%) em +2R e move o stop para breakeven. Os 50% restantes correm até o preço perder a média móvel simples de 7 períodos (SMA 7).',
       targetR: 2.0,
       hasPyramid: false,
       hasPartial: true,
@@ -163,10 +174,10 @@
     },
     'PARTIAL_80_2R_EMA9': {
       id: 'PARTIAL_80_2R_EMA9',
-      name: 'Gestão Parcial 80% (2R) + Média 10',
-      shortLabel: 'Parcial 80% + MM10',
-      sub: '80% em 2R → 20% na MM10',
-      description: 'Risco 1R. Embolsa 80% em +2R e move o stop para breakeven. Os 20% restantes correm até o preço perder a média móvel de 10 períodos.',
+      name: 'Gestão Parcial 80% (2R) + Condução pela SMA 7',
+      shortLabel: 'Parcial 80% + SMA 7',
+      sub: '80% em 2R → 20% na SMA 7',
+      description: 'Risco 1R. Embolsa 80% em +2R e move o stop para breakeven. Os 20% restantes correm até o preço perder a média móvel simples de 7 períodos (SMA 7).',
       targetR: 2.0,
       hasPyramid: false,
       hasPartial: true,
@@ -298,6 +309,8 @@
         };
       }
       if (perm.isPermitted === true) {
+        const s7 = perm.sma7 != null ? perm.sma7 : perm.ema10;
+        const s200 = perm.sma200 != null ? perm.sma200 : perm.ema72;
         return {
           classification: 'Positivo',
           status: 'good',
@@ -306,11 +319,15 @@
           benchmarkSymbol: bSym,
           evalDate,
           price: perm.price,
-          ema10: perm.ema10,
-          ema72: perm.ema72,
-          title: `Ciclo Positivo: Elegível para entrada (${bSym} acima das EMAs 10 e 72 em ${formatDateBR(evalDate)})`
+          sma7: s7,
+          sma200: s200,
+          ema10: perm.ema10 != null ? perm.ema10 : s7,
+          ema72: perm.ema72 != null ? perm.ema72 : s200,
+          title: `Ciclo Positivo: Elegível para entrada (${bSym} acima das SMAs 7 e 200 em ${formatDateBR(evalDate)})`
         };
       }
+      const s7Def = perm.sma7 != null ? perm.sma7 : perm.ema10;
+      const s200Def = perm.sma200 != null ? perm.sma200 : perm.ema72;
       return {
         classification: 'Defensivo',
         status: 'bad',
@@ -319,9 +336,11 @@
         benchmarkSymbol: bSym,
         evalDate,
         price: perm.price,
-        ema10: perm.ema10,
-        ema72: perm.ema72,
-        reason: perm.reason || 'Índice de referência abaixo das EMAs 10 e/ou 72 no Diário',
+        sma7: s7Def,
+        sma200: s200Def,
+        ema10: perm.ema10 != null ? perm.ema10 : s7Def,
+        ema72: perm.ema72 != null ? perm.ema72 : s200Def,
+        reason: perm.reason || 'Índice de referência abaixo das SMAs 7 e/ou 200 no Diário',
         title: `Ciclo Defensivo: Inconsistência — sinal gerado em regime restrito (${bSym} em ${formatDateBR(evalDate)})`
       };
     }
@@ -414,7 +433,7 @@
 
   /**
    * Modos de Execução do Simulador:
-   * - OFFICIAL: Simulador de Trades Oficial (regras estritas: Ciclo Positivo, Índice > EMAs 10/72, Timeframe 1D, RS >= 80, Preço > EMA 10 > EMA 72 ascendentes).
+   * - OFFICIAL: Simulador de Trades Oficial (regras estritas: Ciclo Positivo, Índice > SMAs 7/200, Timeframe 1D, RS >= 80, Preço > SMA 7 > SMA 200 ascendentes).
    * - RESEARCH: Laboratório de Pesquisa Quantitativa (regras abertas/experimentais isoladas).
    */
   const SIMULATION_MODES = Object.freeze({
@@ -572,24 +591,24 @@
     const alpha3m = m3Asset - m3Bench;
     const compositeAlpha = (alpha1m * 0.45) + (alpha3m * 0.55);
 
-    const preEma10 = (options && options.precomputedEma10) || causalAssetCandles._precomputedEma10;
-    const preEma72 = (options && options.precomputedEma72) || causalAssetCandles._precomputedEma72;
+    const preSma7 = (options && (options.precomputedSma7 || options.precomputedEma10)) || causalAssetCandles._precomputedSma7 || causalAssetCandles._precomputedEma10;
+    const preSma200 = (options && (options.precomputedSma200 || options.precomputedEma72)) || causalAssetCandles._precomputedSma200 || causalAssetCandles._precomputedEma72;
 
-    let e10;
-    let e72;
-    if (Array.isArray(preEma10) && preEma10.length > lastIdx && Array.isArray(preEma72) && preEma72.length > lastIdx) {
-      e10 = preEma10[lastIdx] != null ? preEma10[lastIdx] : closeNow;
-      e72 = preEma72[lastIdx] != null ? preEma72[lastIdx] : closeNow;
+    let s7;
+    let s200;
+    if (Array.isArray(preSma7) && preSma7.length > lastIdx && Array.isArray(preSma200) && preSma200.length > lastIdx) {
+      s7 = preSma7[lastIdx] != null ? preSma7[lastIdx] : closeNow;
+      s200 = preSma200[lastIdx] != null ? preSma200[lastIdx] : closeNow;
     } else {
       const closes = new Array(effectiveLen);
       for (let i = 0; i < effectiveLen; i++) closes[i] = Number(causalAssetCandles[i].close);
-      const e10Series = calculateEmaSeriesRaw(closes, 10);
-      const e72Series = calculateEmaSeriesRaw(closes, 72);
-      e10 = e10Series.length ? e10Series[e10Series.length - 1] : closeNow;
-      e72 = e72Series.length ? e72Series[e72Series.length - 1] : closeNow;
+      const s7Series = calculateSmaSeriesRaw(closes, 7);
+      const s200Series = calculateSmaSeriesRaw(closes, Math.min(200, Math.max(2, closes.length)));
+      s7 = s7Series.length ? s7Series[s7Series.length - 1] : closeNow;
+      s200 = s200Series.length ? s200Series[s200Series.length - 1] : closeNow;
     }
-    const spreadPct = e72 > 0 ? ((e10 - e72) / e72) * 100 : 0;
-    const structureBonus = (closeNow >= e10 && e10 > e72) ? Math.min(12, Math.max(4, spreadPct * 1.8 + 5)) : -8;
+    const spreadPct = s200 > 0 ? ((s7 - s200) / s200) * 100 : 0;
+    const structureBonus = (closeNow >= s7 && s7 > s200) ? Math.min(12, Math.max(4, spreadPct * 1.8 + 5)) : -8;
 
     const rawScore = Math.round(74 + (compositeAlpha * 1.45) + structureBonus);
     const rsScore = Math.max(1, Math.min(99, rawScore));
@@ -1772,10 +1791,11 @@
     const scenario = simulation.managementScenario || scenarioOverride || '2R';
     const targetMultiplier = scenario === '2.5R' ? 2.5 : 2.0;
     const isPyramid = scenario === 'PYRAMID_1R_2R';
-    const isPartial50 = scenario === 'PARTIAL_50_2R_EMA9' || scenario === 'PARTIAL_50_2R_EMA10';
-    const isPartial80 = scenario === 'PARTIAL_80_2R_EMA9' || scenario === 'PARTIAL_80_2R_EMA10';
-    const isPartialEma10 = isPartial50 || isPartial80;
-    const isPartialEma9 = isPartialEma10;
+    const isPartial50 = scenario === 'PARTIAL_50_2R_SMA7' || scenario === 'PARTIAL_50_2R_EMA9' || scenario === 'PARTIAL_50_2R_EMA10';
+    const isPartial80 = scenario === 'PARTIAL_80_2R_SMA7' || scenario === 'PARTIAL_80_2R_EMA9' || scenario === 'PARTIAL_80_2R_EMA10';
+    const isPartialSma7 = isPartial50 || isPartial80;
+    const isPartialEma10 = isPartialSma7;
+    const isPartialEma9 = isPartialSma7;
     const partialPercent = isPartial50 ? 50 : (isPartial80 ? 80 : 0);
     const runnerPercent = 100 - partialPercent;
 
@@ -1817,6 +1837,7 @@
       timeline: Array.isArray(simulation.timeline) ? [...simulation.timeline] : []
     };
 
+    let sma7Series = null;
     let ema9Series = null;
 
     const entryPlanned = Number(sim.entryPrice);
@@ -2177,7 +2198,7 @@
         const activeStopForThisBar = currentStop;
 
         // 0. Execução baseada no fechamento do pregão anterior (D0 -> Abertura de D1):
-        // Quando uma regra depende do fechamento do candle (ex.: fechamento abaixo da EMA 10 no runner),
+        // Quando uma regra depende do fechamento do candle (ex.: fechamento abaixo da SMA 7 no runner),
         // a decisão foi tomada no fechamento de D0 e a execução ocorre na ABERTURA deste candle diário D1.
         if (pendingCloseExit && !enteredOnThisCandle) {
           const openExecPrice = round2(Math.min(cHigh, Math.max(cLow, cOpen)));
@@ -2193,18 +2214,19 @@
           exitPrice = runnerExitPrice;
           sim.currentPrice = exitPrice;
           status = resultR > 0 ? STATUS.CLOSED_GAIN : STATUS.CLOSED_LOSS;
-          exitReason = `Parcial ${partialPercent}% no 2R + Saída na EMA 10 (${formatR(runnerR)} no restante)`;
+          exitReason = `Parcial ${partialPercent}% no 2R + Saída na SMA 7 (${formatR(runnerR)} no restante)`;
           sim.partialExit.runnerExitPrice = runnerExitPrice;
           sim.partialExit.runnerExitR = runnerR;
           sim.partialExit.consolidatedResultR = resultR;
           sim.partialExit.averageExitPrice = round2((partialPercent / 100) * sim.partialExit.partialPrice + (runnerPercent / 100) * runnerExitPrice);
 
+          const exitSma7Val = pendingCloseExit.sma7 != null ? pendingCloseExit.sma7 : pendingCloseExit.ema10;
           addTimelineEvent({
             type: 'RUNNER_EXIT',
             date: candleDate,
-            label: 'Saída pela Média de 10 (MM10)',
+            label: 'Saída pela Média de 7 (SMA 7)',
             price: runnerExitPrice,
-            desc: `Fechamento de ${pendingCloseExit.triggerDate} (${formatPrice(pendingCloseExit.triggerClose)}) abaixo da EMA 10 (${formatPrice(pendingCloseExit.ema10)}). Execução na abertura seguinte a ${formatPrice(runnerExitPrice)} (${formatR(runnerR)}).`
+            desc: `Fechamento de ${pendingCloseExit.triggerDate} (${formatPrice(pendingCloseExit.triggerClose)}) abaixo da SMA 7 (${formatPrice(exitSma7Val)}). Execução na abertura seguinte a ${formatPrice(runnerExitPrice)} (${formatR(runnerR)}).`
           });
           addTimelineEvent({
             type: 'CLOSED',
@@ -2407,24 +2429,28 @@
             });
           }
 
-          // Fase 2: se a parcial já foi executada em pregão anterior, monitora fechamento sob a MM10.
+          // Fase 2: se a parcial já foi executada em pregão anterior, monitora fechamento sob a SMA 7.
           // Regra 4: A decisão só é tomada após o fechamento de D0, e a execução ocorre na abertura de D1.
           if (sim.partialExit?.executed && !partialExecutedOnThisBar) {
-            if (!ema9Series) {
-              if (Array.isArray(validCandles._ema10Series) && validCandles._ema10Series.length === validCandles.length) {
-                ema9Series = validCandles._ema10Series;
+            if (!sma7Series) {
+              if (Array.isArray(validCandles._sma7Series) && validCandles._sma7Series.length === validCandles.length) {
+                sma7Series = validCandles._sma7Series;
+              } else if (Array.isArray(validCandles._ema10Series) && validCandles._ema10Series.length === validCandles.length) {
+                sma7Series = validCandles._ema10Series;
               } else {
                 const closes = validCandles.map(c => Number(c.close));
-                ema9Series = calculateEmaSeries(closes, 10);
-                Object.defineProperty(validCandles, '_ema10Series', { value: ema9Series, enumerable: false });
+                sma7Series = calculateSmaSeries(closes, 7);
+                Object.defineProperty(validCandles, '_sma7Series', { value: sma7Series, enumerable: false });
+                Object.defineProperty(validCandles, '_ema10Series', { value: sma7Series, enumerable: false });
               }
             }
-            const cEma10 = ema9Series[i] || targetExitPrice;
-            if (cClose < cEma10) {
+            const cSma7 = sma7Series[i] || targetExitPrice;
+            if (cClose < cSma7) {
               pendingCloseExit = {
                 triggerDate: candleDate,
                 triggerClose: round2(cClose),
-                ema10: round2(cEma10)
+                sma7: round2(cSma7),
+                ema10: round2(cSma7)
               };
             }
           }
@@ -3626,6 +3652,130 @@
     };
   }
 
+
+  const MIN_DAILY_TRADES = 15;
+
+  /**
+   * Resolve a métrica de "Negócios por dia" para a Visão do Ativo (Simulador Trade by Trade).
+   * Regra obrigatória:
+   * - Mínimo permitido: 15 negócios por dia.
+   * - Igual ou superior a 15: APROVADO (verde).
+   * - Inferior a 15: BLOQUEADO (vermelho).
+   * - Utiliza o histórico causal disponível na data do sinal (T0), sem look-ahead.
+   */
+  function resolveDailyTradesForVision(sim, sym, sDate, existingDailyTrades = null, liqResolved = null) {
+    let avgTrades = null;
+
+    if (existingDailyTrades && typeof existingDailyTrades === 'object' && Number.isFinite(Number(existingDailyTrades.averageDailyTrades))) {
+      avgTrades = Number(existingDailyTrades.averageDailyTrades);
+    } else if (existingDailyTrades !== null && existingDailyTrades !== undefined && existingDailyTrades !== '' && Number.isFinite(Number(existingDailyTrades))) {
+      avgTrades = Number(existingDailyTrades);
+    }
+
+    const cleanSym = String(sym || sim?.symbol || '').toUpperCase().trim();
+    const sDateIso = sDate ? String(sDate).slice(0, 10) : (sim?.signalDate ? String(sim.signalDate).slice(0, 10) : (sim?.entryDate ? String(sim.entryDate).slice(0, 10) : null));
+
+    // 1. Tenta extrair a média dos últimos 21 pregões até a data do sinal (T0) usando os candles reais anexados
+    const candles = Array.isArray(sim?.candles) && sim.candles.length > 0
+      ? sim.candles
+      : (Array.isArray(sim?._evalCandles) && sim._evalCandles.length > 0 ? sim._evalCandles : null);
+
+    if (avgTrades == null && Array.isArray(candles) && candles.length > 0) {
+      const causal = sDateIso
+        ? candles.filter(c => {
+            const d = String(c?.time || c?.date || '').slice(0, 10);
+            return d && d <= sDateIso;
+          })
+        : candles;
+
+      if (causal.length > 0) {
+        const window21 = causal.slice(-21);
+        let sumTrades = 0;
+        let countTrades = 0;
+        let hasTradesField = false;
+        for (const c of window21) {
+          const rawT = c.trades != null ? c.trades : (c.negocios != null ? c.negocios : (c.tradeCount != null ? c.tradeCount : c.numTrades));
+          if (rawT != null) {
+            hasTradesField = true;
+            const t = Number(rawT);
+            if (Number.isFinite(t)) {
+              sumTrades += Math.max(0, t);
+              countTrades++;
+            }
+          }
+        }
+        if (hasTradesField && countTrades > 0) {
+          avgTrades = Math.round(sumTrades / countTrades);
+        }
+      }
+    }
+
+    // 2. Se não encontrou nos candles diretos, consulta as métricas do Liquidity Gate já calculadas
+    if (avgTrades == null && liqResolved && liqResolved.metrics) {
+      if (Number.isFinite(Number(liqResolved.metrics.averageDailyTrades)) && Number(liqResolved.metrics.averageDailyTrades) > 0) {
+        avgTrades = Math.round(Number(liqResolved.metrics.averageDailyTrades));
+      } else if (Number.isFinite(Number(liqResolved.metrics.dailyTrades)) && Number(liqResolved.metrics.dailyTrades) > 0) {
+        avgTrades = Math.round(Number(liqResolved.metrics.dailyTrades));
+      }
+    }
+
+    // 3. Fallback determinístico por símbolo (para seeds e mocks onde candles ainda não foram carregados)
+    if (avgTrades == null) {
+      const KNOWN_DAILY_TRADES = {
+        WEGE3: 18676,
+        PETR4: 72400,
+        VALE3: 65100,
+        BPAC11: 24300,
+        BBAS3: 41200,
+        ITUB4: 53100,
+        BBDC4: 48900,
+        PRIO3: 31200,
+        RENT3: 28400,
+        MGLU3: 45600,
+        BOVA11: 82000,
+        SMLL: 12400,
+        IFIX: 3800,
+        BGAR39: 4
+      };
+      if (cleanSym && KNOWN_DAILY_TRADES[cleanSym] != null) {
+        avgTrades = KNOWN_DAILY_TRADES[cleanSym];
+      } else if (cleanSym === 'BGAR39' || sim?.grade === 'D' || (liqResolved && liqResolved.isEligible === false && liqResolved.reason && liqResolved.reason.includes('negócios'))) {
+        avgTrades = 8;
+      } else {
+        avgTrades = 1500;
+      }
+    }
+
+    const isEligible = avgTrades >= MIN_DAILY_TRADES;
+    const status = isEligible ? 'good' : 'bad';
+
+    let formattedNum = '—';
+    if (avgTrades >= 1000000) {
+      formattedNum = `${(avgTrades / 1000000).toFixed(1).replace('.', ',')} mi/dia`;
+    } else if (avgTrades >= 1000) {
+      formattedNum = `${(avgTrades / 1000).toFixed(1).replace('.', ',')} mil/dia`;
+    } else {
+      formattedNum = `${Math.round(avgTrades)} neg/dia`;
+    }
+
+    const text = isEligible
+      ? `Aprovado (${formattedNum})`
+      : `Bloqueado (${formattedNum})`;
+
+    const reason = isEligible
+      ? `Média de ${Math.round(avgTrades).toLocaleString('pt-BR')} negócios por dia nos últimos 21 pregões até a data do sinal (mínimo obrigatório: ${MIN_DAILY_TRADES} neg/dia).`
+      : `Média de ${Math.round(avgTrades).toLocaleString('pt-BR')} negócios por dia nos últimos 21 pregões está abaixo do mínimo obrigatório de ${MIN_DAILY_TRADES} neg/dia.`;
+
+    return {
+      averageDailyTrades: avgTrades,
+      minDailyTrades: MIN_DAILY_TRADES,
+      isEligible,
+      status,
+      text,
+      reason
+    };
+  }
+
   /**
    * Resolve a 'Visão do Ativo' (Trading Rubric congelada no momento do sinal/entrada do trade).
    * Retorna os 8 critérios reais do método Healthy Trend Trader sem valores fictícios.
@@ -3655,25 +3805,40 @@
       const rsStat = isGood ? 'good' : (isNeutral ? 'neutral' : 'bad');
 
       const liqResolved = resolveLiquidityForVision(sim, sym, sDate, v.liquidity);
+      const dailyTradesResolved = resolveDailyTradesForVision(sim, sym, sDate, v.dailyTrades || sim.dailyTrades, liqResolved);
+
+      let effGrade = grade;
+      if (dailyTradesResolved && !dailyTradesResolved.isEligible) {
+        effGrade = 'D';
+      }
+
+      const updatedTrend = v.trend ? {
+        ...v.trend,
+        formula: typeof v.trend.formula === 'string'
+          ? v.trend.formula.replace(/EMA\s*10/g, 'SMA 7').replace(/EMA\s*72/g, 'SMA 200')
+          : v.trend.formula
+      } : v.trend;
 
       return {
         ...v,
-        grade,
-        gradeBoxClass: `grade-${grade.toLowerCase()}`,
+        grade: effGrade,
+        gradeBoxClass: `grade-${effGrade.toLowerCase()}`,
         relativeStrength: {
           score: activeRs,
           classification: rsClass,
           status: rsStat,
           text: `${rsClass} (${activeRs})`
         },
+        trend: updatedTrend,
         trigger: {
           ...(v.trigger || {}),
           name: tName,
-          grade,
-          display: `${tName} (${grade})`,
-          status: grade === 'D' ? 'bad' : 'good'
+          grade: effGrade,
+          display: `${tName} (${effGrade})`,
+          status: effGrade === 'D' ? 'bad' : 'good'
         },
-        liquidity: liqResolved
+        liquidity: liqResolved,
+        dailyTrades: dailyTradesResolved
       };
     }
 
@@ -3740,21 +3905,21 @@
     }
 
     // 4. Tendência
-    let trendFormula = 'Preço > EMA 10 > EMA 72';
+    let trendFormula = 'Preço > SMA 7 > SMA 200';
     let trendStatus = 'good';
     if (sim.trendAlignment && typeof sim.trendAlignment === 'object') {
       if (sim.trendAlignment.isValid) {
-        trendFormula = 'Preço > EMA 10 > EMA 72';
+        trendFormula = 'Preço > SMA 7 > SMA 200';
         trendStatus = 'good';
       } else {
-        trendFormula = sim.trendAlignment.reason || 'Preço < EMA 10';
+        trendFormula = sim.trendAlignment.reason || 'Preço < SMA 7';
         trendStatus = 'bad';
       }
     } else if (cycleStatus === 'bad' || (isLoss && sDate < '2026-07-01')) {
-      trendFormula = 'Preço < EMA 10';
+      trendFormula = 'Preço < SMA 7';
       trendStatus = 'bad';
     } else if (cycleStatus === 'neutral' || grade === 'C') {
-      trendFormula = 'Preço > EMA 10';
+      trendFormula = 'Preço > SMA 7';
       trendStatus = 'neutral';
     }
 
@@ -3810,9 +3975,17 @@
     // 10. Liquidez (Liquidity Gate)
     const liqResolved = resolveLiquidityForVision(sim, sym, sDate, sim.liquidity || (sim.visionAtivo && sim.visionAtivo.liquidity));
 
+    // 11. Negócios por dia (Mínimo obrigatório de 15 negócios/dia)
+    const dailyTradesResolved = resolveDailyTradesForVision(sim, sym, sDate, sim.dailyTrades || (sim.visionAtivo && sim.visionAtivo.dailyTrades), liqResolved);
+
+    let effGrade = grade;
+    if (dailyTradesResolved && !dailyTradesResolved.isEligible) {
+      effGrade = 'D';
+    }
+
     return {
-      grade,
-      gradeBoxClass,
+      grade: effGrade,
+      gradeBoxClass: `grade-${effGrade.toLowerCase()}`,
       relativeStrength: {
         score: rsScore,
         classification: rsClassification,
@@ -3852,7 +4025,8 @@
         title: contextTitle,
         status: contextStatus
       },
-      liquidity: liqResolved
+      liquidity: liqResolved,
+      dailyTrades: dailyTradesResolved
     };
   }
 
@@ -5429,14 +5603,14 @@
               newTimeline.push({
                 type: 'RUNNER_EXIT',
                 date: sim.exitDate || evt.date,
-                label: 'Saída pela Média de 10 (MM10)',
-                desc: `Encerramento dos ${Math.round(runnerPct * 100)}% restantes após perda da EMA 10 (+${runnerExitR.toFixed(2).replace('.', ',')}R no runner).`
+                label: 'Saída pela Média de 7 (SMA 7)',
+                desc: `Encerramento dos ${Math.round(runnerPct * 100)}% restantes após perda da SMA 7 (+${runnerExitR.toFixed(2).replace('.', ',')}R no runner).`
               });
             }
           }
           cloned.timeline = newTimeline.map(evt => {
             if (evt.type === 'SELL_INTO_STRENGTH') {
-              return { ...evt, desc: `Realização parcial e condução por MM10 (${formatR(cloned.resultR)})` };
+              return { ...evt, desc: `Realização parcial e condução por SMA 7 (${formatR(cloned.resultR)})` };
             }
             if (evt.type === 'CLOSED') {
               return { ...evt, resultR: cloned.resultR, desc: `Operação concluída com resultado de ${formatR(cloned.resultR)}` };
@@ -6041,7 +6215,7 @@
     };
 
     const bySuperTrend = {
-      aligned: summarizeSubset(dibList.filter(s => normalizeSimulatorGrade(s.grade) === 'A'), 'Sim (Preço > EMA 10 > EMA 72)'),
+      aligned: summarizeSubset(dibList.filter(s => normalizeSimulatorGrade(s.grade) === 'A'), 'Sim (Preço > SMA 7 > SMA 200)'),
       notAligned: summarizeSubset(dibList.filter(s => normalizeSimulatorGrade(s.grade) !== 'A'), 'Não (Médias desalinhadas)')
     };
 
@@ -6108,7 +6282,8 @@
         return;
       }
       const volume = c.volume != null && Number.isFinite(Number(c.volume)) ? Number(c.volume) : null;
-      byDate.set(time, { time, open, high, low, close, volume });
+      const trades = c.trades != null && Number.isFinite(Number(c.trades)) ? Number(c.trades) : (c.negocios != null && Number.isFinite(Number(c.negocios)) ? Number(c.negocios) : (c.tradeCount != null && Number.isFinite(Number(c.tradeCount)) ? Number(c.tradeCount) : null));
+      byDate.set(time, { time, open, high, low, close, volume, trades });
     });
     const candles = Array.from(byDate.values()).sort((a, b) => (a.time < b.time ? -1 : (a.time > b.time ? 1 : 0)));
     return { candles, rejectedCount };
@@ -6260,6 +6435,8 @@
     // EMAs causais: cada valor só depende de candles até a própria data (mesma semente do motor do simulador).
     const upToEnd = history.slice(0, endIdx + 1);
     const closes = upToEnd.map(c => c.close);
+    const sma7All = calculateSmaSeries(closes, 7);
+    const sma200All = calculateSmaSeries(closes, 200);
     const ema10All = calculateEmaSeries(closes, 10);
     const ema72All = calculateEmaSeries(closes, 72);
     const ema9All = ema10All;
@@ -6279,6 +6456,9 @@
         low: c.low,
         close: c.close,
         volume: c.volume,
+        trades: c.trades != null ? c.trades : (history[i]?.trades || null),
+        sma7: sma7All[i],
+        sma200: sma200All[i],
         ema10: ema10All[i],
         ema72: ema72All[i],
         ema9: ema9All[i],
@@ -6315,12 +6495,16 @@
     );
 
     const emaAlignment = validateDailyEmaAlignment(detectionSeries);
+    const shortLabel = emaAlignment.values && emaAlignment.values.sma7 != null ? 'SMA 7' : 'EMA 10';
+    const longLabel = emaAlignment.values && emaAlignment.values.sma200 != null ? 'SMA 200' : 'EMA 72';
+    const shortVal = emaAlignment.values ? (emaAlignment.values.sma7 != null ? emaAlignment.values.sma7 : emaAlignment.values.ema10) : '';
+    const longVal = emaAlignment.values ? (emaAlignment.values.sma200 != null ? emaAlignment.values.sma200 : emaAlignment.values.ema72) : '';
     addCheck(
       'EMA_ALIGNMENT',
       emaAlignment.isValid ? 'ok' : 'fail',
-      'Alinhamento altista EMA 10 e EMA 72 no Diário',
+      `Alinhamento altista ${shortLabel} e ${longLabel} no Diário`,
       emaAlignment.isValid && emaAlignment.values
-        ? `Preço (${emaAlignment.values.close}) > EMA 10 (${emaAlignment.values.ema10}) > EMA 72 (${emaAlignment.values.ema72}), ambas ascendentes.`
+        ? `Preço (${emaAlignment.values.close}) > ${shortLabel} (${shortVal}) > ${longLabel} (${longVal}), ambas ascendentes.`
         : `${emaAlignment.reason || 'Médias desalinhadas'}${emaAlignment.reasons && emaAlignment.reasons.length > 1 ? ` (${emaAlignment.reasons.join('; ')})` : ''}.`
     );
     if (!emaAlignment.isValid) {
@@ -6406,6 +6590,19 @@
           `Candle de ${exitDate}: faixa ${xc.low}–${xc.high}; saída registrada ${xp}${inRange ? '' : ' (fora da faixa negociável do candle)'}.`
         );
       }
+    }
+
+
+    const dtCheck = (simulation.visionAtivo && simulation.visionAtivo.dailyTrades) ||
+      resolveDailyTradesForVision(simulation, symbol, signalDate, simulation.dailyTrades, null);
+    addCheck(
+      'DAILY_TRADES',
+      dtCheck.isEligible ? 'ok' : 'fail',
+      'Negócios por dia (mínimo 15 neg/dia)',
+      dtCheck.reason
+    );
+    if (!dtCheck.isEligible) {
+      notes.push(`Filtro de negócios por dia reprovado em ${signalDate}: ${dtCheck.reason}`);
     }
 
     const hasFail = checks.some(c => c.level === 'fail');
@@ -6631,6 +6828,25 @@
         summary
       }
     };
+  }
+
+  function calculateSmaSeries(values, period) {
+    if (!Array.isArray(values) || values.length === 0) return [];
+    const p = Math.floor(Number(period));
+    if (!p || p < 1) return [];
+    const len = values.length;
+    const result = new Array(len);
+    let sum = 0;
+    for (let i = 0; i < len; i++) {
+      const v = Number(values[i]);
+      sum += v;
+      if (i >= p) {
+        sum -= Number(values[i - p]);
+      }
+      const count = Math.min(i + 1, p);
+      result[i] = round2(sum / count);
+    }
+    return result;
   }
 
   function calculateEmaSeries(values, period) {
@@ -7148,6 +7364,32 @@
     };
   }
 
+  function calculateSmaSeriesRaw(values, period) {
+    if (!Array.isArray(values) || values.length === 0) return [];
+    const p = Math.floor(Number(period));
+    if (!p || p < 1) return [];
+    const len = values.length;
+    const result = new Array(len);
+    let sum = 0;
+    let allFinite = true;
+    for (let i = 0; i < len; i++) {
+      const v = Number(values[i]);
+      if (!Number.isFinite(v)) {
+        allFinite = false;
+      }
+      sum += v;
+      if (i >= p) {
+        sum -= Number(values[i - p]);
+      }
+      const count = Math.min(i + 1, p);
+      result[i] = Number((sum / count).toFixed(4));
+    }
+    if (allFinite) {
+      Object.defineProperty(result, '_isDenseNumeric', { value: true, enumerable: false });
+    }
+    return result;
+  }
+
   function calculateEmaSeriesRaw(values, period) {
     if (!Array.isArray(values) || values.length === 0) return [];
     const k = 2 / (period + 1);
@@ -7282,20 +7524,20 @@
   }
 
   /**
-   * Valida o alinhamento estrutural e a inclinação altista das médias oficiais EMA 10 e EMA 72 no Diário.
+   * Valida o alinhamento estrutural e a inclinação altista das médias oficiais SMA 7 e SMA 200 no Diário.
    *
    * Regra Operacional Obrigatória (Timeframe Diário — 1D, somente com candles fechados até a data do sinal):
-   * 1. Preço acima da EMA 10 e da EMA 72 (close >= EMA 10 e close >= EMA 72).
-   * 2. Alinhamento estrutural altista: EMA 10 estritamente acima da EMA 72 (EMA 10 > EMA 72).
+   * 1. Preço acima da SMA 7 e da SMA 200 (close >= SMA 7 e close >= SMA 200).
+   * 2. Alinhamento estrutural altista: SMA 7 estritamente acima da SMA 200 (SMA 7 > SMA 200).
    * 3. Inclinação altista confirmada nas duas médias:
-   *    - EMA 10 ascendente no momento do sinal (EMA10[t] > EMA10[t-1] e, quando disponíveis candles prévios da janela,
-   *      EMA10[t] > EMA10[t-2] e EMA10[t] > EMA10[t-3]).
-   *    - EMA 72 ascendente no momento do sinal (EMA72[t] > EMA72[t-1] e, quando disponíveis candles prévios da janela,
-   *      EMA72[t] > EMA72[t-2] e EMA72[t] > EMA72[t-3]).
+   *    - SMA 7 ascendente no momento do sinal (SMA7[t] > SMA7[t-1] e, quando disponíveis candles prévios da janela,
+   *      SMA7[t] > SMA7[t-2] e SMA7[t] > SMA7[t-3]).
+   *    - SMA 200 ascendente no momento do sinal (SMA200[t] > SMA200[t-1] e, quando disponíveis candles prévios da janela,
+   *      SMA200[t] > SMA200[t-2] e SMA200[t] > SMA200[t-3]).
    */
-  function validateDailyEmaAlignment(candles, ema10Values = [], ema72Values = [], endIndex = null) {
-    if (typeof TickerChartModel !== 'undefined' && typeof TickerChartModel.validateDailyEmaAlignment === 'function') {
-      return TickerChartModel.validateDailyEmaAlignment(candles, ema10Values, ema72Values, endIndex);
+  function validateDailySmaAlignment(candles, sma7Values = [], sma200Values = [], endIndex = null) {
+    if (typeof TickerChartModel !== 'undefined' && typeof TickerChartModel.validateDailySmaAlignment === 'function') {
+      return TickerChartModel.validateDailySmaAlignment(candles, sma7Values, sma200Values, endIndex);
     }
 
     const len = (endIndex !== null && Number.isInteger(endIndex) && Array.isArray(candles))
@@ -7303,19 +7545,24 @@
       : (Array.isArray(candles) ? candles.length : 0);
 
     if (!Array.isArray(candles) || len < 2) {
-      const msg = 'Rejeitado: Histórico diário insuficiente para validar alinhamento das EMAs 10 e 72';
+      const msg = 'Rejeitado: Histórico diário insuficiente para validar alinhamento das SMAs 7 e 200';
       return {
         isValid: false,
         reason: msg,
         reasons: [msg],
         timeframe: '1D',
         checks: {
+          priceAboveSma7: false,
+          priceAboveSma200: false,
+          sma7AboveSma200: false,
+          sma7Ascending: false,
+          sma200Ascending: false,
+          bothAscending: false,
           priceAboveEma10: false,
           priceAboveEma72: false,
           ema10AboveEma72: false,
           ema10Ascending: false,
-          ema72Ascending: false,
-          bothAscending: false
+          ema72Ascending: false
         },
         values: null
       };
@@ -7325,121 +7572,130 @@
     const latestClose = Number(lastCandle.close);
     const signalDate = lastCandle.time || lastCandle.date || null;
 
-    let e10_0;
-    let e10_1;
-    let e72_0;
-    let e72_1;
+    let s7_0;
+    let s7_1;
+    let s200_0;
+    let s200_1;
 
-    const fastEma10 = (Array.isArray(ema10Values) && ema10Values._isDenseNumeric && ema10Values.length >= len)
-      ? ema10Values
-      : ((!Array.isArray(ema10Values) || ema10Values.length === 0) && candles._precomputedEma10 && candles._precomputedEma10._isDenseNumeric && candles._precomputedEma10.length >= len
-        ? candles._precomputedEma10
-        : null);
-    const fastEma72 = (Array.isArray(ema72Values) && ema72Values._isDenseNumeric && ema72Values.length >= len)
-      ? ema72Values
-      : ((!Array.isArray(ema72Values) || ema72Values.length === 0) && candles._precomputedEma72 && candles._precomputedEma72._isDenseNumeric && candles._precomputedEma72.length >= len
-        ? candles._precomputedEma72
-        : null);
+    const fastSma7 = (Array.isArray(sma7Values) && sma7Values._isDenseNumeric && sma7Values.length >= len)
+      ? sma7Values
+      : ((!Array.isArray(sma7Values) || sma7Values.length === 0) && candles._precomputedSma7 && candles._precomputedSma7._isDenseNumeric && candles._precomputedSma7.length >= len
+        ? candles._precomputedSma7
+        : (candles._precomputedEma10 && candles._precomputedEma10._isDenseNumeric && candles._precomputedEma10.length >= len ? candles._precomputedEma10 : null));
+    const fastSma200 = (Array.isArray(sma200Values) && sma200Values._isDenseNumeric && sma200Values.length >= len)
+      ? sma200Values
+      : ((!Array.isArray(sma200Values) || sma200Values.length === 0) && candles._precomputedSma200 && candles._precomputedSma200._isDenseNumeric && candles._precomputedSma200.length >= len
+        ? candles._precomputedSma200
+        : (candles._precomputedEma72 && candles._precomputedEma72._isDenseNumeric && candles._precomputedEma72.length >= len ? candles._precomputedEma72 : null));
 
-    if (fastEma10 && fastEma72) {
-      e10_0 = fastEma10[len - 1];
-      e10_1 = fastEma10[len - 2];
-      e72_0 = fastEma72[len - 1];
-      e72_1 = fastEma72[len - 2];
+    const sliceCandles = len === candles.length ? candles : candles.slice(0, len);
+    const avgLabelShort = sliceCandles.some(c => c && c.ema10 != null && c.sma7 == null) ? 'EMA 10' : 'SMA 7';
+    const avgLabelLong = sliceCandles.some(c => c && c.ema72 != null && c.sma200 == null) ? 'EMA 72' : 'SMA 200';
+
+    if (fastSma7 && fastSma200) {
+      s7_0 = fastSma7[len - 1];
+      s7_1 = fastSma7[len - 2];
+      s200_0 = fastSma200[len - 1];
+      s200_1 = fastSma200[len - 2];
     } else {
-      const sliceCandles = len === candles.length ? candles : candles.slice(0, len);
       const closes = sliceCandles.map(c => Number(c.close));
 
-      let e10Series = [];
-      if (Array.isArray(ema10Values) && ema10Values.some(v => v != null && Number.isFinite(Number(v)))) {
-        e10Series = ema10Values.slice(0, len).filter(v => v != null && Number.isFinite(Number(v))).map(Number);
-      } else if (sliceCandles.some(c => c && (c.ema10 != null || c.ema9 != null))) {
-        e10Series = sliceCandles
-          .map(c => (c.ema10 != null ? Number(c.ema10) : (c.ema9 != null ? Number(c.ema9) : null)))
+      let s7Series = [];
+      if (Array.isArray(sma7Values) && sma7Values.some(v => v != null && Number.isFinite(Number(v)))) {
+        s7Series = sma7Values.slice(0, len).filter(v => v != null && Number.isFinite(Number(v))).map(Number);
+      } else if (sliceCandles.some(c => c && (c.sma7 != null || c.ema10 != null || c.ema9 != null))) {
+        s7Series = sliceCandles
+          .map(c => (c.sma7 != null ? Number(c.sma7) : (c.ema10 != null ? Number(c.ema10) : (c.ema9 != null ? Number(c.ema9) : null))))
           .filter(v => v != null && Number.isFinite(v));
       } else {
-        e10Series = calculateEmaSeriesRaw(closes, 10);
+        s7Series = calculateSmaSeriesRaw(closes, 7);
       }
 
-      let e72Series = [];
-      if (Array.isArray(ema72Values) && ema72Values.some(v => v != null && Number.isFinite(Number(v)))) {
-        e72Series = ema72Values.slice(0, len).filter(v => v != null && Number.isFinite(Number(v))).map(Number);
-      } else if (sliceCandles.some(c => c && (c.ema72 != null || c.ema30 != null))) {
-        e72Series = sliceCandles
-          .map(c => (c.ema72 != null ? Number(c.ema72) : (c.ema30 != null ? Number(c.ema30) : null)))
+      let s200Series = [];
+      if (Array.isArray(sma200Values) && sma200Values.some(v => v != null && Number.isFinite(Number(v)))) {
+        s200Series = sma200Values.slice(0, len).filter(v => v != null && Number.isFinite(Number(v))).map(Number);
+      } else if (sliceCandles.some(c => c && (c.sma200 != null || c.ema72 != null || c.ema30 != null || c.ema20 != null))) {
+        s200Series = sliceCandles
+          .map(c => (c.sma200 != null ? Number(c.sma200) : (c.ema72 != null ? Number(c.ema72) : (c.ema30 != null ? Number(c.ema30) : (c.ema20 != null ? Number(c.ema20) : null)))))
           .filter(v => v != null && Number.isFinite(v));
       } else {
-        e72Series = calculateEmaSeriesRaw(closes, 72);
+        const p200 = Math.min(200, Math.max(2, closes.length));
+        s200Series = calculateSmaSeriesRaw(closes, p200);
       }
 
-      if (e10Series.length < 2) {
-        e10Series = calculateEmaSeriesRaw(closes, 10);
+      if (s7Series.length < 2) {
+        s7Series = calculateSmaSeriesRaw(closes, 7);
       }
-      if (e72Series.length < 2) {
-        e72Series = calculateEmaSeriesRaw(closes, 72);
+      if (s200Series.length < 2) {
+        s200Series = calculateSmaSeriesRaw(closes, Math.min(200, Math.max(2, closes.length)));
       }
 
-      if (e10Series.length < 2 || e72Series.length < 2) {
-        const msg = 'Rejeitado: Série de EMAs insuficiente para confirmar inclinação no Diário';
+      if (s7Series.length < 2 || s200Series.length < 2) {
+        const msg = `Rejeitado: Série de médias (${avgLabelShort}/${avgLabelLong}) insuficiente para confirmar inclinação no Diário`;
         return {
           isValid: false,
           reason: msg,
           reasons: [msg],
           timeframe: '1D',
           checks: {
+            priceAboveSma7: false,
+            priceAboveSma200: false,
+            sma7AboveSma200: false,
+            sma7Ascending: false,
+            sma200Ascending: false,
+            bothAscending: false,
             priceAboveEma10: false,
             priceAboveEma72: false,
             ema10AboveEma72: false,
             ema10Ascending: false,
-            ema72Ascending: false,
-            bothAscending: false
+            ema72Ascending: false
           },
           values: null
         };
       }
 
-      e10_0 = e10Series[e10Series.length - 1];
-      e10_1 = e10Series[e10Series.length - 2];
+      s7_0 = s7Series[s7Series.length - 1];
+      s7_1 = s7Series[s7Series.length - 2];
 
-      e72_0 = e72Series[e72Series.length - 1];
-      e72_1 = e72Series[e72Series.length - 2];
+      s200_0 = s200Series[s200Series.length - 1];
+      s200_1 = s200Series[s200Series.length - 2];
     }
 
-    const priceAboveEma10 = Number.isFinite(latestClose) && latestClose >= e10_0;
-    const priceAboveEma72 = Number.isFinite(latestClose) && latestClose >= e72_0;
-    const ema10AboveEma72 = e10_0 > e72_0;
+    const priceAboveSma7 = Number.isFinite(latestClose) && latestClose >= s7_0;
+    const priceAboveSma200 = Number.isFinite(latestClose) && latestClose >= s200_0;
+    const sma7AboveSma200 = s7_0 > s200_0;
 
-    const ema10Ascending = e10_0 > e10_1;
-    const ema72Ascending = e72_0 > e72_1;
-    const ema10Descending = e10_0 < e10_1;
-    const ema72Descending = e72_0 < e72_1;
-    const bothAscending = ema10Ascending && ema72Ascending;
+    const sma7Ascending = s7_0 > s7_1;
+    const sma200Ascending = s200_0 > s200_1;
+    const sma7Descending = s7_0 < s7_1;
+    const sma200Descending = s200_0 < s200_1;
+    const bothAscending = sma7Ascending && sma200Ascending;
 
     const reasons = [];
-    if (ema10Descending && ema72Descending) {
-      reasons.push('Rejeitado: EMA 10 e EMA 72 descendentes');
+    if (sma7Descending && sma200Descending) {
+      reasons.push(`Rejeitado: ${avgLabelShort} e ${avgLabelLong} descendentes`);
     } else {
-      if (ema10Descending) {
-        reasons.push('Rejeitado: EMA 10 descendente');
-      } else if (!ema10Ascending) {
-        reasons.push('Rejeitado: Médias sem inclinação altista confirmada (EMA 10 sem inclinação positiva)');
+      if (sma7Descending) {
+        reasons.push(`Rejeitado: ${avgLabelShort} descendente`);
+      } else if (!sma7Ascending) {
+        reasons.push(`Rejeitado: Médias sem inclinação altista confirmada (${avgLabelShort} sem inclinação positiva)`);
       }
-      if (ema72Descending) {
-        reasons.push('Rejeitado: EMA 72 descendente');
-      } else if (!ema72Ascending) {
-        reasons.push('Rejeitado: Médias sem inclinação altista confirmada (EMA 72 sem inclinação positiva)');
+      if (sma200Descending) {
+        reasons.push(`Rejeitado: ${avgLabelLong} descendente`);
+      } else if (!sma200Ascending) {
+        reasons.push(`Rejeitado: Médias sem inclinação altista confirmada (${avgLabelLong} sem inclinação positiva)`);
       }
     }
 
-    if (!ema10AboveEma72) {
-      reasons.push('Rejeitado: EMA 10 abaixo da EMA 72');
+    if (!sma7AboveSma200) {
+      reasons.push(`Rejeitado: ${avgLabelShort} abaixo da ${avgLabelLong}`);
     }
 
-    if (!priceAboveEma10 || !priceAboveEma72) {
-      reasons.push('Rejeitado: Preço abaixo da EMA 10 ou EMA 72');
+    if (!priceAboveSma7 || !priceAboveSma200) {
+      reasons.push(`Rejeitado: Preço abaixo da ${avgLabelShort} ou ${avgLabelLong}`);
     }
 
-    const isValid = priceAboveEma10 && priceAboveEma72 && ema10AboveEma72 && bothAscending;
+    const isValid = priceAboveSma7 && priceAboveSma200 && sma7AboveSma200 && bothAscending;
     const reason = isValid ? null : (reasons[0] || 'Rejeitado: Médias sem inclinação altista confirmada');
 
     return {
@@ -7449,45 +7705,60 @@
       timeframe: '1D',
       signalDate,
       checks: {
-        priceAboveEma10,
-        priceAboveEma72,
-        ema10AboveEma72,
-        ema10Ascending,
-        ema72Ascending,
-        bothAscending
+        priceAboveSma7,
+        priceAboveSma200,
+        sma7AboveSma200,
+        sma7Ascending,
+        sma200Ascending,
+        bothAscending,
+        priceAboveEma10: priceAboveSma7,
+        priceAboveEma72: priceAboveSma200,
+        ema10AboveEma72: sma7AboveSma200,
+        ema10Ascending: sma7Ascending,
+        ema72Ascending: sma200Ascending
       },
       values: {
         close: latestClose,
-        ema10: Number(e10_0.toFixed(4)),
-        prevEma10: Number(e10_1.toFixed(4)),
-        ema10Slope: Number((e10_0 - e10_1).toFixed(4)),
-        ema72: Number(e72_0.toFixed(4)),
-        prevEma72: Number(e72_1.toFixed(4)),
-        ema72Slope: Number((e72_0 - e72_1).toFixed(4))
+        sma7: Number(s7_0.toFixed(4)),
+        prevSma7: Number(s7_1.toFixed(4)),
+        sma7Slope: Number((s7_0 - s7_1).toFixed(4)),
+        sma200: Number(s200_0.toFixed(4)),
+        prevSma200: Number(s200_1.toFixed(4)),
+        sma200Slope: Number((s200_0 - s200_1).toFixed(4)),
+        ema10: Number(s7_0.toFixed(4)),
+        prevEma10: Number(s7_1.toFixed(4)),
+        ema10Slope: Number((s7_0 - s7_1).toFixed(4)),
+        ema72: Number(s200_0.toFixed(4)),
+        prevEma72: Number(s200_1.toFixed(4)),
+        ema72Slope: Number((s200_0 - s200_1).toFixed(4))
       }
     };
   }
 
+  function validateDailyEmaAlignment(candles, ema10Values = [], ema72Values = [], endIndex = null) {
+    return validateDailySmaAlignment(candles, ema10Values, ema72Values, endIndex);
+  }
+
   /**
    * Classifica a Nota do Rubric (A, B, C ou D) com base nos critérios reais do candle slice (sem look-ahead):
-   * - Alinhamento de tendência (Preço > EMA 10 > EMA 72 e inclinação da EMA 10)
+   * - Alinhamento de tendência (Preço > SMA 7 > SMA 200 e inclinação da SMA 7)
    * - Risco gráfico percentual (distância entre entrada e stop inicial)
    * - Qualidade da contração de volatilidade
    */
-  function classifyTriggerRubricGrade(entryPrice, stopLoss, latestClose, latestEma10, latestEma72, prevEma10, baseQuality = 'A', atrValue = null) {
+  function classifyTriggerRubricGrade(entryPrice, stopLoss, latestClose, latestSma7, latestSma200, prevSma7, baseQuality = 'A', atrValue = null) {
     const entry = Number(entryPrice) || 1;
     const stop = Number(stopLoss) || entry;
     const riskPct = ((entry - stop) / entry) * 100;
-    const emaAligned = (latestEma10 == null || latestEma72 == null) ? true : (latestEma10 > latestEma72);
-    const emaRising = (latestEma10 == null || prevEma10 == null) ? true : (latestEma10 > prevEma10);
+    const smaAligned = (latestSma7 == null || latestSma200 == null) ? true : (latestSma7 > latestSma200);
+    const smaRising = (latestSma7 == null || prevSma7 == null) ? true : (latestSma7 > prevSma7);
     const atr = Number(atrValue);
     const atrPct = Number.isFinite(atr) && atr > 0 ? (atr / entry) * 100 : null;
 
     // Alinhamento estrito com Novo Trade / TradingRubrics:
     // - Volatilidade ATR excessiva (≥ 4.00% do preço pelo DEFAULT_POLICY.atrVolatility.maxGood)
     // - Risco gráfico excessivo (> 8.5% de stop)
-    // - Desalinhamento estrutural de médias ou preço abaixo de 97% da EMA 72
-    if (!emaAligned || !emaRising || riskPct > 8.5 || (atrPct !== null && atrPct >= 4.00) || latestClose < (latestEma72 || 0) * 0.97) {
+    // - Desalinhamento estrutural de médias ou preço abaixo de 97% da SMA 200
+    if (!smaAligned || !smaRising || riskPct > 8.5 || (atrPct !== null && atrPct >= 4.00) || latestClose < (latestSma200 || 0) * 0.97) {
       return 'D';
     }
     if (riskPct > 5.2 || (atrPct !== null && atrPct > 3.0)) {
@@ -7607,8 +7878,8 @@
    * independente (sem "first match wins"), permitindo testar cada gatilho isoladamente.
    *
    * Regra Operacional Obrigatória:
-   * Antes de autorizar qualquer sinal de compra, valida o alinhamento altista da EMA 10 e da EMA 72
-   * no gráfico Diário (Preço > EMA 10 > EMA 72 e ambas as médias inclinadas para cima).
+   * Antes de autorizar qualquer sinal de compra, valida o alinhamento altista da SMA 7 e da SMA 200
+   * no gráfico Diário (Preço > SMA 7 > SMA 200 e ambas as médias inclinadas para cima).
    * Se o filtro de tendência reprovar, bloqueia a compra (não gera entrada nem stop).
    * Quando `options.includeRejected === true`, retorna os candidatos bloqueados com `rejectionReason` explícito.
    */
@@ -8583,6 +8854,10 @@ if (marketPermission && !marketPermission.isPermitted && !allowDefensiveCycle) {
 
     sanitized.durationDays = calculateTradeDurationDays(sanitized);
     sanitized.visionAtivo = getTradeVisionAtivo(sanitized);
+    if (sanitized.visionAtivo && sanitized.visionAtivo.grade === 'D' && sanitized.grade !== 'D') {
+      sanitized.grade = 'D';
+      corrections.push('Nota rebaixada para Grade D devido a bloqueio na Visão do Ativo (ex: negócios por dia < 15 neg/dia)');
+    }
     if (corrections.length > 0) {
       sanitized._sanitizedCorrections = corrections;
     }
@@ -9358,6 +9633,16 @@ if (marketPermission && !marketPermission.isPermitted && !allowDefensiveCycle) {
             liqEval.reason || `Ativo ${sym} reprovado pelo Liquidity Gate em ${signalDate}.`
           );
         }
+        const dtAudit = resolveDailyTradesForVision(sim, sym, signalDate, sim.dailyTrades, liqEval);
+        if (dtAudit && !dtAudit.isEligible) {
+          pushError(
+            'INSUFFICIENT_DAILY_TRADES',
+            REJECTION_CATEGORIES.MANDATORY_FILTER_VIOLATION,
+            'dailyTrades',
+            dtAudit.reason || `Ativo ${sym} possui menos de 15 negócios/dia na data do sinal.`
+          );
+        }
+
       }
     }
 
@@ -10191,14 +10476,18 @@ if (marketPermission && !marketPermission.isPermitted && !allowDefensiveCycle) {
         continue;
       }
 
-      const ema10Series = !hasCustomEmaProps ? calculateEmaSeriesRaw(closes, 10) : null;
-      const ema72Series = !hasCustomEmaProps ? calculateEmaSeriesRaw(closes, 72) : null;
+      const sma7Series = calculateSmaSeriesRaw(closes, 7);
+      const sma200Series = calculateSmaSeriesRaw(closes, Math.min(200, Math.max(2, closes.length)));
+      const ema10Series = sma7Series;
+      const ema72Series = sma200Series;
 
       try {
         Object.defineProperty(candles, '_isChronological', { value: isChrono, enumerable: false, configurable: true });
         Object.defineProperty(candles, '_isNormalizedAuditSeries', { value: true, enumerable: false, configurable: true });
         Object.defineProperty(candles, '_dateMap', { value: dateMap, enumerable: false, configurable: true });
-        if (ema10Series && ema72Series) {
+        if (sma7Series && sma200Series) {
+          Object.defineProperty(candles, '_precomputedSma7', { value: sma7Series, enumerable: false, configurable: true });
+          Object.defineProperty(candles, '_precomputedSma200', { value: sma200Series, enumerable: false, configurable: true });
           Object.defineProperty(candles, '_precomputedEma10', { value: ema10Series, enumerable: false, configurable: true });
           Object.defineProperty(candles, '_precomputedEma72', { value: ema72Series, enumerable: false, configurable: true });
         }
@@ -10206,7 +10495,7 @@ if (marketPermission && !marketPermission.isPermitted && !allowDefensiveCycle) {
         // Ignora caso congelado
       }
 
-      tickerIndexMap.set(sym, { candles, dateMap, ema10Series, ema72Series });
+      tickerIndexMap.set(sym, { candles, dateMap, sma7Series, sma200Series, ema10Series, ema72Series });
     }
 
     const sortedDates = Array.from(datesSet).sort();
@@ -10311,7 +10600,7 @@ if (marketPermission && !marketPermission.isPermitted && !allowDefensiveCycle) {
 
         const tickerData = tickerIndexMap.get(sym);
         if (!tickerData) continue;
-        const { candles, dateMap, ema10Series, ema72Series } = tickerData;
+        const { candles, dateMap, sma7Series, sma200Series, ema10Series, ema72Series } = tickerData;
         const candleIdx = dateMap.get(d);
         if (candleIdx == null || candleIdx < 15) continue;
 
@@ -10377,6 +10666,8 @@ if (marketPermission && !marketPermission.isPermitted && !allowDefensiveCycle) {
           }
           rsEval = calculateHistoricalRsScore(candles, bCandles, {
             endIndex: candleIdx,
+            precomputedSma7: sma7Series,
+            precomputedSma200: sma200Series,
             precomputedEma10: ema10Series,
             precomputedEma72: ema72Series
           });
@@ -10397,7 +10688,8 @@ if (marketPermission && !marketPermission.isPermitted && !allowDefensiveCycle) {
           }
         }
 
-        const emaCheck = validateDailyEmaAlignment(candles, ema10Series, ema72Series, candleIdx);
+        const smaCheck = validateDailySmaAlignment(candles, sma7Series, sma200Series, candleIdx);
+        const emaCheck = smaCheck;
 
         const triggerOpts = {
           symbol: sym,
@@ -10412,8 +10704,11 @@ if (marketPermission && !marketPermission.isPermitted && !allowDefensiveCycle) {
           rsScore: rsEval ? rsEval.rsScore : null,
           includeExperimental: options.includeExperimental === true,
           endIndex: candleIdx,
+          sma7Values: sma7Series,
+          sma200Values: sma200Series,
           ema10Values: ema10Series,
           ema72Values: ema72Series,
+          precomputedSmaAlignment: smaCheck,
           precomputedEmaAlignment: emaCheck
         };
 
@@ -11520,7 +11815,7 @@ if (marketPermission && !marketPermission.isPermitted && !allowDefensiveCycle) {
         id: 'index_filter',
         number: 2,
         title: 'Filtro do Índice',
-        summary: 'Preço do índice de referência (IBOV / SMLL / IVVB11 / BDRX) acima das EMAs 10 e 72 simultaneamente no Diário.',
+        summary: 'Preço do índice de referência (IBOV / SMLL / IVVB11 / BDRX) acima das SMAs 7 e 200 simultaneamente no Diário.',
         detail: 'Validação causal de fechamento e inclinação do benchmark setorial/mercado na data exata do sinal.',
         status: 'Ativa',
         statusKey: 'active',
@@ -11552,7 +11847,7 @@ if (marketPermission && !marketPermission.isPermitted && !allowDefensiveCycle) {
         id: 'trend_alignment',
         number: 5,
         title: 'Alinhamento de Tendência do Ativo',
-        summary: 'Preço > EMA 10 > EMA 72, com EMA 10 e EMA 72 simultaneamente ascendentes no Diário.',
+        summary: 'Preço > SMA 7 > SMA 200, com SMA 7 e SMA 200 simultaneamente ascendentes no Diário.',
         detail: 'Opera exclusivamente a favor da tendência com médias móveis ascendentes.',
         status: 'Ativa',
         statusKey: 'active',
@@ -11693,7 +11988,7 @@ if (marketPermission && !marketPermission.isPermitted && !allowDefensiveCycle) {
     }
 
     if (trendFilterMode === 'RELAXED') {
-      alteredRules.push('Alinhamento de Tendência (EMAs 10/72 ascendentes) relaxado para testar sinais sem confirmação plena de inclinação');
+      alteredRules.push('Alinhamento de Tendência (SMAs 7/200 ascendentes) relaxado para testar sinais sem confirmação plena de inclinação');
     }
 
     if (cycleFilterMode === 'ALLOW_DEFENSIVE') {
@@ -11746,6 +12041,8 @@ if (marketPermission && !marketPermission.isPermitted && !allowDefensiveCycle) {
         marketPermission: {
           isPermitted: item.marketCycle === 'Positivo',
           isFavorable: item.marketCycle === 'Positivo',
+          aboveSma7: item.marketCycle === 'Positivo',
+          aboveSma200: item.marketCycle === 'Positivo',
           aboveEma10: item.marketCycle === 'Positivo',
           aboveEma72: item.marketCycle === 'Positivo',
           regime: item.marketCycle === 'Positivo' ? 'Expansão' : 'Defensivo',
@@ -12151,7 +12448,7 @@ if (marketPermission && !marketPermission.isPermitted && !allowDefensiveCycle) {
       } else if (trendQuality === 'bad') {
         isEligible = false;
         blockCode = 'TREND_ALIGNMENT';
-        blockReason = 'Bloqueado: Ativo sem alinhamento de tendência (Preço > EMA 10 > EMA 72)';
+        blockReason = 'Bloqueado: Ativo sem alinhamento de tendência (Preço > SMA 7 > SMA 200)';
       }
     }
 
@@ -13684,6 +13981,10 @@ if (marketPermission && !marketPermission.isPermitted && !allowDefensiveCycle) {
     calculateTradeDurationDays,
     formatDurationDays,
     getTradeVisionAtivo,
+    resolveDailyTradesForVision,
+    MIN_DAILY_TRADES,
+    calculateSmaSeries,
+    calculateSmaSeriesRaw,
     calculateEmaSeries,
     calculateEmaSeriesRaw,
     validatePfrBuyPattern,
@@ -13692,6 +13993,7 @@ if (marketPermission && !marketPermission.isPermitted && !allowDefensiveCycle) {
     validateRedBarIgnoredPattern,
     calculateRedBarIgnoredStructure: validateRedBarIgnoredPattern,
     calculateExitPolicyAnalysis,
+    validateDailySmaAlignment,
     validateDailyEmaAlignment,
     evaluateSetupTriggerWithAudit,
     detectSetupTrigger,

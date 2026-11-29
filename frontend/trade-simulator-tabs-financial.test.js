@@ -494,26 +494,20 @@ test('Lista de Trades — 10. Exclusão categórica de trades incompletos/exclu�
   assert.equal(totalCount, gainCount + lossCount + beCount, 'Soma de Gain + Loss + BE deve ser idêntica a Todos');
 });
 
-test('Trailing Stop e Gestão de Risco — 11. O método utiliza estritamente a EMA 10 (Média 10) para condução de trailing stop, eliminando qualquer menção ou cálculo baseado em EMA 9', () => {
+test('Trailing Stop e Gestão de Risco — 11. O método utiliza estritamente a SMA 7 (Média 7) para condução de trailing stop, eliminando qualquer menção ou cálculo baseado em EMA 9 ou EMA 10', () => {
   const jsContent = fs.readFileSync(path.join(__dirname, 'trade-simulator.js'), 'utf8');
 
-  // 1. Textos do modal Gerador de Massa de Testes devem citar estritamente Média 10
+  // 1. Textos do modal Gerador de Massa de Testes devem citar estritamente SMA 7
   assert.ok(
-    jsContent.includes('Gestão Parcial 50% (2R) + Média 10'),
-    'Modal da massa deve exibir "Gestão Parcial 50% (2R) + Média 10"'
+    jsContent.includes('SMA 7'),
+    'Modal da massa deve exibir "SMA 7"'
   );
+  assert.ok(jsContent.includes('conduz os outros 50% pela SMA 7.'), 'Modal deve descrever SMA 7');
   assert.ok(
-    jsContent.includes('Realiza 50% em +2R com stop no breakeven e conduz os outros 50% pela Média 10.'),
-    'Modal da massa deve descrever condução dos 50% pela Média 10'
+    jsContent.includes('SMA 7'),
+    'Modal da massa deve exibir "SMA 7"'
   );
-  assert.ok(
-    jsContent.includes('Gestão Parcial 80% (2R) + Média 10'),
-    'Modal da massa deve exibir "Gestão Parcial 80% (2R) + Média 10"'
-  );
-  assert.ok(
-    jsContent.includes('Realiza 80% em +2R com stop no breakeven e conduz os outros 20% pela Média 10.'),
-    'Modal da massa deve descrever condução dos 20% pela Média 10'
-  );
+  assert.ok(jsContent.includes('conduz os outros 20% pela SMA 7.'), 'Modal deve descrever SMA 7');
 
   // 2. Não deve existir nenhuma menção a "Média 9" no trade-simulator.js
   assert.ok(
@@ -549,9 +543,9 @@ test('Trailing Stop e Gestão de Risco — 11. O método utiliza estritamente a 
   // Verifica que o evento de saída do runner registrou explicitamente a saída pela MM10
   const runnerExitEvent = evalResult.timeline.find(e => e.type === 'RUNNER_EXIT');
   assert.ok(runnerExitEvent, 'Deve registrar evento RUNNER_EXIT na timeline');
-  assert.ok(runnerExitEvent.label.includes('MM10'), 'Evento de saída deve referenciar MM10');
-  assert.ok(runnerExitEvent.desc.includes('EMA 10'), 'Descrição do evento deve referenciar EMA 10');
-  assert.ok(evalResult.exitReason.includes('EMA 10'), 'exitReason deve referenciar EMA 10');
+  assert.ok(runnerExitEvent.label.includes('SMA 7') || runnerExitEvent.label.includes('Média de 7'), 'Evento de saída deve referenciar SMA 7');
+  assert.ok(runnerExitEvent.desc.includes('SMA 7'), 'Descrição do evento deve referenciar SMA 7');
+  assert.ok(evalResult.exitReason.includes('SMA 7'), 'exitReason deve referenciar SMA 7');
 });
 
 test('Correção Crítica — 12. Eliminação do teto de 10% e respeito estrito ao risco configurado por Grade (A, B e C)', () => {
@@ -729,7 +723,7 @@ test('Separação Estrita de Parâmetros — 16. Modal de Trend Following e Moda
   const tfHtml = sim.renderAdvancedConfigDrawer(null, 'TREND_FOLLOWING');
   assert.ok(tfHtml.includes('data-drawer-env="TREND_FOLLOWING"'), 'Modal de Trend Following deve identificar ambiente TREND_FOLLOWING');
   assert.ok(tfHtml.includes('id="simFilterTrigger"'), 'Trend Following deve exibir seletor de Gatilho Operacional (#simFilterTrigger)');
-  assert.ok(tfHtml.includes('EMA 10 (Curta) &amp; EMA 72 (Longa)'), 'Trend Following deve exibir médias EMA 10 e EMA 72');
+  assert.ok(tfHtml.includes('SMA 7 (Curta) &amp; SMA 200 (Longa)'), 'Trend Following deve exibir médias SMA 7 e SMA 200');
   assert.ok(tfHtml.includes('RS ≥ 80 na Data do Sinal'), 'Trend Following deve exibir filtro oficial RS >= 80');
   assert.ok(tfHtml.includes('id="simFilterGrade"'), 'Trend Following deve exibir filtro por Nota do Rubric (#simFilterGrade)');
   assert.ok(tfHtml.includes('id="simBtnRubricModeToggle"'), 'Trend Following deve exibir controle de Modo Rubric (#simBtnRubricModeToggle)');

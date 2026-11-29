@@ -606,6 +606,10 @@
             <td style="padding: 4px; color: #64748b;"><b>Liquidez:</b></td>
             <td style="padding: 4px; color: #0f172a;" colspan="3">${escapeHtml(vision.liquidity?.text || (vision.liquidity?.isEligible ? 'Aprovada' : 'Bloqueado por Liquidez'))}</td>
           </tr>
+          <tr>
+            <td style="padding: 4px; color: #64748b;"><b>Negócios por dia:</b></td>
+            <td style="padding: 4px; color: #0f172a;" colspan="3">${escapeHtml(vision.dailyTrades?.text || (vision.dailyTrades?.isEligible ? 'Aprovado' : 'Bloqueado (< 15 neg/dia)'))}</td>
+          </tr>
         </table>
       </div>
     `;

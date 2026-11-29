@@ -40,6 +40,7 @@
     ['dailyroutine','Rotina Diária','O ritual da consistência.',null,'Execute seus rituais operacionais em cada fase do pregão: pré, intra e pós-mercado, protegendo sua rotina contra improvisos.'],
     ['watchlist','Watchlist','Radar de oportunidades.',null,'Organize seus ativos em observação por estágio técnico (Base, Contração, Rompimento) e prioridade antes de planejar a entrada.'],
     ['habits','Monitor de Hábitos','Disciplina que constrói o trader.',null,'Monitore diariamente a execução dos hábitos de alta performance e transforme disciplina em métricas visíveis de consistência.'],
+    ['marketreading','Minha Leitura de Mercado','Carta pessoal e compromisso operacional.',null,'Registre sua leitura do ambiente de mercado e defina compromissos comportamentais conscientes para proteger seu capital.'],
     ['mission','Missão / Rebuild','Jornada de foco e recuperação.','manual-mission','Conclua o ciclo de 10 a 20 trades com risco controlado, acompanhe os marcos da montanha e ative o Rebuild Mode para reconstruir a confiança após drawdowns.'],
     ['tradertraining','Prática Deliberada','Metas e hábitos de excelência.','manual-tradertraining','Treine seu processo operacional com metas deliberadas, critérios objetivos de execução e acompanhamento diário de evolução técnica.'],
     ['conquests','Minhas Conquistas','Ritual de vitória e recompensas.',null,'Comemore o lucro realizado conforme o plano, escolha recompensas pessoais e acompanhe seus marcos de disciplina.'],
@@ -91,6 +92,11 @@
     today: [
       'A tela Visão Geral é seu centro de comando diário: visualize o status geral do mercado, as posições que demandam atenção imediata e as próximas ações recomendadas.',
       'Cockpit Matinal: comece seu dia revisando as posições abertas, trailing stops ativos e o alinhamento com a sua Política de Risco antes da abertura do pregão.'
+    ],
+    marketreading: [
+      'A tela Minha Leitura de Mercado é um espaço pessoal e acolhedor onde o trader registra uma carta para si mesmo com sua leitura atual do mercado e os compromissos de comportamento que decidiu seguir.',
+      'Perguntas Guiadas e Texto Livre: possibilita refletir sobre o ambiente, volatilidade, postura operacional, atitudes a evitar e condições para retorno ao comportamento normal.',
+      'Compromisso Operacional Consciente: formaliza decisões claras como reduzir o tamanho de posição, reduzir o risco por operação ou permanecer fora do mercado, com histórico completo e auditável.'
     ],
     bdrintelligence: [
       'A tela Inteligência BDR avalia três fatores independentes antes da execução: 1. Ciclo do mercado internacional (Nasdaq-100 / S&P 500 com SMA 7 e SMA 200), 2. Força e estrutura individual da ação original nos EUA (SMA 7 e SMA 200), 3. Impacto cambial direto (USD/BRL).',
