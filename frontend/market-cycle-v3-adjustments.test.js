@@ -208,30 +208,22 @@ test('Ajustes V3: Suporte a 5 EMAs com padrão estrito (apenas EMA 10 e EMA 30 a
 
   await env.mockWindow.loadMarketCycleV2('stock_b3');
 
-  // 1. Padrão inicial do Ciclo de Mercado: EMA 10 e EMA 30 marcadas; EMA 20, 50, 200 desmarcadas
+  // 1. Padrão inicial do Ciclo de Mercado: SMA 7 e SMA 200 marcadas
   const html = env.rootElement.innerHTML;
-  assert.ok(html.includes('data-toggle-ema="10" checked'), 'EMA 10 habilitada por padrão no Ciclo de Mercado');
-  assert.ok(html.includes('data-toggle-ema="30" checked'), 'EMA 30 habilitada por padrão no Ciclo de Mercado');
-  assert.ok(!html.includes('data-toggle-ema="20" checked'), 'EMA 20 desabilitada por padrão');
-  assert.ok(!html.includes('data-toggle-ema="50" checked'), 'EMA 50 desabilitada por padrão');
-  assert.ok(!html.includes('data-toggle-ema="200" checked'), 'EMA 200 desabilitada por padrão');
+  assert.ok(html.includes('data-toggle-sma="7" checked'), 'SMA 7 habilitada por padrão no Ciclo de Mercado');
+  assert.ok(html.includes('data-toggle-sma="200" checked'), 'SMA 200 habilitada por padrão no Ciclo de Mercado');
 
-  // 2. Persistência no localStorage: simular usuário ativando EMA 20 e desativando EMA 10
+  // 2. Persistência no localStorage: simular usuário desativando SMA 7 e mantendo SMA 200
   env.mockLocalStorage.setItem('mcv2_emas', JSON.stringify({
-    showEma10: false,
-    showEma20: true,
-    showEma30: true,
-    showEma50: false,
-    showEma200: true
+    showSma7: false,
+    showSma200: true
   }));
 
   // Recarregar módulo com as novas preferências
   await env.mockWindow.loadMarketCycleV2('stock_b3');
   const updatedHtml = env.rootElement.innerHTML;
-  assert.ok(!updatedHtml.includes('data-toggle-ema="10" checked'), 'EMA 10 reflete preferência salva');
-  assert.ok(updatedHtml.includes('data-toggle-ema="20" checked'), 'EMA 20 ativada conforme preferência');
-  assert.ok(updatedHtml.includes('data-toggle-ema="30" checked'), 'EMA 30 mantida');
-  assert.ok(updatedHtml.includes('data-toggle-ema="200" checked'), 'EMA 200 ativada conforme preferência');
+  assert.ok(!updatedHtml.includes('data-toggle-sma="7" checked'), 'SMA 7 reflete preferência salva');
+  assert.ok(updatedHtml.includes('data-toggle-sma="200" checked'), 'SMA 200 mantida');
 
   global.fetch = originalFetch;
 });
@@ -385,46 +377,42 @@ test('Ajustes V4: Novo Layout — Gráfico à esquerda (~78%) e Card Regime Atua
   global.fetch = originalFetch;
 });
 
-test('Separação Ciclo de Mercado (EMA 10/30) vs Estrutura dos Ativos (EMA 10/72) e Cenários de Recuperação', async () => {
+test('Configuração Técnica Unificada: Ciclo de Mercado e Estrutura dos Ativos usam SMA 7 e SMA 200', async () => {
   const TickerChartModel = require('./ticker-chart-model');
+  const TechnicalAnalysisConfig = require('./technical-analysis-config');
   const marketData = require('../backend/src/market-data');
 
-  // 1. Configuração independente de médias
-  assert.equal(MarketCycleModel.MARKET_CYCLE_EMA_FAST, 10, 'Ciclo de Mercado usa EMA 10 (rápida)');
-  assert.equal(MarketCycleModel.MARKET_CYCLE_EMA_SLOW, 30, 'Ciclo de Mercado usa EMA 30 (lenta)');
-  assert.equal(TickerChartModel.OFFICIAL_EMA_FAST, 10, 'Gráficos dos Ativos mantêm EMA 10 (rápida)');
-  assert.equal(TickerChartModel.OFFICIAL_EMA_SLOW, 72, 'Gráficos dos Ativos mantêm EMA 72 (estrutural)');
+  // 1. Configuração unificada de médias (SMA 7 e SMA 200)
+  assert.equal(MarketCycleModel.MARKET_CYCLE_SMA_FAST, 7, 'Ciclo de Mercado usa SMA 7 (rápida)');
+  assert.equal(MarketCycleModel.MARKET_CYCLE_SMA_SLOW, 200, 'Ciclo de Mercado usa SMA 200 (longa)');
+  assert.equal(TickerChartModel.OFFICIAL_SMA_FAST || TickerChartModel.OFFICIAL_EMA_FAST, 7, 'Gráficos dos Ativos mantêm SMA 7 (rápida)');
+  assert.equal(TickerChartModel.OFFICIAL_SMA_SLOW || TickerChartModel.OFFICIAL_EMA_SLOW, 200, 'Gráficos dos Ativos mantêm SMA 200 (estrutural)');
 
   // 2. Cenário de Recuperação após Queda:
-  // Índice sofre queda por 60 pregões (200 -> 140) e inicia retomada nos últimos 18 pregões (140 -> 158)
   const indexCandles = [];
-  for (let i = 0; i < 60; i++) {
-    const close = Number((200 - i * 1.0).toFixed(2));
-    indexCandles.push({ date: `2026-01-${String(i + 1).padStart(2, '0')}`, open: close + 0.5, high: close + 1, low: close - 1, close });
+  for (let i = 0; i < 180; i++) {
+    const close = Number((200 - i * 0.3).toFixed(2));
+    indexCandles.push({ date: `2026-01-${String((i % 28) + 1).padStart(2, '0')}`, open: close + 0.5, high: close + 1, low: close - 1, close });
   }
-  for (let i = 0; i < 18; i++) {
-    const close = Number((140 + (i + 1) * 1.1).toFixed(2));
-    indexCandles.push({ date: `2026-04-${String(i + 1).padStart(2, '0')}`, open: close - 0.5, high: close + 1, low: close - 1, close });
+  for (let i = 0; i < 40; i++) {
+    const close = Number((146 + (i + 1) * 1.5).toFixed(2));
+    indexCandles.push({ date: `2026-07-${String((i % 28) + 1).padStart(2, '0')}`, open: close - 0.5, high: close + 1, low: close - 1, close });
   }
 
-  // Com EMA 10 e EMA 30, o Ciclo de Mercado já percebe a retomada (preço > EMA 10 e > EMA 30),
-  // enquanto a EMA 72 lenta do índice ainda estaria acima do preço!
   const closes = indexCandles.map(c => c.close);
-  const indexEma30 = MarketCycleModel.calculateEmaSeries(closes, 30).at(-1);
-  const indexEma72 = MarketCycleModel.calculateEmaSeries(closes, 72).at(-1);
+  const indexSma200 = TechnicalAnalysisConfig.calculateSMA(closes, 200).at(-1);
   const indexCycle = MarketCycleModel.scoreMarketCycleFromCandles(indexCandles);
   const backendCycle = marketData.scoreCycle(indexCandles);
 
-  assert.equal(indexCycle.emaSlowPeriod, 30);
-  assert.equal(Number(indexCycle.ema30.toFixed(2)), Number(indexEma30.toFixed(2)), 'scoreMarketCycleFromCandles utiliza EMA 30');
-  assert.equal(Number(backendCycle.ema30.toFixed(2)), Number(indexEma30.toFixed(2)), 'marketData.scoreCycle utiliza EMA 30');
-  assert.ok(indexCycle.price > indexEma30, 'Na recuperação, índice já superou a EMA 30');
-  assert.ok(indexCycle.price < indexEma72, 'Na mesma data, o índice ainda está abaixo da EMA 72 mais lenta');
-  assert.equal(indexCycle.state, 'healthy', 'Ciclo de mercado (EMA 10/30) reconhece a transição/retomada com maior antecedência');
+  assert.equal(indexCycle.longSmaPeriod, 200);
+  assert.equal(Number(indexCycle.sma200.toFixed(2)), Number(indexSma200.toFixed(2)), 'scoreMarketCycleFromCandles utiliza SMA 200');
+  assert.equal(Number(backendCycle.sma200.toFixed(2)), Number(indexSma200.toFixed(2)), 'marketData.scoreCycle utiliza SMA 200');
+  assert.ok(indexCycle.price > indexSma200, 'Na recuperação, índice já superou a SMA 200');
+  assert.equal(indexCycle.state, 'healthy', 'Ciclo de mercado (SMA 7/200) reconhece expansão após alinhamento completo');
 
-  // 3. Ativo Líder antecipando a retomada (já acima de sua própria EMA 10 e EMA 72, ambas ascendentes)
+  // 3. Ativo Líder antecipando a retomada (já acima de sua própria SMA 7 e SMA 200, ambas ascendentes)
   const leaderCandles = [];
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < 210; i++) {
     const close = Number((50 + i * 0.6).toFixed(2));
     leaderCandles.push({
       time: `2026-05-${String((i % 28) + 1).padStart(2, '0')}`,
@@ -435,7 +423,7 @@ test('Separação Ciclo de Mercado (EMA 10/30) vs Estrutura dos Ativos (EMA 10/7
       close
     });
   }
-  // Último candle forma um Inside Bar válido acima da EMA 10 e EMA 72
+  // Último candle forma um Inside Bar válido acima da SMA 7 e SMA 200
   const prevLeader = leaderCandles[leaderCandles.length - 1];
   prevLeader.high = prevLeader.close + 1.5;
   prevLeader.low = prevLeader.close - 1.5;
@@ -449,16 +437,16 @@ test('Separação Ciclo de Mercado (EMA 10/30) vs Estrutura dos Ativos (EMA 10/7
   });
 
   const leaderTrigger = TickerChartModel.detectSetupTriggers(leaderCandles);
-  assert.equal(leaderTrigger.hasTrigger, true, 'Ativo líder com EMA 10 > EMA 72 ascendentes tem gatilho confirmado');
+  assert.equal(leaderTrigger.hasTrigger, true, 'Ativo líder com SMA 7 > SMA 200 ascendentes tem gatilho confirmado');
 
   // Mesmo se o índice ainda estiver em transição/defesa, o ciclo de mercado NÃO bloqueia nem invalida o ativo líder
-  const defensiveIndexCandles = indexCandles.slice(0, 62); // logo no início da recuperação, índice ainda abaixo da EMA 30
+  const defensiveIndexCandles = indexCandles.slice(0, 62); // logo no início da recuperação, índice ainda abaixo da SMA 200
   const leaderEval = MarketCycleModel.evaluateMarketAndAssetContext({
     indexCandles: defensiveIndexCandles,
     assetCandles: leaderCandles,
     rsScore: 92
   });
-  assert.equal(leaderEval.isIndependentConfig, true);
+  assert.equal(leaderEval.isUnifiedConfig, true);
   assert.equal(leaderEval.marketCycle.state, 'defensive', 'Contexto geral de mercado ainda defensivo/em recuperação');
   assert.equal(leaderEval.isAssetConfirmed, true, 'Ativo líder já apresenta estrutura própria confirmada (EMA 10/72)');
   assert.equal(leaderEval.isBlockedByMarketCycle, false, 'Ciclo de mercado não bloqueia nem invalida o ativo líder');
@@ -504,11 +492,10 @@ test('Separação Ciclo de Mercado (EMA 10/30) vs Estrutura dos Ativos (EMA 10/7
   await env.mockWindow.loadMarketCycleV2('stock_b3');
 
   const uiHtml = env.rootElement.innerHTML;
-  assert.ok(uiHtml.includes('Por que fazemos essa distinção?'), 'Exibe o título da explicação metodológica');
-  assert.ok(uiHtml.includes('O mercado e os ativos não se movimentam na mesma velocidade.'), 'Exibe o 1º parágrafo da explicação');
-  assert.ok(uiHtml.includes('Por isso, usamos médias mais curtas (EMA 10 e EMA 30) no ciclo de mercado'), 'Exibe a explicação de EMA 10 e EMA 30 no ciclo de mercado');
-  assert.ok(uiHtml.includes('Nos gráficos individuais, mantemos EMA 10 e EMA 72'), 'Exibe a explicação de EMA 10 e EMA 72 nos gráficos individuais');
-  assert.ok(uiHtml.includes('O ciclo de mercado contextualiza; não deve impedir a leitura individual dos ativos.'), 'Exibe o 4º parágrafo sobre contextualização sem bloqueio absoluto');
+  assert.ok(uiHtml.includes('Metodologia Técnica Unificada'), 'Exibe o título da explicação metodológica unificada');
+  assert.ok(uiHtml.includes('SMA 7'), 'Exibe SMA 7 na explicação metodológica');
+  assert.ok(uiHtml.includes('SMA 200'), 'Exibe SMA 200 na explicação metodológica');
+  assert.ok(uiHtml.includes('Estocástico Lento (8)'), 'Exibe Estocástico Lento (8) na explicação metodológica');
 
   global.fetch = originalFetch;
 });

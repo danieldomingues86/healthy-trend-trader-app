@@ -3,6 +3,7 @@ const path = require('node:path');
 const database = require('./database');
 const b3IndexHistory = require('./b3-index-history');
 const marketData = require('./market-data');
+const TechnicalAnalysisConfig = require('../../frontend/technical-analysis-config');
 const scoreCycle = marketData.scoreCycle;
 
 function calculateEmaSeries(values, period) {
@@ -210,51 +211,50 @@ function calculateATRPercentageSeries(candles, period = 21) {
 }
 
 /**
- * Classifica a Direção reutilizando estritamente o classificador do Ciclo de Mercado (EMA 10 e EMA 30 no Diário):
- * UP: Preço > EMA 10 E Preço > EMA 30
- * DOWN: Preço < EMA 10 E Preço < EMA 30
- * SIDEWAYS: Preço entre ou sobre as EMAs (nem estritamente UP nem estritamente DOWN)
+ * Classifica a Direção técnica oficial unificada com SMA 7 e SMA 200 no Diário:
+ * UP: Preço > SMA 7 E Preço > SMA 200 E SMA 7 > SMA 200
+ * DOWN: Preço < SMA 7 E Preço < SMA 200 E SMA 7 < SMA 200
+ * SIDEWAYS: Preço entre ou sobre as médias (nem estritamente UP nem estritamente DOWN)
  */
 function classifyDirection(candlesOrReading) {
-  let price, ema10, ema30;
+  let price, sma7, sma200;
 
   if (candlesOrReading && typeof candlesOrReading === 'object' && !Array.isArray(candlesOrReading)) {
     price = (candlesOrReading.price !== null && candlesOrReading.price !== undefined && candlesOrReading.price !== '') ? Number(candlesOrReading.price) : NaN;
-    ema10 = (candlesOrReading.ema10 != null || candlesOrReading.ema_10 != null || candlesOrReading.ema9 != null)
-      ? Number(candlesOrReading.ema10 ?? candlesOrReading.ema_10 ?? candlesOrReading.ema9)
+    sma7 = (candlesOrReading.sma7 != null || candlesOrReading.sma_7 != null || candlesOrReading.ema10 != null || candlesOrReading.ema_10 != null || candlesOrReading.ema9 != null)
+      ? Number(candlesOrReading.sma7 ?? candlesOrReading.sma_7 ?? candlesOrReading.ema10 ?? candlesOrReading.ema_10 ?? candlesOrReading.ema9)
       : NaN;
-    ema30 = (candlesOrReading.ema30 != null || candlesOrReading.ema_30 != null || candlesOrReading.ema72 != null || candlesOrReading.ema_72 != null)
-      ? Number(candlesOrReading.ema30 ?? candlesOrReading.ema_30 ?? candlesOrReading.ema72 ?? candlesOrReading.ema_72)
+    sma200 = (candlesOrReading.sma200 != null || candlesOrReading.sma_200 != null || candlesOrReading.ema30 != null || candlesOrReading.ema_30 != null || candlesOrReading.ema72 != null || candlesOrReading.ema_72 != null)
+      ? Number(candlesOrReading.sma200 ?? candlesOrReading.sma_200 ?? candlesOrReading.ema30 ?? candlesOrReading.ema_30 ?? candlesOrReading.ema72 ?? candlesOrReading.ema_72)
       : NaN;
   } else if (Array.isArray(candlesOrReading)) {
     const candles = candlesOrReading;
-    if (candles.length < 30) {
-      return { direction: 'INSUFFICIENT_DATA', price: null, ema10: null, ema30: null, ema72: null };
+    if (candles.length < 7) {
+      return { direction: 'INSUFFICIENT_DATA', price: null, sma7: null, sma200: null, ema10: null, ema30: null, ema72: null, structure: false };
     }
     const reading = scoreCycle(candles);
     price = Number(reading?.price);
-    ema10 = Number(reading?.ema10 ?? reading?.ema9);
-    ema30 = Number(reading?.ema30 ?? reading?.ema72);
+    sma7 = Number(reading?.sma7 ?? reading?.ema10 ?? reading?.ema9);
+    sma200 = Number(reading?.sma200 ?? reading?.ema30 ?? reading?.ema72);
   }
 
-  if (!Number.isFinite(price) || !Number.isFinite(ema10) || !Number.isFinite(ema30)) {
-    return { direction: 'INSUFFICIENT_DATA', price: null, ema10: null, ema30: null, ema72: null };
+  if (!Number.isFinite(price) || !Number.isFinite(sma7) || !Number.isFinite(sma200)) {
+    return { direction: 'INSUFFICIENT_DATA', price: null, sma7: null, sma200: null, ema10: null, ema30: null, ema72: null, structure: false };
   }
 
-  const above10 = price > ema10;
-  const above30 = price > ema30;
-  const below10 = price < ema10;
-  const below30 = price < ema30;
-  const structure = ema10 > ema30;
+  const res = TechnicalAnalysisConfig.classifyDirection({ price, sma7, sma200 });
 
-  let direction = 'SIDEWAYS';
-  if (above10 && above30 && structure) {
-    direction = 'UP';
-  } else if (below10 && below30 && !structure) {
-    direction = 'DOWN';
-  }
-
-  return { direction, price, ema10, ema30, ema72: ema30, structure };
+  return {
+    direction: res.direction,
+    price: res.price,
+    sma7: res.sma7,
+    sma200: res.sma200,
+    ema10: res.sma7,
+    ema30: res.sma200,
+    ema72: res.sma200,
+    structure: res.structure,
+    formula: res.formula
+  };
 }
 
 /**
@@ -326,13 +326,16 @@ function combineRegime(direction, volatility) {
 
 /**
  * Calcula série diária completa de regimes para um benchmark sem viés de look-ahead.
+ * Configuração técnica oficial unificada: SMA 7 e SMA 200 + Estocástico Lento (8).
  */
 function calculateBenchmarkRegimes(candles, benchmarkId = 'IBOV') {
-  if (!Array.isArray(candles) || candles.length < 30) return [];
+  if (!Array.isArray(candles) || candles.length < 7) return [];
 
   const closes = candles.map(c => Number(c.adjustedClose ?? c.close));
-  const ema10Arr = calculateEmaSeries(closes, 10);
-  const ema30Arr = calculateEmaSeries(closes, Math.min(30, closes.length));
+  const sma7Arr = TechnicalAnalysisConfig.calculateSMA(closes, 7);
+  const sma200Period = Math.min(200, closes.length);
+  const sma200Arr = TechnicalAnalysisConfig.calculateSMA(closes, sma200Period);
+  const stochData = TechnicalAnalysisConfig.calculateSlowStochastic(candles, 8, 3, 3);
   const atrSeries = calculateATRPercentageSeries(candles, 21);
 
   const results = [];
@@ -344,8 +347,8 @@ function calculateBenchmarkRegimes(candles, benchmarkId = 'IBOV') {
     const candle = candles[i];
     const date = formatDateIso(candle.date);
     const price = closes[i];
-    const ema10 = ema10Arr[i];
-    const ema30 = ema30Arr[i];
+    const sma7 = sma7Arr[i];
+    const sma200 = sma200Arr[i];
     const atrInfo = atrSeries[i];
     const atrPct = atrInfo?.atrPct;
 
@@ -357,29 +360,24 @@ function calculateBenchmarkRegimes(candles, benchmarkId = 'IBOV') {
       }
     }
 
-    if (i < 29 || validPcts.length < smaPeriod || !Number.isFinite(ema10) || !Number.isFinite(ema30)) {
+    if (i < 6 || validPcts.length < smaPeriod || !Number.isFinite(sma7) || !Number.isFinite(sma200)) {
       continue;
     }
 
-    // Direção (Ciclo de Mercado Diário: EMA 10 e EMA 30)
-    // Confirmação mandatória: UP exige alinhamento EMA 10 > EMA 30 e preço acima de ambas.
-    // DOWN exige alinhamento EMA 10 < EMA 30 e preço abaixo de ambas.
-    // Repiques de preço com médias invertidas ou correções parciais são classificados como SIDEWAYS (transição/lateral).
-    const above10 = price > ema10;
-    const above30 = price > ema30;
-    const below10 = price < ema10;
-    const below30 = price < ema30;
-    const structure = ema10 > ema30;
-
-    let direction = 'SIDEWAYS';
-    if (above10 && above30 && structure) direction = 'UP';
-    else if (below10 && below30 && !structure) direction = 'DOWN';
+    // Direção (Ciclo de Mercado Diário: SMA 7 e SMA 200)
+    // Confirmação mandatória: UP exige alinhamento SMA 7 > SMA 200 e preço acima de ambas.
+    // DOWN exige alinhamento SMA 7 < SMA 200 e preço abaixo de ambas.
+    const dirRes = TechnicalAnalysisConfig.classifyDirection({ price, sma7, sma200 });
+    const direction = dirRes.direction;
 
     // Volatilidade
     const atrPctSma252 = rollingSum252 / smaPeriod;
     const volatility = atrPct > atrPctSma252 ? 'VOLATILE' : 'QUIET';
     const volatilityDeviation = atrPctSma252 > 0 ? ((atrPct - atrPctSma252) / atrPctSma252) * 100 : 0;
     const regime = combineRegime(direction, volatility);
+
+    const stochK = stochData.kArray[i] != null && Number.isFinite(stochData.kArray[i]) ? Number(stochData.kArray[i].toFixed(2)) : null;
+    const stochD = stochData.dArray[i] != null && Number.isFinite(stochData.dArray[i]) ? Number(stochData.dArray[i].toFixed(2)) : null;
 
     results.push({
       benchmark_id: benchmarkId,
@@ -388,14 +386,18 @@ function calculateBenchmarkRegimes(candles, benchmarkId = 'IBOV') {
       volatility,
       regime,
       close_price: Number(price.toFixed(4)),
-      ema_10: Number(ema10.toFixed(4)),
-      ema_30: Number(ema30.toFixed(4)),
-      ema_72: Number(ema30.toFixed(4)),
+      sma_7: Number(sma7.toFixed(4)),
+      sma_200: Number(sma200.toFixed(4)),
+      stoch_k: stochK,
+      stoch_d: stochD,
+      ema_10: Number(sma7.toFixed(4)),
+      ema_30: Number(sma200.toFixed(4)),
+      ema_72: Number(sma200.toFixed(4)),
       atr_21: Number((atrInfo.atr || 0).toFixed(4)),
       atr_percentage: Number(atrPct.toFixed(4)),
       atr_percentage_sma_252: Number(atrPctSma252.toFixed(4)),
       volatility_deviation: Number(volatilityDeviation.toFixed(2)),
-      calculation_version: 'v2_ema10_30'
+      calculation_version: 'v3_sma7_200_stoch8'
     });
   }
 
@@ -1170,7 +1172,7 @@ async function syncBenchmarkRegimes(benchmarkId = 'IBOV', options = {}) {
 async function shouldResyncBenchmarkCache(normId, cached, options = {}) {
   if (options.force) return true;
   if (!cached || !Array.isArray(cached.regimes) || !cached.regimes.length || !cached.current) return true;
-  if (cached.current.ema_30 === undefined) return true;
+  if (cached.current.sma_7 === undefined || cached.current.sma_200 === undefined) return true;
 
   const isUs = normId === 'SP500' || normId === 'NASDAQ';
   const marketCode = isUs ? 'US' : 'BR';

@@ -372,8 +372,10 @@
   /**
    * Configuração Oficial do Healthy Trend Trader no gráfico Diário
    */
-  const OFFICIAL_EMA_FAST = 10;
-  const OFFICIAL_EMA_SLOW = 72;
+  const OFFICIAL_SMA_FAST = 7;
+  const OFFICIAL_SMA_SLOW = 200;
+  const OFFICIAL_EMA_FAST = OFFICIAL_SMA_FAST;
+  const OFFICIAL_EMA_SLOW = OFFICIAL_SMA_SLOW;
 
   /**
    * Validação estrita do padrão geométrico PFR de Compra (Preço de Fechamento de Reversão de fundo)
@@ -900,38 +902,41 @@
   }
 
   /**
-   * Valida o alinhamento estrutural e a inclinação altista das médias móveis oficiais EMA 10 e EMA 72 no Diário.
+   * Validação Oficial de Alinhamento das Médias no Diário (SMA 7 e SMA 200)
    *
-   * Regra operacional obrigatória (Diário — 1D, estritamente com candles fechados até a data do sinal, zero look-ahead):
-   * 1. Preço acima da EMA 10 e da EMA 72 (close >= EMA 10 e close >= EMA 72).
-   * 2. Alinhamento estrutural altista: EMA 10 estritamente acima da EMA 72 (EMA 10 > EMA 72).
-   * 3. Inclinação altista confirmada nas duas médias:
-   *    - EMA 10 ascendente no momento do sinal (EMA10[t] > EMA10[t-1] e, quando disponíveis candles anteriores da janela,
-   *      EMA10[t] > EMA10[t-2] e EMA10[t] > EMA10[t-3]).
-   *    - EMA 72 ascendente no momento do sinal (EMA72[t] > EMA72[t-1] e, quando disponíveis candles anteriores da janela,
-   *      EMA72[t] > EMA72[t-2] e EMA72[t] > EMA72[t-3]).
+   * Regra Obrigatória e Inviolável:
+   * 1. Preço de fechamento estritamente acima da SMA 7 e acima da SMA 200 no momento do sinal.
+   * 2. SMA 7 acima da SMA 200 (SMA7[t] > SMA200[t]).
+   * 3. Inclinação positiva confirmada em ambas as médias móveis simples:
+   *    - SMA 7 ascendente no momento do sinal (SMA7[t] > SMA7[t-1]).
+   *    - SMA 200 ascendente no momento do sinal (SMA200[t] > SMA200[t-1]).
    *
    * Se qualquer condição falhar, bloqueia o sinal de compra e retorna motivo explícito para auditoria.
    */
-  function validateDailyEmaAlignment(candles, ema10Values = [], ema72Values = [], endIndex = null) {
+  function validateDailySmaAlignment(candles, sma7Values = [], sma200Values = [], endIndex = null) {
     const len = (endIndex !== null && Number.isInteger(endIndex) && Array.isArray(candles))
       ? Math.min(endIndex + 1, candles.length)
       : (Array.isArray(candles) ? candles.length : 0);
 
     if (!Array.isArray(candles) || len < 2) {
-      const msg = 'Rejeitado: Histórico diário insuficiente para validar alinhamento das EMAs 10 e 72';
+      const msg = 'Rejeitado: Histórico diário insuficiente para validar alinhamento das SMAs 7 e 200';
       return {
         isValid: false,
         reason: msg,
         reasons: [msg],
         timeframe: '1D',
         checks: {
+          priceAboveSma7: false,
+          priceAboveSma200: false,
+          sma7AboveSma200: false,
+          sma7Ascending: false,
+          sma200Ascending: false,
+          bothAscending: false,
           priceAboveEma10: false,
           priceAboveEma72: false,
           ema10AboveEma72: false,
           ema10Ascending: false,
-          ema72Ascending: false,
-          bothAscending: false
+          ema72Ascending: false
         },
         values: null
       };
@@ -941,121 +946,88 @@
     const latestClose = Number(lastCandle.close);
     const signalDate = lastCandle.time || lastCandle.date || null;
 
-    let e10_0;
-    let e10_1;
-    let e72_0;
-    let e72_1;
+    const sliceCandles = len === candles.length ? candles : candles.slice(0, len);
+    const closes = sliceCandles.map(c => Number(c.close));
 
-    const fastEma10 = (Array.isArray(ema10Values) && ema10Values._isDenseNumeric && ema10Values.length >= len)
-      ? ema10Values
-      : ((!Array.isArray(ema10Values) || ema10Values.length === 0) && candles._precomputedEma10 && candles._precomputedEma10._isDenseNumeric && candles._precomputedEma10.length >= len
-        ? candles._precomputedEma10
-        : null);
-    const fastEma72 = (Array.isArray(ema72Values) && ema72Values._isDenseNumeric && ema72Values.length >= len)
-      ? ema72Values
-      : ((!Array.isArray(ema72Values) || ema72Values.length === 0) && candles._precomputedEma72 && candles._precomputedEma72._isDenseNumeric && candles._precomputedEma72.length >= len
-        ? candles._precomputedEma72
-        : null);
-
-    if (fastEma10 && fastEma72) {
-      e10_0 = fastEma10[len - 1];
-      e10_1 = fastEma10[len - 2];
-      e72_0 = fastEma72[len - 1];
-      e72_1 = fastEma72[len - 2];
+    let s7Series = [];
+    if (Array.isArray(sma7Values) && sma7Values.some(v => v != null && Number.isFinite(Number(v)))) {
+      s7Series = sma7Values.slice(0, len).filter(v => v != null && Number.isFinite(Number(v))).map(Number);
     } else {
-      const sliceCandles = len === candles.length ? candles : candles.slice(0, len);
-      const closes = sliceCandles.map(c => Number(c.close));
-
-      let e10Series = [];
-      if (Array.isArray(ema10Values) && ema10Values.some(v => v != null && Number.isFinite(Number(v)))) {
-        e10Series = ema10Values.slice(0, len).filter(v => v != null && Number.isFinite(Number(v))).map(Number);
-      } else if (sliceCandles.some(c => c && (c.ema10 != null || c.ema9 != null))) {
-        e10Series = sliceCandles
-          .map(c => (c.ema10 != null ? Number(c.ema10) : (c.ema9 != null ? Number(c.ema9) : null)))
-          .filter(v => v != null && Number.isFinite(v));
-      } else {
-        e10Series = calculateCausalEmaSeries(closes, OFFICIAL_EMA_FAST);
-      }
-
-      let e72Series = [];
-      if (Array.isArray(ema72Values) && ema72Values.some(v => v != null && Number.isFinite(Number(v)))) {
-        e72Series = ema72Values.slice(0, len).filter(v => v != null && Number.isFinite(Number(v))).map(Number);
-      } else if (sliceCandles.some(c => c && (c.ema72 != null || c.ema30 != null))) {
-        e72Series = sliceCandles
-          .map(c => (c.ema72 != null ? Number(c.ema72) : (c.ema30 != null ? Number(c.ema30) : null)))
-          .filter(v => v != null && Number.isFinite(v));
-      } else {
-        e72Series = calculateCausalEmaSeries(closes, OFFICIAL_EMA_SLOW);
-      }
-
-      if (e10Series.length < 2) {
-        e10Series = calculateCausalEmaSeries(closes, OFFICIAL_EMA_FAST);
-      }
-      if (e72Series.length < 2) {
-        e72Series = calculateCausalEmaSeries(closes, OFFICIAL_EMA_SLOW);
-      }
-
-      if (e10Series.length < 2 || e72Series.length < 2) {
-        const msg = 'Rejeitado: Série de EMAs insuficiente para confirmar inclinação no Diário';
-        return {
-          isValid: false,
-          reason: msg,
-          reasons: [msg],
-          timeframe: '1D',
-          checks: {
-            priceAboveEma10: false,
-            priceAboveEma72: false,
-            ema10AboveEma72: false,
-            ema10Ascending: false,
-            ema72Ascending: false,
-            bothAscending: false
-          },
-          values: null
-        };
-      }
-
-      e10_0 = e10Series[e10Series.length - 1];
-      e10_1 = e10Series[e10Series.length - 2];
-
-      e72_0 = e72Series[e72Series.length - 1];
-      e72_1 = e72Series[e72Series.length - 2];
+      s7Series = calculateSma(closes, 7).filter(v => v != null && Number.isFinite(Number(v)));
     }
 
-    const priceAboveEma10 = Number.isFinite(latestClose) && latestClose >= e10_0;
-    const priceAboveEma72 = Number.isFinite(latestClose) && latestClose >= e72_0;
-    const ema10AboveEma72 = e10_0 > e72_0;
+    let s200Series = [];
+    if (Array.isArray(sma200Values) && sma200Values.some(v => v != null && Number.isFinite(Number(v)))) {
+      s200Series = sma200Values.slice(0, len).filter(v => v != null && Number.isFinite(Number(v))).map(Number);
+    } else {
+      const p200 = Math.min(200, Math.max(2, closes.length));
+      s200Series = calculateSma(closes, p200).filter(v => v != null && Number.isFinite(Number(v)));
+    }
 
-    const ema10Ascending = e10_0 > e10_1;
-    const ema72Ascending = e72_0 > e72_1;
-    const ema10Descending = e10_0 < e10_1;
-    const ema72Descending = e72_0 < e72_1;
-    const bothAscending = ema10Ascending && ema72Ascending;
+    if (s7Series.length < 2 || s200Series.length < 2) {
+      const msg = 'Rejeitado: Série de SMAs insuficiente para confirmar inclinação no Diário';
+      return {
+        isValid: false,
+        reason: msg,
+        reasons: [msg],
+        timeframe: '1D',
+        checks: {
+          priceAboveSma7: false,
+          priceAboveSma200: false,
+          sma7AboveSma200: false,
+          sma7Ascending: false,
+          sma200Ascending: false,
+          bothAscending: false,
+          priceAboveEma10: false,
+          priceAboveEma72: false,
+          ema10AboveEma72: false,
+          ema10Ascending: false,
+          ema72Ascending: false
+        },
+        values: null
+      };
+    }
+
+    const s7_0 = s7Series[s7Series.length - 1];
+    const s7_1 = s7Series[s7Series.length - 2];
+    const s200_0 = s200Series[s200Series.length - 1];
+    const s200_1 = s200Series[s200Series.length - 2];
+
+    const priceAboveSma7 = Number.isFinite(latestClose) && latestClose >= s7_0;
+    const priceAboveSma200 = Number.isFinite(latestClose) && latestClose >= s200_0;
+    const sma7AboveSma200 = s7_0 > s200_0;
+
+    const sma7Ascending = s7_0 > s7_1;
+    const sma200Ascending = s200_0 > s200_1;
+    const sma7Descending = s7_0 < s7_1;
+    const sma200Descending = s200_0 < s200_1;
+    const bothAscending = sma7Ascending && sma200Ascending;
 
     const reasons = [];
-    if (ema10Descending && ema72Descending) {
-      reasons.push('Rejeitado: EMA 10 e EMA 72 descendentes');
+    if (sma7Descending && sma200Descending) {
+      reasons.push('Rejeitado: SMA 7 e SMA 200 descendentes');
     } else {
-      if (ema10Descending) {
-        reasons.push('Rejeitado: EMA 10 descendente');
-      } else if (!ema10Ascending) {
-        reasons.push('Rejeitado: Médias sem inclinação altista confirmada (EMA 10 sem inclinação positiva)');
+      if (sma7Descending) {
+        reasons.push('Rejeitado: SMA 7 descendente');
+      } else if (!sma7Ascending) {
+        reasons.push('Rejeitado: Médias sem inclinação altista confirmada (SMA 7 sem inclinação positiva)');
       }
-      if (ema72Descending) {
-        reasons.push('Rejeitado: EMA 72 descendente');
-      } else if (!ema72Ascending) {
-        reasons.push('Rejeitado: Médias sem inclinação altista confirmada (EMA 72 sem inclinação positiva)');
+      if (sma200Descending) {
+        reasons.push('Rejeitado: SMA 200 descendente');
+      } else if (!sma200Ascending) {
+        reasons.push('Rejeitado: Médias sem inclinação altista confirmada (SMA 200 sem inclinação positiva)');
       }
     }
 
-    if (!ema10AboveEma72) {
-      reasons.push('Rejeitado: EMA 10 abaixo da EMA 72');
+    if (!sma7AboveSma200) {
+      reasons.push('Rejeitado: SMA 7 abaixo da SMA 200');
     }
 
-    if (!priceAboveEma10 || !priceAboveEma72) {
-      reasons.push('Rejeitado: Preço abaixo da EMA 10 ou EMA 72');
+    if (!priceAboveSma7 || !priceAboveSma200) {
+      reasons.push('Rejeitado: Preço abaixo da SMA 7 ou SMA 200');
     }
 
-    const isValid = priceAboveEma10 && priceAboveEma72 && ema10AboveEma72 && bothAscending;
+    const isValid = priceAboveSma7 && priceAboveSma200 && sma7AboveSma200 && bothAscending;
     const reason = isValid ? null : (reasons[0] || 'Rejeitado: Médias sem inclinação altista confirmada');
 
     return {
@@ -1065,33 +1037,51 @@
       timeframe: '1D',
       signalDate,
       checks: {
-        priceAboveEma10,
-        priceAboveEma72,
-        ema10AboveEma72,
-        ema10Ascending,
-        ema72Ascending,
-        bothAscending
+        priceAboveSma7,
+        priceAboveSma200,
+        sma7AboveSma200,
+        sma7Ascending,
+        sma200Ascending,
+        bothAscending,
+        priceAboveEma10: priceAboveSma7,
+        priceAboveEma72: priceAboveSma200,
+        ema10AboveEma72: sma7AboveSma200,
+        ema10Ascending: sma7Ascending,
+        ema72Ascending: sma200Ascending
       },
       values: {
         close: latestClose,
-        ema10: Number(e10_0.toFixed(4)),
-        prevEma10: Number(e10_1.toFixed(4)),
-        ema10Slope: Number((e10_0 - e10_1).toFixed(4)),
-        ema72: Number(e72_0.toFixed(4)),
-        prevEma72: Number(e72_1.toFixed(4)),
-        ema72Slope: Number((e72_0 - e72_1).toFixed(4))
+        sma7: Number(s7_0.toFixed(4)),
+        prevSma7: Number(s7_1.toFixed(4)),
+        sma7Slope: Number((s7_0 - s7_1).toFixed(4)),
+        sma200: Number(s200_0.toFixed(4)),
+        prevSma200: Number(s200_1.toFixed(4)),
+        sma200Slope: Number((s200_0 - s200_1).toFixed(4)),
+        ema10: Number(s7_0.toFixed(4)),
+        prevEma10: Number(s7_1.toFixed(4)),
+        ema10Slope: Number((s7_0 - s7_1).toFixed(4)),
+        ema72: Number(s200_0.toFixed(4)),
+        prevEma72: Number(s200_1.toFixed(4)),
+        ema72Slope: Number((s200_0 - s200_1).toFixed(4))
       }
     };
   }
 
   /**
+   * Validação de Alinhamento das EMAs no Diário (wrapper de compatibilidade com SMA 7 e SMA 200)
+   */
+  function validateDailyEmaAlignment(candles, ema10Values = [], ema72Values = [], endIndex = null) {
+    return validateDailySmaAlignment(candles, ema10Values, ema72Values, endIndex);
+  }
+
+  /**
    * Detecção de Gatilhos Técnicos Oficiais nos últimos candles
    * Regra Obrigatória: Para ser considerado um gatilho válido de compra,
-   * o preço precisa estar acima da EMA 10 e da EMA 72, com EMA 10 > EMA 72
+   * o preço precisa estar acima da SMA 7 e da SMA 200, com SMA 7 > SMA 200
    * e ambas as médias ascendentes no gráfico Diário.
    * Se qualquer condição falhar, retorna "Nenhum gatilho encontrado" (sem falsos positivos).
    */
-  function detectSetupTriggers(candles, ema10Values = [], ema72Values = []) {
+  function detectSetupTriggers(candles, sma7Values = [], sma200Values = []) {
     if (!Array.isArray(candles) || candles.length < 3) {
       return {
         id: 'NONE',
@@ -1111,21 +1101,21 @@
     const c2 = candles[candles.length - 2]; // candle anterior
     const c3 = candles[candles.length - 3]; // candle prévio
 
-    const hasExplicitEmaArrays = (Array.isArray(ema10Values) && ema10Values.length > 0) || (Array.isArray(ema72Values) && ema72Values.length > 0);
-    const hasCandleEmaProps = candles.some(c => c && (c.ema10 != null || c.ema9 != null || c.ema72 != null || c.ema30 != null));
-    const hasEmaContext = hasExplicitEmaArrays || hasCandleEmaProps || candles.length >= 10;
+    const hasExplicitArrays = (Array.isArray(sma7Values) && sma7Values.length > 0) || (Array.isArray(sma200Values) && sma200Values.length > 0);
+    const hasCandleProps = candles.some(c => c && (c.sma7 != null || c.sma200 != null || c.ema10 != null || c.ema72 != null));
+    const hasContext = hasExplicitArrays || hasCandleProps || candles.length >= 7;
 
-    const emaAlignment = hasEmaContext ? validateDailyEmaAlignment(candles, ema10Values, ema72Values) : null;
-    const isAboveBothEmas = emaAlignment
-      ? (emaAlignment.checks.priceAboveEma10 && emaAlignment.checks.priceAboveEma72 && c1.close > emaAlignment.values.ema10 && c1.close > emaAlignment.values.ema72)
+    const smaAlignment = hasContext ? validateDailySmaAlignment(candles, sma7Values, sma200Values) : null;
+    const isAboveBothSmas = smaAlignment
+      ? (smaAlignment.checks.priceAboveSma7 && smaAlignment.checks.priceAboveSma200 && c1.close > smaAlignment.values.sma7 && c1.close > smaAlignment.values.sma200)
       : true;
-    const isTrendAligned = emaAlignment ? (emaAlignment.isValid && isAboveBothEmas) : true;
+    const isTrendAligned = smaAlignment ? (smaAlignment.isValid && isAboveBothSmas) : true;
 
     function buildRejectedTrigger(patternName, defaultBelowMsg, extra = {}) {
-      const rejReason = !isAboveBothEmas
-        ? (emaAlignment && emaAlignment.reason ? emaAlignment.reason : 'Rejeitado: Preço abaixo da EMA 10 ou EMA 72')
-        : (emaAlignment && emaAlignment.reason ? emaAlignment.reason : 'Rejeitado: Médias sem alinhamento altista');
-      const patternDetected = !isAboveBothEmas
+      const rejReason = !isAboveBothSmas
+        ? (smaAlignment && smaAlignment.reason ? smaAlignment.reason : 'Rejeitado: Preço abaixo da SMA 7 ou SMA 200')
+        : (smaAlignment && smaAlignment.reason ? smaAlignment.reason : 'Rejeitado: Médias sem alinhamento altista');
+      const patternDetected = !isAboveBothSmas
         ? `${patternName} (rejeitado: abaixo das médias)`
         : `${patternName} (${rejReason})`;
       return {
@@ -1136,12 +1126,12 @@
         patternDetected,
         rejectionReason: rejReason,
         description: 'Nenhum padrão de entrada válido identificado no gráfico Diário.',
-        detail: !isAboveBothEmas ? defaultBelowMsg : `Padrão ${patternName} bloqueado pelo filtro de tendência no Diário (${rejReason}).`,
+        detail: !isAboveBothSmas ? defaultBelowMsg : `Padrão ${patternName} bloqueado pelo filtro de tendência no Diário (${rejReason}).`,
         entry: null,
         stop: null,
         entryLabel: null,
         stopLabel: null,
-        trendAudit: emaAlignment,
+        trendAudit: smaAlignment,
         ...extra
       };
     }
@@ -1151,7 +1141,7 @@
       if (!isTrendAligned) {
         return buildRejectedTrigger(
           'Inside Bar',
-          'Padrão Inside Bar abaixo da EMA 10 ou EMA 72 não qualifica como gatilho de compra pelo método.'
+          'Padrão Inside Bar abaixo da SMA 7 ou SMA 200 não qualifica como gatilho de compra pelo método.'
         );
       }
       return {
@@ -1160,12 +1150,12 @@
         grade: 'A+',
         hasTrigger: true,
         description: 'Candle dentro do candle anterior.',
-        detail: 'Contração de volatilidade acima da EMA 10 e EMA 72. Rompimento da máxima ativa compra.',
+        detail: 'Contração de volatilidade acima da SMA 7 e SMA 200. Rompimento da máxima ativa compra.',
         entry: Number((c1.high + 0.01).toFixed(2)),
         stop: Number((c2.low - 0.01).toFixed(2)),
         entryLabel: '1 tick acima da máxima do Inside Bar',
         stopLabel: '1 tick abaixo da mínima do candle anterior (barra-mãe)',
-        trendAudit: emaAlignment
+        trendAudit: smaAlignment
       };
     }
 
@@ -1175,7 +1165,7 @@
       if (!isTrendAligned) {
         return buildRejectedTrigger(
           '1-2-3 de Compra',
-          'Formação 1-2-3 de compra abaixo da EMA 10 ou EMA 72 não qualifica como gatilho pelo método.',
+          'Formação 1-2-3 de compra abaixo da SMA 7 ou SMA 200 não qualifica como gatilho pelo método.',
           { audit: s123Validation.audit }
         );
       }
@@ -1185,13 +1175,13 @@
         grade: 'A',
         hasTrigger: true,
         description: 'Formação de fundo de 3 candles.',
-        detail: 'Candle 2 fez o fundo e candle 3 confirmou sustentação acima da EMA 10 e EMA 72.',
+        detail: 'Candle 2 fez o fundo e candle 3 confirmou sustentação acima da SMA 7 e SMA 200.',
         entry: s123Validation.entryPrice,
         stop: s123Validation.stopLoss,
         entryLabel: '1 tick acima da máxima do candle 3',
         stopLabel: '1 tick abaixo da mínima do candle 2 (fundo)',
         audit: s123Validation.audit,
-        trendAudit: emaAlignment
+        trendAudit: smaAlignment
       };
     }
 
@@ -1201,7 +1191,7 @@
       if (!isTrendAligned) {
         return buildRejectedTrigger(
           'PFR de Compra',
-          'Padrão PFR de Compra confirmado geometricamente, porém rejeitado por estar abaixo da EMA 10 ou EMA 72.',
+          'Padrão PFR de Compra confirmado geometricamente, porém rejeitado por estar abaixo da SMA 7 ou SMA 200.',
           { audit: pfrValidation }
         );
       }
@@ -1211,13 +1201,13 @@
         grade: 'A',
         hasTrigger: true,
         description: 'Padrão de Fechamento de Reversão de fundo.',
-        detail: 'Reversão de fundo com menor mínima dos 3 candles e fechamento acima do candle anterior, confirmado acima da EMA 10 e EMA 72.',
+        detail: 'Reversão de fundo com menor mínima dos 3 candles e fechamento acima do candle anterior, confirmado acima da SMA 7 e SMA 200.',
         entry: Number((c1.high + 0.01).toFixed(2)),
         stop: Number((c1.low - 0.01).toFixed(2)),
         entryLabel: '1 tick acima da máxima do candle de reversão',
         stopLabel: '1 tick abaixo da mínima do candle de reversão',
         audit: pfrValidation,
-        trendAudit: emaAlignment
+        trendAudit: smaAlignment
       };
     }
 
@@ -1227,7 +1217,7 @@
       if (!isTrendAligned) {
         return buildRejectedTrigger(
           'Barra Vermelha Ignorada',
-          'Superação abaixo da EMA 10 ou EMA 72 não qualifica como gatilho pelo método.',
+          'Superação abaixo da SMA 7 ou SMA 200 não qualifica como gatilho pelo método.',
           { audit: rbiValidation }
         );
       }
@@ -1237,13 +1227,13 @@
         grade: 'A',
         hasTrigger: true,
         description: 'Retomada imediata após breve correção.',
-        detail: 'Superação imediata da máxima da barra vendedora acima da EMA 10 e EMA 72.',
+        detail: 'Superação imediata da máxima da barra vendedora acima da SMA 7 e SMA 200.',
         entry: rbiValidation.entryPrice,
         stop: rbiValidation.stopLoss,
         entryLabel: '1 tick acima da máxima da barra compradora',
         stopLabel: '1 tick abaixo da mínima da barra vermelha',
         audit: rbiValidation,
-        trendAudit: emaAlignment
+        trendAudit: smaAlignment
       };
     }
 
@@ -1254,12 +1244,12 @@
       grade: 'Neutro',
       hasTrigger: false,
       description: 'Nenhum padrão de entrada válido identificado no gráfico Diário.',
-      detail: 'Aguarde a formação de um padrão com fechamento acima da EMA 10 e EMA 72.',
+      detail: 'Aguarde a formação de um padrão com fechamento acima da SMA 7 e SMA 200.',
       entry: null,
       stop: null,
       entryLabel: null,
       stopLabel: null,
-      trendAudit: emaAlignment
+      trendAudit: smaAlignment
     };
   }
 
@@ -1716,6 +1706,8 @@
     calculateSma,
     calculateCausalEmaSeries,
     calculateAtr,
+    OFFICIAL_SMA_FAST,
+    OFFICIAL_SMA_SLOW,
     OFFICIAL_EMA_FAST,
     OFFICIAL_EMA_SLOW,
     validatePfrBuyPattern,
@@ -1727,6 +1719,7 @@
     calculateOneTwoThreeBuyStructure: validateOneTwoThreeBuyPattern,
     validateRedBarIgnoredPattern,
     calculateRedBarIgnoredStructure: validateRedBarIgnoredPattern,
+    validateDailySmaAlignment,
     validateDailyEmaAlignment,
     detectSetupTriggers,
     classifyRelativeStrength,

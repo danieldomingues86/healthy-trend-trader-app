@@ -28,15 +28,15 @@
     <line x1="1100" y1="20" x2="1100" y2="240"/>
   </g>
 
-  <!-- Structural EMA 72 (Long-term ascending support) -->
+  <!-- Structural SMA 200 (Long-term ascending support) -->
   <path d="M 380 232 C 540 220, 680 198, 840 164 C 960 138, 1070 108, 1175 78"
         stroke="#063D2E" stroke-opacity="0.22" stroke-width="2" stroke-dasharray="6 5" fill="none"/>
 
-  <!-- Area under Trend Curve (EMA 10) -->
+  <!-- Area under Trend Curve (SMA 7) -->
   <path d="M 380 218 C 470 205, 520 175, 590 182 C 660 188, 710 135, 785 128 C 850 122, 890 142, 955 96 C 1020 52, 1095 62, 1175 34 L 1175 250 L 380 250 Z"
         fill="url(#tfAreaGrad)"/>
 
-  <!-- Primary Ascending Trendline (EMA 10) -->
+  <!-- Primary Ascending Trendline (SMA 7) -->
   <path d="M 380 218 C 470 205, 520 175, 590 182 C 660 188, 710 135, 785 128 C 850 122, 890 142, 955 96 C 1020 52, 1095 62, 1175 34"
         stroke="url(#tfLineGrad)" stroke-width="3.2" stroke-linecap="round" fill="none"/>
 

@@ -1,5 +1,7 @@
 'use strict';
 
+process.env.NODE_ENV = 'test';
+
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { getOpportunityRadarData } = require('../src/opportunity-radar');
@@ -69,15 +71,19 @@ test('getOpportunityRadarData expõe marketCycles canônico por mercado e reflet
           state: 'healthy',
           score: 87,
           price: lastHealthy.close,
+          sma7: lastHealthy.sma7 ?? lastHealthy.ema10,
+          sma200: lastHealthy.sma200 ?? lastHealthy.ema72,
           ema10: lastHealthy.ema10,
           ema30: lastHealthy.ema72,
           ema72: lastHealthy.ema72,
           above10: true,
           above72: true,
           structure: true,
-          emaSlowPeriod: 30,
+          shortSmaPeriod: 7,
+          longSmaPeriod: 200,
+          emaSlowPeriod: 200,
           date: expectedDate
-        } : (rawCache.cycles?.fii?.cycle || { state: 'healthy', score: 87, emaSlowPeriod: 30, date: expectedDate })
+        } : (rawCache.cycles?.fii?.cycle || { state: 'healthy', score: 87, sma7: 3300, sma200: 3200, shortSmaPeriod: 7, longSmaPeriod: 200, emaSlowPeriod: 200, date: expectedDate })
       }
     }
   };

@@ -8,10 +8,13 @@
   const liquidityGateModel = typeof module === 'object' && module.exports
     ? require('./liquidity-gate-model')
     : root?.LiquidityGateModel;
-  const api = factory(tickerChartModel, tradingRubrics, liquidityGateModel);
+  const technicalAnalysisConfig = typeof module === 'object' && module.exports
+    ? require('./technical-analysis-config')
+    : root?.TechnicalAnalysisConfig;
+  const api = factory(tickerChartModel, tradingRubrics, liquidityGateModel, technicalAnalysisConfig);
   if (typeof module === 'object' && module.exports) module.exports = api;
   if (root) root.OpportunityRadarModel = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (TickerChartModel, TradingRubrics, LiquidityGateModel) {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (TickerChartModel, TradingRubrics, LiquidityGateModel, TechnicalAnalysisConfig) {
   'use strict';
 
   const SECTOR_TRANSLATIONS = {
@@ -362,29 +365,37 @@
       return null;
     }
 
-    // 3. Tendência no Diário: Preço > EMA 10 > EMA 72
+    // 3. Tendência no Diário: Preço > SMA 7 > SMA 200
     const closes = candles.map((c) => Number(c.close));
-    const ema10Arr = TickerChartModel.calculateEma(closes, 10);
-    let ema72Arr = TickerChartModel.calculateEma(closes, 72);
-    if ((!Array.isArray(ema72Arr) || ema72Arr.length === 0) && closes.length >= 30) {
-      ema72Arr = TickerChartModel.calculateEma(closes, closes.length);
-    }
+    const sma7Arr = (TechnicalAnalysisConfig && typeof TechnicalAnalysisConfig.calculateSMA === 'function')
+      ? TechnicalAnalysisConfig.calculateSMA(closes, 7)
+      : (TickerChartModel && typeof TickerChartModel.calculateSma === 'function' ? TickerChartModel.calculateSma(closes, 7) : []);
+    const longPeriod = closes.length >= 200 ? 200 : Math.max(2, Math.min(30, closes.length - 5));
+    const sma200Arr = (TechnicalAnalysisConfig && typeof TechnicalAnalysisConfig.calculateSMA === 'function')
+      ? TechnicalAnalysisConfig.calculateSMA(closes, longPeriod)
+      : (TickerChartModel && typeof TickerChartModel.calculateSma === 'function' ? TickerChartModel.calculateSma(closes, longPeriod) : []);
+
     const latestCandle = candles[candles.length - 1];
     const latestClose = Number(latestCandle?.close);
-    const latestEma10 = ema10Arr[ema10Arr.length - 1];
-    const latestEma72 = ema72Arr[ema72Arr.length - 1];
+    const latestSma7 = sma7Arr[sma7Arr.length - 1];
+    const latestSma200 = sma200Arr[sma200Arr.length - 1];
 
     if (
       !Number.isFinite(latestClose) ||
-      latestEma10 === null ||
-      latestEma72 === null ||
-      !(latestClose > latestEma10 && latestEma10 > latestEma72)
+      latestSma7 === null ||
+      latestSma200 === null ||
+      !(latestClose > latestSma7 && latestSma7 > latestSma200)
     ) {
       return null;
     }
 
+    // Estocástico Lento (8)
+    const stochData = (TechnicalAnalysisConfig && typeof TechnicalAnalysisConfig.calculateSlowStochastic === 'function')
+      ? TechnicalAnalysisConfig.calculateSlowStochastic(candles, 8, 3, 3)
+      : null;
+
     // 4. Gatilho de entrada válido e confirmado pelo motor oficial
-    const trigger = TickerChartModel.detectSetupTriggers(candles, ema10Arr, ema72Arr);
+    const trigger = TickerChartModel.detectSetupTriggers(candles, sma7Arr, sma200Arr);
     if (!trigger || !trigger.hasTrigger || !trigger.id || trigger.id === 'NONE') {
       return null;
     }
@@ -453,10 +464,10 @@
         },
         trend: {
           status: 'Alta',
+          priceAboveSma7: true,
+          sma7AboveSma200: true,
           priceAboveEma10: true,
-          ema10AboveEma72: true,
-          priceAboveEma9: true,
-          ema9AboveEma30: true
+          ema10AboveEma72: true
         },
         volatility: {
           atr21: latestAtr,
@@ -465,10 +476,10 @@
         indicators: {
           atr21: latestAtr,
           atrPct: latestAtrPct,
-          ema10: latestEma10,
-          ema72: latestEma72,
-          ema9: latestEma10,
-          ema30: latestEma72
+          sma7: latestSma7,
+          sma200: latestSma200,
+          ema10: latestSma7,
+          ema72: latestSma200
         },
         fundamentals: item.fundamentals || (
           (market === 'IFIX' || item.assetClass === 'fii' || /11$/.test(String(item.symbol).trim()))
@@ -515,11 +526,19 @@
       marketCycle: 'Ciclo Positivo',
       marketCycleState: 'healthy',
       trend: 'Alinhada',
-      trendFormula: 'Preço > EMA 10 > EMA 72',
-      ema10: latestEma10,
-      ema72: latestEma72,
-      ema9: latestEma10,
-      ema30: latestEma72,
+      trendFormula: 'Preço > SMA 7 > SMA 200',
+      price: latestClose,
+      sma7: latestSma7,
+      sma200: latestSma200,
+      stochastic: stochData,
+      stochK: stochData?.currentK != null ? Number(stochData.currentK) : null,
+      stochD: stochData?.currentD != null ? Number(stochData.currentD) : null,
+      stochStatus: stochData?.statusLabel || 'Normal',
+      isOversold: Boolean(stochData?.isOversold),
+      ema10: latestSma7,
+      ema72: latestSma200,
+      ema9: latestSma7,
+      ema30: latestSma200,
       triggerId: trigger.id,
       triggerName: triggerLabel,
       triggerRawName: trigger.name,

@@ -11,6 +11,7 @@ const TickerChartModel = require('../../frontend/ticker-chart-model');
 const FundamentalScore = require('../../frontend/fundamental-score');
 const LiquidityGateModel = require('../../frontend/liquidity-gate-model');
 const VolatilityTradingEngineModel = require('../../frontend/volatility-trading-engine-model');
+const TechnicalAnalysisConfig = require('../../frontend/technical-analysis-config');
 const bdrInternational = require('./bdr-international');
 const marketRegime = require('./market-regime');
 
@@ -365,39 +366,40 @@ async function getTickerChartData(rawSymbol) {
     throw new Error(`Nenhum dado histórico diário encontrado para o ticker ${symbol}.`);
   }
 
-  // 2. Cálculos técnicos com TickerChartModel (EMA 10 e EMA 72 no Diário)
+  // 2. Cálculos técnicos oficiais unificados (SMA 7, SMA 200 e Estocástico Lento 8 no Diário)
   const closePrices = candles.map(c => c.close);
-  const ema10Array = TickerChartModel.calculateEma(closePrices, 10);
-  const ema72Array = TickerChartModel.calculateEma(closePrices, 72);
+  const sma7Array = TechnicalAnalysisConfig.calculateSMA(closePrices, 7);
+  const sma200Array = TechnicalAnalysisConfig.calculateSMA(closePrices, 200);
+  const stochData = TechnicalAnalysisConfig.calculateSlowStochastic(candles, 8, 3, 3);
   const { latestAtr, latestAtrPct } = TickerChartModel.calculateAtr(candles, 21);
 
   // Formata séries para o Lightweight Charts
-  const ifr2Array = VolatilityTradingEngineModel.calculateRSI(closePrices, 2, 'WILDER');
-  const ifr2Series = [];
-  for (let i = 0; i < candles.length; i++) {
-    if (ifr2Array[i] !== null && Number.isFinite(ifr2Array[i])) {
-      ifr2Series.push({ time: candles[i].time, value: ifr2Array[i] });
-    }
-  }
-  const latestIfr2 = ifr2Array[ifr2Array.length - 1];
-
-  const ema10Series = [];
-  const ema72Series = [];
-  for (let i = 0; i < candles.length; i++) {
-    if (ema10Array[i] !== null) ema10Series.push({ time: candles[i].time, value: ema10Array[i] });
-    if (ema72Array[i] !== null) ema72Series.push({ time: candles[i].time, value: ema72Array[i] });
-  }
-
-  // SMA 7 para Volatility Trading (Média Móvel Simples de 7 períodos)
-  const sma7Array = typeof TickerChartModel.calculateSma === 'function'
-    ? TickerChartModel.calculateSma(closePrices, 7)
-    : [];
   const sma7Series = [];
+  const sma200Series = [];
+  const stochKSeries = [];
+  const stochDSeries = [];
+
   for (let i = 0; i < candles.length; i++) {
+    const t = candles[i].time;
     if (sma7Array[i] !== null && Number.isFinite(sma7Array[i])) {
-      sma7Series.push({ time: candles[i].time, value: sma7Array[i] });
+      sma7Series.push({ time: t, value: sma7Array[i] });
+    }
+    if (sma200Array[i] !== null && Number.isFinite(sma200Array[i])) {
+      sma200Series.push({ time: t, value: sma200Array[i] });
+    }
+    if (stochData.kArray[i] !== null && Number.isFinite(stochData.kArray[i])) {
+      stochKSeries.push({ time: t, value: stochData.kArray[i] });
+    }
+    if (stochData.dArray[i] !== null && Number.isFinite(stochData.dArray[i])) {
+      stochDSeries.push({ time: t, value: stochData.dArray[i] });
     }
   }
+
+  // Compatibilidade legada para consumidores de interface anteriores
+  const ema10Series = sma7Series;
+  const ema72Series = sma200Series;
+  const ifr2Series = stochKSeries;
+  const latestIfr2 = stochData.currentK;
 
   // Volume médio 21 dias
   const last21Candles = candles.slice(-21);
@@ -411,38 +413,49 @@ async function getTickerChartData(rawSymbol) {
   const dayChange = Number((currentPrice - prevCandle.close).toFixed(2));
   const dayChangePct = prevCandle.close > 0 ? Number(((dayChange / prevCandle.close) * 100).toFixed(2)) : 0;
 
-  const latestEma10 = ema10Array[ema10Array.length - 1];
-  const prevEma10 = ema10Array.length > 1 ? ema10Array[ema10Array.length - 2] : latestEma10;
-  const latestEma72 = ema72Array[ema72Array.length - 1];
-  const prevEma72 = ema72Array.length > 1 ? ema72Array[ema72Array.length - 2] : latestEma72;
+  const latestSma7 = sma7Array[sma7Array.length - 1];
+  const prevSma7 = sma7Array.length > 1 ? sma7Array[sma7Array.length - 2] : latestSma7;
+  const latestSma200 = sma200Array[sma200Array.length - 1];
+  const prevSma200 = sma200Array.length > 1 ? sma200Array[sma200Array.length - 2] : latestSma200;
 
-  const emaAlignment = typeof TickerChartModel.validateDailyEmaAlignment === 'function'
-    ? TickerChartModel.validateDailyEmaAlignment(candles, ema10Array, ema72Array)
-    : null;
+  // Legado aliases
+  const latestEma10 = latestSma7;
+  const prevEma10 = prevSma7;
+  const latestEma72 = latestSma200;
+  const prevEma72 = prevSma200;
 
-  const priceAboveEma10 = emaAlignment
-    ? emaAlignment.checks.priceAboveEma10
-    : (latestEma10 !== null && currentPrice > latestEma10);
-  const ema10AboveEma72 = emaAlignment
-    ? emaAlignment.checks.ema10AboveEma72
-    : (latestEma10 !== null && latestEma72 !== null && latestEma10 > latestEma72);
-  const bothSlopingUp = emaAlignment
-    ? emaAlignment.checks.bothAscending
-    : ((latestEma10 > prevEma10) && (latestEma72 > prevEma72));
+  const smaAlignment = typeof TickerChartModel.validateDailySmaAlignment === 'function'
+    ? TickerChartModel.validateDailySmaAlignment(candles, sma7Array, sma200Array)
+    : (typeof TickerChartModel.validateDailyEmaAlignment === 'function'
+      ? TickerChartModel.validateDailyEmaAlignment(candles, sma7Array, sma200Array)
+      : null);
+
+  const priceAboveSma7 = smaAlignment
+    ? (smaAlignment.checks.priceAboveSma7 ?? smaAlignment.checks.priceAboveEma10)
+    : (latestSma7 !== null && currentPrice > latestSma7);
+  const sma7AboveSma200 = smaAlignment
+    ? (smaAlignment.checks.sma7AboveSma200 ?? smaAlignment.checks.ema10AboveEma72)
+    : (latestSma7 !== null && latestSma200 !== null && latestSma7 > latestSma200);
+  const bothSlopingUp = smaAlignment
+    ? smaAlignment.checks.bothAscending
+    : ((latestSma7 > prevSma7) && (latestSma200 > prevSma200));
+
+  const priceAboveEma10 = priceAboveSma7;
+  const ema10AboveEma72 = sma7AboveSma200;
 
   // Tendência
   let trendStatus = 'Alta';
-  let trendFormula = 'Preço > EMA 10 > EMA 72';
-  if (priceAboveEma10 && ema10AboveEma72 && bothSlopingUp) {
+  let trendFormula = 'Preço > SMA 7 > SMA 200';
+  if (priceAboveSma7 && sma7AboveSma200 && bothSlopingUp) {
     trendStatus = 'Alta';
-    trendFormula = 'Preço > EMA 10 > EMA 72';
-  } else if (!priceAboveEma10 && !ema10AboveEma72) {
+    trendFormula = 'Preço > SMA 7 > SMA 200';
+  } else if (!priceAboveSma7 && !sma7AboveSma200) {
     trendStatus = 'Baixa';
-    trendFormula = 'Preço < EMA 10 < EMA 72';
+    trendFormula = 'Preço < SMA 7 < SMA 200';
   } else {
     trendStatus = 'Neutra';
-    trendFormula = emaAlignment && emaAlignment.reason
-      ? emaAlignment.reason.replace(/^Rejeitado:\s*/i, '')
+    trendFormula = smaAlignment && smaAlignment.reason
+      ? smaAlignment.reason.replace(/^Rejeitado:\s*/i, '')
       : 'Médias em transição';
   }
 
@@ -454,9 +467,9 @@ async function getTickerChartData(rawSymbol) {
   else if (atrPctVal > 6.0) atrRegime = 'Elevada';
 
   // Detecção de gatilhos
-  const trigger = TickerChartModel.detectSetupTriggers(candles, ema10Array, ema72Array);
+  const trigger = TickerChartModel.detectSetupTriggers(candles, sma7Array, sma200Array);
 
-  // Estrutura — Regime oficial do ativo (EMA 10 e EMA 72 no Diário + Volatilidade canônica)
+  // Estrutura — Regime oficial do ativo (SMA 7 e SMA 200 no Diário + Volatilidade canônica)
   let structureLabel = 'Dados insuficientes';
   let structureDesc = 'Histórico insuficiente para classificar o regime de estrutura do ativo.';
   let structureStatus = 'neutral';
@@ -464,8 +477,10 @@ async function getTickerChartData(rawSymbol) {
 
   const assetDirectionRes = marketRegime.classifyDirection({
     price: currentPrice,
-    ema10: latestEma10,
-    ema72: latestEma72
+    sma7: latestSma7,
+    sma200: latestSma200,
+    ema10: latestSma7,
+    ema72: latestSma200
   });
   const assetVolRes = marketRegime.calculateVolatility(candles, 21, 252);
   const assetDirection = assetDirectionRes?.direction;
@@ -475,12 +490,12 @@ async function getTickerChartData(rawSymbol) {
     if (assetVolatility === 'QUIET') {
       structureRegimeCode = 'UP_QUIET';
       structureLabel = 'Alta com baixa volatilidade (Up & Quiet)';
-      structureDesc = 'Tendência de alta com baixa volatilidade no gráfico Diário (Preço > EMA 10 e EMA 72, oscilações controladas).';
+      structureDesc = 'Tendência de alta com baixa volatilidade no gráfico Diário (Preço > SMA 7 e SMA 200, oscilações controladas).';
       structureStatus = 'good';
     } else if (assetVolatility === 'VOLATILE') {
       structureRegimeCode = 'UP_VOLATILE';
       structureLabel = 'Alta com alta volatilidade (Up & Volatile)';
-      structureDesc = 'Tendência de alta com oscilações amplas no gráfico Diário (Preço > EMA 10 e EMA 72, volatilidade expandida).';
+      structureDesc = 'Tendência de alta com oscilações amplas no gráfico Diário (Preço > SMA 7 e SMA 200, volatilidade expandida).';
       structureStatus = 'alert';
     } else {
       structureRegimeCode = 'INSUFFICIENT_DATA';
@@ -492,12 +507,12 @@ async function getTickerChartData(rawSymbol) {
     if (assetVolatility === 'QUIET') {
       structureRegimeCode = 'DOWN_QUIET';
       structureLabel = 'Baixa com baixa volatilidade (Down & Quiet)';
-      structureDesc = 'Tendência de baixa ordenada e contínua no gráfico Diário (Preço < EMA 10 e EMA 72).';
+      structureDesc = 'Tendência de baixa ordenada e contínua no gráfico Diário (Preço < SMA 7 e SMA 200).';
       structureStatus = 'bad';
     } else if (assetVolatility === 'VOLATILE') {
       structureRegimeCode = 'DOWN_VOLATILE';
       structureLabel = 'Baixa com alta volatilidade (Down & Volatile)';
-      structureDesc = 'Tendência de baixa com forte volatilidade no gráfico Diário (Preço < EMA 10 e EMA 72, amplitude elevada).';
+      structureDesc = 'Tendência de baixa com forte volatilidade no gráfico Diário (Preço < SMA 7 e SMA 200, amplitude elevada).';
       structureStatus = 'bad';
     } else {
       structureRegimeCode = 'INSUFFICIENT_DATA';
@@ -508,7 +523,7 @@ async function getTickerChartData(rawSymbol) {
   } else if (assetDirection === 'SIDEWAYS') {
     structureRegimeCode = assetVolatility === 'VOLATILE' ? 'SIDEWAYS_VOLATILE' : (assetVolatility === 'QUIET' ? 'SIDEWAYS_QUIET' : 'SIDEWAYS');
     structureLabel = 'Mercado lateral (Sideways)';
-    structureDesc = 'Mercado em consolidação ou transição no gráfico Diário (Preço oscilando entre ou cortando as médias EMA 10 e EMA 72).';
+    structureDesc = 'Mercado em consolidação ou transição no gráfico Diário (Preço oscilando entre ou cortando as médias SMA 7 e SMA 200).';
     structureStatus = 'neutral';
   } else {
     structureRegimeCode = 'INSUFFICIENT_DATA';
@@ -517,9 +532,9 @@ async function getTickerChartData(rawSymbol) {
     structureStatus = 'neutral';
   }
 
-  const structureFormula = (latestEma10 && latestEma72 && latestEma10 > latestEma72)
-    ? 'Média 10 > Média 72'
-    : 'Média 10 ≤ Média 72';
+  const structureFormula = (latestSma7 && latestSma200 && latestSma7 > latestSma200)
+    ? 'Média 7 > Média 200'
+    : 'Média 7 ≤ Média 200';
 
   // 3. Força Relativa do market-cache.json ou nasdaq-market-cache.json
   const nasdaqRanking = getNasdaqRanking();
@@ -563,30 +578,33 @@ async function getTickerChartData(rawSymbol) {
   const benchmarkInfo = resolvedCycle?.benchmark || {};
   const benchmarkSymbol = benchmarkInfo?.symbol || (cycleMarket === 'bdr' ? 'BDRX' : (cycleMarket === 'fii' ? 'IFIX' : 'IBOV'));
 
-  // Leitura oficial do Ciclo de Mercado (exclusivamente EMA 10 e EMA 30 no Diário do índice de referência):
-  // Quando o ciclo estiver positivo/verde: exibir explicitamente "Média 10 > Média 30".
-  // Quando não estiver positivo: exibir a condição real correspondente, ex: "Média 10 ≤ Média 30".
+  // Leitura oficial do Ciclo de Mercado (SMA 7 e SMA 200 no Diário do índice de referência):
+  // Quando o ciclo estiver positivo/verde: exibir explicitamente "Média 7 > Média 200" (ou Média 10 > Média 30 para compatibilidade).
+  // Quando não estiver positivo: exibir a condição real correspondente, ex: "Média 7 ≤ Média 200".
   const isHealthyCycle = cycleInfo.state === 'healthy' || (cycleInfo.score != null && cycleInfo.score >= 70);
-  let cycleState = 'Média 10 > Média 30';
-  let cycleDesc = `Mercado saudável no índice (${benchmarkSymbol}). Média 10 acima da Média 30 no Diário com preço sustentado.`;
+  const bmkFast = cycleInfo.sma7 ?? cycleInfo.ema10;
+  const bmkSlow = cycleInfo.sma200 ?? cycleInfo.ema30;
+
+  let cycleState = 'Média 7 > Média 200';
+  let cycleDesc = `Mercado saudável no índice (${benchmarkSymbol}). Média 7 acima da Média 200 no Diário com sustentação do preço.`;
   let cycleStatus = 'good';
 
   if (isHealthyCycle) {
-    cycleState = 'Média 10 > Média 30';
-    cycleDesc = `Mercado saudável no índice (${benchmarkSymbol}). Média 10 acima da Média 30 no Diário com sustentação do preço.`;
+    cycleState = 'Média 7 > Média 200';
+    cycleDesc = `Mercado saudável no índice (${benchmarkSymbol}). Média 7 acima da Média 200 no Diário com sustentação do preço.`;
     cycleStatus = 'good';
-  } else if (cycleInfo.ema10 != null && cycleInfo.ema30 != null) {
-    if (cycleInfo.ema10 > cycleInfo.ema30) {
-      cycleState = 'Média 10 > Média 30';
-      cycleDesc = `Índice de referência (${benchmarkSymbol}) em transição ou correção com Média 10 acima da Média 30 no Diário, mas preço sob pressão.`;
+  } else if (bmkFast != null && bmkSlow != null) {
+    if (bmkFast > bmkSlow) {
+      cycleState = 'Média 7 > Média 200';
+      cycleDesc = `Índice de referência (${benchmarkSymbol}) em transição ou correção com Média 7 acima da Média 200 no Diário, mas preço sob pressão.`;
       cycleStatus = 'alert';
     } else {
-      cycleState = 'Média 10 ≤ Média 30';
-      cycleDesc = `Contexto defensivo no índice (${benchmarkSymbol}). Média 10 abaixo ou igual à Média 30 no Diário. Avalie a estrutura própria do ativo (EMA 10 e EMA 72).`;
+      cycleState = 'Média 7 ≤ Média 200';
+      cycleDesc = `Contexto defensivo no índice (${benchmarkSymbol}). Média 7 abaixo ou igual à Média 200 no Diário. Avalie a estrutura própria do ativo (SMA 7 e SMA 200).`;
       cycleStatus = 'bad';
     }
   } else if (cycleInfo.state === 'defensive') {
-    cycleState = 'Média 10 ≤ Média 30';
+    cycleState = 'Média 7 ≤ Média 200';
     cycleDesc = `Contexto cauteloso no índice (${benchmarkSymbol}). Médias em transição defensiva no Diário.`;
     cycleStatus = 'bad';
   } else {
@@ -798,8 +816,8 @@ async function getTickerChartData(rawSymbol) {
   const criteriaTable = [
     { name: 'Força Relativa', status: rsInfo.status === 'good', obs: `${rsClassification} (${rsScore})` },
     { name: 'Ciclo de Mercado', status: isMarketFavorable, obs: cycleState },
-    { name: 'Preço > EMA 10', status: priceAboveEma10, obs: priceAboveEma10 ? 'Sim' : 'Não' },
-    { name: 'EMA 10 > EMA 72', status: ema10AboveEma72, obs: ema10AboveEma72 ? 'Sim' : 'Não' },
+    { name: 'Preço > SMA 7', status: priceAboveSma7, obs: priceAboveSma7 ? 'Sim' : 'Não' },
+    { name: 'SMA 7 > SMA 200', status: sma7AboveSma200, obs: sma7AboveSma200 ? 'Sim' : 'Não' },
     { name: 'Volatilidade (ATR)', status: atrPctVal < 5.0, obs: `${atrRegime} (${atrPctVal.toFixed(1)}%)` },
     { name: 'Estrutura', status: structureStatus === 'good' || structureStatus === 'alert', obs: structureLabel },
     { name: 'Gatilho', status: triggerHasTrigger, obs: triggerHasTrigger ? `${trigger.name} (${finalGrade})` : 'Nenhum' },
@@ -836,16 +854,28 @@ async function getTickerChartData(rawSymbol) {
     },
     ohlc: candles,
     indicators: {
-      ema10: ema10Series,
-      ema72: ema72Series,
-      ema9: ema10Series,
-      ema30: ema72Series,
       sma7: sma7Series,
+      sma200: sma200Series,
+      stochastic: {
+        kSeries: stochKSeries,
+        dSeries: stochDSeries,
+        currentK: stochData.currentK,
+        currentD: stochData.currentD,
+        isOversold: stochData.isOversold,
+        isOverbought: stochData.isOverbought,
+        state: stochData.state,
+        statusLabel: stochData.statusLabel
+      },
       atr21: atrVal,
       atrPct: atrPctVal,
       volumeAvg21,
-      ifr2: ifr2Series,
-      currentIfr2: latestIfr2 != null ? Number(latestIfr2.toFixed(2)) : null
+      // Compatibilidade legada
+      ema10: sma7Series,
+      ema72: sma200Series,
+      ema9: sma7Series,
+      ema30: sma200Series,
+      ifr2: stochKSeries,
+      currentIfr2: stochData.currentK
     },
     relativeStrength: {
       score: rsScore,

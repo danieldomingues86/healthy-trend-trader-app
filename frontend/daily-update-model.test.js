@@ -437,6 +437,13 @@ test('DailyUpdateModel Card [04]: correção versionada de fechamento (v1 -> v2)
   assert.equal(snapV2.corrections[0].realWealth, 1014295.73);
   assert.equal(Math.round(snapV2.realWealth * 100) / 100, 1016774.73);
   assert.ok(snapV2.auditReason.includes('[CORREÇÃO v2]'));
+
+  // Correção versionada sem motivo manual (motivo opcional / simplificado)
+  const resultNoReason = model.correctSnapshot('2026-11-20', { accounts: updatedAccounts }, '', mockStorage);
+  assert.equal(resultNoReason.success, true);
+  assert.equal(resultNoReason.snapshot.version, 3);
+  assert.equal(resultNoReason.snapshot.correctionReason, 'Correção de valores de fechamento.');
+  assert.ok(resultNoReason.snapshot.auditReason.includes('[CORREÇÃO v3] Correção de valores de fechamento.'));
 });
 
 test('DailyUpdateModel Card [04]: comparação entre dois snapshots históricos', () => {

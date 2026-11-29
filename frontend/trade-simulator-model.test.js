@@ -649,8 +649,8 @@ test('trade-simulator-model: getTradeVisionAtivo reproduz com fidelidade o cená
   assert.equal(visionItub.marketCycle.regime, 'Positivo');
   assert.equal(visionItub.marketCycle.status, 'good');
 
-  // 3. Tendência: Preço > EMA 10 > EMA 72
-  assert.equal(visionItub.trend.formula, 'Preço > EMA 10 > EMA 72');
+  // 3. Tendência: Preço > SMA 7 > SMA 200
+  assert.equal(visionItub.trend.formula, 'Preço > SMA 7 > SMA 200');
   assert.equal(visionItub.trend.status, 'good');
 
   // 4. Estrutura: Correção

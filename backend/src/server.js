@@ -37,6 +37,7 @@ const profitCelebration = require('./profit-celebration');
 const opportunityRadar = require('./opportunity-radar');
 const marketTreemap = require('./market-treemap');
 const deservingDiary = require('./deserving-diary');
+const marketReading = require('./market-reading');
 const marketRegime = require('./market-regime');
 const strategyConfigs = require('./strategy-configs');
 const volatilityEngine = require('./volatility-engine');
@@ -480,6 +481,31 @@ const server = http.createServer(async (request, response) => {
     if (deservingDiaryMatch && request.method === 'DELETE') {
       const user = await auth.session(bearer(request)); if (!user) return send(response, 401, { error: 'Sessão inválida ou expirada.' });
       return send(response, 200, await deservingDiary.deleteEntry(user.id, deservingDiaryMatch[1]));
+    }
+    if (url.pathname === '/api/market-readings' && request.method === 'GET') {
+      const user = await auth.session(bearer(request)); if (!user) return send(response, 401, { error: 'Sessão inválida ou expirada.' });
+      return send(response, 200, { readings: await marketReading.list(user.id) });
+    }
+    if (url.pathname === '/api/market-readings' && request.method === 'POST') {
+      const user = await auth.session(bearer(request)); if (!user) return send(response, 401, { error: 'Sessão inválida ou expirada.' });
+      return send(response, 201, { reading: await marketReading.save(user.id, await body(request)) });
+    }
+    const marketReadingMatch = url.pathname.match(/^\/api\/market-readings\/([0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i);
+    if (marketReadingMatch && request.method === 'GET') {
+      const user = await auth.session(bearer(request)); if (!user) return send(response, 401, { error: 'Sessão inválida ou expirada.' });
+      const item = await marketReading.get(user.id, marketReadingMatch[1]);
+      if (!item) return send(response, 404, { error: 'Leitura não encontrada.' });
+      return send(response, 200, { reading: item });
+    }
+    if (marketReadingMatch && request.method === 'PUT') {
+      const user = await auth.session(bearer(request)); if (!user) return send(response, 401, { error: 'Sessão inválida ou expirada.' });
+      const payload = await body(request);
+      payload.id = marketReadingMatch[1];
+      return send(response, 200, { reading: await marketReading.save(user.id, payload) });
+    }
+    if (marketReadingMatch && request.method === 'DELETE') {
+      const user = await auth.session(bearer(request)); if (!user) return send(response, 401, { error: 'Sessão inválida ou expirada.' });
+      return send(response, 200, await marketReading.remove(user.id, marketReadingMatch[1]));
     }
     if (url.pathname === '/api/trade-simulations' && request.method === 'GET') {
       if (!database.configured()) return send(response, 503, { error: 'Persistência ainda não configurada no servidor.' });

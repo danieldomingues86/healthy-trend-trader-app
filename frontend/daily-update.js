@@ -3570,19 +3570,6 @@
                   </strong>
                 </div>
               </div>
-
-              <div class="form-group" style="margin-top: 16px;">
-                <label for="correctionReasonInput" style="display: block; font-size: 12px; font-weight: 700; color: var(--ink, #123424); margin-bottom: 6px;">
-                  Motivo da Correção (obrigatório para trilha de auditoria):
-                </label>
-                <textarea 
-                  id="correctionReasonInput" 
-                  class="exception-textarea" 
-                  rows="3" 
-                  placeholder="Ex: Liquidação de dividendo/JCP creditado após o pregão; correção do saldo na corretora XP."
-                  required
-                ></textarea>
-              </div>
             </div>
 
             <footer class="daily-update-modal-footer">
@@ -3601,21 +3588,11 @@
     }
 
     async confirmCorrection() {
-      const reasonInput = document.getElementById('correctionReasonInput');
-      const reason = reasonInput ? reasonInput.value.trim() : '';
-      if (!reason) {
-        if (typeof root.showToast === 'function') {
-          root.showToast('Informe o motivo da correção para preservar a trilha de auditoria.');
-        }
-        if (reasonInput) reasonInput.focus();
-        return;
-      }
-
       const storage = (typeof localStorage !== 'undefined' ? localStorage : (root && root.localStorage)) || null;
       const res = this.model.correctSnapshot(
         this.model.closingDate,
         { accounts: this.model.accounts, positions: this.model.positions },
-        reason,
+        '',
         storage
       );
 

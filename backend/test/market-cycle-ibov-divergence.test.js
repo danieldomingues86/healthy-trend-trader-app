@@ -48,8 +48,8 @@ test('Caso de Regressão IBOV 26/11/2026: Preço acima das médias com EMA 10 < 
   // Força última leitura para coincidir com as médias do caso
   const cycleResult = marketData.scoreCycle(syntheticHistory);
   assert.ok(cycleResult);
-  assert.ok(cycleResult.emaFastPeriod === 10);
-  assert.ok(cycleResult.emaSlowPeriod === 30);
+  assert.ok(cycleResult.shortSmaPeriod === 7 || cycleResult.emaFastPeriod === 7);
+  assert.ok(cycleResult.longSmaPeriod === 200 || cycleResult.emaSlowPeriod === 200);
 
   // 5. Frontend MarketCycleModel: classificação idêntica e coerente
   const frontDir = MarketCycleModel.classifyDirection(ibovReading);

@@ -169,28 +169,32 @@ function calculateEmaSeries(values, period) {
   }
   return result;
 }
-const MARKET_CYCLE_EMA_FAST = 10;
-const MARKET_CYCLE_EMA_SLOW = 30;
-const ASSET_STRUCTURE_EMA_FAST = 10;
-const ASSET_STRUCTURE_EMA_SLOW = 72;
-const OFFICIAL_EMA_FAST = MARKET_CYCLE_EMA_FAST;
-const OFFICIAL_EMA_SLOW = MARKET_CYCLE_EMA_SLOW;
+const TechnicalAnalysisConfig = require('../../frontend/technical-analysis-config');
+
+const MARKET_CYCLE_SMA_FAST = TechnicalAnalysisConfig.SHORT_SMA_PERIOD || 7;
+const MARKET_CYCLE_SMA_SLOW = TechnicalAnalysisConfig.LONG_SMA_PERIOD || 200;
+const ASSET_STRUCTURE_SMA_FAST = MARKET_CYCLE_SMA_FAST;
+const ASSET_STRUCTURE_SMA_SLOW = MARKET_CYCLE_SMA_SLOW;
+const OFFICIAL_SMA_FAST = MARKET_CYCLE_SMA_FAST;
+const OFFICIAL_SMA_SLOW = MARKET_CYCLE_SMA_SLOW;
+const MARKET_CYCLE_EMA_FAST = MARKET_CYCLE_SMA_FAST;
+const MARKET_CYCLE_EMA_SLOW = MARKET_CYCLE_SMA_SLOW;
+const ASSET_STRUCTURE_EMA_FAST = ASSET_STRUCTURE_SMA_FAST;
+const ASSET_STRUCTURE_EMA_SLOW = ASSET_STRUCTURE_SMA_SLOW;
+const OFFICIAL_EMA_FAST = OFFICIAL_SMA_FAST;
+const OFFICIAL_EMA_SLOW = OFFICIAL_SMA_SLOW;
 
 function scoreCycle(history) {
   const candles = history.filter((item) => Number.isFinite(item.adjustedClose ?? item.close));
   const closes = candles.map((item) => item.adjustedClose ?? item.close);
-  if (closes.length < 30) return { state: 'defensive', score: 25, reason: 'Histórico insuficiente para leitura completa (mínimo 30 pregões).' };
-  const price = closes.at(-1);
+  if (closes.length < 7) return { state: 'defensive', score: 25, reason: 'Histórico insuficiente para leitura completa (mínimo 7 pregões).' };
 
-  const ema10Arr = calculateEmaSeries(closes, MARKET_CYCLE_EMA_FAST);
-  const ema30Period = Math.min(MARKET_CYCLE_EMA_SLOW, closes.length);
-  const ema30Arr = calculateEmaSeries(closes, ema30Period);
-  const ema10 = ema10Arr[ema10Arr.length - 1];
-  const ema30 = ema30Arr[ema30Arr.length - 1];
-  const prevEma10 = ema10Arr.length > 1 ? ema10Arr[ema10Arr.length - 2] : ema10;
-  const prevEma30 = ema30Arr.length > 1 ? ema30Arr[ema30Arr.length - 2] : ema30;
-  const ema10Slope = Number.isFinite(prevEma10) ? Number((ema10 - prevEma10).toFixed(4)) : 0;
-  const ema30Slope = Number.isFinite(prevEma30) ? Number((ema30 - prevEma30).toFixed(4)) : 0;
+  const reading = TechnicalAnalysisConfig.scoreMarketCycleFromCandles(candles);
+  if (!reading) return { state: 'defensive', score: 25, reason: 'Dados insuficientes.' };
+
+  const price = reading.price;
+  const sma7 = reading.sma7;
+  const sma200 = reading.sma200;
 
   const ranges = candles.slice(-21).map((item, index, rows) => {
     const high = Number(item.high), low = Number(item.low);
@@ -200,76 +204,48 @@ function scoreCycle(history) {
   }).filter(Number.isFinite);
   const atr21 = ranges.length >= 15 ? ranges.reduce((sum, value) => sum + value, 0) / ranges.length : null;
 
-  // Regra oficial do Ciclo de Mercado (exclusivamente EMA 10 e EMA 30 no gráfico Diário):
-  // Leitura mais ágil para identificar mudanças de regime e retomadas com maior antecedência.
-  // EXPANSÃO (mercado saudável): Preço > EMA 10, Preço > EMA 30 E EMA 10 > EMA 30 (estrutura alinhada)
-  // DEFESA / TRANSIÇÃO: Preço <= EMA 10 ou Preço <= EMA 30 ou EMA 10 <= EMA 30 (médias invertidas)
-  const above10 = price > ema10;
-  const above30 = price > ema30;
-  const structure = ema10 > ema30;
-  const isExpansion = above10 && above30 && structure;
-  const isEarlyRecovery = (above10 || above30) && !structure;
-  const state = isExpansion ? 'healthy' : 'defensive';
-
-  const roc10 = closes.length >= 11 ? ((price / closes.at(-11)) - 1) * 100 : 0;
-
-  // Score contínuo e responsivo (0 a 100)
-  let score = 50;
-  if (state === 'healthy') {
-    // Mercado em expansão: base 76, modulação de 70 a 95
-    score = 76;
-    if (structure) score += 4; else score -= 2;
-    if (ema10Slope > 0) score += 3; else score -= 2;
-    if (ema30Slope > 0) score += 3; else score -= 2;
-    const rocAdj = Math.max(-4, Math.min(6, Math.round(roc10 * 1.2)));
-    score += rocAdj;
-    score = Math.max(70, Math.min(95, score));
-  } else {
-    // Mercado em modo defesa / transição: base 26, modulação de 10 a 48 (abaixo de 50)
-    score = 26;
-    if (above10) score += 6;
-    if (above30) score += 4;
-    if (ema10Slope > 0) score += 3;
-    if (structure) score += 3;
-    const rocAdj = Math.max(-5, Math.min(5, Math.round(roc10 * 1.0)));
-    score += rocAdj;
-    score = Math.max(10, Math.min(48, score));
-  }
-
-  const ema200Val = closes.length >= 200 ? ema(closes.slice(-200), 200) : ema30;
-
   return {
-    state,
-    score,
+    state: reading.state,
+    score: reading.score,
+    status: reading.status,
     price,
-    ema10,
-    ema30,
-    above10,
-    above30,
-    structure,
-    ema10Slope,
-    ema30Slope,
-    isEarlyRecovery,
-    emaFastPeriod: MARKET_CYCLE_EMA_FAST,
-    emaSlowPeriod: MARKET_CYCLE_EMA_SLOW,
+    sma7,
+    sma200,
+    ema10: sma7,
+    ema30: sma200,
+    ema72: sma200,
+    above7: reading.above7,
+    above200: reading.above200,
+    above10: reading.above7,
+    above30: reading.above200,
+    structure: reading.structure,
+    sma7Slope: reading.sma7Slope,
+    sma200Slope: reading.sma200Slope,
+    ema10Slope: reading.sma7Slope,
+    ema30Slope: reading.sma200Slope,
     atr21,
-    atrPct: Number.isFinite(atr21) && price > 0 ? atr21 / price * 100 : null,
-    roc10,
+    direction: reading.direction,
+    formula: reading.formula,
+    stochastic: reading.stochastic,
+    isExpansion: reading.isFavorable,
+    isEarlyRecovery: reading.direction === 'SIDEWAYS',
+    isPositive: reading.isPositive,
     date: candles.at(-1)?.date || null,
     // Compatibilidade retroativa para consumidores que acessam campos legados do ciclo:
-    ema72: ema30,
-    above72: above30,
-    ema72Slope: ema30Slope,
-    ema9: ema10,
-    above9: above10,
-    ema9Slope: ema10Slope,
-    ema20: ema30,
-    ema200: ema200Val,
-    above20: above30,
-    above200: price > ema200Val,
-    ema10Above20: structure,
-    ema20Slope: ema30Slope,
-    ema200Slope: 0
+    emaFastPeriod: 7,
+    emaSlowPeriod: 200,
+    atrPct: Number.isFinite(atr21) && price > 0 ? (atr21 / price) * 100 : null,
+    roc10: null,
+    ema9: sma7,
+    above9: reading.above7,
+    ema9Slope: reading.sma7Slope,
+    ema20: sma200,
+    above20: reading.above200,
+    ema20Slope: reading.sma200Slope,
+    ema72Slope: reading.sma200Slope,
+    ema200: sma200,
+    ema10Above20: reading.structure,
+    ema200Slope: reading.sma200Slope
   };
 }
 function marketCycleSeries(history) {
@@ -1355,8 +1331,8 @@ function marketCycleFor(cache, market = 'stock_b3') {
 
 function isCycleEntryNeedsRefresh(entry, marketType = 'BR', options = {}) {
   if (options.force) return true;
-  if (!entry || (!entry.cycle?.ema10 && !entry.cycle?.ema9) || !entry.benchmark?.history?.length) return true;
-  if (entry.cycle?.emaSlowPeriod !== 30) return true;
+  if (!entry || (!entry.cycle?.sma7 && !entry.cycle?.ema10 && !entry.cycle?.ema9) || !entry.benchmark?.history?.length) return true;
+  if (entry.cycle?.shortSmaPeriod !== 7 || entry.cycle?.longSmaPeriod !== 200 || entry.cycle?.sma7 === undefined) return true;
   try {
     const marketRegime = require('./market-regime');
     const now = options.now ? new Date(options.now) : new Date();

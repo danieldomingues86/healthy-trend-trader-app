@@ -112,6 +112,14 @@
           page: 'habits'
         },
         {
+          id: 'marketreading',
+          label: 'Minha Leitura de Mercado',
+          title: 'Minha Leitura de Mercado',
+          desc: 'Carta pessoal de leitura do mercado e compromisso operacional.',
+          icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>`,
+          page: 'marketreading'
+        },
+        {
           id: 'mindset',
           label: 'Mentalidade',
           title: 'Mentalidade',
@@ -1092,6 +1100,7 @@
               dailyroutine: 'Rotina Diária',
               watchlist: 'Watchlist',
               habits: 'Hábitos',
+              marketreading: 'Minha Leitura de Mercado',
               plans: 'Loja do Trader',
               materials: 'Loja do Trader',
               settings: 'Configurações Gerais',

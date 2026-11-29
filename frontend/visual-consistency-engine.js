@@ -152,13 +152,14 @@
 
   // 3. COMPLETE SCREEN INVENTORY (47 MODULES)
   const SCREEN_REGISTRY = [
-    // Operação Diária (6)
+    // Operação Diária (7)
     { id: 'today', page: 'today', name: 'Dashboard', category: 'Operação Diária' },
     { id: 'newtrade', page: 'newtrade', name: 'Novo Trade', category: 'Operação Diária' },
     { id: 'journal', page: 'journal', name: 'Diário de Trader', category: 'Operação Diária' },
     { id: 'dailyroutine', page: 'dailyroutine', name: 'Rotina Diária', category: 'Operação Diária' },
     { id: 'watchlist', page: 'watchlist', name: 'Watchlist', category: 'Operação Diária' },
     { id: 'habits', page: 'habits', name: 'Hábitos', category: 'Operação Diária' },
+    { id: 'marketreading', page: 'marketreading', name: 'Minha Leitura de Mercado', category: 'Operação Diária' },
     
     // Treinamento (5)
     { id: 'mission', page: 'mission', name: 'Missão', category: 'Treinamento' },

@@ -56,7 +56,7 @@ test('MarketCycleModel: validação de compra - Cenário 2: Índice abaixo da EM
   assert.equal(result.isPermitted, false);
   assert.equal(result.aboveEma10, false);
   assert.equal(result.aboveEma72, true);
-  assert.equal(result.reason, 'ENTRADA BLOQUEADA — ÍNDICE ABAIXO DA EMA 10');
+  assert.equal(result.reason, 'ENTRADA BLOQUEADA — ÍNDICE ABAIXO DA SMA 7');
 });
 
 test('MarketCycleModel: validação de compra - Cenário 3: Índice abaixo da EMA 72 -> BLOQUEADO', () => {
@@ -71,7 +71,7 @@ test('MarketCycleModel: validação de compra - Cenário 3: Índice abaixo da EM
   assert.equal(result.isPermitted, false);
   assert.equal(result.aboveEma10, true);
   assert.equal(result.aboveEma72, false);
-  assert.equal(result.reason, 'ENTRADA BLOQUEADA — ÍNDICE ABAIXO DA EMA 72');
+  assert.equal(result.reason, 'ENTRADA BLOQUEADA — ÍNDICE ABAIXO DA SMA 200');
 });
 
 test('MarketCycleModel: validação de compra - Cenário 4: Índice abaixo de ambas as médias -> BLOQUEADO', () => {
@@ -86,7 +86,7 @@ test('MarketCycleModel: validação de compra - Cenário 4: Índice abaixo de am
   assert.equal(result.isPermitted, false);
   assert.equal(result.aboveEma10, false);
   assert.equal(result.aboveEma72, false);
-  assert.equal(result.reason, 'ENTRADA BLOQUEADA — ÍNDICE ABAIXO DAS EMAS 10 E 72');
+  assert.equal(result.reason, 'ENTRADA BLOQUEADA — ÍNDICE ABAIXO DAS SMAS 7 E 200');
 });
 
 test('MarketCycleModel: validação de compra - Cenário 5: Ciclo de Mercado Defensivo mesmo com preço acima das médias -> BLOQUEADO', () => {

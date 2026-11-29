@@ -3,19 +3,9 @@
     "rawPayload": {
       "reportText": "NVIDIA Corporation Common Stock is expected* to report earnings on 11/17/2026 after market close.",
       "heading": "NVDA Earnings Date",
-      "announcement": "Earnings announcement* for NVDA: Nov 17, 2026",
-      "eQRResposeModel": {
-        "text": [
-          "NVDA has a \"high\" Earnings Quality Ranking (EQR) for the 1st week. Earnings quality refers to the extent to which current earnings predict future earnings. \"High-quality\" earnings are expected to persist, while \"low-quality\" earnings do not. EQR is a weekly ranking of relative earnings quality for a large universe of publicly traded US equities. Companies are compared to peers in their industry. Find out more about EQR data."
-        ],
-        "boldText": null,
-        "dataLinkUrl": {
-          "label": "Find out more about EQR data",
-          "value": "https://data.nasdaq.com/databases/EQR"
-        }
-      }
+      "announcement": "Earnings announcement* for NVDA: Nov 17, 2026"
     },
-    "timestamp": 1795823633345
+    "timestamp": 1795970941102
   },
   "MSTR": {
     "rawPayload": {
@@ -54,7 +44,7 @@
         "dataLinkUrl": null
       }
     },
-    "timestamp": 1795823106249
+    "timestamp": 1795959670963
   },
   "COIN": {
     "rawPayload": {
@@ -76,7 +66,7 @@
       "announcement": "Earnings announcement* for JPM: Jan 12, 2027",
       "eQRResposeModel": {
         "text": [
-          "JPM has a \"high\" Earnings Quality Ranking (EQR) for the 2nd consecutive week. Earnings quality refers to the extent to which current earnings predict future earnings. \"High-quality\" earnings are expected to persist, while \"low-quality\" earnings do not. EQR is a weekly ranking of relative earnings quality for a large universe of publicly traded US equities. Companies are compared to peers in their industry. Find out more about EQR data."
+          "JPM has a \"high\" Earnings Quality Ranking (EQR) for the 3rd consecutive week. Earnings quality refers to the extent to which current earnings predict future earnings. \"High-quality\" earnings are expected to persist, while \"low-quality\" earnings do not. EQR is a weekly ranking of relative earnings quality for a large universe of publicly traded US equities. Companies are compared to peers in their industry. Find out more about EQR data."
         ],
         "boldText": null,
         "dataLinkUrl": {
@@ -85,7 +75,7 @@
         }
       }
     },
-    "timestamp": 1795823106260
+    "timestamp": 1795959670976
   },
   "DXYZ": {
     "rawPayload": {
@@ -98,7 +88,7 @@
         "dataLinkUrl": null
       }
     },
-    "timestamp": 1795823106261
+    "timestamp": 1795959670978
   },
   "MU": {
     "rawPayload": {
@@ -160,7 +150,7 @@
         "dataLinkUrl": null
       }
     },
-    "timestamp": 1795823106253
+    "timestamp": 1795987352012
   },
   "TSLA": {
     "rawPayload": {
@@ -190,7 +180,7 @@
       "announcement": "Earnings announcement* for TSM: Jan 21, 2027",
       "eQRResposeModel": {
         "text": [
-          "TSM has a \"high\" Earnings Quality Ranking (EQR) for the 1st week. Earnings quality refers to the extent to which current earnings predict future earnings. \"High-quality\" earnings are expected to persist, while \"low-quality\" earnings do not. EQR is a weekly ranking of relative earnings quality for a large universe of publicly traded US equities. Companies are compared to peers in their industry. Find out more about EQR data."
+          "TSM has a \"high\" Earnings Quality Ranking (EQR) for the 2nd consecutive week. Earnings quality refers to the extent to which current earnings predict future earnings. \"High-quality\" earnings are expected to persist, while \"low-quality\" earnings do not. EQR is a weekly ranking of relative earnings quality for a large universe of publicly traded US equities. Companies are compared to peers in their industry. Find out more about EQR data."
         ],
         "boldText": null,
         "dataLinkUrl": {
@@ -199,7 +189,7 @@
         }
       }
     },
-    "timestamp": 1795823106258
+    "timestamp": 1795959670972
   },
   "GOOGL": {
     "rawPayload": {
@@ -212,7 +202,7 @@
         "dataLinkUrl": null
       }
     },
-    "timestamp": 1795823106259
+    "timestamp": 1795959670975
   },
   "XOM": {
     "rawPayload": {
@@ -221,7 +211,7 @@
       "announcement": "Earnings announcement* for XOM: ",
       "eQRResposeModel": {
         "text": [
-          "XOM has a \"high\" Earnings Quality Ranking (EQR) for the 16th consecutive week. Earnings quality refers to the extent to which current earnings predict future earnings. \"High-quality\" earnings are expected to persist, while \"low-quality\" earnings do not. EQR is a weekly ranking of relative earnings quality for a large universe of publicly traded US equities. Companies are compared to peers in their industry. Find out more about EQR data."
+          "XOM has a \"high\" Earnings Quality Ranking (EQR) for the 17th consecutive week. Earnings quality refers to the extent to which current earnings predict future earnings. \"High-quality\" earnings are expected to persist, while \"low-quality\" earnings do not. EQR is a weekly ranking of relative earnings quality for a large universe of publicly traded US equities. Companies are compared to peers in their industry. Find out more about EQR data."
         ],
         "boldText": null,
         "dataLinkUrl": {
@@ -230,7 +220,7 @@
         }
       }
     },
-    "timestamp": 1795823106254
+    "timestamp": 1795959670969
   },
   "BRK.B": {
     "rawPayload": {
@@ -243,7 +233,7 @@
         "dataLinkUrl": null
       }
     },
-    "timestamp": 1795823106252
+    "timestamp": 1795959670966
   },
   "KO": {
     "rawPayload": {
@@ -252,7 +242,7 @@
       "announcement": "Earnings announcement* for KO: ",
       "eQRResposeModel": {
         "text": [
-          "KO has a \"high\" Earnings Quality Ranking (EQR) for the 16th consecutive week. Earnings quality refers to the extent to which current earnings predict future earnings. \"High-quality\" earnings are expected to persist, while \"low-quality\" earnings do not. EQR is a weekly ranking of relative earnings quality for a large universe of publicly traded US equities. Companies are compared to peers in their industry. Find out more about EQR data."
+          "KO has a \"high\" Earnings Quality Ranking (EQR) for the 17th consecutive week. Earnings quality refers to the extent to which current earnings predict future earnings. \"High-quality\" earnings are expected to persist, while \"low-quality\" earnings do not. EQR is a weekly ranking of relative earnings quality for a large universe of publicly traded US equities. Companies are compared to peers in their industry. Find out more about EQR data."
         ],
         "boldText": null,
         "dataLinkUrl": {
@@ -261,7 +251,7 @@
         }
       }
     },
-    "timestamp": 1795823106257
+    "timestamp": 1795959670971
   },
   "MSFT": {
     "rawPayload": {
@@ -274,7 +264,7 @@
         "dataLinkUrl": null
       }
     },
-    "timestamp": 1795823106248
+    "timestamp": 1795959670961
   },
   "BAC": {
     "rawPayload": {
@@ -283,7 +273,7 @@
       "announcement": "Earnings announcement* for BAC: Jan 15, 2027",
       "eQRResposeModel": {
         "text": [
-          "BAC has a \"high\" Earnings Quality Ranking (EQR) for the 31st consecutive week. Earnings quality refers to the extent to which current earnings predict future earnings. \"High-quality\" earnings are expected to persist, while \"low-quality\" earnings do not. EQR is a weekly ranking of relative earnings quality for a large universe of publicly traded US equities. Companies are compared to peers in their industry. Find out more about EQR data."
+          "BAC has a \"high\" Earnings Quality Ranking (EQR) for the 32nd consecutive week. Earnings quality refers to the extent to which current earnings predict future earnings. \"High-quality\" earnings are expected to persist, while \"low-quality\" earnings do not. EQR is a weekly ranking of relative earnings quality for a large universe of publicly traded US equities. Companies are compared to peers in their industry. Find out more about EQR data."
         ],
         "boldText": null,
         "dataLinkUrl": {
@@ -292,7 +282,7 @@
         }
       }
     },
-    "timestamp": 1795823106250
+    "timestamp": 1795959670965
   },
   "AMZN": {
     "rawPayload": {
@@ -305,6 +295,6 @@
         "dataLinkUrl": null
       }
     },
-    "timestamp": 1795823106255
+    "timestamp": 1795959670970
   }
 }

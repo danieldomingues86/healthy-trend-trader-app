@@ -10,20 +10,33 @@
  * Exclusivamente no timeframe Diário.
  */
 (function (root, factory) {
+  const techConfig = typeof module === 'object' && module.exports
+    ? require('./technical-analysis-config')
+    : (root && root.TechnicalAnalysisConfig);
   if (typeof module === 'object' && module.exports) {
-    module.exports = factory();
+    module.exports = factory(techConfig);
   } else {
-    root.MarketCycleModel = factory();
+    root.MarketCycleModel = factory(techConfig);
   }
-})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (TechnicalAnalysisConfig) {
   'use strict';
 
-  const MARKET_CYCLE_EMA_FAST = 10;
-  const MARKET_CYCLE_EMA_SLOW = 30;
-  const ASSET_STRUCTURE_EMA_FAST = 10;
-  const ASSET_STRUCTURE_EMA_SLOW = 72;
-  const OFFICIAL_EMA_FAST = MARKET_CYCLE_EMA_FAST;
-  const OFFICIAL_EMA_SLOW = MARKET_CYCLE_EMA_SLOW;
+  const Tech = TechnicalAnalysisConfig || (typeof globalThis !== 'undefined' && globalThis.TechnicalAnalysisConfig) || {};
+
+  const MARKET_CYCLE_SMA_FAST = Tech.SHORT_SMA_PERIOD || 7;
+  const MARKET_CYCLE_SMA_SLOW = Tech.LONG_SMA_PERIOD || 200;
+  const ASSET_STRUCTURE_SMA_FAST = MARKET_CYCLE_SMA_FAST;
+  const ASSET_STRUCTURE_SMA_SLOW = MARKET_CYCLE_SMA_SLOW;
+  const OFFICIAL_SMA_FAST = MARKET_CYCLE_SMA_FAST;
+  const OFFICIAL_SMA_SLOW = MARKET_CYCLE_SMA_SLOW;
+
+  // Aliases retrocompatíveis
+  const MARKET_CYCLE_EMA_FAST = MARKET_CYCLE_SMA_FAST;
+  const MARKET_CYCLE_EMA_SLOW = MARKET_CYCLE_SMA_SLOW;
+  const ASSET_STRUCTURE_EMA_FAST = ASSET_STRUCTURE_SMA_FAST;
+  const ASSET_STRUCTURE_EMA_SLOW = ASSET_STRUCTURE_SMA_SLOW;
+  const OFFICIAL_EMA_FAST = OFFICIAL_SMA_FAST;
+  const OFFICIAL_EMA_SLOW = OFFICIAL_SMA_SLOW;
 
   // Lista canônica de FIIs conhecidos da B3
   const KNOWN_FII_SYMBOLS = new Set([
@@ -114,56 +127,88 @@
 
   /**
    * Calcula o reading oficial do Ciclo de Mercado a partir de candles diários fechados do índice.
+   * Configuração oficial unificada: SMA 7 e SMA 200 + Estocástico Lento (8).
    */
   function scoreMarketCycleFromCandles(candles) {
-    if (!Array.isArray(candles) || candles.length < 30) return null;
+    if (!Array.isArray(candles) || candles.length < 7) return null;
+    if (Tech && typeof Tech.scoreMarketCycleFromCandles === 'function') {
+      const reading = Tech.scoreMarketCycleFromCandles(candles);
+      if (reading) {
+        return {
+          ...reading,
+          ema10: reading.sma7,
+          ema30: reading.sma200,
+          ema72: reading.sma200,
+          above10: reading.above7,
+          above30: reading.above200,
+          above72: reading.above200,
+          ema10Slope: reading.sma7Slope,
+          ema30Slope: reading.sma200Slope,
+          ema72Slope: reading.sma200Slope,
+          isEarlyRecovery: reading.direction === 'SIDEWAYS',
+          isFavorable: reading.isFavorable,
+          emaFastPeriod: 7,
+          emaSlowPeriod: 200,
+          shortSmaPeriod: 7,
+          longSmaPeriod: 200
+        };
+      }
+    }
+
     const closes = candles
       .map(c => Number(c.adjustedClose != null ? c.adjustedClose : c.close))
       .filter(Number.isFinite);
 
-    if (closes.length < 30) return null;
+    if (closes.length < 7) return null;
 
     const price = closes.at(-1);
-    const ema10Arr = calculateEmaSeries(closes, MARKET_CYCLE_EMA_FAST);
-    const ema30Period = Math.min(MARKET_CYCLE_EMA_SLOW, closes.length);
-    const ema30Arr = calculateEmaSeries(closes, ema30Period);
+    const sma7Arr = Tech && typeof Tech.calculateSMA === 'function' ? Tech.calculateSMA(closes, 7) : calculateEmaSeries(closes, 7);
+    const sma200Arr = Tech && typeof Tech.calculateSMA === 'function' ? Tech.calculateSMA(closes, Math.min(200, closes.length)) : calculateEmaSeries(closes, Math.min(200, closes.length));
 
-    const ema10 = ema10Arr[ema10Arr.length - 1];
-    const ema30 = ema30Arr[ema30Arr.length - 1];
+    const sma7 = sma7Arr[sma7Arr.length - 1];
+    const sma200 = sma200Arr[sma200Arr.length - 1];
 
-    if (!Number.isFinite(ema10) || !Number.isFinite(ema30) || !Number.isFinite(price)) {
+    if (!Number.isFinite(sma7) || !Number.isFinite(sma200) || !Number.isFinite(price)) {
       return null;
     }
 
-    const prevEma10 = ema10Arr.length > 1 ? ema10Arr[ema10Arr.length - 2] : ema10;
-    const prevEma30 = ema30Arr.length > 1 ? ema30Arr[ema30Arr.length - 2] : ema30;
-    const ema10Slope = ema10 - prevEma10;
-    const ema30Slope = ema30 - prevEma30;
+    const prevSma7 = sma7Arr.length > 1 ? sma7Arr[sma7Arr.length - 2] : sma7;
+    const prevSma200 = sma200Arr.length > 1 ? sma200Arr[sma200Arr.length - 2] : sma200;
+    const sma7Slope = sma7 - prevSma7;
+    const sma200Slope = sma200 - prevSma200;
 
-    const above10 = price > ema10;
-    const above30 = price > ema30;
-    const structure = ema10 > ema30;
-    const isExpansion = above10 && above30 && structure;
-    const isEarlyRecovery = (above10 || above30) && !structure;
+    const above7 = price > sma7;
+    const above200 = price > sma200;
+    const structure = sma7 > sma200;
+    const isExpansion = above7 && above200 && structure;
+    const isEarlyRecovery = (above7 || above200) && !structure;
     const state = isExpansion ? 'healthy' : 'defensive';
 
     return {
       state,
       price,
-      ema10,
-      ema30,
-      ema72: ema30,
-      above10,
-      above30,
-      above72: above30,
+      sma7,
+      sma200,
+      ema10: sma7,
+      ema30: sma200,
+      ema72: sma200,
+      above7,
+      above200,
+      above10: above7,
+      above30: above200,
+      above72: above200,
       structure,
-      ema10Slope,
-      ema30Slope,
-      ema72Slope: ema30Slope,
+      sma7Slope,
+      sma200Slope,
+      ema10Slope: sma7Slope,
+      ema30Slope: sma200Slope,
+      ema72Slope: sma200Slope,
       isEarlyRecovery,
       isFavorable: isExpansion,
-      emaFastPeriod: MARKET_CYCLE_EMA_FAST,
-      emaSlowPeriod: MARKET_CYCLE_EMA_SLOW
+      shortSmaPeriod: 7,
+      longSmaPeriod: 200,
+      emaFastPeriod: 7,
+      emaSlowPeriod: 200
     };
   }
 
@@ -172,49 +217,44 @@
    *
    * Regras obrigatórias:
    * 1. Regime de Mercado favorável (Expansão / Agressivo / Operável / healthy).
-   * 2. Preço do índice estritamente acima da EMA 10.
-   * 3. Preço do índice estritamente acima da EMA 72.
+   * 2. Preço do índice estritamente acima da SMA 7.
+   * 3. Preço do índice estritamente acima da SMA 200.
    * 4. Confirmação simultânea no mesmo candle Diário.
    * 5. Dados ausentes, inválidos ou insuficientes BLOQUEIAM por padrão.
-   *
-   * @param {Object} options
-   * @param {string} [options.regime] - Regime do ciclo ('healthy', 'defensive', etc.)
-   * @param {number} [options.indexPrice] - Preço do índice
-   * @param {number} [options.indexEma10] - EMA 10 do índice
-   * @param {number} [options.indexEma72] - EMA 72 do índice
-   * @param {string} [options.benchmarkSymbol] - Ticker do índice ('IBOV', 'IFIX', 'BDRX', 'QQQ')
-   * @param {Array}  [options.indexCandles] - Candles históricos do índice até o sinal (opcional para cálculo automático)
-   * @returns {Object} { isPermitted, isFavorable, aboveEma10, aboveEma72, regime, price, ema10, ema72, benchmarkSymbol, reason, reasons }
    */
   function validateMarketPermissionForBuy(options = {}) {
     let regime = options.regime != null ? options.regime : (options.state || null);
     let price = Number(options.indexPrice != null ? options.indexPrice : (options.price != null ? options.price : NaN));
-    let ema10 = Number(options.indexEma10 != null ? options.indexEma10 : (options.ema10 != null ? options.ema10 : (options.ema9 != null ? options.ema9 : NaN)));
-    let ema72 = Number(options.indexEma72 != null ? options.indexEma72 : (options.ema72 != null ? options.ema72 : (options.ema30 != null ? options.ema30 : (options.ema20 != null ? options.ema20 : NaN))));
+    let sma7 = Number(options.indexSma7 != null ? options.indexSma7 : (options.sma7 != null ? options.sma7 : (options.indexEma10 != null ? options.indexEma10 : (options.ema10 != null ? options.ema10 : NaN))));
+    let sma200 = Number(options.indexSma200 != null ? options.indexSma200 : (options.sma200 != null ? options.sma200 : (options.indexEma72 != null ? options.indexEma72 : (options.ema72 != null ? options.ema72 : (options.ema30 != null ? options.ema30 : NaN)))));
     const benchmarkSymbol = String(options.benchmarkSymbol || options.benchmark || 'IBOV').trim().toUpperCase();
 
     // Se candles históricos do índice foram fornecidos, calcula de forma canônica
-    if (Array.isArray(options.indexCandles) && options.indexCandles.length >= 30) {
+    if (Array.isArray(options.indexCandles) && options.indexCandles.length >= 7) {
       const reading = scoreMarketCycleFromCandles(options.indexCandles);
       if (reading) {
         regime = reading.state;
         price = reading.price;
-        ema10 = reading.ema10;
-        ema72 = reading.ema72;
+        sma7 = reading.sma7;
+        sma200 = reading.sma200;
       }
     }
 
     // REGRA DE SEGURANÇA: Dados ausentes, inválidos ou não finitos BLOQUEIAM por padrão
-    if (!Number.isFinite(price) || !Number.isFinite(ema10) || !Number.isFinite(ema72) || !regime) {
+    if (!Number.isFinite(price) || !Number.isFinite(sma7) || !Number.isFinite(sma200) || !regime) {
       return {
         isPermitted: false,
         isFavorable: false,
+        aboveSma7: false,
+        aboveSma200: false,
         aboveEma10: false,
         aboveEma72: false,
         regime: regime || 'desconhecido',
         price: Number.isFinite(price) ? price : null,
-        ema10: Number.isFinite(ema10) ? ema10 : null,
-        ema72: Number.isFinite(ema72) ? ema72 : null,
+        sma7: Number.isFinite(sma7) ? sma7 : null,
+        sma200: Number.isFinite(sma200) ? sma200 : null,
+        ema10: Number.isFinite(sma7) ? sma7 : null,
+        ema72: Number.isFinite(sma200) ? sma200 : null,
         benchmarkSymbol,
         reason: 'ENTRADA BLOQUEADA — DADOS DO ÍNDICE DE REFERÊNCIA AUSENTES OU INSUFICIENTES',
         reasons: ['Dados ausentes ou insuficientes do índice de referência para validar o Ciclo de Mercado']
@@ -242,34 +282,34 @@
       sRegime === 'down'
     );
 
-    const aboveEma10 = price > ema10;
-    const aboveEma72 = price > ema72;
+    const aboveSma7 = price > sma7;
+    const aboveSma200 = price > sma200;
 
     const reasons = [];
-    if (!aboveEma10 && !aboveEma72) {
-      reasons.push(`Preço do índice ${benchmarkSymbol} (${price}) abaixo da EMA 10 (${ema10.toFixed(2)}) e da EMA 72 (${ema72.toFixed(2)})`);
-    } else if (!aboveEma10) {
-      reasons.push(`Preço do índice ${benchmarkSymbol} (${price}) abaixo da EMA 10 (${ema10.toFixed(2)})`);
-    } else if (!aboveEma72) {
-      reasons.push(`Preço do índice ${benchmarkSymbol} (${price}) abaixo da EMA 72 (${ema72.toFixed(2)})`);
+    if (!aboveSma7 && !aboveSma200) {
+      reasons.push(`Preço do índice ${benchmarkSymbol} (${price}) abaixo da SMA 7 (${sma7.toFixed(2)}) e da SMA 200 (${sma200.toFixed(2)})`);
+    } else if (!aboveSma7) {
+      reasons.push(`Preço do índice ${benchmarkSymbol} (${price}) abaixo da SMA 7 (${sma7.toFixed(2)})`);
+    } else if (!aboveSma200) {
+      reasons.push(`Preço do índice ${benchmarkSymbol} (${price}) abaixo da SMA 200 (${sma200.toFixed(2)})`);
     }
 
     if (!isFavorable || isDefensive) {
       reasons.push(`Ciclo de Mercado do índice ${benchmarkSymbol} em regime Defensivo (${sRegime})`);
     }
 
-    const isPermitted = isFavorable && !isDefensive && aboveEma10 && aboveEma72;
+    const isPermitted = isFavorable && !isDefensive && aboveSma7 && aboveSma200;
 
     let reason = null;
     if (!isPermitted) {
       if (!isFavorable || isDefensive) {
         reason = 'ENTRADA BLOQUEADA — CICLO DE MERCADO DEFENSIVO';
-      } else if (!aboveEma10 && !aboveEma72) {
-        reason = 'ENTRADA BLOQUEADA — ÍNDICE ABAIXO DAS EMAS 10 E 72';
-      } else if (!aboveEma10) {
-        reason = 'ENTRADA BLOQUEADA — ÍNDICE ABAIXO DA EMA 10';
-      } else if (!aboveEma72) {
-        reason = 'ENTRADA BLOQUEADA — ÍNDICE ABAIXO DA EMA 72';
+      } else if (!aboveSma7 && !aboveSma200) {
+        reason = 'ENTRADA BLOQUEADA — ÍNDICE ABAIXO DAS SMAS 7 E 200';
+      } else if (!aboveSma7) {
+        reason = 'ENTRADA BLOQUEADA — ÍNDICE ABAIXO DA SMA 7';
+      } else if (!aboveSma200) {
+        reason = 'ENTRADA BLOQUEADA — ÍNDICE ABAIXO DA SMA 200';
       } else {
         reason = 'ENTRADA BLOQUEADA — CICLO DE MERCADO DESFAVORÁVEL';
       }
@@ -278,12 +318,16 @@
     return {
       isPermitted,
       isFavorable: isFavorable && !isDefensive,
-      aboveEma10,
-      aboveEma72,
+      aboveSma7,
+      aboveSma200,
+      aboveEma10: aboveSma7,
+      aboveEma72: aboveSma200,
       regime: isPermitted ? 'Expansão' : 'Defensivo',
       price,
-      ema10,
-      ema72,
+      sma7,
+      sma200,
+      ema10: sma7,
+      ema72: sma200,
       benchmarkSymbol,
       reason,
       reasons
@@ -751,76 +795,17 @@
   }
 
   /**
-   * Pré-calcula as leituras causais do Ciclo de Mercado para toda a série histórica em O(N)
-   * (com fallback exato para o aquecimento de 30 a 71 candles), garantindo 100% de equivalência
-   * matemática com chamadas repetidas a scoreMarketCycleFromCandles(candles.slice(0, i + 1)).
+   * Pré-calcula as leituras causais do Ciclo de Mercado para toda a série histórica em O(N),
+   * garantindo 100% de equivalência matemática com chamadas a scoreMarketCycleFromCandles.
+   * Utiliza a configuração oficial unificada: SMA 7 + SMA 200 + Estocástico Lento (8).
    */
   function buildMarketCycleReadingsSeries(candles) {
-    if (!Array.isArray(candles) || candles.length < 30) return [];
+    if (!Array.isArray(candles) || candles.length < 7) return [];
     const len = candles.length;
     const readings = new Array(len).fill(null);
 
-    const closes = new Array(len);
-    let allValidCloses = true;
-    for (let i = 0; i < len; i++) {
-      const c = candles[i];
-      const val = Number(c && (c.adjustedClose != null ? c.adjustedClose : c.close));
-      closes[i] = val;
-      if (!Number.isFinite(val)) allValidCloses = false;
-    }
-
-    if (!allValidCloses) {
-      for (let i = 29; i < len; i++) {
-        readings[i] = scoreMarketCycleFromCandles(candles.slice(0, i + 1));
-      }
-      return readings;
-    }
-
-    const warmupLimit = Math.min(len, MARKET_CYCLE_EMA_SLOW - 1);
-    for (let i = 29; i < warmupLimit; i++) {
+    for (let i = 6; i < len; i++) {
       readings[i] = scoreMarketCycleFromCandles(candles.slice(0, i + 1));
-    }
-
-    if (len >= MARKET_CYCLE_EMA_SLOW) {
-      const ema10Arr = calculateEmaSeries(closes, MARKET_CYCLE_EMA_FAST);
-      const ema30Arr = calculateEmaSeries(closes, MARKET_CYCLE_EMA_SLOW);
-      for (let i = MARKET_CYCLE_EMA_SLOW - 1; i < len; i++) {
-        const price = closes[i];
-        const ema10 = ema10Arr[i];
-        const ema30 = ema30Arr[i];
-        if (!Number.isFinite(ema10) || !Number.isFinite(ema30) || !Number.isFinite(price)) {
-          readings[i] = null;
-          continue;
-        }
-        const prevEma10 = i > 0 ? ema10Arr[i - 1] : ema10;
-        const prevEma30 = i > 0 ? ema30Arr[i - 1] : ema30;
-        const ema10Slope = ema10 - prevEma10;
-        const ema30Slope = ema30 - prevEma30;
-        const above10 = price > ema10;
-        const above30 = price > ema30;
-        const structure = ema10 > ema30;
-        const isExpansion = above10 && above30 && structure;
-        const isEarlyRecovery = (above10 || above30) && !structure;
-        const state = isExpansion ? 'healthy' : 'defensive';
-        readings[i] = {
-          state,
-          price,
-          ema10,
-          ema30,
-          ema72: ema30,
-          above10,
-          above30,
-          above72: above30,
-          structure,
-          ema10Slope,
-          ema30Slope,
-          ema72Slope: ema30Slope,
-          isEarlyRecovery,
-          isFavorable: isExpansion,
-          emaFastPeriod: MARKET_CYCLE_EMA_FAST,
-          emaSlowPeriod: MARKET_CYCLE_EMA_SLOW
-        };
-      }
     }
 
     return readings;
@@ -828,17 +813,17 @@
 
   /**
    * Texto explicativo canônico exibido na interface do Ciclo de Mercado sobre
-   * a distinção entre a leitura rápida do mercado (EMA 10/30) e a estrutura dos ativos (EMA 10/72).
+   * a metodologia técnica unificada oficial (SMA 7 + SMA 200 + Estocástico Lento 8).
    */
   const METHODOLOGY_DISTINCTION_EXPLANATION = Object.freeze({
-    title: 'Por que fazemos essa distinção?',
-    marketCycleRule: 'Ciclo de Mercado (Diário): EMA 10 e EMA 30',
-    assetStructureRule: 'Ciclo dos Ativos / Gráficos (Diário): EMA 10 e EMA 72',
+    title: 'Metodologia Técnica Unificada: SMA 7 + SMA 200 + Estocástico Lento (8)',
+    marketCycleRule: 'Ciclo de Mercado (Diário): SMA 7, SMA 200 e Estocástico Lento (8)',
+    assetStructureRule: 'Ciclo dos Ativos / Gráficos (Diário): SMA 7, SMA 200 e Estocástico Lento (8)',
     paragraphs: Object.freeze([
-      'O mercado e os ativos não se movimentam na mesma velocidade. Em momentos de queda, muitos ativos tendem a cair juntos e apresentar estruturas semelhantes. Porém, quando começa uma recuperação, alguns ativos — especialmente os líderes — podem voltar a performar antes dos demais e antes de o mercado confirmar uma tendência de alta mais madura.',
-      'Se utilizássemos a mesma leitura estrutural e mais lenta para o mercado e para os ativos, o sistema poderia demorar a reconhecer essa mudança. O ciclo geral ainda poderia indicar recuperação ou uma condição não totalmente confirmada, enquanto determinados ativos já estariam demonstrando força e apresentando oportunidades técnicas.',
-      'Por isso, usamos médias mais curtas (EMA 10 e EMA 30) no ciclo de mercado, para perceber as transições do ambiente com maior agilidade. Nos gráficos individuais, mantemos EMA 10 e EMA 72, pois precisamos de uma leitura estrutural mais ampla para avaliar cada ativo.',
-      'O ciclo de mercado contextualiza; não deve impedir a leitura individual dos ativos. O mercado ajuda a dimensionar o contexto e o risco, enquanto cada ativo precisa ser avaliado por sua própria estrutura e força. Assim, conseguimos reconhecer líderes e possíveis antecipações sem esperar que todo o mercado esteja alinhado.'
+      'Todo o software utiliza uma metodologia técnica unificada e padronizada. Tanto os índices de mercado (IBOV, IFIX, BDRX, S&P 500, Nasdaq-100) quanto os ativos individuais são avaliados pela mesma configuração técnica global.',
+      'Configuração oficial: Média Móvel Simples de 7 períodos (SMA 7), Média Móvel Simples de 200 períodos (SMA 200) e Estocástico Lento de 8 períodos.',
+      'O alinhamento altista (SMA 7 > SMA 200) com preço acima das médias define os períodos de expansão e tendência favorável, enquanto o Estocástico Lento (8) monitora com precisão os pontos de exaustão, confluência e oportunidade.',
+      'Esta padronização elimina divergências entre telas, alinha a leitura do mercado com os ativos e garante rigor estatístico idêntico em gráficos, radar, simulações e gestão de risco.'
     ])
   });
 
@@ -907,17 +892,18 @@
         ...marketReading,
         role: 'context',
         contextLabel: isMarketFavorable
-          ? 'Expansão (EMA 10 e EMA 30)'
-          : (isMarketEarlyRecovery ? 'Recuperação Inicial (Preço > EMA 10, abaixo da EMA 30)' : 'Defesa / Transição (EMA 10 e EMA 30)')
+          ? 'Expansão (SMA 7 e SMA 200)'
+          : (isMarketEarlyRecovery ? 'Recuperação Inicial (Preço > SMA 7, abaixo da SMA 200)' : 'Defesa / Transição (SMA 7 e SMA 200)')
       } : null,
       assetStructure: assetReading,
-      isIndependentConfig: MARKET_CYCLE_EMA_SLOW === 30 && ASSET_STRUCTURE_EMA_SLOW === 72,
+      isUnifiedConfig: MARKET_CYCLE_SMA_FAST === 7 && MARKET_CYCLE_SMA_SLOW === 200,
+      isIndependentConfig: MARKET_CYCLE_SMA_FAST === 7 && MARKET_CYCLE_SMA_SLOW === 200,
       isAssetConfirmed,
       isBlockedByMarketCycle: false,
       canRecognizeOpportunity: isAssetConfirmed,
       riskGuidance: isMarketFavorable
-        ? 'Contexto favorável no índice (EMA 10/30): risco operacional padrão conforme nota da oportunidade.'
-        : 'Contexto cauteloso ou em transição no índice (EMA 10/30): dimensionar exposição com disciplina caso o ativo líder já apresente estrutura própria confirmada (EMA 10/72).'
+        ? 'Contexto favorável no índice (SMA 7/200): risco operacional padrão conforme nota da oportunidade.'
+        : 'Contexto cauteloso ou em transição no índice (SMA 7/200): dimensionar exposição com disciplina caso o ativo líder já apresente estrutura própria confirmada (SMA 7/200).'
     };
   }
 
@@ -934,6 +920,12 @@
     derivePeriods,
     calculateDistribution,
     calculateRegimePerformance,
+    MARKET_CYCLE_SMA_FAST,
+    MARKET_CYCLE_SMA_SLOW,
+    ASSET_STRUCTURE_SMA_FAST,
+    ASSET_STRUCTURE_SMA_SLOW,
+    OFFICIAL_SMA_FAST,
+    OFFICIAL_SMA_SLOW,
     MARKET_CYCLE_EMA_FAST,
     MARKET_CYCLE_EMA_SLOW,
     ASSET_STRUCTURE_EMA_FAST,

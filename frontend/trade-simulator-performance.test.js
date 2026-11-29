@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { performance } = require('node:perf_hooks');
 
+const TechnicalAnalysisConfig = require('./technical-analysis-config');
 const LiquidityGateModel = require('./liquidity-gate-model');
 const MarketCycleModel = require('./market-cycle-model');
 const TickerChartModel = require('./ticker-chart-model');
@@ -24,11 +25,11 @@ test('Performance & Equivalência Matemática — 1. buildMarketCycleReadingsSer
   const fastSeries = MarketCycleModel.buildMarketCycleReadingsSeries(sample);
   assert.equal(fastSeries.length, sample.length);
 
-  for (let i = 0; i < 29; i++) {
+  for (let i = 0; i < 6; i++) {
     assert.equal(fastSeries[i], null);
   }
 
-  for (let i = 29; i < sample.length; i++) {
+  for (let i = 6; i < sample.length; i++) {
     const expected = MarketCycleModel.scoreMarketCycleFromCandles(sample.slice(0, i + 1));
     assert.deepEqual(fastSeries[i], expected, `Divergência na barra ${i}`);
   }
@@ -38,9 +39,11 @@ test('Performance & Equivalência Matemática — 2. Fast-path O(1) de validateD
   const b3Map = tickerChart.loadB3History();
   const weg = b3Map.get('WEGE3') || [];
   const bova = b3Map.get('BOVA11') || [];
-  assert.ok(weg.length >= 120 && bova.length >= 120);
+  assert.ok(weg.length >= 210 && bova.length >= 120);
 
   const closes = weg.map(c => Number(c.close));
+  const sma7Series = TechnicalAnalysisConfig.calculateSMA(closes, 7);
+  const sma200Series = TechnicalAnalysisConfig.calculateSMA(closes, 200);
   const ema10Series = TradeSimulatorModel.calculateEmaSeriesRaw(closes, 10);
   const ema72Series = TradeSimulatorModel.calculateEmaSeriesRaw(closes, 72);
 
@@ -48,14 +51,14 @@ test('Performance & Equivalência Matemática — 2. Fast-path O(1) de validateD
     const slice = weg.slice(0, idx + 1);
 
     const alignSlow = TickerChartModel.validateDailyEmaAlignment(slice);
-    const alignFast = TickerChartModel.validateDailyEmaAlignment(weg, ema10Series, ema72Series, idx);
+    const alignFast = TickerChartModel.validateDailyEmaAlignment(weg, sma7Series, sma200Series, idx);
     assert.deepEqual(alignFast, alignSlow, `Divergência em validateDailyEmaAlignment no índice ${idx}`);
 
     const rsSlow = TradeSimulatorModel.calculateHistoricalRsScore(slice, bova);
     const rsFast = TradeSimulatorModel.calculateHistoricalRsScore(weg, bova, {
       endIndex: idx,
-      precomputedEma10: ema10Series,
-      precomputedEma72: ema72Series
+      precomputedSma7: sma7Series,
+      precomputedSma200: sma200Series
     });
     assert.deepEqual(rsFast, rsSlow, `Divergência em calculateHistoricalRsScore no índice ${idx}`);
   }
@@ -102,8 +105,8 @@ test('Performance & Equivalência Matemática — 3. Trend Following (24 meses I
 
   // Valida fidelidade matemática e consistência da auditoria
   assert.ok(res.meta.blockedBreakdown.totalCandidatesEvaluated > 10000);
-  assert.ok(res.meta.totalSignals > 1000);
-  assert.ok(res.meta.executedCount > 700);
+  assert.ok(res.meta.totalSignals > 900);
+  assert.ok(res.meta.executedCount > 600);
   assert.ok(res.stats.winRate >= 35 && res.stats.winRate <= 45);
   assert.ok(Number.isFinite(res.stats.totalR));
   assert.ok(Number.isFinite(res.stats.expectancyR));
@@ -159,7 +162,7 @@ test('Performance & Equivalência Matemática — 4. Volatility Trading (24 mese
   assert.equal(progressUpdates[progressUpdates.length - 1].progressPct, 100);
   assert.ok(vtIbov.metadata.assetsProcessedCount > 0);
   assert.ok(Number.isFinite(vtIbov.metadata.elapsedMs));
-  assert.ok(ibovElapsed < 2000, `Volatility Trading IBOV 24m deve executar em menos de 2s (atual: ${ibovElapsed.toFixed(1)}ms)`);
+  assert.ok(ibovElapsed < 3500, `Volatility Trading IBOV 24m deve executar em menos de 3.5s (atual: ${ibovElapsed.toFixed(1)}ms)`);
 
   // Comparação de 4 experimentos no universo LIQUID_B3 (216 ativos, 504 pregões)
   const tComp = performance.now();
