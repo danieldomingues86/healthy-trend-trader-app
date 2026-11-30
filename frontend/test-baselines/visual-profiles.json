@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updatedAt": "2026-11-29T23:12:53.496Z",
+  "generatedAt": "2026-11-30T01:27:39.953Z",
   "totalScreens": 50,
   "totalStylesheets": 11,
   "screens": {
@@ -677,15 +677,14 @@
     },
     "trade-simulator.css": {
       "filename": "trade-simulator.css",
-      "rulesCount": 1649,
-      "mediaBreakpointsCount": 22,
+      "rulesCount": 1659,
+      "mediaBreakpointsCount": 21,
       "mediaBreakpoints": [
         "@media (max-width: 1024px)",
         "@media (max-width: 1050px)",
         "@media (max-width: 1080px)",
         "@media (max-width: 1100px)",
         "@media (max-width: 1150px)",
-        "@media (max-width: 1180px)",
         "@media (max-width: 1200px)",
         "@media (max-width: 1280px)",
         "@media (max-width: 1400px)",
@@ -703,10 +702,10 @@
         "@media (max-width: 960px)",
         "@media (min-width: 1800px)"
       ],
-      "healthyRulesCount": 53,
-      "goldRulesCount": 76,
-      "pigeonRulesCount": 58,
-      "footprintHash": "860e38e6d7d74cc9"
+      "healthyRulesCount": 54,
+      "goldRulesCount": 77,
+      "pigeonRulesCount": 59,
+      "footprintHash": "59ad2a1d163dd04a"
     },
     "event-playbook.css": {
       "filename": "event-playbook.css",

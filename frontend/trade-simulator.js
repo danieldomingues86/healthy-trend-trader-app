@@ -6921,15 +6921,18 @@
             </div>
           </div>
 
-          <!-- Print / Foto do Momento da Captura & Execução + Visão do Ativo (Trading Rubric) -->
+          <!-- Print / Foto do Momento da Captura & Execução: Ativo + Índice de Referência lado a lado -->
           ${renderExtremeEventProtectionCard(sim)}
           <div class="sim-snapshot-body-split">
-            <div class="sim-snapshot-chart-card">
+            <div class="sim-snapshot-chart-card sim-snapshot-asset-card">
               ${renderSnapshotChartSvg(sim)}
             </div>
-            <div class="sim-snapshot-vision-container">
-              ${renderTradeVisionAtivoCard(sim)}
+            <div class="sim-snapshot-chart-card sim-snapshot-index-card">
+              ${renderSnapshotIndexChartSvg(sim)}
             </div>
+          </div>
+          <div class="sim-snapshot-vision-fullwidth">
+            ${renderTradeVisionAtivoCard(sim)}
           </div>
           ${renderSnapshotExitPolicyAnalysis(sim)}
           ${renderSnapshotAuditModal(sim)}
@@ -7232,7 +7235,7 @@
     state.snapshotSimId = simId;
     state.snapshotZoom = '1M';
     state.snapshotAuditModalOpen = false;
-    state.snapshotData = { simId, status: 'loading', snapshot: null, error: null };
+    state.snapshotData = { simId, status: 'loading', snapshot: null, indexSnapshot: null, benchmark: null, error: null };
     render();
     if (!sim) return;
     try {
@@ -7252,7 +7255,25 @@
                 const clientSnap = root.TradeSimulatorModel.buildSimulationSnapshot(sim, chartRes.candles, {
                   source: chartRes.source || 'B3 (COTAHIST, ajustado a eventos corporativos)'
                 });
-                res = { snapshot: clientSnap };
+                let clientIndexSnap = null;
+                let clientBenchmark = null;
+                try {
+                  const classification = root.TradeSimulatorModel.classifySimulatorAsset(sim.symbol, sim);
+                  const benchSymbol = classification.benchmark || 'IBOV';
+                  const benchRes = await root.healthyTrendApi.request(`/api/market-data/ticker-chart?ticker=${encodeURIComponent(benchSymbol)}`);
+                  if (benchRes && Array.isArray(benchRes.candles) && benchRes.candles.length > 0) {
+                    clientIndexSnap = root.TradeSimulatorModel.buildBenchmarkIndexSnapshot(sim, benchRes.candles, {
+                      benchmarkSymbol: benchSymbol,
+                      assetCandles: clientSnap.candles
+                    });
+                    clientBenchmark = {
+                      symbol: benchSymbol,
+                      name: clientIndexSnap.benchmarkName,
+                      assetClass: classification.assetClassShortLabel || classification.assetClass
+                    };
+                  }
+                } catch (_) {}
+                res = { snapshot: clientSnap, indexSnapshot: clientIndexSnap, benchmark: clientBenchmark };
               }
             } catch (_) {}
           }
@@ -7319,13 +7340,22 @@
           }
         }
       }
-      state.snapshotData = { simId, status: 'ready', snapshot: res && res.snapshot ? res.snapshot : null, error: null };
+      state.snapshotData = {
+        simId,
+        status: 'ready',
+        snapshot: res && res.snapshot ? res.snapshot : null,
+        indexSnapshot: res && res.indexSnapshot ? res.indexSnapshot : null,
+        benchmark: res && res.benchmark ? res.benchmark : null,
+        error: null
+      };
     } catch (e) {
       if (state.snapshotSimId !== simId) return;
       state.snapshotData = {
         simId,
         status: 'error',
         snapshot: null,
+        indexSnapshot: null,
+        benchmark: null,
         error: (e && e.message) || 'Falha ao carregar o histórico diário real do ativo.'
       };
     }
@@ -7670,9 +7700,9 @@
     }
 
     // Gatilho (candle do sinal) — pill discreto com seta
-    const sigCandle = candles[sigIdx];
+    const sigCandle = (sigIdx != null && candles[sigIdx]) ? candles[sigIdx] : (candles[0] || null);
     const gatilhoAbove = signalMarkerAnchor === 'low';
-    const gy = gatilhoAbove ? getY(sigCandle.high) - 20 : getY(sigCandle.low) + 20;
+    const gy = sigCandle ? (gatilhoAbove ? getY(sigCandle.high) - 20 : getY(sigCandle.low) + 20) : (padTop + 20);
     const gatilhoSvg = `
       <g transform="translate(${sigX}, ${gy})">
         <rect x="-24" y="-8" width="48" height="16" rx="4" fill="#0284c7" />
@@ -7805,7 +7835,243 @@
         ${axisSvg}
       </svg>
     `;
-  }  function bindLocalEvents(container) {
+  }
+
+  /**
+   * Renderiza o gráfico do índice de mercado correspondente lado a lado com o ativo no Trade by Trade.
+   * Mantém o mesmo período e datas alinhadas 1:1, com escala de preços/pontos independente.
+   */
+  function renderSnapshotIndexChartSvg(sim) {
+    if (!sim) return '';
+    const data = state.snapshotData;
+    if (!data || data.simId !== sim.id || data.status === 'loading') {
+      return '<div class="sim-snapshot-loading">Carregando índice de referência correspondente…</div>';
+    }
+
+    const baseIndexSnap = data.indexSnapshot;
+    const baseAssetSnap = data.snapshot;
+    const benchmarkInfo = data.benchmark || {};
+
+    if (!baseIndexSnap || !baseIndexSnap.available) {
+      const reasonMsg = (baseIndexSnap && baseIndexSnap.message) || 'Histórico diário do índice não disponível para o período.';
+      return `
+        <div class="sim-snapshot-chart-header">
+          <div class="sim-snap-title-group">
+            <span class="sim-snap-ticker" style="color: #f59e0b;">
+              ${snapEsc(benchmarkInfo.symbol || 'Índice')} • ${snapEsc(benchmarkInfo.name || 'Índice de Referência')}
+            </span>
+          </div>
+        </div>
+        ${renderSnapshotUnavailable('Índice de referência indisponível', reasonMsg)}
+      `;
+    }
+
+    const zoomPreset = state.snapshotZoom || '1M';
+    const assetSnap = root.TradeSimulatorModel && typeof root.TradeSimulatorModel.sliceSnapshotByZoom === 'function' && baseAssetSnap
+      ? root.TradeSimulatorModel.sliceSnapshotByZoom(baseAssetSnap, zoomPreset)
+      : baseAssetSnap;
+    const assetCandles = (assetSnap && assetSnap.candles) || [];
+
+    // Alinha 1:1 com as datas exatas do ativo no zoom ativo
+    const indexSnap = root.TradeSimulatorModel && typeof root.TradeSimulatorModel.buildBenchmarkIndexSnapshot === 'function' && Array.isArray(baseIndexSnap.allCandles) && baseIndexSnap.allCandles.length > 0
+      ? root.TradeSimulatorModel.buildBenchmarkIndexSnapshot(sim, baseIndexSnap.allCandles, {
+          benchmarkSymbol: baseIndexSnap.benchmarkSymbol,
+          benchmarkName: baseIndexSnap.benchmarkName,
+          benchmarkClass: baseIndexSnap.benchmarkClass,
+          assetCandles: assetCandles
+        })
+      : baseIndexSnap;
+
+    const candles = indexSnap.candles || [];
+    const n = candles.length;
+    if (n < 2) {
+      return `
+        <div class="sim-snapshot-chart-header">
+          <div class="sim-snap-title-group">
+            <span class="sim-snap-ticker" style="color: #f59e0b;">
+              ${snapEsc(indexSnap.benchmarkSymbol)} • ${snapEsc(indexSnap.benchmarkName || 'Índice')}
+            </span>
+          </div>
+        </div>
+        ${renderSnapshotUnavailable('Histórico insuficiente', 'Candles insuficientes para o índice na janela selecionada.')}
+      `;
+    }
+
+    // Dimensões do SVG (idênticas ao gráfico do ativo)
+    const svgW = 960;
+    const svgH = 460;
+    const padLeft = 66;
+    const padRight = 54;
+    const padTop = 38;
+    const padBottom = 38;
+    const plotW = svgW - padLeft - padRight;
+    const plotH = svgH - padTop - padBottom;
+
+    // Escala independente de preços / pontos do índice
+    const prices = [];
+    candles.forEach(c => {
+      if (Number.isFinite(c.high)) prices.push(c.high);
+      if (Number.isFinite(c.low)) prices.push(c.low);
+      if (Number.isFinite(c.close)) prices.push(c.close);
+      if (Number.isFinite(c.sma7)) prices.push(c.sma7);
+      if (Number.isFinite(c.sma200)) prices.push(c.sma200);
+    });
+    let minP = Math.min(...prices);
+    let maxP = Math.max(...prices);
+    const pMargin = (maxP - minP) * 0.08 || 100;
+    minP -= pMargin;
+    maxP += pMargin;
+
+    const getY = (price) => padTop + plotH - ((price - minP) / (maxP - minP)) * plotH;
+    const colW = plotW / n;
+    const bodyW = Math.max(3, Math.min(13, colW * 0.72));
+    const getX = (idx) => padLeft + (idx + 0.5) * colW;
+
+    // Localização sincronizada do período do trade no índice
+    const entryIdx = indexSnap.tradeEntryIndex >= 0 ? indexSnap.tradeEntryIndex : 0;
+    const exitIdx = indexSnap.tradeExitIndex >= 0 ? indexSnap.tradeExitIndex : (n - 1);
+    const minTradeIdx = Math.min(entryIdx, exitIdx);
+    const maxTradeIdx = Math.max(entryIdx, exitIdx);
+    const bandX = padLeft + minTradeIdx * colW;
+    const bandW = Math.max(colW, (maxTradeIdx - minTradeIdx + 1) * colW);
+
+    // Grade horizontal e eixo de pontos (esquerda)
+    let gridSvg = '';
+    for (let i = 0; i <= 6; i++) {
+      const p = minP + (i / 6) * (maxP - minP);
+      const y = getY(p);
+      const labelP = p >= 1000 ? Math.round(p).toLocaleString('pt-BR') : p.toFixed(2).replace('.', ',');
+      gridSvg += `<line x1="${padLeft}" y1="${y}" x2="${padLeft + plotW}" y2="${y}" stroke="rgba(255,255,255,0.05)" stroke-width="1" stroke-dasharray="3,3" />`;
+      gridSvg += `<text x="${padLeft - 8}" y="${y + 3}" fill="#64748b" font-size="9.5" text-anchor="end" font-family="monospace">${labelP}</text>`;
+    }
+
+    // Faixa translúcida delimitando a duração exata da operação no mercado
+    const idxReturn = Number(indexSnap.indexReturnPct) || 0;
+    const idxReturnSign = idxReturn >= 0 ? '+' : '';
+    const idxReturnColor = idxReturn >= 0 ? '#10b981' : '#ef4444';
+    const regionSvg = `
+      <rect x="${bandX}" y="${padTop}" width="${bandW}" height="${plotH}" fill="rgba(245,158,11,0.05)" rx="4" />
+      <line x1="${bandX}" y1="${padTop}" x2="${bandX}" y2="${padTop + plotH}" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="3,3" opacity="0.75" />
+      <line x1="${bandX + bandW}" y1="${padTop}" x2="${bandX + bandW}" y2="${padTop + plotH}" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="3,3" opacity="0.75" />
+      <text x="${bandX + 8}" y="${padTop - 8}" fill="#f59e0b" font-size="9.5" font-weight="700" font-family="system-ui">
+        Período do Trade: <tspan fill="${idxReturnColor}">${idxReturnSign}${idxReturn.toFixed(2).replace('.', ',')}%</tspan> no índice
+      </text>
+    `;
+
+    // SMAs causais (SMA 7 cyan, SMA 200 amber)
+    let sma7Path = '';
+    let sma200Path = '';
+    candles.forEach((c, idx) => {
+      const x = getX(idx);
+      if (c.sma7 != null) sma7Path += `${sma7Path ? ' L' : 'M'} ${x} ${getY(c.sma7)}`;
+      if (c.sma200 != null) sma200Path += `${sma200Path ? ' L' : 'M'} ${x} ${getY(c.sma200)}`;
+    });
+    const smaSvg = `
+      ${sma200Path ? `<path d="${sma200Path}" fill="none" stroke="#f59e0b" stroke-width="1.4" stroke-opacity="0.9" />` : ''}
+      ${sma7Path ? `<path d="${sma7Path}" fill="none" stroke="#38bdf8" stroke-width="1.4" stroke-opacity="0.95" />` : ''}
+    `;
+
+    // Candles do índice e eixo temporal inferior
+    let candlesSvg = '';
+    let axisSvg = '';
+    const tickStep = Math.max(1, Math.ceil(n / 8));
+    candles.forEach((c, idx) => {
+      const cx = getX(idx);
+      const isBull = c.close >= c.open;
+      const color = isBull ? '#10b981' : '#ef4444';
+      const yH = getY(c.high);
+      const yL = getY(c.low);
+      const yO = getY(c.open);
+      const yC = getY(c.close);
+      const topY = Math.min(yO, yC);
+      const bodyH = Math.max(1.5, Math.abs(yO - yC));
+
+      candlesSvg += `<g><title>${snapEsc(c.time)} • ${snapEsc(indexSnap.benchmarkSymbol)}: A ${c.open?.toLocaleString('pt-BR')} • M ${c.high?.toLocaleString('pt-BR')} • m ${c.low?.toLocaleString('pt-BR')} • F ${c.close?.toLocaleString('pt-BR')}</title>`
+        + `<line x1="${cx}" y1="${yH}" x2="${cx}" y2="${yL}" stroke="${color}" stroke-width="1.3" />`
+        + `<rect x="${cx - bodyW / 2}" y="${topY}" width="${bodyW}" height="${bodyH}" fill="${color}" /></g>`;
+
+      if (idx % tickStep === 0 || idx === n - 1) {
+        const label = formatSnapshotAxisDate(c.time);
+        axisSvg += `<text x="${cx}" y="${svgH - 12}" fill="#64748b" font-size="9" text-anchor="middle" font-family="system-ui">${label}</text>`;
+        axisSvg += `<line x1="${cx}" y1="${padTop + plotH}" x2="${cx}" y2="${padTop + plotH + 4}" stroke="#334155" stroke-width="1" />`;
+      }
+    });
+
+    // Marcadores de Entrada e Saída da operação no índice de mercado
+    let markersSvg = '';
+    if (candles[entryIdx]) {
+      const ex = getX(entryIdx);
+      const ey = getY(candles[entryIdx].close);
+      markersSvg += `
+        <g transform="translate(${ex}, ${ey - 16})">
+          <rect x="-42" y="-8" width="84" height="16" rx="4" fill="#0284c7" />
+          <text x="0" y="3.5" fill="#fff" font-size="8.5" font-weight="700" text-anchor="middle" font-family="system-ui">▲ Entrada</text>
+        </g>
+        <circle cx="${ex}" cy="${ey}" r="4" fill="#38bdf8" stroke="#ffffff" stroke-width="1.2" />
+      `;
+    }
+    if (candles[exitIdx] && exitIdx !== entryIdx) {
+      const xx = getX(exitIdx);
+      const xy = getY(candles[exitIdx].close);
+      const isGain = sim && sim.status === 'CLOSED_GAIN';
+      const exitBadgeColor = isGain ? '#059669' : '#dc2626';
+      markersSvg += `
+        <g transform="translate(${xx}, ${xy - 16})">
+          <rect x="-38" y="-8" width="76" height="16" rx="4" fill="${exitBadgeColor}" />
+          <text x="0" y="3.5" fill="#fff" font-size="8.5" font-weight="700" text-anchor="middle" font-family="system-ui">★ Saída</text>
+        </g>
+        <circle cx="${xx}" cy="${xy}" r="4" fill="${exitBadgeColor}" stroke="#ffffff" stroke-width="1.2" />
+      `;
+    }
+
+    // Badge do último fechamento do índice no eixo direito
+    const lastCandle = candles[candles.length - 1];
+    let lastBadgeSvg = '';
+    if (lastCandle && Number.isFinite(lastCandle.close)) {
+      const ly = getY(lastCandle.close);
+      const lastLabel = lastCandle.close >= 1000 ? Math.round(lastCandle.close).toLocaleString('pt-BR') : lastCandle.close.toFixed(2).replace('.', ',');
+      lastBadgeSvg = `
+        <line x1="${padLeft}" y1="${ly}" x2="${padLeft + plotW}" y2="${ly}" stroke="#f59e0b" stroke-width="1" stroke-dasharray="2,3" opacity="0.6" />
+        <g transform="translate(${padLeft + plotW + 4}, ${ly - 8})">
+          <rect width="52" height="16" rx="3" fill="#78350f" />
+          <text x="26" y="11.5" fill="#fef3c7" font-size="8.5" font-weight="700" text-anchor="middle" font-family="monospace">${lastLabel}</text>
+        </g>
+      `;
+    }
+
+    const headerHtml = `
+      <div class="sim-snapshot-chart-header">
+        <div class="sim-snap-title-group">
+          <span class="sim-snap-ticker" style="color: #f59e0b;">
+            ${snapEsc(indexSnap.benchmarkSymbol)} • ${snapEsc(indexSnap.benchmarkName || 'Índice de Referência')}
+          </span>
+          <span class="sim-snap-ema-leg" style="color: #38bdf8;">— SMA 7</span>
+          <span class="sim-snap-ema-leg" style="color: #f59e0b;">— SMA 200</span>
+        </div>
+        <div class="sim-snapshot-relative-perf-wrap">
+          <span class="sim-snap-relative-perf-pill ${indexSnap.relativeBadgeClass || 'neutral'}" title="Desempenho relativo: retorno do ativo (${Number(indexSnap.assetReturnPct || 0).toFixed(1).replace('.', ',')}%) vs retorno do índice (${Number(indexSnap.indexReturnPct || 0).toFixed(1).replace('.', ',')}%) durante o trade">
+            ${indexSnap.relativeLabel || 'Acompanhou o Mercado'}
+          </span>
+        </div>
+      </div>
+    `;
+
+    return `
+      ${headerHtml}
+      <svg class="sim-snapshot-chart-svg" viewBox="0 0 ${svgW} ${svgH}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Histórico diário do índice ${snapEsc(indexSnap.benchmarkSymbol)} sincronizado no mesmo período">
+        <rect x="0" y="0" width="${svgW}" height="${svgH}" fill="#06150f" rx="10" />
+        ${gridSvg}
+        ${regionSvg}
+        ${lastBadgeSvg}
+        ${smaSvg}
+        ${candlesSvg}
+        ${markersSvg}
+        ${axisSvg}
+      </svg>
+    `;
+  }
+
+  function bindLocalEvents(container) {
 
     // Alternância de Abas Superiores (Resumo, Lista de Trades, Análise por Ativo, Análise por Gatilho, Evolução no Tempo)
     container.querySelectorAll('[data-screen-tab]').forEach(btn => {

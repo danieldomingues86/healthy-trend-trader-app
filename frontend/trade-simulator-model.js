@@ -6830,6 +6830,171 @@
     };
   }
 
+  /**
+   * Constrói o snapshot alinhado do índice de referência para exibição lado a lado no Trade by Trade.
+   * Mantém alinhamento temporal 1:1 com os candles do ativo analisado.
+   */
+  function buildBenchmarkIndexSnapshot(simulation, rawIndexHistory = [], options = {}) {
+    const symbol = simulation && simulation.symbol ? String(simulation.symbol).toUpperCase() : '';
+    const assetClassification = classifySimulatorAsset(symbol, simulation);
+    const benchmarkSymbol = options.benchmarkSymbol || assetClassification.benchmark || 'IBOV';
+    const benchmarkName = options.benchmarkName || (
+      benchmarkSymbol === 'IFIX' ? 'Índice de Fundos Imobiliários (IFIX)'
+      : (benchmarkSymbol === 'BDRX' ? 'Índice de BDRs Não Patrocinados (BDRX)'
+      : (benchmarkSymbol === 'QQQ' ? 'Nasdaq-100 (QQQ)'
+      : (benchmarkSymbol === 'SP500' || benchmarkSymbol === 'SPY' ? 'S&P 500 (SP500)'
+      : 'Índice Bovespa (IBOV)')))
+    );
+    const benchmarkClass = options.benchmarkClass || assetClassification.assetClassShortLabel || 'Índice';
+    const assetCandles = Array.isArray(options.assetCandles) ? options.assetCandles : [];
+
+    if (!rawIndexHistory || !rawIndexHistory.length) {
+      return {
+        available: false,
+        reason: 'NO_INDEX_HISTORY',
+        message: `Histórico diário real indisponível para o índice ${benchmarkSymbol}.`,
+        benchmarkSymbol,
+        benchmarkName,
+        benchmarkClass,
+        candles: [],
+        allCandles: []
+      };
+    }
+
+    const preparedHistory = (Array.isArray(rawIndexHistory) ? rawIndexHistory : []).map((c, i, arr) => {
+      const close = Number(c && c.close);
+      const prevC = i > 0 ? Number(arr[i - 1]?.close || close) : close;
+      const open = Number.isFinite(Number(c?.open)) ? Number(c.open) : prevC;
+      const spread = Math.abs(close - open);
+      const shadow = Math.max(close * 0.0018, spread * 0.3);
+      const high = Number.isFinite(Number(c?.high)) ? Number(c.high) : Number((Math.max(open, close) + shadow).toFixed(2));
+      const low = Number.isFinite(Number(c?.low)) ? Number(c.low) : Number((Math.min(open, close) - shadow).toFixed(2));
+      return {
+        ...c,
+        time: String((c && (c.time || c.date)) || '').slice(0, 10),
+        open,
+        high,
+        low,
+        close
+      };
+    });
+
+    const { candles: indexHistory } = normalizeSnapshotHistory(preparedHistory);
+    if (!indexHistory.length) {
+      return {
+        available: false,
+        reason: 'INVALID_INDEX_HISTORY',
+        message: `Cotações inválidas para o índice ${benchmarkSymbol}.`,
+        benchmarkSymbol,
+        benchmarkName,
+        benchmarkClass,
+        candles: [],
+        allCandles: []
+      };
+    }
+
+    // Calcula SMA 7 e SMA 200 sobre todo o histórico do índice
+    const allCloses = indexHistory.map(c => c.close);
+    const allSma7 = calculateSmaSeries(allCloses, 7);
+    const allSma200 = calculateSmaSeries(allCloses, 200);
+
+    const dateMap = new Map();
+    indexHistory.forEach((c, idx) => {
+      dateMap.set(c.time, {
+        ...c,
+        sma7: allSma7[idx] != null ? allSma7[idx] : null,
+        sma200: allSma200[idx] != null ? allSma200[idx] : null
+      });
+    });
+
+    // Se o gráfico do ativo já forneceu suas datas recortadas (assetCandles),
+    // ALINHA 1:1 o índice a essas EXATAS datas!
+    let alignedCandles = [];
+    if (assetCandles.length > 0) {
+      let lastKnown = null;
+      alignedCandles = assetCandles.map(ac => {
+        const date = ac.time || ac.date;
+        if (dateMap.has(date)) {
+          lastKnown = dateMap.get(date);
+          return { ...lastKnown, assetTime: date };
+        }
+        if (lastKnown) {
+          return { ...lastKnown, time: date, date: date, isInterpolated: true };
+        }
+        const nextCandle = indexHistory.find(ic => ic.time >= date) || indexHistory[0];
+        lastKnown = nextCandle;
+        return { ...nextCandle, time: date, date: date, isInterpolated: true };
+      });
+    } else {
+      alignedCandles = indexHistory;
+    }
+
+    // Localiza datas do trade no índice
+    const signalDate = simulation && simulation.signalDate ? String(simulation.signalDate).slice(0, 10) : null;
+    const entryDate = simulation && simulation.entryDate ? String(simulation.entryDate).slice(0, 10) : signalDate;
+    const exitDate = simulation && simulation.exitDate ? String(simulation.exitDate).slice(0, 10) : null;
+
+    let entryIdx = alignedCandles.findIndex(c => c.time === entryDate);
+    if (entryIdx < 0 && signalDate) entryIdx = alignedCandles.findIndex(c => c.time === signalDate);
+    if (entryIdx < 0) entryIdx = 0;
+
+    let exitIdx = exitDate ? alignedCandles.findIndex(c => c.time === exitDate) : -1;
+    if (exitIdx < 0) exitIdx = alignedCandles.length - 1;
+
+    // Variação percentual do índice durante o trade
+    const entryClose = alignedCandles[entryIdx]?.close || alignedCandles[0]?.close || 1;
+    const exitClose = alignedCandles[exitIdx]?.close || alignedCandles[alignedCandles.length - 1]?.close || 1;
+    const indexReturnPct = ((exitClose - entryClose) / entryClose) * 100;
+
+    // Variação do ativo durante o trade
+    const assetEntry = Number((simulation && (simulation.executedEntryPrice || simulation.entryPrice)) || 0);
+    const assetExit = Number((simulation && (simulation.exitPrice || simulation.currentStop)) || assetEntry);
+    const assetReturnPct = assetEntry > 0 ? ((assetExit - assetEntry) / assetEntry) * 100 : 0;
+
+    const alphaPp = assetReturnPct - indexReturnPct;
+    const isOutperforming = alphaPp > 0.5;
+    const isUnderperforming = alphaPp < -0.5;
+    let relativeLabel = 'Acompanhou o Mercado';
+    let relativeBadgeClass = 'neutral';
+    if (isOutperforming) {
+      relativeLabel = `Força Relativa (+${alphaPp.toFixed(1).replace('.', ',')} pp vs ${benchmarkSymbol})`;
+      relativeBadgeClass = 'pos';
+    } else if (isUnderperforming) {
+      relativeLabel = `Fraqueza Relativa (${alphaPp.toFixed(1).replace('.', ',')} pp vs ${benchmarkSymbol})`;
+      relativeBadgeClass = 'neg';
+    } else {
+      relativeLabel = `Em Linha com o Mercado (${alphaPp >= 0 ? '+' : ''}${alphaPp.toFixed(1).replace('.', ',')} pp)`;
+      relativeBadgeClass = 'neutral';
+    }
+
+    return {
+      available: true,
+      benchmarkSymbol,
+      benchmarkName,
+      benchmarkClass,
+      candles: alignedCandles,
+      allCandles: indexHistory,
+      entryIndex: entryIdx,
+      exitIndex: exitIdx,
+      entryDate,
+      exitDate,
+      entryPrice: entryClose,
+      exitPrice: exitClose,
+      indexReturnPct,
+      assetReturnPct,
+      alphaPp,
+      relativeLabel,
+      relativeBadgeClass,
+      isOutperforming,
+      isUnderperforming,
+      window: {
+        firstDate: alignedCandles[0]?.time,
+        lastDate: alignedCandles[alignedCandles.length - 1]?.time,
+        totalBars: alignedCandles.length
+      }
+    };
+  }
+
   function calculateSmaSeries(values, period) {
     if (!Array.isArray(values) || values.length === 0) return [];
     const p = Math.floor(Number(period));
@@ -14205,6 +14370,7 @@ if (marketPermission && !marketPermission.isPermitted && !allowDefensiveCycle) {
     generateSimulationSnapshotCandles,
   buildSimulationSnapshot,
   sliceSnapshotByZoom,
+  buildBenchmarkIndexSnapshot,
   normalizeSnapshotHistory,
     TRIGGER_TYPES,
     ONE_TWO_THREE_STATES,
