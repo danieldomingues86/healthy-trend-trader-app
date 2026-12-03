@@ -114,3 +114,19 @@ test('Radar de Oportunidades: Requisito de Ciclo de Mercado Positivo é especifi
     'Cabeçalho CICLO DE MERCADO deve permanecer limpo em texto'
   );
 });
+
+
+test('Radar de Oportunidades: Comunicação visual unificada por regime e remoção do touro conflitante do card de requisitos', () => {
+  const radarJs = fs.readFileSync(path.join(__dirname, 'opportunity-radar.js'), 'utf8');
+  const radarCss = fs.readFileSync(path.join(__dirname, 'opportunity-radar.css'), 'utf8');
+
+  assert.equal(
+    radarCss.includes('radar-entry-requirements-bull.png'),
+    false,
+    'Imagem do touro não pode mais aparecer como background do card Requisitos Obrigatórios de Entrada'
+  );
+  assert.ok(radarJs.includes('resolveRegimeVisualMode'), 'Deve resolver dinamicamente Modo Defesa, Modo Espera e Modo Oportunidade');
+  assert.ok(radarJs.includes('renderWaitCard'), 'Modo Espera deve ter representação visual neutra sem touro ou urso');
+  assert.ok(radarJs.includes('renderOpportunityRegimeStrip'), 'Modo Oportunidade pode exibir o touro apenas no banner de regime favorável');
+  assert.ok(radarJs.includes('1º Mercado autoriza · 2º Setup'), 'Card de requisitos deve reforçar a hierarquia Mercado -> Setup');
+});

@@ -430,26 +430,73 @@
         }
       } catch (_) {}
 
-      // 4. History in localStorage and workspace-state (sanitize if containing obsolete legacy mock snapshots)
+      // 4. History in localStorage and workspace-state (merge single source of truth & sanitize legacy mocks)
       try {
         const historyKey = r?.DailyUpdateModel?.STORAGE_KEY_HISTORY || root?.DailyUpdateModel?.STORAGE_KEY_HISTORY || 'healthy-daily-update-history';
+        let localHist = null;
         if (storage) {
           const rawHist = storage.getItem(historyKey);
           if (rawHist) {
             const parsedHist = JSON.parse(rawHist);
-            const hasLegacyMock = Array.isArray(parsedHist) && parsedHist.some(s => {
-              const accs = Array.isArray(s.accounts) ? s.accounts : [];
-              return accs.some(a => a.id === 'genial_natalia' && (Number(a.newBalance || 0) > 300000 || Number(a.previousBalance || 0) > 300000)) ||
-                     (s.date && s.date.startsWith('2026-11') && Number(s.realWealth || 0) > 1050000);
-            });
-            if (hasLegacyMock) {
-              const clean = this.model.getHistory();
-              storage.setItem(historyKey, JSON.stringify(clean));
-              if (r?.healthyTrendWorkspace?.save) {
-                r.healthyTrendWorkspace.save(historyKey, clean);
-              }
+            if (Array.isArray(parsedHist)) localHist = parsedHist;
+          }
+        }
+        let wsHist = null;
+        if (r?.healthyTrendWorkspace?.raw) {
+          const rawWsHist = r.healthyTrendWorkspace.raw(historyKey);
+          if (rawWsHist) {
+            const parsedWs = typeof rawWsHist === 'string' ? JSON.parse(rawWsHist) : rawWsHist;
+            if (Array.isArray(parsedWs)) wsHist = parsedWs;
+          }
+        }
+
+        const isLegacyMockHistory = (arr) => Array.isArray(arr) && arr.some(s => {
+          const accs = Array.isArray(s.accounts) ? s.accounts : [];
+          return accs.some(a => a.id === 'genial_natalia' && (Number(a.newBalance || 0) > 300000 || Number(a.previousBalance || 0) > 300000)) ||
+                 (s.date && s.date.startsWith('2026-11') && Number(s.realWealth || 0) > 1050000);
+        });
+
+        if (localHist && isLegacyMockHistory(localHist)) localHist = null;
+        if (wsHist && isLegacyMockHistory(wsHist)) wsHist = null;
+
+        if (wsHist && wsHist.length > 0 && storage) {
+          const byDate = new Map();
+          const mergeEntry = (snap) => {
+            if (!snap || !snap.date) return;
+            const existing = byDate.get(snap.date);
+            if (!existing) {
+              byDate.set(snap.date, snap);
+              return;
+            }
+            const curTs = snap.closedAt ? Date.parse(snap.closedAt) : 0;
+            const exTs = existing.closedAt ? Date.parse(existing.closedAt) : 0;
+            if (curTs >= exTs) byDate.set(snap.date, snap);
+          };
+          (localHist || []).forEach(mergeEntry);
+          wsHist.forEach(mergeEntry);
+          const mergedHist = Array.from(byDate.values()).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+          storage.setItem(historyKey, JSON.stringify(mergedHist));
+        } else if (storage && !localHist && storage.getItem(historyKey)) {
+          const clean = this.model.getHistory(storage);
+          storage.setItem(historyKey, JSON.stringify(clean));
+          if (r?.healthyTrendWorkspace?.save) {
+            r.healthyTrendWorkspace.save(historyKey, clean);
+          }
+        }
+      } catch (_) {}
+
+      // 5. Synchronize previousBalance for every account from the single source of truth (< today)
+      try {
+        if (typeof this.model.syncPreviousBalancesFromHistory === 'function') {
+          const todayIso = (r?.DailyUpdateModel?.getLocalDateISO || root?.DailyUpdateModel?.getLocalDateISO)?.() || this.model.closingDate;
+          const syncRes = this.model.syncPreviousBalancesFromHistory(todayIso, storage);
+          if (syncRes?.changed) {
+            if (typeof this.model.saveAccounts === 'function') this.model.saveAccounts(storage);
+            if (r?.healthyTrendWorkspace?.save) {
+              r.healthyTrendWorkspace.save(accountsKey, this.model.accounts);
             }
           }
+          this.model.updateClosingReadiness();
         }
       } catch (_) {}
     }
@@ -467,7 +514,7 @@
           if (wealthRes.summary.strategyEquity) {
             this.model.strategyEquity = Number(wealthRes.summary.strategyEquity);
           }
-          if (wealthRes.summary.realWealth) {
+          if (wealthRes.summary.realWealth && (!this.model.previousClosingWealth || this.model.previousClosingWealth <= 0)) {
             this.model.previousClosingWealth = Number(wealthRes.summary.realWealth);
           }
         }
@@ -701,6 +748,16 @@
       if (!container) return;
 
       const model = this.model;
+      try {
+        const todayIso = (this.root?.DailyUpdateModel?.getLocalDateISO || root?.DailyUpdateModel?.getLocalDateISO)?.();
+        if (todayIso && model.closingDate && model.closingDate < todayIso && typeof model.syncPreviousBalancesFromHistory === 'function') {
+          const storage = typeof localStorage !== 'undefined' ? localStorage : null;
+          const syncRes = model.syncPreviousBalancesFromHistory(todayIso, storage);
+          if (syncRes?.changed && typeof model.saveAccounts === 'function') {
+            model.saveAccounts(storage);
+          }
+        }
+      } catch (_) {}
       if (typeof root !== 'undefined') {
         if (typeof root.portfolioHeatSnapshot === 'function') {
           const snap = root.portfolioHeatSnapshot();

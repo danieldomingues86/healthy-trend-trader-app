@@ -79,3 +79,26 @@ test('formatTriggerBadge creates consistent visual metadata', () => {
   assert.equal(b2.label, 'Não informado');
   assert.equal(b2.badgeText, 'GATILHO: Não informado');
 });
+
+
+test('getTriggerOptions and mapTriggerForDirection switch Compra triggers to Venda when direction is Short / Venda', () => {
+  const shortOpts = Catalog.getTriggerOptions('TREND_FOLLOWING', 'Short / Venda');
+  const shortIds = shortOpts.map(o => o.value);
+  const shortLabels = shortOpts.map(o => o.label);
+
+  assert.deepEqual(shortIds, ['INSIDE_BAR', 'PFR_VENDA', '123_VENDA', 'GBI', 'BREAKOUT']);
+  assert.ok(shortLabels.includes('1-2-3 de Venda'));
+  assert.ok(shortLabels.includes('PFR de Venda'));
+  assert.ok(shortLabels.includes('Barra Verde Ignorada (GBI)'));
+  assert.equal(shortLabels.includes('1-2-3 de Compra'), false);
+  assert.equal(shortLabels.includes('PFR de Compra'), false);
+
+  assert.equal(Catalog.mapTriggerForDirection('123_COMPRA', 'Short / Venda'), '123_VENDA');
+  assert.equal(Catalog.mapTriggerForDirection('123_VENDA', 'Long / Compra'), '123_COMPRA');
+  assert.equal(Catalog.mapTriggerForDirection('PFR_COMPRA', 'short'), 'PFR_VENDA');
+  assert.equal(Catalog.mapTriggerForDirection('RBI', 'Short / Venda'), 'GBI');
+  assert.equal(Catalog.mapTriggerForDirection('INSIDE_BAR', 'Short / Venda'), 'INSIDE_BAR');
+  assert.equal(Catalog.getTriggerLabel('123_VENDA'), '1-2-3 de Venda');
+  assert.equal(Catalog.getTriggerLabel('PFR_VENDA'), 'PFR de Venda');
+  assert.equal(Catalog.normalizeKey('1-2-3 de Venda'), '123_VENDA');
+});

@@ -20,10 +20,12 @@ async function getOpportunityRadarData(cache, options = {}) {
     };
   }
 
-  const [stockCycleRes, fiiCycleRes, bdrCycleRes] = await Promise.all([
+  const [stockCycleRes, fiiCycleRes, bdrCycleRes, sp500CycleRes, nasdaqCycleRes] = await Promise.all([
     marketData.resolveMarketCycle(cache, 'stock_b3').catch(() => null),
     marketData.resolveMarketCycle(cache, 'fii').catch(() => null),
-    marketData.resolveMarketCycle(cache, 'bdr').catch(() => null)
+    marketData.resolveMarketCycle(cache, 'bdr').catch(() => null),
+    marketData.resolveMarketCycle(cache, 'sp500').catch(() => null),
+    marketData.resolveMarketCycle(cache, 'nasdaq').catch(() => null)
   ]);
 
   const stockPerm = MarketCycleModel.validateMarketPermissionForBuy({
@@ -41,10 +43,64 @@ async function getOpportunityRadarData(cache, options = {}) {
     indexCandles: bdrCycleRes?.benchmark?.history || cache?.cycles?.bdr?.benchmark?.history,
     benchmarkSymbol: 'BDRX'
   });
+  const sp500History = sp500CycleRes?.benchmark?.history || [];
+  const nasdaqHistory = nasdaqCycleRes?.benchmark?.history || [];
+  const sp500Perm = sp500History.length >= 25
+    ? MarketCycleModel.validateMarketPermissionForBuy({
+        ...(sp500CycleRes?.cycle || {}),
+        indexCandles: sp500History,
+        benchmarkSymbol: 'SPY'
+      })
+    : null;
+  const nasdaqPerm = nasdaqHistory.length >= 25
+    ? MarketCycleModel.validateMarketPermissionForBuy({
+        ...(nasdaqCycleRes?.cycle || {}),
+        indexCandles: nasdaqHistory,
+        benchmarkSymbol: 'QQQ'
+      })
+    : null;
+
+  const extractLastDate = (hist, fallback) => {
+    if (Array.isArray(hist) && hist.length > 0) {
+      const last = hist[hist.length - 1];
+      return String(last?.date || last?.time || fallback || '').slice(0, 10) || null;
+    }
+    return fallback ? String(fallback).slice(0, 10) : null;
+  };
+
+  const bdrxRawState = bdrPerm.isPermitted ? 'healthy' : 'defensive';
+  const bdrInternationalConfirmation = OpportunityRadarModel.evaluateBdrInternationalConfirmation({
+    bdrx: {
+      symbol: 'BDRX',
+      name: 'BDRX',
+      state: bdrxRawState,
+      score: bdrCycleRes?.cycle?.score,
+      dataAsOf: extractLastDate(bdrCycleRes?.benchmark?.history || cache?.cycles?.bdr?.benchmark?.history, cache?.dataAsOf),
+      available: Boolean((bdrCycleRes?.benchmark?.history || cache?.cycles?.bdr?.benchmark?.history || []).length >= 25)
+    },
+    sp500: {
+      symbol: 'SPY',
+      name: 'S&P 500',
+      state: sp500Perm ? (sp500Perm.isPermitted ? 'healthy' : 'defensive') : 'unavailable',
+      score: sp500CycleRes?.cycle?.score,
+      dataAsOf: extractLastDate(sp500History, null),
+      available: Boolean(sp500Perm)
+    },
+    nasdaq: {
+      symbol: 'QQQ',
+      name: 'Nasdaq-100',
+      state: nasdaqPerm ? (nasdaqPerm.isPermitted ? 'healthy' : 'defensive') : 'unavailable',
+      score: nasdaqCycleRes?.cycle?.score,
+      dataAsOf: extractLastDate(nasdaqHistory, null),
+      available: Boolean(nasdaqPerm)
+    },
+    referenceDate: cache?.dataAsOf || cache?.b3CotahistDate || new Date().toISOString().slice(0, 10)
+  });
 
   const stockCycleState = stockPerm.isPermitted ? 'healthy' : 'defensive';
   const fiiCycleState = fiiPerm.isPermitted ? 'healthy' : 'defensive';
-  const bdrCycleState = bdrPerm.isPermitted ? 'healthy' : 'defensive';
+  // BDRs exigem confirmação internacional: BDRX isolado em alta não libera novas compras
+  const bdrCycleState = bdrInternationalConfirmation.allowNewBuys ? 'healthy' : 'defensive';
 
   const b3Histories = tickerChart.loadB3History();
 
@@ -349,9 +405,11 @@ async function getOpportunityRadarData(cache, options = {}) {
       },
       BDRs: {
         state: bdrCycleState,
+        bdrxState: bdrxRawState,
         score: bdrScore,
         marketId: 'bdr',
-        name: 'BDRs (BDRX)'
+        name: 'BDRs (S&P 500 · Nasdaq-100 · BDRX)',
+        bdrInternationalConfirmation
       },
       stock_b3: {
         state: stockCycleState,
@@ -367,11 +425,14 @@ async function getOpportunityRadarData(cache, options = {}) {
       },
       bdr: {
         state: bdrCycleState,
+        bdrxState: bdrxRawState,
         score: bdrScore,
         marketId: 'bdr',
-        name: 'BDRs (BDRX)'
+        name: 'BDRs (S&P 500 · Nasdaq-100 · BDRX)',
+        bdrInternationalConfirmation
       }
     },
+    bdrInternationalConfirmation,
     totalReady: finalItems.length,
     items: finalItems,
     trendItems: filteredReadyItems,

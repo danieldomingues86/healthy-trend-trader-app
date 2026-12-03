@@ -160,7 +160,7 @@
         "dataLinkUrl": null
       }
     },
-    "timestamp": 1796259202578
+    "timestamp": 1796328542027
   },
   "TSLA": {
     "rawPayload": {
@@ -270,16 +270,16 @@
   },
   "MSFT": {
     "rawPayload": {
-      "reportText": "Our vendor, Zacks Investment Research, hasn't provided us with the upcoming earnings report date.",
+      "reportText": "Microsoft Corporation Common Stock is estimated to report earnings on  01/27/2027. The upcoming earnings date is derived from an algorithm based on a company's historical reporting dates. Our vendor, Zacks Investment Research, might revise this date in the future, once the company announces the actual earnings date. According to Zacks Investment Research, based on  14 analysts' forecasts, the consensus EPS forecast for the quarter is $4.86.  The reported EPS for the same quarter last year was $4.14.",
       "heading": "MSFT Earnings Date",
-      "announcement": "Earnings announcement* for MSFT: ",
+      "announcement": "Earnings announcement* for MSFT: Jan 27, 2027",
       "eQRResposeModel": {
         "text": null,
         "boldText": null,
         "dataLinkUrl": null
       }
     },
-    "timestamp": 1796233723809
+    "timestamp": 1796328541975
   },
   "BAC": {
     "rawPayload": {
@@ -341,6 +341,6 @@
         "dataLinkUrl": null
       }
     },
-    "timestamp": 1796259184313
+    "timestamp": 1796328542029
   }
 }

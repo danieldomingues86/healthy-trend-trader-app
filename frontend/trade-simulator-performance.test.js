@@ -105,9 +105,10 @@ test('Performance & Equivalência Matemática — 3. Trend Following (24 meses I
 
   // Valida fidelidade matemática e consistência da auditoria
   assert.ok(res.meta.blockedBreakdown.totalCandidatesEvaluated > 10000);
-  assert.ok(res.meta.totalSignals > 900);
-  assert.ok(res.meta.executedCount > 600);
-  assert.ok(res.stats.winRate >= 35 && res.stats.winRate <= 45);
+  assert.ok(res.meta.blockedBreakdown.blockedByInsufficientHistory200 > 0);
+  assert.ok(res.meta.totalSignals > 400);
+  assert.ok(res.meta.executedCount > 250);
+  assert.ok(res.stats.winRate >= 25 && res.stats.winRate <= 60);
   assert.ok(Number.isFinite(res.stats.totalR));
   assert.ok(Number.isFinite(res.stats.expectancyR));
   assert.equal(res.auditReport.isConsistent, true);

@@ -1083,7 +1083,7 @@ const DEFAULT_HISTORY = [
       this.strategyEquity = options.strategyEquity !== undefined ? Number(options.strategyEquity) : 1112175.49;
       this._portfolioHeat = options.portfolioHeat !== undefined ? Number(options.portfolioHeat) : null;
       this._heatLimit = options.heatLimit !== undefined ? Number(options.heatLimit) : null;
-      this.closingDate = options.closingDate || new Date().toISOString().slice(0, 10);
+      this.closingDate = options.closingDate || DailyUpdateModel.getLocalDateISO();
       this.previousClosingWealth = options.previousClosingWealth !== undefined ? Number(options.previousClosingWealth) : 1000295.73;
       this.closingStatus = options.closingStatus || 'READY_TO_CLOSE'; // 'NOT_STARTED' | 'IN_PROGRESS' | 'READY_TO_CLOSE' | 'CLOSED'
     }
@@ -1144,6 +1144,147 @@ const DEFAULT_HISTORY = [
      */
     hasCheckingDifference() {
       return this.getCheckingWealth() > 0 || this.accounts.some(a => a.type === 'CHECKING');
+    }
+
+    /**
+     * Returns local calendar date in YYYY-MM-DD format (avoids UTC midnight premature day rollover in BRT).
+     */
+    static getLocalDateISO(dateInput = new Date()) {
+      const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
+      if (!Number.isFinite(d.getTime())) return null;
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    /**
+     * Synchronizes each account's previousBalance (and previousBalanceUSD for USD accounts)
+     * from the single source of truth: the latest valid balance recorded strictly BEFORE refDate.
+     *
+     * Handles:
+     * - Day rollover (yesterday's closing snapshot or yesterday's autosaved adjustment)
+     * - Days without updates (weekends/holidays/gaps — uses the most recent prior valid record)
+     * - Multiple adjustments on the same day (keeps previousBalance anchored strictly to < refDate)
+     */
+    syncPreviousBalancesFromHistory(referenceDate = null, storage = (typeof localStorage !== 'undefined' ? localStorage : null), options = {}) {
+      const refDate = referenceDate || this.closingDate || DailyUpdateModel.getLocalDateISO();
+      if (!refDate) return { changed: false, referenceDate: null };
+
+      this.closingDate = refDate;
+
+      const history = Array.isArray(options.history)
+        ? options.history
+        : (typeof this.getHistory === 'function' ? this.getHistory(storage) : []);
+
+      const priorSnapshots = (Array.isArray(history) ? history : [])
+        .filter(s => s && typeof s.date === 'string' && s.date < refDate)
+        .sort((a, b) => {
+          const dCmp = (b.date || '').localeCompare(a.date || '');
+          if (dCmp !== 0) return dCmp;
+          return String(b.closedAt || '').localeCompare(String(a.closedAt || ''));
+        });
+
+      let changed = false;
+
+      (this.accounts || []).forEach(acc => {
+        if (!acc || !acc.id) return;
+
+        // 1. Latest closing snapshot strictly before refDate containing this account
+        let snapCandidate = null;
+        for (const snap of priorSnapshots) {
+          const found = Array.isArray(snap.accounts) ? snap.accounts.find(a => a && a.id === acc.id) : null;
+          if (found) {
+            const val = (found.newBalance !== undefined && found.newBalance !== null && found.newBalance !== '')
+              ? Number(found.newBalance)
+              : ((found.balance !== undefined && found.balance !== null && found.balance !== '')
+                ? Number(found.balance)
+                : Number(found.previousBalance));
+            if (Number.isFinite(val)) {
+              const ts = snap.closedAt ? Date.parse(snap.closedAt) : Date.parse(`${snap.date}T23:59:59.000Z`);
+              const usdVal = (acc.currency === 'USD' && Number.isFinite(Number(found.newBalanceUSD ?? found.previousBalanceUSD)))
+                ? Math.round(Number(found.newBalanceUSD ?? found.previousBalanceUSD) * 100) / 100
+                : undefined;
+              snapCandidate = {
+                balance: Math.round(val * 100) / 100,
+                balanceUSD: usdVal,
+                date: snap.date,
+                ts: Number.isFinite(ts) ? ts : 0
+              };
+              break;
+            }
+          }
+        }
+
+        // 2. Account's own persisted newBalance if last updated on a prior calendar day (< refDate)
+        let accountRolloverCandidate = null;
+        const accUpdatedDate = acc.updatedAt ? DailyUpdateModel.getLocalDateISO(acc.updatedAt) : null;
+        const accUpdatedTs = acc.updatedAt ? Date.parse(acc.updatedAt) : 0;
+        if (accUpdatedDate && accUpdatedDate < refDate && Number.isFinite(Number(acc.newBalance))) {
+          accountRolloverCandidate = {
+            balance: Math.round(Number(acc.newBalance) * 100) / 100,
+            balanceUSD: (acc.currency === 'USD' && Number.isFinite(Number(acc.newBalanceUSD)))
+              ? Math.round(Number(acc.newBalanceUSD) * 100) / 100
+              : undefined,
+            date: accUpdatedDate,
+            ts: Number.isFinite(accUpdatedTs) ? accUpdatedTs : 0
+          };
+        }
+
+        // 3. Resolve authoritative prior-day balance without overwriting intraday reference
+        let chosen = null;
+        if (snapCandidate && accountRolloverCandidate) {
+          if (accountRolloverCandidate.date > snapCandidate.date ||
+              (accountRolloverCandidate.date === snapCandidate.date && accountRolloverCandidate.ts > snapCandidate.ts)) {
+            chosen = accountRolloverCandidate;
+          } else {
+            chosen = snapCandidate;
+          }
+        } else if (accountRolloverCandidate) {
+          chosen = accountRolloverCandidate;
+        } else if (snapCandidate) {
+          const alreadySyncedToday = acc.previousBalanceDate === refDate;
+          const syncedSourceTs = Number(acc.previousBalanceSourceTs || 0);
+          if (!alreadySyncedToday || snapCandidate.ts >= syncedSourceTs) {
+            chosen = snapCandidate;
+          }
+        }
+
+        if (chosen) {
+          const prevChanged = Math.abs(Number(acc.previousBalance || 0) - chosen.balance) > 0.001;
+          const prevUsdChanged = (acc.currency === 'USD' && chosen.balanceUSD !== undefined)
+            ? Math.abs(Number(acc.previousBalanceUSD || 0) - chosen.balanceUSD) > 0.001
+            : false;
+
+          if (prevChanged || prevUsdChanged || acc.previousBalanceDate !== refDate) {
+            acc.previousBalance = chosen.balance;
+            if (acc.currency === 'USD' && chosen.balanceUSD !== undefined) {
+              acc.previousBalanceUSD = chosen.balanceUSD;
+            }
+            acc.previousBalanceDate = refDate;
+            acc.previousBalanceSourceDate = chosen.date;
+            acc.previousBalanceSourceTs = chosen.ts;
+            if (acc.status !== 'pending') {
+              acc.status = Math.abs(Number(acc.newBalance || 0) - Number(acc.previousBalance || 0)) > 0.001 ? 'updated' : 'keep';
+            }
+            changed = true;
+          }
+        }
+      });
+
+      const resolvedPrevWealth = Math.round(
+        (this.accounts || []).reduce((sum, a) => sum + (Number(a.previousBalance) || 0), 0) * 100
+      ) / 100;
+      if (resolvedPrevWealth > 0 && Math.abs(Number(this.previousClosingWealth || 0) - resolvedPrevWealth) > 0.001) {
+        this.previousClosingWealth = resolvedPrevWealth;
+        changed = true;
+      }
+
+      return {
+        changed,
+        referenceDate: refDate,
+        previousClosingWealth: this.previousClosingWealth
+      };
     }
 
     /**

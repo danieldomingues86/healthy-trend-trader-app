@@ -235,10 +235,10 @@
             </header>
 
             <h3 class="focus-guardian-question">
-              “Você está <strong>operando</strong> ou apenas <span class="fg-gold-accent">procurando oportunidades?</span>”
+              Você precisa tomar uma decisão ou está apenas alimentando sua <span class="fg-gold-accent">ansiedade</span>?
             </h3>
             <p class="focus-guardian-lead">
-              O mercado não precisa da sua atenção o tempo todo. Seu capital precisa que você tome decisões de qualidade.
+              Antes de continuar, seja honesto consigo mesmo. Abrir o sistema repetidamente não aumenta suas oportunidades. Disciplina também significa saber quando ficar longe do mercado.
             </p>
 
             <div class="focus-guardian-modal-data">
@@ -285,7 +285,7 @@
               </div>
               <ul>
                 <li>Tenho um setup válido segundo meu plano operacional?</li>
-                <li>Estou buscando uma oportunidade ou tentando satisfazer a vontade de operar?</li>
+                <li>Estou buscando uma oportunidade real ou apenas aliviando a ansiedade?</li>
                 <li>Minha próxima decisão respeita rigorosamente meu gerenciamento de risco?</li>
               </ul>
             </div>
@@ -293,11 +293,11 @@
             <div class="focus-guardian-modal-actions">
               <button type="button" class="focus-guardian-btn-primary" onclick="FocusGuardianController.acknowledgeAlert('plan')">
                 <span class="btn-icon" aria-hidden="true">✓</span>
-                <span>Reconhecer e seguir meu plano</span>
+                <span>Estou consciente. Vou seguir meu plano.</span>
               </button>
               <button type="button" class="focus-guardian-btn-secondary" onclick="FocusGuardianController.acknowledgeAlert('pause')">
                 <span class="btn-icon" aria-hidden="true">☕</span>
-                <span>Vou fazer uma pausa (Trader Zen)</span>
+                <span>Reconheço que preciso fazer uma pausa.</span>
               </button>
             </div>
           </div>
