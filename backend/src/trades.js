@@ -10,6 +10,8 @@ const paperPendingModel = require('../../frontend/paper-trading-pending-model');
 const marketRegime = require('./market-regime');
 const LiquidityGateModel = require('../../frontend/liquidity-gate-model');
 const FuturesContractsModel = require('../../frontend/futures-contracts-model');
+const priceAction = require('./price-action');
+const PriceActionRubricModel = require('../../frontend/price-action-rubric-model');
 let tickerChart = null;
 try {
   tickerChart = require('./ticker-chart');
@@ -114,6 +116,28 @@ function normalizePlan(payload = {}) {
     ? String(payload.strategyParametersHash || payload.strategy_parameters_hash)
     : (strategyParametersSnapshot?.parametersHash || null);
 
+  // Fase 1 — Fotografia histórica imutável de Price Action na data da operação (zero impacto na Grade/Risk Budget)
+  const resolvedEntryDate = String(payload.entryDate || '').slice(0, 10) || null;
+  let resolvedPriceActionSnapshot = null;
+  if (payload.priceActionSnapshot && typeof payload.priceActionSnapshot === 'object') {
+    resolvedPriceActionSnapshot = PriceActionRubricModel.buildImmutableSnapshot(payload.priceActionSnapshot, {
+      symbol: ticker,
+      operationDate: resolvedEntryDate
+    });
+  } else {
+    try {
+      const paDiag = priceAction.diagnoseAsset(ticker, {
+        date: resolvedEntryDate || undefined,
+        persistSnapshot: true
+      });
+      resolvedPriceActionSnapshot = PriceActionRubricModel.buildImmutableSnapshot(paDiag, {
+        symbol: ticker,
+        operationDate: resolvedEntryDate
+      });
+    } catch {
+      resolvedPriceActionSnapshot = null;
+    }
+  }
   return {
     ticker,
     market: String(payload.market || '').slice(0, 50) || null,
@@ -164,6 +188,7 @@ function normalizePlan(payload = {}) {
       thesis: String(payload.thesis || '').slice(0, 4000),
       executedQuantity: number(payload.executedQty, 'Quantidade da operação', { minimum: 1, required: true }),
       entryDate: String(payload.entryDate || '').slice(0, 10) || null,
+      priceActionSnapshot: resolvedPriceActionSnapshot,
       riskProfile: ['rampUp', 'standard'].includes(payload.riskProfile) ? payload.riskProfile : 'standard',
       marketFactor: number(payload.marketFactor, 'Multiplicador de mercado', { minimum: 0 }),
       riskBudgetPct,

@@ -279,22 +279,6 @@
           </div>
         </div>
       </div>
-
-      <!-- Chamada Direta para o Monthly Tracker -->
-      <div class="truth-card" style="margin-top: 20px; display: flex; align-items: center; justify-content: space-between; padding: 18px 24px; background: #FFFFFF; border-left: 4px solid var(--tp-green); border-radius: 12px; box-shadow: var(--tp-shadow-sm);">
-        <div style="display: flex; align-items: center; gap: 16px;">
-          <span style="font-size: 28px;">📅</span>
-          <div>
-            <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--tp-green-dark);">Histórico Consolidado Mês a Mês</div>
-            <h4 style="margin: 2px 0 4px; font-size: 16px; color: var(--tp-navy); font-weight: 800;">Monthly Tracker · Acompanhamento dos 12 Meses</h4>
-            <p style="margin: 0; font-size: 13px; color: var(--tp-text-sub);">O histórico detalhado mês a mês (número de trades, win rate, ganho/perda média em R, dias de permanência e maiores payoffs) está centralizado na aba <b>Qualidade & Monthly Tracker</b>.</p>
-          </div>
-        </div>
-        <button type="button" class="truth-tab-switch-btn" data-switch-to-tab="quality" style="background: var(--tp-navy); color: #FFFFFF; border: none; border-radius: 8px; padding: 10px 20px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 8px;">
-          <span>Abrir Monthly Tracker Completo</span>
-          <span>→</span>
-        </button>
-      </div>
     `;
   }
 
@@ -939,8 +923,8 @@
             <span>Eficiência</span>
           </button>
           <button type="button" class="truth-tab-btn ${activeTab === 'quality' ? 'active' : ''}" data-truth-tab="quality">
-            <span class="truth-tab-icon">🎯</span>
-            <span>Qualidade & Monthly Tracker</span>
+            <span class="truth-tab-icon">📅</span>
+            <span>Monthly Tracker</span>
           </button>
           <button type="button" class="truth-tab-btn ${activeTab === 'behavior' ? 'active' : ''}" data-truth-tab="behavior">
             <span class="truth-tab-icon">🧠</span>

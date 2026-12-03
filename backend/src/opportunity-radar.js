@@ -7,6 +7,7 @@ const MarketCycleModel = require('../../frontend/market-cycle-model');
 const LiquidityGateModel = require('../../frontend/liquidity-gate-model');
 const VolatilityEngineModel = require('../../frontend/volatility-trading-engine-model');
 const bdrInternational = require('./bdr-international');
+const PriceActionEngineModel = require('../../frontend/price-action-engine-model');
 
 async function getOpportunityRadarData(cache, options = {}) {
   const strategy = options.strategy ? String(options.strategy).toUpperCase() : 'TREND_FOLLOWING';
@@ -332,6 +333,45 @@ async function getOpportunityRadarData(cache, options = {}) {
 
   // Enriquece ativos BDR com dados internacionais e alerta de earnings na janela de 0 a 10 dias corridos
   const allRadarItems = [...filteredReadyItems, ...oversoldOpportunities];
+  // Enriquece todas as oportunidades com diagnóstico qualitativo de Price Action (Diário)
+  // Regra: camada adicional de priorização — nunca exclui nem oculta ativos por Price Action fraco.
+  for (const item of allRadarItems) {
+    if (!item || !item.symbol) continue;
+    try {
+      const histCandles = b3Histories.get(item.symbol) || [];
+      const pa = PriceActionEngineModel.diagnosePriceAction(histCandles, { symbol: item.symbol });
+      const shortReason = pa.status === 'OK'
+        ? (pa.evidences?.positive?.[0] || pa.evidences?.negative?.[0] || pa.naturalSummary || '')
+        : (pa.confidence?.reason || 'Histórico diário insuficiente para diagnóstico.');
+      item.priceAction = {
+        status: pa.status,
+        score: pa.score,
+        classification: pa.classification,
+        classificationKey: pa.classificationMeta?.key || 'DADOS_INSUFICIENTES',
+        tone: pa.classificationMeta?.tone || 'insufficient',
+        phase: pa.phase,
+        phaseLabel: pa.phaseLabel,
+        shortReason,
+        naturalSummary: pa.naturalSummary || '',
+        date: pa.date || null,
+        insufficientData: pa.status !== 'OK' || pa.score === null
+      };
+    } catch {
+      item.priceAction = {
+        status: 'INSUFFICIENT_DATA',
+        score: null,
+        classification: 'Dados Insuficientes',
+        classificationKey: 'DADOS_INSUFICIENTES',
+        tone: 'insufficient',
+        phase: 'INDETERMINADA',
+        phaseLabel: 'Indeterminada',
+        shortReason: 'Histórico diário indisponível.',
+        naturalSummary: '',
+        date: null,
+        insufficientData: true
+      };
+    }
+  }
   await Promise.all(
     allRadarItems.map(async (item) => {
       if (!item || !item.symbol || item.bdrInfo) return;

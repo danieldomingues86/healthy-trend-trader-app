@@ -1084,8 +1084,10 @@
     const triggerFilter = String(filters.trigger || 'ALL').trim();
     const gradeFilter = String(filters.grade || 'ALL').trim().toUpperCase();
     const searchQuery = String(filters.search || '').trim().toLowerCase();
+    const priceActionFilter = String(filters.priceAction || 'ALL').trim().toUpperCase();
+    const sortBy = String(filters.sortBy || 'DEFAULT').trim().toUpperCase();
 
-    return items.filter((item) => {
+    const filtered = items.filter((item) => {
       if (!item || item.status !== 'Pronto para entrada') return false;
 
       // Salvaguarda mandatória: somente ativos com liquidez comprovada são exibidos
@@ -1127,6 +1129,15 @@
         return false;
       }
 
+      if (priceActionFilter !== 'ALL') {
+        const pa = item.priceAction || null;
+        const paKey = String(pa?.classificationKey || (pa?.insufficientData || pa?.score === null || pa?.score === undefined ? 'DADOS_INSUFICIENTES' : '')).toUpperCase();
+        const paLabel = String(pa?.classification || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, '_');
+        if (paKey !== priceActionFilter && paLabel !== priceActionFilter) {
+          return false;
+        }
+      }
+
       if (searchQuery) {
         const symMatch = String(item.symbol || '').toLowerCase().includes(searchQuery);
         const nameMatch = String(item.name || '').toLowerCase().includes(searchQuery);
@@ -1136,6 +1147,23 @@
 
       return true;
     });
+
+    if (sortBy === 'PRICE_ACTION_DESC' || sortBy === 'PRICE_ACTION_ASC') {
+      const dir = sortBy === 'PRICE_ACTION_DESC' ? -1 : 1;
+      return filtered.slice().sort((a, b) => {
+        const aHas = a?.priceAction && a.priceAction.status === 'OK' && Number.isFinite(Number(a.priceAction.score));
+        const bHas = b?.priceAction && b.priceAction.status === 'OK' && Number.isFinite(Number(b.priceAction.score));
+        if (aHas && !bHas) return -1;
+        if (!aHas && bHas) return 1;
+        if (aHas && bHas) {
+          const diff = Number(a.priceAction.score) - Number(b.priceAction.score);
+          if (diff !== 0) return diff * dir;
+        }
+        return (Number(b?.rsScore || 0) - Number(a?.rsScore || 0)) || String(a?.symbol || '').localeCompare(String(b?.symbol || ''));
+      });
+    }
+
+    return filtered;
   }
 
   /**
