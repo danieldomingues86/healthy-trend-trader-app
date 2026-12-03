@@ -48,9 +48,10 @@
 <link rel="stylesheet" href="frontend/market-central.css?v=20261013-1" />
 <link rel="stylesheet" href="frontend/capital-intelligence.css?v=20261122-ci-art-v1" />
 <link rel="stylesheet" href="frontend/event-playbook.css?v=20261013-1" />
-<link rel="stylesheet" href="frontend/focus-guardian.css?v=20261124-guardian-v2" />
+<link rel="stylesheet" href="frontend/focus-guardian.css?v=20261203-eagle-guardian-1" />
 <link rel="stylesheet" href="frontend/daily-wisdom.css?v=20261018-1" />
 <link rel="stylesheet" href="frontend/trade-workbench-v2.css?v=20261109-capital-efficiency-1" />
+<link rel="stylesheet" href="frontend/correlation-intelligence.css?v=20261203-corr-modal-2" />
 <link rel="stylesheet" href="frontend/system-quality-analytics.css?v=20261102-sqn-contrast-1" />
 <link rel="stylesheet" href="frontend/storm-alert.css?v=20261109-capital-efficiency-1" />
 <link rel="stylesheet" href="frontend/strategy-workspace.css?v=20261109-capital-efficiency-2" />
@@ -1579,24 +1580,26 @@ function setupTradePlanner(){
    form.insertAdjacentElement('beforebegin',stratRow);
  }
  
- window.populateTradeSetupOptions=function(strat,preferredValue){
+ window.populateTradeSetupOptions=function(strat,preferredValue,direction){
    const setupEl=document.getElementById('tradeSetup');
    if(!setupEl||!window.SetupTriggersCatalog)return;
    const activeStrat=strat||document.getElementById('tradeStrategyType')?.value||'TREND_FOLLOWING';
+   const activeDir=direction||document.getElementById('tradeDirection')?.value||'Long / Compra';
    const isVol=activeStrat==='VOLATILITY_TRADING';
    const previousVal=preferredValue!==undefined?preferredValue:setupEl.value;
-   const opts=window.SetupTriggersCatalog.getTriggerOptions(activeStrat);
+   const opts=window.SetupTriggersCatalog.getTriggerOptions(activeStrat,activeDir);
    setupEl.innerHTML='<option value="">Selecione o gatilho...</option>'+opts.map(o=>`<option value="${o.value}">${o.label}</option>`).join('');
-   const normalizedPrev=previousVal?window.SetupTriggersCatalog.normalizeKey(previousVal):null;
+   const mappedPrev=previousVal?(window.SetupTriggersCatalog.mapTriggerForDirection?window.SetupTriggersCatalog.mapTriggerForDirection(previousVal,activeDir):window.SetupTriggersCatalog.normalizeKey(previousVal)):null;
+   const hasOpt=(val)=>Boolean(val&&opts.some(o=>o.value===val));
    if(isVol){
-     if(normalizedPrev&&window.SetupTriggersCatalog.isValidTrigger(normalizedPrev,activeStrat)&&normalizedPrev!=='INSIDE_BAR'){
-       setupEl.value=normalizedPrev;
+     if(hasOpt(mappedPrev)&&mappedPrev!=='INSIDE_BAR'){
+       setupEl.value=mappedPrev;
      }else{
        setupEl.value='IFR2';
      }
    }else{
-     if(normalizedPrev&&window.SetupTriggersCatalog.isValidTrigger(normalizedPrev,activeStrat)){
-       setupEl.value=normalizedPrev;
+     if(hasOpt(mappedPrev)){
+       setupEl.value=mappedPrev;
      }else{
        setupEl.value='INSIDE_BAR';
      }
@@ -5892,7 +5895,8 @@ ${cycleInfo.description ? '• Status: ' + cycleInfo.description : ''}`;
     setVal('tradeMarket',saved.market);
     setVal('tradeAsset',saved.asset);
     setVal('tradeDirection',saved.direction);
-    setVal('tradeSetup',saved.setup);
+    if(typeof window.populateTradeSetupOptions==='function')window.populateTradeSetupOptions(undefined,saved.setup,saved.direction);
+    else setVal('tradeSetup',saved.setup);
     setVal('entry',saved.entry);
     setVal('stop',saved.stop);
     setVal('atr',saved.atr);
@@ -5916,6 +5920,9 @@ ${cycleInfo.description ? '• Status: ' + cycleInfo.description : ''}`;
   };
   document.addEventListener('change',event=>{
     if(event.target&&event.target.id==='tradeDirection'){
+      if(typeof window.populateTradeSetupOptions==='function'){
+        window.populateTradeSetupOptions(undefined,undefined,event.target.value);
+      }
       if(typeof getCurrentFuturesContext==='function'&&getCurrentFuturesContext().isFutures){
         rebuildRiskRubric();
         updateTradingRubric();
@@ -6752,12 +6759,14 @@ go=function(id, ...args){goWithAboutPage(id, ...args);if(id==='about')renderAbou
 <script src="frontend/truth-panel.js?v=20261116-v3"></script>
 <script src="frontend/avatar-customizer-model.js?v=20261119-avatar-v2"></script>
 <script src="frontend/avatar-customizer.js?v=20261119-avatar-v2"></script>
-<script src="frontend/daily-update-model.js?v=20261123-persist-v2"></script>
-<script src="frontend/daily-update.js?v=20261123-persist-v2"></script>
+<script src="frontend/daily-update-model.js?v=20261202-prev-balance-sync"></script>
+<script src="frontend/daily-update.js?v=20261202-prev-balance-sync"></script>
 <link rel="stylesheet" href="frontend/bdr-intelligence.css?v=20261127-bdr-2" />
 <script src="frontend/bdr-intelligence-model.js?v=20261127-bdr-2"></script>
 <script src="frontend/bdr-intelligence.js?v=20261127-bdr-2"></script>
 <script src="frontend/market-reading-model.js?v=20261129-1"></script>
 <script src="frontend/market-reading.js?v=20261129-1"></script>
+<script src="frontend/correlation-intelligence-model.js?v=20261203-corr-1"></script>
+<script src="frontend/correlation-intelligence.js?v=20261203-corr-modal-2"></script>
 </body></html>
 

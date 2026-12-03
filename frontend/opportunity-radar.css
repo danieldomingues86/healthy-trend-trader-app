@@ -1474,45 +1474,67 @@ body:has(#opportunityradar.active) .content {
 
 .radar-info-card.radar-requirements-card {
   position: relative;
-  overflow: hidden;
-  background-color: #ffffff;
-}
-
-.radar-info-card.radar-requirements-card .radar-info-icon,
-.radar-info-card.radar-requirements-card .radar-info-body {
-  position: relative;
-  z-index: 3;
+  background-color: var(--panel, #ffffff);
 }
 
 .radar-info-card.radar-requirements-card .radar-info-body {
-  max-width: 52%;
+  max-width: 100%;
 }
 
-.radar-info-card.radar-requirements-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  width: 58%;
-  background: linear-gradient(90deg, #ffffff 72%, rgba(255, 255, 255, 0.95) 86%, rgba(255, 255, 255, 0) 100%);
-  pointer-events: none;
-  z-index: 2;
+.radar-req-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
-.radar-info-card.radar-requirements-card::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 50%;
-  background-image: url('../assets/radar-entry-requirements-bull.png');
-  background-repeat: no-repeat;
-  background-position: right center;
-  background-size: cover;
-  pointer-events: none;
-  z-index: 1;
+.radar-req-order-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  background: var(--soft, #f0f5f2);
+  color: var(--muted, #476054);
+  border: 1px solid var(--line, rgba(16, 42, 32, 0.12));
+}
+
+.radar-criteria-list li.is-gate-blocked {
+  color: var(--muted, #5c6f65);
+}
+
+.radar-criteria-state {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  flex-shrink: 0;
+}
+
+.radar-criteria-state.is-ok {
+  background: rgba(21, 153, 103, 0.12);
+  color: #116f44;
+}
+
+.radar-criteria-state.is-defense {
+  background: rgba(220, 38, 38, 0.14);
+  color: #dc2626;
+}
+
+.radar-criteria-state.is-blocked {
+  background: rgba(217, 154, 24, 0.16);
+  color: #92600b;
+}
+
+.radar-criteria-state.is-neutral {
+  background: var(--soft, rgba(16, 42, 32, 0.06));
+  color: var(--muted, #51665d);
 }
 
 .radar-info-icon {
@@ -1992,15 +2014,6 @@ body[data-theme="gold"] .radar-info-card.radar-requirements-card {
   background-color: #181612;
 }
 
-body[data-theme="gold"] .radar-info-card.radar-requirements-card::before {
-  background: linear-gradient(90deg, #181612 72%, rgba(24, 22, 18, 0.95) 86%, rgba(24, 22, 18, 0) 100%);
-}
-
-body[data-theme="gold"] .radar-info-card.radar-requirements-card::after {
-  opacity: 0.92;
-  mix-blend-mode: screen;
-}
-
 body[data-theme="gold"] .radar-warn-text {
   color: #e4d4b7;
 }
@@ -2019,10 +2032,6 @@ body[data-theme="gold"] .radar-warn-text {
 }
 
 @media (max-width: 768px) {
-  .radar-info-card.radar-requirements-card::after {
-    opacity: 0.22;
-    width: 65%;
-  }
   #opportunityradar.page.active {
     padding: 14px 14px 32px;
   }
@@ -2433,4 +2442,498 @@ body[data-theme="gold"] .radar-earnings-pill {
 body[data-theme="gold"] .radar-earnings-pill:hover {
   background: rgba(245, 158, 11, 0.24);
   border-color: #f59e0b;
+}
+
+
+/* ==========================================================================
+   CONFIRMAÇÃO INTERNACIONAL OBRIGATÓRIA PARA BDRs (RADAR DE OPORTUNIDADES)
+   ========================================================================== */
+.radar-bdr-intl-banner {
+  margin-bottom: 16px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  border: 1.5px solid var(--line, rgba(16, 42, 32, 0.14));
+  background: var(--panel, #ffffff);
+  box-shadow: 0 8px 22px rgba(10, 32, 24, 0.06);
+}
+
+.radar-bdr-intl-banner.is-danger {
+  border-color: rgba(220, 38, 38, 0.48);
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.08) 0%, var(--panel, #ffffff) 100%);
+}
+
+.radar-bdr-intl-banner.is-warn {
+  border-color: rgba(217, 154, 24, 0.5);
+  background: linear-gradient(135deg, rgba(217, 154, 24, 0.09) 0%, var(--panel, #ffffff) 100%);
+}
+
+.radar-bdr-intl-banner.is-good {
+  border-color: rgba(22, 147, 90, 0.4);
+  background: linear-gradient(135deg, rgba(22, 147, 90, 0.07) 0%, var(--panel, #ffffff) 100%);
+}
+
+.radar-bdr-intl-top {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 18px;
+  align-items: center;
+}
+
+.radar-bdr-intl-eyebrow-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.radar-bdr-intl-title {
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink, #102a20);
+}
+
+.radar-bdr-intl-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.radar-bdr-intl-status-pill.is-danger {
+  background: rgba(220, 38, 38, 0.14);
+  color: #dc2626;
+}
+
+.radar-bdr-intl-status-pill.is-warn {
+  background: rgba(217, 154, 24, 0.16);
+  color: #b45309;
+}
+
+.radar-bdr-intl-status-pill.is-good {
+  background: rgba(22, 147, 90, 0.14);
+  color: #116f44;
+}
+
+.radar-bdr-intl-msg {
+  margin: 0 0 6px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink, #102a20);
+  font-weight: 600;
+}
+
+.radar-bdr-intl-note {
+  display: block;
+  font-size: 11.5px;
+  color: var(--muted, #51665d);
+}
+
+.radar-bdr-intl-indices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.radar-bdr-intl-chip {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--soft, rgba(16, 42, 32, 0.04));
+  border: 1px solid var(--line, rgba(16, 42, 32, 0.12));
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.radar-bdr-intl-chip.is-good {
+  border-color: rgba(22, 147, 90, 0.35);
+}
+
+.radar-bdr-intl-chip.is-bad {
+  border-color: rgba(220, 38, 38, 0.35);
+}
+
+.radar-bdr-intl-chip.is-warn {
+  border-color: rgba(217, 154, 24, 0.4);
+}
+
+.radar-bdr-intl-chip-role {
+  font-size: 9.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted, #51665d);
+}
+
+.radar-bdr-intl-chip strong {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ink, #102a20);
+}
+
+.radar-bdr-intl-chip-state {
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.radar-bdr-intl-chip.is-good .radar-bdr-intl-chip-state {
+  color: #16935a;
+}
+
+.radar-bdr-intl-chip.is-bad .radar-bdr-intl-chip-state {
+  color: #dc2626;
+}
+
+.radar-bdr-intl-chip.is-warn .radar-bdr-intl-chip-state {
+  color: #b45309;
+}
+
+.radar-bdr-intl-chip small {
+  font-size: 10.5px;
+  color: var(--muted, #51665d);
+}
+
+@media (max-width: 1050px) {
+  .radar-bdr-intl-top {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .radar-bdr-intl-indices {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ==========================================================================
+   BANNER UNIFICADO DE REGIME — MODO ESPERA (NEUTRO) & MODO OPORTUNIDADE (TOURO)
+   ========================================================================== */
+.radar-wait-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 28px 32px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(217, 154, 24, 0.08) 0%, var(--panel, #ffffff) 65%);
+  border: 1.5px solid rgba(217, 154, 24, 0.35);
+}
+
+.radar-wait-content {
+  max-width: 680px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.radar-wait-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  background: rgba(217, 154, 24, 0.16);
+  color: #92600b;
+}
+
+.radar-wait-title {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 900;
+  color: var(--ink, #102a20);
+}
+
+.radar-wait-desc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--muted, #51665d);
+}
+
+.radar-opportunity-regime-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, rgba(22, 147, 90, 0.09) 0%, var(--panel, #ffffff) 72%);
+  border: 1px solid rgba(22, 147, 90, 0.28);
+  overflow: hidden;
+}
+
+.radar-opportunity-regime-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.radar-opportunity-regime-badge {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  background: rgba(22, 147, 90, 0.14);
+  color: #116f44;
+}
+
+.radar-opportunity-regime-copy strong {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--ink, #102a20);
+}
+
+.radar-opportunity-regime-copy span {
+  font-size: 12px;
+  color: var(--muted, #51665d);
+}
+
+.radar-opportunity-bull-art {
+  width: 112px;
+  height: 58px;
+  object-fit: cover;
+  border-radius: 10px;
+  flex-shrink: 0;
+  opacity: 0.92;
+}
+
+
+/* ==========================================================================
+   PAINEL INTERNACIONAL INTEGRADO AO CARD MODO DEFESA (EXCLUSIVO BDRs)
+   Distribuição proporcional exata da referência: 30% Urso | 33% Centro | 37% Internacional
+   ========================================================================== */
+.radar-defense-panel.has-intl-panel {
+  grid-template-columns: minmax(0, 30fr) minmax(0, 33fr) minmax(0, 37fr);
+  min-height: 360px;
+  background: linear-gradient(90deg, #ffffff 0%, #fff7f8 60%, #fff5f6 100%);
+}
+
+.radar-defense-panel.has-intl-panel .radar-defense-art {
+  min-height: 360px;
+}
+
+.radar-defense-panel.has-intl-panel .radar-defense-bear-img {
+  object-position: center center;
+}
+
+.radar-defense-panel.has-intl-panel .radar-defense-content {
+  padding: 28px 20px 28px 26px;
+  gap: 13px;
+}
+
+.radar-defense-panel.has-intl-panel .radar-defense-callout {
+  max-width: 100%;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.radar-defense-panel.has-intl-panel .radar-defense-desc {
+  max-width: 100%;
+}
+
+.radar-defense-intl-wrap {
+  padding: 18px 22px 18px 12px;
+  display: flex;
+  align-items: stretch;
+  z-index: 2;
+}
+
+.radar-defense-intl-card {
+  width: 100%;
+  border-radius: 18px;
+  padding: 22px 24px;
+  background: linear-gradient(155deg, #240f12 0%, #160c0e 58%, #0e080a 100%);
+  border: 1.5px solid rgba(239, 68, 68, 0.52);
+  box-shadow: 0 14px 36px rgba(153, 27, 27, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  color: #f4f7f5;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.radar-defense-intl-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.radar-defense-intl-head h3 {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #f3c969;
+}
+
+.radar-defense-intl-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #dce3df;
+}
+
+.radar-defense-intl-desc strong {
+  color: #f3c969;
+  font-weight: 800;
+}
+
+.radar-intl-index-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.radar-intl-index-card {
+  position: relative;
+  border-radius: 13px;
+  padding: 13px 14px 11px;
+  background: rgba(12, 7, 8, 0.72);
+  border: 1px solid rgba(239, 68, 68, 0.38);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.radar-intl-index-card.is-good {
+  border-color: rgba(34, 197, 94, 0.45);
+}
+
+.radar-intl-index-card.is-warn {
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
+.radar-intl-index-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.radar-intl-badge-us {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.radar-intl-badge-nasdaq {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.radar-intl-index-titles {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.radar-intl-index-titles strong {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.radar-intl-index-state {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.radar-intl-index-state.is-bad {
+  color: #f87171;
+}
+
+.radar-intl-index-state.is-good {
+  color: #4ade80;
+}
+
+.radar-intl-index-state.is-warn {
+  color: #fbbf24;
+}
+
+.radar-intl-sparkline {
+  width: 100%;
+  height: 46px;
+  display: block;
+}
+
+.radar-intl-index-base {
+  font-size: 11.5px;
+  color: #a8b5ae;
+  font-variant-numeric: tabular-nums;
+}
+
+.radar-defense-intl-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(243, 201, 105, 0.28);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #e6ede9;
+}
+
+.radar-defense-intl-note-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid #f3c969;
+  color: #f3c969;
+  font-size: 11.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+@media (max-width: 1180px) {
+  .radar-defense-panel.has-intl-panel {
+    grid-template-columns: minmax(260px, 38%) minmax(0, 62%);
+  }
+  .radar-defense-intl-wrap {
+    grid-column: 1 / -1;
+    padding: 0 22px 22px;
+  }
+}
+
+@media (max-width: 768px) {
+  .radar-defense-panel.has-intl-panel {
+    grid-template-columns: 1fr;
+  }
+  .radar-intl-index-grid {
+    grid-template-columns: 1fr;
+  }
 }

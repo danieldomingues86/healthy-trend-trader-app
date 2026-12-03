@@ -372,19 +372,59 @@ test('T0 SMA Alignment — 6. Amostra final real (B3) contém exclusivamente tra
     const hist = b3.get(sim.symbol);
     assert.ok(hist, `Histórico deve existir para ${sim.symbol}`);
     const t0Idx = hist.findIndex(c => c.time === sim.signalDate);
-    assert.ok(t0Idx >= 7, `Data T0 ${sim.signalDate} deve existir em ${sim.symbol}`);
+    assert.ok(t0Idx + 1 >= 200, `${sim.symbol} ${sim.signalDate}: exige mínimo de 200 pregões até T0 (encontrado: ${t0Idx + 1})`);
 
     // Validação independente estritamente causal (somente candles <= T0)
     const causalCloses = hist.slice(0, t0Idx + 1).map(c => Number(c.close));
     const closeT0 = causalCloses[t0Idx];
     const sma7T0 = causalCloses.slice(t0Idx - 6, t0Idx + 1).reduce((a, b) => a + b, 0) / 7;
-    const w200 = Math.min(200, causalCloses.length);
-    const sma200T0 = causalCloses.slice(causalCloses.length - w200).reduce((a, b) => a + b, 0) / w200;
+    const sma200T0 = causalCloses.slice(causalCloses.length - 200).reduce((a, b) => a + b, 0) / 200;
 
     assert.ok(closeT0 > sma7T0, `${sim.symbol} ${sim.signalDate}: Close (${closeT0}) deve estar acima da SMA 7 (${sma7T0.toFixed(4)}) em T0`);
     assert.ok(sma7T0 > sma200T0, `${sim.symbol} ${sim.signalDate}: SMA 7 (${sma7T0.toFixed(4)}) deve estar acima da SMA 200 (${sma200T0.toFixed(4)}) em T0`);
     assert.equal(sim.trendAlignment.isValid, true);
     assert.equal(sim.visionAtivo.trend.status, 'good');
     assert.equal(sim.visionAtivo.trend.formula, 'Preço > SMA 7 > SMA 200');
+  }
+});
+
+test('T0 SMA Alignment — 7. Trava de 200 pregões bloqueia trades antes de completar 200 candles históricos até T0', () => {
+  const { candles } = buildAlignedAtT0Series();
+  // Recorta apenas 150 pregões (< 200 mínimos para SMA 200 real)
+  const shortSeries = candles.slice(0, 150);
+  const lastDate = shortSeries[shortSeries.length - 1].time;
+  const benchPermMap = new Map();
+  shortSeries.forEach(c => benchPermMap.set(`IBOV:${c.time}`, { isPermitted: true, isFavorable: true, benchmarkSymbol: 'IBOV', evalDate: c.time }));
+
+  const genShort = model.generateHistoricalSimulations({
+    candlesMap: new Map([['SHORT3', shortSeries]]),
+    symbols: ['SHORT3'],
+    startDate: shortSeries[30].time,
+    endDate: lastDate,
+    scenario: '2R',
+    simulationMode: 'OFFICIAL',
+    benchmarkCycleByDate: benchPermMap,
+    rsBySymbolAndDate: { SHORT3: 95 }
+  });
+  assert.equal(genShort.simulations.length, 0, 'Ativo com < 200 pregões nunca deve gerar trade na massa');
+
+  assert.ok(genShort.meta.excludedAssets.some(a => a.symbol === 'SHORT3'), 'Ativo com < 200 pregões deve aparecer em excludedAssets');
+
+  // Em ativo com 225 pregões totais, datas anteriores ao 200º pregão (índices 0..198) são bloqueadas por blockedByInsufficientHistory200
+  const benchFull = new Map();
+  candles.forEach(c => benchFull.set(`IBOV:${c.time}`, { isPermitted: true, isFavorable: true, benchmarkSymbol: 'IBOV', evalDate: c.time }));
+  const genEarlyWindow = model.generateHistoricalSimulations({
+    candlesMap: new Map([['EARLY3', candles]]),
+    symbols: ['EARLY3'],
+    startDate: candles[20].time,
+    endDate: candles[220].time,
+    scenario: '2R',
+    simulationMode: 'OFFICIAL',
+    benchmarkCycleByDate: benchFull,
+    rsBySymbolAndDate: { EARLY3: 95 }
+  });
+  assert.ok(genEarlyWindow.meta.blockedBreakdown.blockedByInsufficientHistory200 > 0, 'Deve contabilizar blockedByInsufficientHistory200');
+  for (const s of genEarlyWindow.simulations) {
+    assert.ok(s.signalDate >= candles[199].time, `Nenhum trade pode ocorrer antes do 200º pregão (${candles[199].time}), recebido: ${s.signalDate}`);
   }
 });

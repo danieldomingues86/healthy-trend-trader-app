@@ -907,10 +907,10 @@ test('trade-simulator-model: detectSetupTrigger identifica Inside Bar e 1-2-3 de
 });
 
 test('trade-simulator-model: generateHistoricalSimulations gera massa de trades sem look-ahead e respeita concorrência de ativos', () => {
-  // Cria dados sintéticos para 3 ativos ao longo de 60 pregões
+  // Cria dados sintéticos para 3 ativos ao longo de ~290 pregões B3 (>= 200 mínimos para SMA 200)
   const dates = [];
-  const start = new Date('2026-01-05');
-  for (let i = 0; i < 60; i++) {
+  const start = new Date('2025-01-06');
+  for (let i = 0; i < 420; i++) {
     const d = new Date(start);
     d.setDate(d.getDate() + i);
     if (d.getDay() !== 0 && d.getDay() !== 6) {

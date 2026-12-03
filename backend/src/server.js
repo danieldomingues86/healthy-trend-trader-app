@@ -28,6 +28,7 @@ const tickerChart = require('./ticker-chart');
 const bdrInternational = require('./bdr-international');
 const bdrIntelligence = require('./bdr-intelligence');
 const futuresIntelligence = require('./futures-intelligence');
+const correlationIntelligence = require('./correlation-intelligence');
 const traderTraining = require('./trader-training');
 const tradeSimulator = require('./trade-simulator');
 const marketNews = require('./market-news');
@@ -1260,6 +1261,21 @@ const server = http.createServer(async (request, response) => {
       const body = await readBody(request);
       const policy = await futuresIntelligence.savePolicy(body?.policy || body);
       return send(response, 200, { policy });
+    }
+
+    if (url.pathname === '/api/correlation/evaluate' && (request.method === 'GET' || request.method === 'POST')) {
+      const user = await auth.session(bearer(request));
+      if (!user) return send(response, 401, { error: 'Sessão inválida ou expirada.' });
+      const body = request.method === 'POST' ? (await readBody(request)) : {};
+      const payload = {
+        symbol: body?.symbol || url.searchParams.get('symbol') || url.searchParams.get('ticker'),
+        market: body?.market || url.searchParams.get('market') || '',
+        windowDays: body?.windowDays ?? (url.searchParams.get('window') ? Number(url.searchParams.get('window')) : undefined),
+        thresholds: body?.thresholds,
+        openPositions: Array.isArray(body?.openPositions) ? body.openPositions : undefined
+      };
+      const result = await correlationIntelligence.evaluateForUser(user.id, payload);
+      return send(response, 200, result);
     }
 
     if (!['/api/opportunity-radar','/api/market-central','/api/market-cycle','/api/market-scans','/api/relative-strength/classes','/api/relative-strength/classify','/api/relative-strength','/api/trading-analytics/performance-by-regime','/api/market-regime/current','/api/market-regime/history','/api/market-regime/periods','/api/market-regime/configuration'].includes(url.pathname)) return send(response, 404, { error: 'Not found' });

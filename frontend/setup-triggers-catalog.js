@@ -165,14 +165,70 @@
     observations: 'Exclusivo da estratégia Volatility Trading (IFR2 – Reversão à Média). Não deve ser utilizado na estratégia Trend Following.'
   };
 
+  const SHORT_TRIGGERS = [
+    {
+      ...TRIGGERS[1],
+      id: 'PFR_VENDA',
+      name: 'PFR de Venda',
+      shortLabel: 'PFR de Venda',
+      direction: 'short',
+      entryTrigger: 'Venda na perda da mínima do candle que confirmou o PFR de Venda.',
+      stop: 'Acima da máxima desse candle de sinal.'
+    },
+    {
+      ...TRIGGERS[2],
+      id: '123_VENDA',
+      name: '1-2-3 de Venda',
+      shortLabel: '1-2-3 de Venda',
+      direction: 'short',
+      entryTrigger: 'Venda na perda da mínima do Candle 3.',
+      stop: 'Acima da máxima do Candle 2 (o topo da formação).'
+    },
+    {
+      ...TRIGGERS[3],
+      id: 'GBI',
+      name: 'Barra Verde Ignorada (GBI)',
+      shortLabel: 'Barra Verde Ignorada (GBI)',
+      direction: 'short',
+      entryTrigger: 'Venda 1 tick/ponto abaixo da mínima da barra verde quando o candle seguinte perder esse nível.',
+      stop: '1 tick/ponto acima da máxima da barra verde.'
+    }
+  ];
+
+  const LONG_TO_SHORT_MAP = {
+    PFR_COMPRA: 'PFR_VENDA',
+    '123_COMPRA': '123_VENDA',
+    RBI: 'GBI'
+  };
+  const SHORT_TO_LONG_MAP = {
+    PFR_VENDA: 'PFR_COMPRA',
+    '123_VENDA': '123_COMPRA',
+    GBI: 'RBI'
+  };
+
   const ALL_CATALOG_TRIGGERS = [
     TRIGGERS[0],
     IFR2_TRIGGER,
     ...TRIGGERS.slice(1)
   ];
 
-  const TRIGGER_MAP = new Map(ALL_CATALOG_TRIGGERS.map(t => [t.id, t]));
-  const TREND_TRIGGER_MAP = new Map(TRIGGERS.map(t => [t.id, t]));
+  const TRIGGER_MAP = new Map([...ALL_CATALOG_TRIGGERS, ...SHORT_TRIGGERS].map(t => [t.id, t]));
+  const TREND_TRIGGER_MAP = new Map([...TRIGGERS, ...SHORT_TRIGGERS].map(t => [t.id, t]));
+
+  function isShortDirection(direction) {
+    if (!direction) return false;
+    const d = String(direction).trim().toLowerCase();
+    return d.startsWith('short') || d.includes('venda');
+  }
+
+  function mapTriggerForDirection(idOrValue, direction) {
+    const key = normalizeKey(String(idOrValue || ''));
+    if (!key) return null;
+    if (isShortDirection(direction)) {
+      return LONG_TO_SHORT_MAP[key] || key;
+    }
+    return SHORT_TO_LONG_MAP[key] || key;
+  }
 
   function isVolatilityStrategy(strategy) {
     if (!strategy) return false;
@@ -231,14 +287,23 @@
     ) {
       return 'IFR2';
     }
+    if (normalized.includes('gbi') || (normalized.includes('verde') && normalized.includes('ignorada'))) {
+      return 'GBI';
+    }
     if (normalized.includes('rbi') || normalized.includes('vermelha') || normalized.includes('ignorada')) {
       return 'RBI';
     }
     if (normalized.includes('inside')) {
       return 'INSIDE_BAR';
     }
+    if (normalized.includes('pfr') && (normalized.includes('venda') || normalized.includes('short'))) {
+      return 'PFR_VENDA';
+    }
     if (normalized.includes('pfr')) {
       return 'PFR_COMPRA';
+    }
+    if ((normalized.includes('1-2-3') || normalized.includes('123')) && (normalized.includes('venda') || normalized.includes('short'))) {
+      return '123_VENDA';
     }
     if (normalized.includes('1-2-3') || normalized.includes('123') || normalized.includes('contracao 1-2-3')) {
       return '123_COMPRA';
@@ -259,10 +324,17 @@
     return fallback;
   }
 
-  function getTriggerOptions(strategy) {
-    const list = (strategy === 'ALL' || isVolatilityStrategy(strategy))
+  function getTriggerOptions(strategy, direction) {
+    const baseList = (strategy === 'ALL' || isVolatilityStrategy(strategy))
       ? ALL_CATALOG_TRIGGERS
       : TRIGGERS;
+    const isShort = isShortDirection(direction);
+    const list = isShort
+      ? baseList.map(t => {
+          const shortId = LONG_TO_SHORT_MAP[t.id];
+          return (shortId && TRIGGER_MAP.get(shortId)) || t;
+        })
+      : baseList;
     return list.map(t => ({
       value: t.id,
       label: t.optionLabel || t.name,
@@ -296,6 +368,8 @@
     normalizeKey,
     getTriggerLabel,
     getTriggerOptions,
-    formatTriggerBadge
+    formatTriggerBadge,
+    isShortDirection,
+    mapTriggerForDirection
   };
 });

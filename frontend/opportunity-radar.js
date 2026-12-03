@@ -10,19 +10,20 @@
     dataAsOf: null,
     marketCycleState: 'healthy',
     marketCycles: null,
+    bdrInternationalConfirmation: null,
     items: [],
     trendItems: [],
     volatilityItems: [],
     volatilitySummary: null,
     strategy: 'TREND_FOLLOWING',
     filters: {
-      market: 'ALL',
+      market: 'IBOV',
       grade: 'ALL',
       trigger: 'ALL',
       search: ''
     },
     volatilityFilters: {
-      market: 'ALL',
+      market: 'IBOV',
       condition: 'OVERSOLD',
       search: ''
     },
@@ -378,6 +379,7 @@
         state.dataAsOf = payload.dataAsOf || null;
         state.marketCycleState = payload.marketCycleState || 'healthy';
         state.marketCycles = payload.marketCycles || null;
+        state.bdrInternationalConfirmation = payload.bdrInternationalConfirmation || payload.marketCycles?.BDRs?.bdrInternationalConfirmation || null;
         state.loaded = true;
       }
     } catch (err) {
@@ -530,6 +532,128 @@
     };
   }
 
+  function formatIsoDateBR(iso) {
+    if (!iso || String(iso).length < 10) return '—';
+    const s = String(iso).slice(0, 10);
+    return `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}`;
+  }
+
+  function buildIntlSparklineSvg(tone, gradId) {
+    const isGood = tone === 'good';
+    const isWarn = tone === 'warn';
+    const stroke = isGood ? '#22c55e' : isWarn ? '#f59e0b' : '#ef4444';
+    const pathD = isGood
+      ? 'M 2 34 L 22 30 L 42 26 L 64 28 L 86 20 L 108 16 L 130 12 L 154 6'
+      : isWarn
+        ? 'M 2 22 L 26 20 L 52 24 L 78 21 L 104 23 L 130 20 L 154 22'
+        : 'M 2 8 L 22 12 L 42 10 L 64 18 L 86 22 L 108 26 L 130 28 L 154 34';
+    const areaD = `${pathD} L 154 40 L 2 40 Z`;
+    return `
+      <svg class="radar-intl-sparkline" viewBox="0 0 156 40" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${stroke}" stop-opacity="0.32" />
+            <stop offset="100%" stop-color="${stroke}" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <path d="${areaD}" fill="url(#${gradId})" />
+        <path d="${pathD}" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    `;
+  }
+
+  /**
+   * Painel de Contexto Internacional integrado ao card de Modo Defesa.
+   * REGRA FUNDAMENTAL: exibido EXCLUSIVAMENTE quando o mercado selecionado for BDRs.
+   */
+  function renderIntegratedBdrInternationalPanel() {
+    const activeMarket = state.strategy === 'VOLATILITY_TRADING'
+      ? (state.volatilityFilters?.market || 'IBOV')
+      : (state.filters?.market || 'IBOV');
+    if (activeMarket !== 'BDRs') return '';
+
+    const conf = state.bdrInternationalConfirmation || state.marketCycles?.BDRs?.bdrInternationalConfirmation || null;
+    if (!conf) return '';
+
+    const indices = Array.isArray(conf.internationalIndices) ? conf.internationalIndices : [];
+    const cardsHtml = indices.map((idx, i) => {
+      const tone = !idx.available || idx.isStale ? 'warn' : (idx.isPositive ? 'good' : 'bad');
+      const arrow = tone === 'good' ? '↑' : tone === 'warn' ? '→' : '↓';
+      const iconHtml = idx.id === 'nasdaq'
+        ? '<span class="radar-intl-badge-nasdaq" aria-hidden="true">N</span>'
+        : `<span class="radar-intl-badge-us" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 28 28" role="img" aria-label="EUA">
+              <defs><clipPath id="usFlagClip_${i}"><circle cx="14" cy="14" r="13"/></clipPath></defs>
+              <g clip-path="url(#usFlagClip_${i})">
+                <rect width="28" height="28" fill="#ffffff"/>
+                <rect y="0" width="28" height="2.2" fill="#b91c1c"/>
+                <rect y="4.3" width="28" height="2.2" fill="#b91c1c"/>
+                <rect y="8.6" width="28" height="2.2" fill="#b91c1c"/>
+                <rect y="12.9" width="28" height="2.2" fill="#b91c1c"/>
+                <rect y="17.2" width="28" height="2.2" fill="#b91c1c"/>
+                <rect y="21.5" width="28" height="2.2" fill="#b91c1c"/>
+                <rect y="25.8" width="28" height="2.2" fill="#b91c1c"/>
+                <rect width="13" height="15" fill="#1e3a8a"/>
+                <circle cx="3.2" cy="3.2" r="0.8" fill="#fff"/><circle cx="6.5" cy="3.2" r="0.8" fill="#fff"/><circle cx="9.8" cy="3.2" r="0.8" fill="#fff"/>
+                <circle cx="4.8" cy="6.2" r="0.8" fill="#fff"/><circle cx="8.2" cy="6.2" r="0.8" fill="#fff"/>
+                <circle cx="3.2" cy="9.2" r="0.8" fill="#fff"/><circle cx="6.5" cy="9.2" r="0.8" fill="#fff"/><circle cx="9.8" cy="9.2" r="0.8" fill="#fff"/>
+                <circle cx="4.8" cy="12.2" r="0.8" fill="#fff"/><circle cx="8.2" cy="12.2" r="0.8" fill="#fff"/>
+              </g>
+              <circle cx="14" cy="14" r="13" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1"/>
+            </svg>
+          </span>`;
+      return `
+        <div class="radar-intl-index-card is-${tone}">
+          <div class="radar-intl-index-head">
+            ${iconHtml}
+            <div class="radar-intl-index-titles">
+              <strong>${esc(idx.name)} (${esc(idx.symbol)})</strong>
+              <span class="radar-intl-index-state is-${tone}">${arrow} ${esc(idx.regimeLabel)}</span>
+            </div>
+          </div>
+          ${buildIntlSparklineSvg(tone, `radarIntlGrad_${i}`)}
+          <div class="radar-intl-index-base">Base: ${esc(formatIsoDateBR(idx.dataAsOf))}</div>
+        </div>
+      `;
+    }).join('');
+
+    const footerMsg = conf.status === 'UNAVAILABLE'
+      ? 'CONFIRMAÇÃO INTERNACIONAL INDISPONÍVEL: aguarde a atualização dos dados dos índices de origem antes de buscar novas compras.'
+      : conf.status === 'BLOCKED_INTERNATIONAL_DOWN'
+        ? 'BDRX em alta isolada não autoriza compras enquanto os índices de origem estiverem em baixa. Priorize a preservação do capital.'
+        : 'Enquanto os índices de origem estiverem em baixa, priorize a preservação do capital e aguarde a retomada.';
+
+    return `
+      <aside class="radar-defense-intl-wrap" aria-label="Atenção ao Mercado Internacional">
+        <div class="radar-defense-intl-card">
+          <div class="radar-defense-intl-head">
+            <span class="radar-defense-intl-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#eab95c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/>
+                <circle cx="12" cy="12" r="4"/>
+                <line x1="12" y1="2" x2="12" y2="5"/>
+                <line x1="12" y1="19" x2="12" y2="22"/>
+                <line x1="2" y1="12" x2="5" y2="12"/>
+                <line x1="19" y1="12" x2="22" y2="12"/>
+              </svg>
+            </span>
+            <h3>ATENÇÃO AO MERCADO INTERNACIONAL</h3>
+          </div>
+          <p class="radar-defense-intl-desc">
+            BDRs dependem do comportamento dos mercados de origem. Antes de considerar novas compras, verifique se os principais índices internacionais estão em <strong>ciclo de alta</strong>.
+          </p>
+          <div class="radar-intl-index-grid">
+            ${cardsHtml}
+          </div>
+          <div class="radar-defense-intl-note">
+            <span class="radar-defense-intl-note-icon" aria-hidden="true">i</span>
+            <span>${esc(footerMsg)}</span>
+          </div>
+        </div>
+      </aside>
+    `;
+  }
+
   function renderHeaderCyclePill() {
     const cycle = getActiveMarketCycle();
     const isDefensive = cycle.isDefensive;
@@ -553,11 +677,70 @@
     `;
   }
 
+  function resolveRegimeVisualMode(cycle) {
+    if (!cycle) return 'DEFENSE';
+    const raw = String(cycle.state || '').trim().toLowerCase();
+    if (
+      raw.includes('sideways') ||
+      raw.includes('lateral') ||
+      raw.includes('transition') ||
+      raw.includes('transicao') ||
+      raw.includes('wait') ||
+      raw.includes('espera')
+    ) {
+      return 'WAIT';
+    }
+    return cycle.isDefensive ? 'DEFENSE' : 'OPPORTUNITY';
+  }
+
+  function renderWaitCard(cycle) {
+    const marketName = cycle?.marketName || 'Mercado';
+    const marketId = cycle?.marketId || resolveMarketCycleId(marketName);
+    return `
+      <div class="radar-wait-panel" role="status" aria-label="Mercado em Modo Espera">
+        <div class="radar-wait-content">
+          <span class="radar-wait-badge">⏳ MODO ESPERA</span>
+          <h2 class="radar-wait-title">Ciclo de Mercado em Modo Espera</h2>
+          <p class="radar-wait-desc">
+            O mercado de ${esc(marketName)} está lateral ou em transição no momento. Primeiro o mercado autoriza; depois procuramos o setup. Aguarde definição clara de tendência antes de buscar novas entradas.
+          </p>
+          <div class="radar-defense-footer">
+            <button type="button" class="radar-defense-btn-cycle" onclick="window.openMarketCycleFromRadar('${esc(marketId)}')">
+              Ver Ciclo de Mercado completo <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderOpportunityRegimeStrip(cycle) {
+    if (!cycle || resolveRegimeVisualMode(cycle) !== 'OPPORTUNITY') return '';
+    const marketName = cycle.marketName || 'Mercado';
+    return `
+      <div class="radar-opportunity-regime-strip" role="status" aria-label="Mercado em Modo Oportunidade">
+        <div class="radar-opportunity-regime-copy">
+          <span class="radar-opportunity-regime-badge">MODO OPORTUNIDADE</span>
+          <strong>Mercado de ${esc(marketName)} favorável para novas buscas</strong>
+          <span>Primeiro o mercado autoriza — agora o radar filtra ativos com força relativa, liquidez e gatilho confirmado.</span>
+        </div>
+        <img
+          src="assets/radar-entry-requirements-bull.png"
+          alt="Modo Oportunidade - Mercado Favorável"
+          class="radar-opportunity-bull-art"
+          loading="lazy"
+        />
+      </div>
+    `;
+  }
+
   function renderDefenseCard(cycle) {
     const marketName = cycle?.marketName || 'BDRs';
     const marketId = cycle?.marketId || resolveMarketCycleId(marketName);
+    const intlPanelHtml = renderIntegratedBdrInternationalPanel();
+    const hasIntl = Boolean(intlPanelHtml);
     return `
-      <div class="radar-defense-panel" role="alert" aria-label="Mercado em Modo Defesa">
+      <div class="radar-defense-panel ${hasIntl ? 'has-intl-panel' : ''}" role="alert" aria-label="Mercado em Modo Defesa">
         <div class="radar-defense-art">
           <img
             src="assets/opportunity-radar/defense-bear.png"
@@ -604,6 +787,7 @@
             <span class="radar-defense-rule-hint">Regra de ouro: Primeiro a permissão do mercado, depois o setup.</span>
           </div>
         </div>
+        ${intlPanelHtml}
       </div>
     `;
   }
@@ -822,13 +1006,19 @@
     }
 
     const activeCycle = getActiveMarketCycle();
-    // Se o mercado selecionado estiver em DEFESA, exibe o painel cinematográfico do Urso no lugar da lista
-    if (activeCycle.isDefensive) {
+    const regimeMode = resolveRegimeVisualMode(activeCycle);
+    // Comunicação visual unificada: apenas o visual do regime vigente aparece como protagonista
+    if (regimeMode === 'WAIT') {
+      return renderWaitCard(activeCycle);
+    }
+    if (regimeMode === 'DEFENSE') {
       return renderDefenseCard(activeCycle);
     }
 
+    const oppStripHtml = renderOpportunityRegimeStrip(activeCycle);
     if (!filteredItems.length) {
       return `
+        ${oppStripHtml}
         <div class="radar-empty-state">
           <div class="radar-empty-icon">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -957,6 +1147,7 @@
     }).join('');
 
     return `
+      ${oppStripHtml}
       <div class="radar-table-wrap">
         <table class="radar-table" aria-label="Ativos prontos para entrada">
           <thead>
@@ -1330,6 +1521,29 @@
       pillContainer.innerHTML = renderHeaderCyclePill();
     }
 
+
+
+    const cycleReqItem = document.getElementById('radarCycleRequirementItem');
+    if (cycleReqItem) {
+      const mode = resolveRegimeVisualMode(activeCycle);
+      const isDef = mode === 'DEFENSE';
+      const isWait = mode === 'WAIT';
+      cycleReqItem.classList.toggle('is-gate-blocked', isDef || isWait);
+      const iconEl = cycleReqItem.querySelector('.radar-check-icon');
+      const stateEl = cycleReqItem.querySelector('.radar-criteria-state');
+      if (iconEl) {
+        iconEl.innerHTML = isDef
+          ? '<svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#dc2626"/><path d="M6.8 6.8l6.4 6.4M13.2 6.8l-6.4 6.4" stroke="white" stroke-width="2.1" stroke-linecap="round"/></svg>'
+          : isWait
+            ? '<svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#d99a18"/><path d="M10 6v4.5M10 13.8h.01" stroke="white" stroke-width="2.2" stroke-linecap="round"/></svg>'
+            : '<svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#159967"/><path d="M6 10.2L8.7 13 14 7.5" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      }
+      if (stateEl) {
+        stateEl.className = 'radar-criteria-state ' + (isDef ? 'is-defense' : isWait ? 'is-blocked' : 'is-ok');
+        stateEl.textContent = isDef ? 'Bloqueado (Defesa)' : isWait ? 'Modo Espera' : 'Autorizado';
+      }
+    }
+
     if (isVol) {
       const filteredVol = getFilteredVolatilityItems();
       const countEl = document.getElementById('radarReadyCountBadge');
@@ -1545,15 +1759,43 @@
             </div>
             <div class="radar-info-body">
               <div class="radar-info-header">
-                <h3>Requisitos Obrigatórios de Entrada</h3>
+                <div class="radar-req-head-row">
+                  <h3>Requisitos Obrigatórios de Entrada</h3>
+                  <span class="radar-req-order-pill">1º Mercado autoriza · 2º Setup</span>
+                </div>
                 <p class="radar-info-desc">O ativo deve atender a todos os critérios abaixo para ser considerado uma oportunidade.</p>
               </div>
               <ul class="radar-criteria-list">
-                <li><span class="radar-check-icon"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#159967"/><path d="M6 10.2L8.7 13 14 7.5" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Força Relativa (3M) &gt; 80 (Ativos líderes em relação ao benchmark)</li>
-                <li title="${esc(MARKET_CYCLE_DEFINITION)}"><span class="radar-check-icon"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#159967"/><path d="M6 10.2L8.7 13 14 7.5" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Ciclo de Mercado Positivo: regime de alta e expansão no gráfico Diário (Market Regime Engine oficial)</li>
-                <li><span class="radar-check-icon"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#159967"/><path d="M6 10.2L8.7 13 14 7.5" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Estrutura SMA 200: Inclinação ascendente da SMA 200 (comparação vs. 5 pregões anteriores)</li>
-                <li><span class="radar-check-icon"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#159967"/><path d="M6 10.2L8.7 13 14 7.5" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Negócios por dia &ge; 500 (Liquidez comprovada no Diário)</li>
-                <li><span class="radar-check-icon"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#159967"/><path d="M6 10.2L8.7 13 14 7.5" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Gatilhos no Diário: Inside Bar, 123 Buy ou PFR de Compra</li>
+                <li id="radarCycleRequirementItem" class="${activeCycle.isDefensive ? 'is-gate-blocked' : ''}" title="${esc(MARKET_CYCLE_DEFINITION)}">
+                  <span class="radar-check-icon">${resolveRegimeVisualMode(activeCycle) === 'DEFENSE'
+                    ? '<svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#dc2626"/><path d="M6.8 6.8l6.4 6.4M13.2 6.8l-6.4 6.4" stroke="white" stroke-width="2.1" stroke-linecap="round"/></svg>'
+                    : resolveRegimeVisualMode(activeCycle) === 'WAIT'
+                      ? '<svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#d99a18"/><path d="M10 6v4.5M10 13.8h.01" stroke="white" stroke-width="2.2" stroke-linecap="round"/></svg>'
+                      : '<svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#159967"/><path d="M6 10.2L8.7 13 14 7.5" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+                  }</span>
+                  <span>Ciclo de Mercado Positivo: regime de alta e expansão no gráfico Diário (Market Regime Engine oficial)</span>
+                  <span class="radar-criteria-state ${resolveRegimeVisualMode(activeCycle) === 'DEFENSE' ? 'is-defense' : resolveRegimeVisualMode(activeCycle) === 'WAIT' ? 'is-blocked' : 'is-ok'}">${resolveRegimeVisualMode(activeCycle) === 'DEFENSE' ? 'Bloqueado (Defesa)' : resolveRegimeVisualMode(activeCycle) === 'WAIT' ? 'Modo Espera' : 'Autorizado'}</span>
+                </li>
+                <li>
+                  <span class="radar-check-icon"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#51665d"/><path d="M6 10.2L8.7 13 14 7.5" stroke="white" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                  <span>Força Relativa (3M) &gt; 80 (Ativos líderes em relação ao benchmark)</span>
+                  <span class="radar-criteria-state is-neutral">Obrigatório</span>
+                </li>
+                <li>
+                  <span class="radar-check-icon"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#51665d"/><path d="M6 10.2L8.7 13 14 7.5" stroke="white" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                  <span>Estrutura SMA 200: Inclinação ascendente da SMA 200 (comparação vs. 5 pregões anteriores)</span>
+                  <span class="radar-criteria-state is-neutral">Obrigatório</span>
+                </li>
+                <li>
+                  <span class="radar-check-icon"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#51665d"/><path d="M6 10.2L8.7 13 14 7.5" stroke="white" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                  <span>Negócios por dia &ge; 500 (Liquidez comprovada no Diário)</span>
+                  <span class="radar-criteria-state is-neutral">Obrigatório</span>
+                </li>
+                <li>
+                  <span class="radar-check-icon"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#51665d"/><path d="M6 10.2L8.7 13 14 7.5" stroke="white" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                  <span>Gatilhos no Diário: Inside Bar, 123 Buy ou PFR de Compra</span>
+                  <span class="radar-criteria-state is-neutral">Obrigatório</span>
+                </li>
               </ul>
             </div>
           </div>

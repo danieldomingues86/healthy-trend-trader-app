@@ -1555,8 +1555,235 @@
     };
   }
 
+  const BDR_INTERNATIONAL_ALERT_TITLE = 'RADAR DE OPORTUNIDADES — ATENÇÃO AO MERCADO INTERNACIONAL';
+  const BDR_INTERNATIONAL_BLOCK_MESSAGE =
+    'BDRX em alta, mas o mercado internacional está em baixa. Não opere BDRs neste cenário. ' +
+    'Lembre-se: BDR é um espelho do mercado de origem. A alta do BDRX, isoladamente, não representa ' +
+    'confirmação para novas compras. Aguarde a melhora do ciclo dos índices internacionais.';
+
+  /**
+   * Regra documentada de seleção de índices internacionais relevantes para BDRs:
+   * - Grupo BDRs (Radar): consulta S&P 500 (SPY) e Nasdaq-100 (QQQ) pelo Market Regime Engine Diário.
+   * - BDR individual: prioriza Nasdaq-100 para ativos listados na NASDAQ e S&P 500 para NYSE/mercado amplo EUA,
+   *   mantendo ambos visíveis e o BDRX apenas como indicador complementar.
+   */
+  function selectRelevantInternationalBenchmarksForBdr(bdrInfo = {}) {
+    const exchange = String(bdrInfo?.originExchange || bdrInfo?.exchange || '').trim().toUpperCase();
+    if (exchange === 'NASDAQ') {
+      return {
+        primary: 'nasdaq',
+        secondary: 'sp500',
+        relevantIds: ['nasdaq', 'sp500'],
+        rationale: 'Ativo listado na NASDAQ — Nasdaq-100 como referência prioritária com S&P 500.'
+      };
+    }
+    return {
+      primary: 'sp500',
+      secondary: 'nasdaq',
+      relevantIds: ['sp500', 'nasdaq'],
+      rationale: 'Mercado americano (EUA) — S&P 500 e Nasdaq-100 como referências prioritárias para BDRs; BDRX complementar.'
+    };
+  }
+
+  function daysDiffIso(isoA, isoB) {
+    if (!isoA || !isoB) return null;
+    const tA = Date.parse(`${String(isoA).slice(0, 10)}T12:00:00Z`);
+    const tB = Date.parse(`${String(isoB).slice(0, 10)}T12:00:00Z`);
+    if (!Number.isFinite(tA) || !Number.isFinite(tB)) return null;
+    return Math.round(Math.abs(tB - tA) / (24 * 60 * 60 * 1000));
+  }
+
+  function normalizeBenchmarkSnapshot(raw, defaults, refDate, maxStaleDays) {
+    const hasData = Boolean(raw && raw.available !== false && raw.state && raw.state !== 'unavailable');
+    const dataAsOf = raw?.dataAsOf ? String(raw.dataAsOf).slice(0, 10) : null;
+    const staleDays = (dataAsOf && refDate) ? daysDiffIso(dataAsOf, refDate) : null;
+    const isStale = Boolean(raw?.isStale) || (staleDays != null && staleDays > maxStaleDays);
+    const isPositive = hasData && !isStale && isPositiveCycleState(raw.state);
+    const normalizedState = !hasData || isStale
+      ? 'unavailable'
+      : (isPositive ? 'healthy' : 'defensive');
+    const regimeLabel = !hasData
+      ? 'Indisponível'
+      : isStale
+        ? 'Dados desatualizados'
+        : (raw.regimeLabel || (isPositive ? 'Em alta (Favorável)' : 'Em baixa (Defesa)'));
+
+    return {
+      id: defaults.id,
+      symbol: raw?.symbol || defaults.symbol,
+      name: raw?.name || defaults.name,
+      role: defaults.role,
+      state: normalizedState,
+      rawState: raw?.state || null,
+      regimeLabel,
+      score: Number.isFinite(Number(raw?.score)) ? Number(raw.score) : null,
+      dataAsOf,
+      available: hasData,
+      isStale,
+      staleDays,
+      isPositive
+    };
+  }
+
+  /**
+   * Regra oficial de confirmação internacional obrigatória para BDRs no Radar de Oportunidades.
+   * Reutiliza exclusivamente os regimes já calculados pelo Market Regime Engine (Diário).
+   * Não confunde mercado fechado (isMarketClosed) com ciclo de baixa.
+   */
+  function evaluateBdrInternationalConfirmation({
+    bdrx = null,
+    sp500 = null,
+    nasdaq = null,
+    referenceDate = null,
+    maxStaleDays = 7,
+    isMarketClosed = false
+  } = {}) {
+    const refDate = referenceDate
+      ? String(referenceDate).slice(0, 10)
+      : new Date().toISOString().slice(0, 10);
+
+    const bdrxSnap = normalizeBenchmarkSnapshot(
+      bdrx,
+      { id: 'bdr', symbol: 'BDRX', name: 'BDRX', role: 'COMPLEMENTARY' },
+      refDate,
+      maxStaleDays
+    );
+    const sp500Snap = normalizeBenchmarkSnapshot(
+      sp500,
+      { id: 'sp500', symbol: 'SPY', name: 'S&P 500', role: 'PRIMARY_INTERNATIONAL' },
+      refDate,
+      maxStaleDays
+    );
+    const nasdaqSnap = normalizeBenchmarkSnapshot(
+      nasdaq,
+      { id: 'nasdaq', symbol: 'QQQ', name: 'Nasdaq-100', role: 'PRIMARY_INTERNATIONAL' },
+      refDate,
+      maxStaleDays
+    );
+
+    const intlList = [sp500Snap, nasdaqSnap];
+    const hasUnavailableData = intlList.some(i => !i.available);
+    const hasStaleData = intlList.some(i => i.isStale);
+    const allIntlPositive = intlList.every(i => i.available && !i.isStale && i.isPositive);
+    const allIntlNegative = intlList.every(i => i.available && !i.isStale && !i.isPositive);
+    const someIntlPositive = intlList.some(i => i.available && !i.isStale && i.isPositive);
+    const someIntlNegative = intlList.some(i => i.available && !i.isStale && !i.isPositive);
+    const latestIntlDate = intlList.map(i => i.dataAsOf).filter(Boolean).sort().pop() || bdrxSnap.dataAsOf || null;
+
+    const preserveOpenPositionsNote =
+      'Esta regra trata exclusivamente da liberação de novas compras de BDRs e não impede a gestão de posições já abertas.';
+
+    // 1. Dados internacionais ausentes ou desatualizados -> nunca libera como favorável
+    if (hasUnavailableData || hasStaleData) {
+      return {
+        status: 'UNAVAILABLE',
+        allowNewBuys: false,
+        effectiveState: 'defensive',
+        label: 'CONFIRMAÇÃO INTERNACIONAL INDISPONÍVEL',
+        alertTone: 'warn',
+        alertTitle: 'RADAR DE OPORTUNIDADES — CONFIRMAÇÃO INTERNACIONAL INDISPONÍVEL',
+        alertMessage: hasStaleData
+          ? 'Os dados dos índices internacionais de referência (S&P 500 / Nasdaq-100) estão desatualizados. O ambiente de BDRs não está liberado para novas compras até a atualização dos dados.'
+          : 'Os dados dos índices internacionais de referência (S&P 500 / Nasdaq-100) estão indisponíveis no momento. O ambiente de BDRs não pode ser sinalizado como favorável sem confirmação internacional.',
+        preserveOpenPositionsNote,
+        isMarketClosed: Boolean(isMarketClosed),
+        bdrx: bdrxSnap,
+        internationalIndices: intlList,
+        dataAsOf: latestIntlDate,
+        hasStaleData,
+        hasUnavailableData
+      };
+    }
+
+    // 2. BDRX em alta, mas índices internacionais relevantes em baixa -> BLOQUEIO DE CENÁRIO + ALERTA OFICIAL
+    if (bdrxSnap.isPositive && allIntlNegative) {
+      return {
+        status: 'BLOCKED_INTERNATIONAL_DOWN',
+        allowNewBuys: false,
+        effectiveState: 'defensive',
+        label: 'DESFAVORÁVEL PARA NOVAS COMPRAS DE BDRs',
+        alertTone: 'danger',
+        alertTitle: BDR_INTERNATIONAL_ALERT_TITLE,
+        alertMessage: BDR_INTERNATIONAL_BLOCK_MESSAGE,
+        preserveOpenPositionsNote,
+        isMarketClosed: Boolean(isMarketClosed),
+        bdrx: bdrxSnap,
+        internationalIndices: intlList,
+        dataAsOf: latestIntlDate,
+        hasStaleData: false,
+        hasUnavailableData: false
+      };
+    }
+
+    // 3. Ambos (BDRX e mercado internacional) em baixa
+    if (!bdrxSnap.isPositive && allIntlNegative) {
+      return {
+        status: 'UNFAVORABLE_ALL_DOWN',
+        allowNewBuys: false,
+        effectiveState: 'defensive',
+        label: 'DESFAVORÁVEL PARA NOVAS COMPRAS DE BDRs',
+        alertTone: 'danger',
+        alertTitle: BDR_INTERNATIONAL_ALERT_TITLE,
+        alertMessage: 'Mercado internacional (S&P 500 e Nasdaq-100) e BDRX estão em ciclo de baixa. Preserve capital e aguarde a retomada dos índices de origem antes de buscar novas compras em BDRs.',
+        preserveOpenPositionsNote,
+        isMarketClosed: Boolean(isMarketClosed),
+        bdrx: bdrxSnap,
+        internationalIndices: intlList,
+        dataAsOf: latestIntlDate,
+        hasStaleData: false,
+        hasUnavailableData: false
+      };
+    }
+
+    // 4. Divergência: índices internacionais divergentes entre si OU internacionais positivos com BDRX fraco
+    if ((someIntlPositive && someIntlNegative) || (allIntlPositive && !bdrxSnap.isPositive)) {
+      const msg = (allIntlPositive && !bdrxSnap.isPositive)
+        ? 'Índices internacionais (S&P 500 e Nasdaq-100) estão favoráveis, mas o BDRX permanece fraco/em baixa (possível pressão cambial USD/BRL). Avalie a divergência com cautela — não presuma confirmação automática para novas compras.'
+        : 'Há divergência entre os índices internacionais de referência (S&P 500 e Nasdaq-100). Aguarde alinhamento do mercado de origem antes de liberar novas compras de BDRs.';
+
+      return {
+        status: 'DIVERGENCE_EVALUATE',
+        allowNewBuys: false,
+        effectiveState: 'defensive',
+        label: 'DIVERGÊNCIA — AVALIAR COM CAUTELA',
+        alertTone: 'warn',
+        alertTitle: 'RADAR DE OPORTUNIDADES — DIVERGÊNCIA ENTRE MERCADO INTERNACIONAL E BDRX',
+        alertMessage: msg,
+        preserveOpenPositionsNote,
+        isMarketClosed: Boolean(isMarketClosed),
+        bdrx: bdrxSnap,
+        internationalIndices: intlList,
+        dataAsOf: latestIntlDate,
+        hasStaleData: false,
+        hasUnavailableData: false
+      };
+    }
+
+    // 5. Concordância plena (S&P 500 + Nasdaq-100 + BDRX favoráveis e atualizados)
+    return {
+      status: 'CONFIRMED',
+      allowNewBuys: true,
+      effectiveState: 'healthy',
+      label: 'CONFIRMAÇÃO INTERNACIONAL FAVORÁVEL',
+      alertTone: 'good',
+      alertTitle: 'Confirmação internacional alinhada para BDRs',
+      alertMessage: 'S&P 500, Nasdaq-100 e BDRX estão alinhados em ciclo favorável no gráfico Diário.',
+      preserveOpenPositionsNote,
+      isMarketClosed: Boolean(isMarketClosed),
+      bdrx: bdrxSnap,
+      internationalIndices: intlList,
+      dataAsOf: latestIntlDate,
+      hasStaleData: false,
+      hasUnavailableData: false
+    };
+  }
+
   return {
     STORAGE_KEY_SELECTION,
+    BDR_INTERNATIONAL_ALERT_TITLE,
+    BDR_INTERNATIONAL_BLOCK_MESSAGE,
+    selectRelevantInternationalBenchmarksForBdr,
+    evaluateBdrInternationalConfirmation,
     BRAND_LOGOS,
     FALLBACK_PALETTE,
     MARKET_CYCLE_DEFINITION,

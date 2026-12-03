@@ -296,11 +296,11 @@ test('FocusGuardianController & Redesign Premium: modal cinematográfico 88vw, a
 
   const controllerCode = fs.readFileSync(path.join(__dirname, 'focus-guardian.js'), 'utf8');
   const cssCode = fs.readFileSync(path.join(__dirname, 'focus-guardian.css'), 'utf8');
-  const artPath = path.join(__dirname, '../assets/focus-guardian/spartan-guardian-backdrop.jpg');
+  const artPath = path.join(__dirname, '../assets/focus-guardian/eagle-guardian-backdrop.jpg');
 
-  // 1. Arte do Guardião existe e está integrada ao CSS
-  assert.equal(fs.existsSync(artPath), true, 'Imagem cinematográfica do Guardião Espartano deve existir em assets/focus-guardian/');
-  assert.ok(cssCode.includes('spartan-guardian-backdrop.jpg'), 'CSS deve integrar a arte do Guardião ao fundo do modal');
+  // 1. Arte da Águia do Guardião existe e está integrada ao CSS
+  assert.equal(fs.existsSync(artPath), true, 'Imagem cinematográfica da Águia do Guardião deve existir em assets/focus-guardian/');
+  assert.ok(cssCode.includes('eagle-guardian-backdrop.jpg'), 'CSS deve integrar a arte da Águia do Guardião ao fundo do modal');
   assert.ok(cssCode.includes('width: min(88vw, 1340px)'), 'Modal deve ocupar 85%-90% da largura em desktop');
   assert.ok(cssCode.includes('max-height: 85vh'), 'Modal deve respeitar limite de 85vh');
   assert.ok(cssCode.includes('.focus-guardian-split-layout'), 'Layout dividido em duas áreas deve estar definido');
@@ -383,8 +383,10 @@ test('FocusGuardianController & Redesign Premium: modal cinematográfico 88vw, a
     assert.ok(backdropEl.innerHTML.includes('1h 40min'));
     assert.ok(backdropEl.innerHTML.includes('Motivo:'));
     assert.ok(backdropEl.innerHTML.includes('Tenho um setup válido segundo meu plano operacional?'));
-    assert.ok(backdropEl.innerHTML.includes('Reconhecer e seguir meu plano'));
-    assert.ok(backdropEl.innerHTML.includes('Vou fazer uma pausa (Trader Zen)'));
+    assert.ok(backdropEl.innerHTML.includes('Estou buscando uma oportunidade real ou apenas aliviando a ansiedade?'));
+    assert.ok(backdropEl.innerHTML.includes('Minha próxima decisão respeita rigorosamente meu gerenciamento de risco?'));
+    assert.ok(backdropEl.innerHTML.includes('Estou consciente. Vou seguir meu plano.'));
+    assert.ok(backdropEl.innerHTML.includes('Reconheço que preciso fazer uma pausa.'));
 
     // 3c. Se o mercado fechar enquanto o modal estava aberto, evaluateAndNotify fecha o modal imediatamente
     ctrl._setMockDataForTesting({

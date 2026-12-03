@@ -10701,6 +10701,7 @@ if (marketPermission && !marketPermission.isPermitted && !allowDefensiveCycle) {
       blockedByLiquidity: 0,
       blockedByRsBelow80: 0,
       blockedByRsUnavailable: 0,
+      blockedByInsufficientHistory200: 0,
       blockedByTrendAlignment: 0,
       blockedByTriggerOrGrade: 0,
       blockedByGradeD: 0,
@@ -10759,7 +10760,11 @@ if (marketPermission && !marketPermission.isPermitted && !allowDefensiveCycle) {
           barsInSelectedWindow++;
         }
       }
-      if (candles.length < 20 || barsInSelectedWindow === 0) {
+      const minHistorySessions = Number.isFinite(Number(options.minHistorySessions)) && Number(options.minHistorySessions) >= 20
+        ? Math.floor(Number(options.minHistorySessions))
+        : 200;
+
+      if (candles.length < minHistorySessions || barsInSelectedWindow === 0) {
         excludedAssets.push({
           symbol: sym,
           assetClass: clsInfo.assetClass,
@@ -10769,13 +10774,13 @@ if (marketPermission && !marketPermission.isPermitted && !allowDefensiveCycle) {
           barsInSelectedWindow,
           reason: barsInSelectedWindow === 0
             ? 'Ativo sem candles históricos no intervalo de datas selecionado'
-            : `Histórico insuficiente até a Data Final (${candles.length} pregões < 20 mínimos)`
+            : `Histórico insuficiente até a Data Final (${candles.length} pregões < ${minHistorySessions} mínimos para SMA 200)`
         });
         continue;
       }
 
       const sma7Series = calculateSmaSeriesRaw(closes, 7);
-      const sma200Series = calculateSmaSeriesRaw(closes, Math.min(200, Math.max(2, closes.length)));
+      const sma200Series = calculateSmaSeriesRaw(closes, 200);
       const ema10Series = sma7Series;
       const ema72Series = sma200Series;
 
@@ -10903,6 +10908,15 @@ if (marketPermission && !marketPermission.isPermitted && !allowDefensiveCycle) {
         if (candleIdx == null || candleIdx < 15) continue;
 
         blockedBreakdown.totalCandidatesEvaluated++;
+
+        const minSessionsAtT0 = Number.isFinite(Number(options.minHistorySessions)) && Number(options.minHistorySessions) >= 20
+          ? Math.floor(Number(options.minHistorySessions))
+          : 200;
+        if ((candleIdx + 1) < minSessionsAtT0) {
+          blockedBreakdown.blockedByInsufficientHistory200 = (blockedBreakdown.blockedByInsufficientHistory200 || 0) + 1;
+          rejectedSignalsCount++;
+          continue;
+        }
 
         // Slice estrito sem look-ahead (alocado somente quando callbacks customizados exigem array fatiado)
         let slice = needsSliceForCustomCallbacks ? candles.slice(0, candleIdx + 1) : null;
