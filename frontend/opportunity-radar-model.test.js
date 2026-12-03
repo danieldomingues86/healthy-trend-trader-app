@@ -509,3 +509,233 @@ test('OpportunityRadarModel.filterVolatilityOpportunities filtra corretamente po
   assert.equal(searchRes.length, 1);
   assert.equal(searchRes[0].symbol, 'PETR4');
 });
+
+// =============================================================================
+// TESTES OBRIGATÓRIOS — REVISÃO DAS REGRAS OPERACIONAIS DO RADAR DE OPORTUNIDADES
+// =============================================================================
+
+function generateCandlesWithSma200Slope(n, slopeStep, triggerType = 'INSIDE_BAR', tradesCount = 1500) {
+  const candles = [];
+  let price = 50.0;
+  for (let i = 0; i < n; i++) {
+    price += slopeStep;
+    candles.push({
+      time: `2026-01-${String((i % 28) + 1).padStart(2, '0')}`,
+      open: Number((price - 0.2).toFixed(2)),
+      high: Number((price + 0.5).toFixed(2)),
+      low: Number((price - 0.5).toFixed(2)),
+      close: Number(price.toFixed(2)),
+      volume: 1000000,
+      trades: tradesCount
+    });
+  }
+
+  if (triggerType === 'INSIDE_BAR') {
+    const isFlat = slopeStep === 0;
+    // Barra-mãe
+    candles.push({
+      time: '2026-10-15',
+      open: Number((price + (isFlat ? 0 : 0.1)).toFixed(2)),
+      high: Number((price + (isFlat ? 2.0 : 2.5)).toFixed(2)),
+      low: Number((price - (isFlat ? 2.0 : 0.5)).toFixed(2)),
+      close: Number((price + (isFlat ? 0 : 2.0)).toFixed(2)),
+      volume: 1500000,
+      trades: tradesCount
+    });
+    // Inside Bar estritamente contido
+    candles.push({
+      time: '2026-10-16',
+      open: Number(price.toFixed(2)),
+      high: Number((price + (isFlat ? 1.0 : 2.0)).toFixed(2)),
+      low: Number((price - (isFlat ? 1.0 : -0.2)).toFixed(2)),
+      close: Number(price.toFixed(2)),
+      volume: 1200000,
+      trades: tradesCount
+    });
+  } else if (triggerType === 'PFR') {
+    // 3 candles para PFR: menor mínima e fechamento de reversão
+    candles.push({ time: '2026-10-14', open: Number((price + 1.0).toFixed(2)), high: Number((price + 1.5).toFixed(2)), low: Number((price - 0.2).toFixed(2)), close: Number((price + 0.8).toFixed(2)), volume: 1000000, trades: tradesCount });
+    candles.push({ time: '2026-10-15', open: Number((price + 0.8).toFixed(2)), high: Number((price + 1.0).toFixed(2)), low: Number((price - 0.4).toFixed(2)), close: Number((price + 0.5).toFixed(2)), volume: 1000000, trades: tradesCount });
+    candles.push({ time: '2026-10-16', open: Number((price + 0.3).toFixed(2)), high: Number((price + 1.8).toFixed(2)), low: Number((price - 0.9).toFixed(2)), close: Number((price + 1.4).toFixed(2)), volume: 1000000, trades: tradesCount });
+  } else if (triggerType === 'NONE') {
+    // Continuidade sem Inside Bar nem PFR
+    candles.push({ time: '2026-10-15', open: Number((price + 0.5).toFixed(2)), high: Number((price + 1.2).toFixed(2)), low: Number((price - 0.1).toFixed(2)), close: Number((price + 1.0).toFixed(2)), volume: 1000000, trades: tradesCount });
+    candles.push({ time: '2026-10-16', open: Number((price + 1.0).toFixed(2)), high: Number((price + 2.0).toFixed(2)), low: Number((price + 0.5).toFixed(2)), close: Number((price + 1.8).toFixed(2)), volume: 1000000, trades: tradesCount });
+  }
+
+  return candles;
+}
+
+test('1. SMA 200 ascendente + ciclo positivo + gatilho válido = oportunidade elegível', () => {
+  const candles = generateCandlesWithSma200Slope(210, 0.1, 'INSIDE_BAR', 1500);
+  const asset = { symbol: 'WEGE3', name: 'Weg S.A.', score: 88, assetClass: 'stock_ibov' };
+
+  const audit = OpportunityRadarModel.auditAssetOpportunity(asset, candles, 'healthy');
+  assert.equal(audit.isEligible, true);
+  assert.equal(audit.isApproved, true);
+  assert.equal(audit.failedFilter, null);
+  assert.equal(audit.sma200SlopeState, 'ASCENDING');
+  assert.equal(audit.sma200SlopeLabel, 'Ascendente');
+  assert.ok(audit.sma200Slope > 0);
+  assert.equal(audit.triggerName, 'Inside Bar');
+  assert.equal(audit.marketCycleStatus, 'Positivo');
+  assert.ok(audit.readyItem !== null);
+  assert.equal(audit.readyItem.status, 'Pronto para entrada');
+
+  const ready = OpportunityRadarModel.evaluateAssetReadiness(asset, candles, 'healthy');
+  assert.ok(ready !== null, 'Deve retornar o ativo pronto para entrada');
+  assert.equal(ready.symbol, 'WEGE3');
+  assert.equal(ready.sma200SlopeState, 'ASCENDING');
+  assert.equal(ready.marketCycle, 'Ciclo Positivo');
+});
+
+test('2. SMA 200 descendente + gatilho válido = reprovado', () => {
+  const candles = generateCandlesWithSma200Slope(210, -0.1, 'INSIDE_BAR', 1500);
+  const asset = { symbol: 'MGLU3', name: 'Magazine Luiza', score: 88, assetClass: 'stock_ibov' };
+
+  const audit = OpportunityRadarModel.auditAssetOpportunity(asset, candles, 'healthy');
+  assert.equal(audit.isEligible, false);
+  assert.equal(audit.isApproved, false);
+  assert.equal(audit.failedFilter, 'STRUCTURE_SMA200');
+  assert.equal(audit.sma200SlopeState, 'DESCENDING');
+  assert.equal(audit.sma200SlopeLabel, 'Descendente');
+  assert.ok(audit.sma200Slope < 0);
+  assert.ok(audit.reason.includes('descendente'));
+
+  const ready = OpportunityRadarModel.evaluateAssetReadiness(asset, candles, 'healthy');
+  assert.equal(ready, null, 'Ativo com SMA 200 descendente deve ser reprovado');
+});
+
+test('3. SMA 200 lateralizada = não elegível como compra confirmada', () => {
+  const candles = generateCandlesWithSma200Slope(210, 0.0, 'INSIDE_BAR', 1500);
+  const asset = { symbol: 'ABEV3', name: 'Ambev', score: 88, assetClass: 'stock_ibov' };
+
+  const audit = OpportunityRadarModel.auditAssetOpportunity(asset, candles, 'healthy');
+  assert.equal(audit.isEligible, false);
+  assert.equal(audit.isApproved, false);
+  assert.equal(audit.failedFilter, 'STRUCTURE_SMA200');
+  assert.equal(audit.sma200SlopeState, 'SIDEWAYS');
+  assert.equal(audit.sma200SlopeLabel, 'Lateralizada');
+  assert.ok(audit.reason.includes('lateralizada'));
+
+  const ready = OpportunityRadarModel.evaluateAssetReadiness(asset, candles, 'healthy');
+  assert.equal(ready, null, 'Ativo com SMA 200 lateralizada não deve ser elegível como compra confirmada');
+});
+
+test('4. Mercado em modo defesa = bloqueio de novas entradas', () => {
+  const candles = generateCandlesWithSma200Slope(210, 0.1, 'INSIDE_BAR', 1500);
+  const asset = { symbol: 'PETR4', name: 'Petrobras', score: 92, assetClass: 'stock_ibov' };
+
+  const audit = OpportunityRadarModel.auditAssetOpportunity(asset, candles, 'defensive');
+  assert.equal(audit.isEligible, false);
+  assert.equal(audit.isApproved, false);
+  assert.equal(audit.failedFilter, 'MARKET_CYCLE');
+  assert.ok(audit.reason.includes('modo defesa'));
+
+  const ready = OpportunityRadarModel.evaluateAssetReadiness(asset, candles, 'defensive');
+  assert.equal(ready, null, 'Mercado em modo defesa deve bloquear novas compras');
+});
+
+test('5. Força Relativa abaixo do critério configurado = reprovado', () => {
+  const candles = generateCandlesWithSma200Slope(210, 0.1, 'INSIDE_BAR', 1500);
+  const assetLowRs = { symbol: 'VALE3', name: 'Vale', score: 75, assetClass: 'stock_ibov' };
+
+  const audit = OpportunityRadarModel.auditAssetOpportunity(assetLowRs, candles, 'healthy');
+  assert.equal(audit.isEligible, false);
+  assert.equal(audit.isApproved, false);
+  assert.equal(audit.failedFilter, 'RELATIVE_STRENGTH');
+  assert.ok(audit.reason.includes('Força Relativa'));
+
+  const ready = OpportunityRadarModel.evaluateAssetReadiness(assetLowRs, candles, 'healthy');
+  assert.equal(ready, null, 'RS <= 80 deve ser reprovado');
+});
+
+test('6. Quantidade de negócios abaixo do mínimo (500 neg/dia) = reprovado', () => {
+  const candlesLowTrades = generateCandlesWithSma200Slope(210, 0.1, 'INSIDE_BAR', 220);
+  const asset = { symbol: 'SMTO3', name: 'São Martinho', score: 90, assetClass: 'stock_ibov' };
+
+  const audit = OpportunityRadarModel.auditAssetOpportunity(asset, candlesLowTrades, 'healthy');
+  assert.equal(audit.isEligible, false);
+  assert.equal(audit.isApproved, false);
+  assert.equal(audit.failedFilter, 'LIQUIDITY');
+  assert.ok(audit.reason.includes('negócios'));
+
+  const ready = OpportunityRadarModel.evaluateAssetReadiness(asset, candlesLowTrades, 'healthy');
+  assert.equal(ready, null, 'Menos de 500 negócios/dia deve ser reprovado');
+});
+
+test('7. Ausência de gatilho = não apresentar como oportunidade de entrada', () => {
+  const candlesNoTrigger = generateCandlesWithSma200Slope(210, 0.1, 'NONE', 1500);
+  const asset = { symbol: 'EQTL3', name: 'Equatorial', score: 91, assetClass: 'stock_ibov' };
+
+  const audit = OpportunityRadarModel.auditAssetOpportunity(asset, candlesNoTrigger, 'healthy');
+  assert.equal(audit.isEligible, false);
+  assert.equal(audit.isApproved, false);
+  assert.equal(audit.failedFilter, 'TRIGGER');
+  assert.ok(audit.reason.includes('Ausência de gatilho'));
+
+  const ready = OpportunityRadarModel.evaluateAssetReadiness(asset, candlesNoTrigger, 'healthy');
+  assert.equal(ready, null, 'Ausência de gatilho não pode gerar oportunidade');
+});
+
+test('8. Gatilho válido sem permissão estrutural (SMA 200 não ascendente) = não apresentar como oportunidade válida', () => {
+  const candlesDes = generateCandlesWithSma200Slope(210, -0.2, 'INSIDE_BAR', 1500);
+  const asset = { symbol: 'CSNA3', name: 'CSN', score: 89, assetClass: 'stock_ibov' };
+
+  const audit = OpportunityRadarModel.auditAssetOpportunity(asset, candlesDes, 'healthy');
+  assert.equal(audit.isEligible, false);
+  assert.equal(audit.isStructureApproved, false);
+  assert.equal(audit.failedFilter, 'STRUCTURE_SMA200');
+
+  const ready = OpportunityRadarModel.evaluateAssetReadiness(asset, candlesDes, 'healthy');
+  assert.equal(ready, null, 'Gatilho sem permissão estrutural não deve ser apresentado como oportunidade');
+});
+
+test('9. Preço não precisa obrigatoriamente estar acima da SMA 200 para inclinação ser ascendente e registra separadamente posições', () => {
+  // Constrói 220 candles onde SMA 200 é ascendente (+0.125), mas o preço recente (45.0) está abaixo da SMA 200 (50.50)
+  const candles = [];
+  // 100 candles a 40.0
+  for (let i = 0; i < 100; i++) {
+    candles.push({ time: `2026-01-${String((i % 28) + 1).padStart(2, '0')}`, open: 40.0, high: 40.5, low: 39.5, close: 40.0, volume: 1000000, trades: 1000 });
+  }
+  // 100 candles a 60.0
+  for (let i = 0; i < 100; i++) {
+    candles.push({ time: `2026-05-${String((i % 28) + 1).padStart(2, '0')}`, open: 60.0, high: 61.0, low: 59.0, close: 60.0, volume: 1000000, trades: 1000 });
+  }
+  // 18 candles de correção a 45.0 (abaixo da SMA 200 que está em ~50.50, mas subindo porque substitui candles de 40.0)
+  for (let i = 0; i < 18; i++) {
+    candles.push({ time: `2026-09-${String((i % 28) + 1).padStart(2, '0')}`, open: 45.0, high: 45.5, low: 44.5, close: 45.0, volume: 1000000, trades: 1000 });
+  }
+  // Barra-mãe abaixo da SMA 200
+  candles.push({ time: '2026-10-15', open: 45.0, high: 48.0, low: 43.0, close: 45.0, volume: 1500000, trades: 1500 });
+  // Inside Bar abaixo da SMA 200
+  candles.push({ time: '2026-10-16', open: 45.0, high: 47.0, low: 44.0, close: 45.0, volume: 1200000, trades: 1200 });
+
+  const asset = { symbol: 'RENT3', name: 'Localiza', score: 86, assetClass: 'stock_ibov' };
+  const audit = OpportunityRadarModel.auditAssetOpportunity(asset, candles, 'healthy');
+
+  // SMA 200 deve ser ascendente mesmo com o preço abaixo
+  assert.equal(audit.sma200SlopeState, 'ASCENDING');
+  assert.equal(audit.priceVsSma200, 'Abaixo');
+  assert.equal(audit.priceAboveSma200, false);
+  assert.equal(audit.isStructureApproved, true);
+  assert.equal(audit.isEligible, true);
+  assert.ok(audit.readyItem !== null);
+  assert.equal(audit.readyItem.priceVsSma200, 'Abaixo');
+});
+
+test('10. Transparência completa: campos de auditoria e motivo de aprovação/reprovação', () => {
+  const candles = generateCandlesWithSma200Slope(210, 0.1, 'INSIDE_BAR', 1800);
+  const asset = { symbol: 'WEGE3', name: 'Weg S.A.', score: 92, assetClass: 'stock_ibov' };
+
+  const audit = OpportunityRadarModel.auditAssetOpportunity(asset, candles, 'healthy');
+  assert.ok(audit.marketCycleStatus, 'Deve apresentar situação do ciclo de mercado');
+  assert.ok(audit.sma200SlopeLabel, 'Deve apresentar inclinação da SMA 200');
+  assert.ok(audit.priceVsSma200, 'Deve apresentar posição do preço vs SMA 200');
+  assert.ok(audit.priceVsSma7, 'Deve apresentar posição do preço vs SMA 7');
+  assert.equal(audit.rsScore, 92, 'Deve apresentar Força Relativa');
+  assert.ok(audit.dailyTrades >= 500, 'Deve apresentar quantidade de negócios');
+  assert.equal(audit.triggerName, 'Inside Bar', 'Deve apresentar gatilho identificado');
+  assert.ok(['A', 'B', 'C'].includes(audit.grade), 'Deve apresentar Grade oficial (sem A+)');
+  assert.ok(audit.reason.includes('Aprovado'), 'Deve conter motivo explícito');
+});

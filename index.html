@@ -42,7 +42,7 @@
 <link rel="stylesheet" href="frontend/mental-audio-library.css" />
 <link rel="stylesheet" href="frontend/trader-rules.css?v=20261119-premium-1" />
 <link rel="stylesheet" href="frontend/ticker-chart.css?v=20261127-fix-1" />
-<link rel="stylesheet" href="frontend/trade-simulator.css?v=20261115-multi-strategy-1" />
+<link rel="stylesheet" href="frontend/trade-simulator.css?v=20261202-wealth-proj-1" />
 <link rel="stylesheet" href="frontend/research-lab.css?v=20261027-remove-double-ib-1" />
 <link rel="stylesheet" href="frontend/mission.css" />
 <link rel="stylesheet" href="frontend/market-central.css?v=20261013-1" />
@@ -765,7 +765,7 @@ body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #traderprofile .plat
 <section class="page" id="today"><div class="hero"><div><div class="eyebrow">Seu ponto de partida</div><h1>Seu dia em<br>três passos simples.</h1></div><div><p>1. Veja se pode operar. 2. Atualize o que já está aberto. 3. Planeje algo novo somente quando fizer sentido.</p><div class="operations-actions"><button class="primary" onclick="go('newtrade')">Planejar trade →</button></div></div></div><div class="grid today-grid"><div class="card"><div class="card-head"><div><h3>1. Como está sua conta</h3><span>Posições em Paper Trading ficam separadas.</span></div><span class="badge good">Pode operar com atenção</span></div><div class="today-summary" id="todaySummary"></div><div class="section-title"><div><h2>2. O que precisa de atenção</h2><p>Abra uma posição para atualizar preço, stop ou registrar uma parcial.</p></div></div><div class="operational-list" id="todayPositions"></div></div><div class="card"><div class="card-head"><div><h3>3. Antes de fazer algo novo</h3><span>Alertas ajudam, mas não bloqueiam sua decisão.</span></div></div><div class="operational-list" id="todayAlerts"></div><div class="section-title"><div><h2>Planos salvos</h2><p id="draftCount">Nenhum plano pendente</p></div></div><div class="alert-item good"><b>Paper Trading:</b> pratique com as mesmas regras, sem alterar a conta real.</div></div></div></section>
 <section class="page" id="dailyroutine" aria-label="Rotina Diária"><div id="dailyRoutineCardContainer"></div></section>
 <section class="page" id="habits"></section>
-<section class="page" id="marketreading" aria-label="Minha Leitura de Mercado"><div id="marketReadingRoot"></div></section>
+<section class="page" id="marketreading" aria-label="Leitura de Mercado"><div id="marketReadingRoot"></div></section>
 <section class="page" id="mindset" aria-label="Mentalidade"><div id="mindsetHubRoot"></div></section>
 <section class="page" id="zen" aria-label="Trader Zen"><div id="traderZenRoot"></div><section id="audiolibrary" aria-label="Biblioteca Mental do Trader Zen" hidden><button class="zen-library-back" type="button" onclick="go('zen')">← Voltar ao Trader Zen</button><div id="mentalAudioLibraryRoot"></div></section></section>
 
@@ -894,6 +894,8 @@ body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #traderprofile .plat
 <section class="page" id="couragechallenge" aria-label="Desafio Grade A"></section>
 <section class="page" id="tradelibrary" aria-label="Biblioteca de Trades"></section>
 <section class="page" id="mistakesbook" aria-label="Mistakes Book"></section>
+<section class="page" id="commandments" aria-label="Os Mandamentos do Trader"></section>
+<section class="page" id="futuresintelligence" aria-label="Inteligência de Futuros"></section>
 <section class="page" id="masteredlessons" aria-label="Lições Dominadas"></section>
 <section class="page" id="emotionalintelligence" aria-label="Analisador Emocional"></section>
 
@@ -1310,6 +1312,8 @@ body[data-theme="gold"][data-navigation-layout="tiles"] .navigation-hub-tile.pla
 <script src="frontend/technical-analysis-config.js?v=20261127-tech-1"></script>
 <script src="frontend/market-cycle-model.js"></script>
 <script src="frontend/liquidity-gate-model.js"></script>
+<script src="frontend/futures-contracts-model.js?v=20261202-1"></script>
+<script src="frontend/futures-intelligence-model.js?v=20261202-1"></script>
 <script src="frontend/trading-rubrics.js?v=20261027-sizing-target-grade-1"></script>
 <script>
 function applyTheme(theme){const selected=['healthy','gold','pigeon'].includes(theme)?theme:'healthy';document.body.dataset.theme=selected;document.documentElement.dataset.theme=selected;document.querySelectorAll('[data-theme-choice]').forEach(button=>{const active=button.dataset.themeChoice===selected;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});try{localStorage.setItem('healthy-trend-theme',selected)}catch(error){}if(typeof updateThemeFavicon==='function')updateThemeFavicon(selected);if(document.querySelector('#manual.page.active')&&typeof renderManualBook==='function')renderManualBook()}
@@ -1321,13 +1325,13 @@ function enterWorkspace(event){if(event?.preventDefault)event.preventDefault();s
 const titles={today:'Dashboard',dashboard:'Patrimônio',marketcycle:'Ciclo de Mercado',relativestrength:'Força Relativa',fundamentals:'Análise Fundamentalista',positions:'Posições Abertas',closedpositions:'Posições Encerradas',positiondetail:'Gestão da posição',newtrade:'Novo Trade',risk:'Position Sizing',analytics:'Painel da Verdade',systemquality:'Qualidade Estatística do Sistema',tradeanatomy:'Anatomia dos Trades',journal:'Diário de Trader',tradelibrary:'Biblioteca de Trades',emotionalintelligence:'Inteligência Emocional',review:'Revisão Mensal',platformaccess:'Uso da Plataforma',zen:'Trader Zen',wisdom:'Sabedoria do Trader',traderprofile:'Testes de Perfil',habits:'Hábitos',materials:'Loja Trader',profile:'Meus Dados',avatar:'Avatar',plan:'Plano e uso',upgrade:'Conheça o Professional',settings:'Configurações Gerais',riskpolicy:'Política de Risco',assetblacklist:'Ativos Blacklist',portfolioheat:'Portfolio Heat',forecast:'Simulador de Previsão',manual:'Manual do software',glossary:'Glossário do método'};
 Object.assign(titles,{mindset:'Mentalidade',traderrules:'Regras do Trader'});
 titles.emotionalintelligence='Analisador Emocional';titles.forecast='Simulador de Equity';titles.systemquality='Qualidade Estatística do Sistema';
-titles.mistakesbook='Erros e lições';titles.masteredlessons='Lições Dominadas';
+titles.mistakesbook='Erros e lições';titles.masteredlessons='Lições Dominadas';titles.commandments='Os Mandamentos do Trader';
 titles.dailyroutine='Rotina Diária';
 titles.opportunityradar='Radar de Oportunidades';
 titles.watchlist='Watchlist';
 titles.about='Sobre';
-titles.couragechallenge='Desafio Grade A';titles.charts='Gráficos';titles.markettreemap='Setores';titles.bdrintelligence='Inteligência BDR';titles.deservingdiary='Diário do Merecimento';titles.tradertraining='Prática Deliberada';titles.mission='Missão';titles.rebuild='Rebuild Mode';titles.tradesimulator='Simulador de Trades';titles.researchlab='Laboratório de Pesquisa';titles.riskofruin='Risco de Ruína';titles.marketnews='Notícias';titles.news='Notícias';titles.marketcentral='Central de Mercado';titles.capitalintelligence='Visão Sistêmica';titles.eventplaybook='Registro de Eventos';titles.conquests='Minhas Conquistas';titles.dailyupdate='Atualização Diária';titles.marketreading='Minha Leitura de Mercado';
-function go(id, extra){if(typeof updateThemeFavicon==='function')updateThemeFavicon();if(id==='news'||id==='marketnews')id='marketcentral';if(id==='marketscans')id='opportunityradar';if(id==='emergingleaders')id='relativestrength';if(id==='couragechallenge')id='mission';if(id==='rebuild')id='mission';document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));const targetPage=document.getElementById(id);if(targetPage)targetPage.classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));const crumb=document.querySelector('.crumb')||document.getElementById('crumb');if(crumb){if(id==='dailyupdate'){crumb.innerHTML='The Healthy Trend Trader / Carteira & Risco / <b>Atualização Diária</b>';}else if(id==='dashboard'){crumb.innerHTML='The Healthy Trend Trader / Dados & Performance / <b>Patrimônio</b>';}else if(id==='systemquality'){crumb.innerHTML='The Healthy Trend Trader / Dados & Performance / <b>Qualidade Estatística do Sistema</b>';}else if(id==='mission'){crumb.innerHTML='The Healthy Trend Trader / Treinamento / <b>Missão</b>';}else if(id==='rebuild'){crumb.innerHTML='The Healthy Trend Trader / Treinamento / <b>Missão</b>';}else if(id==='tradertraining'){crumb.innerHTML='The Healthy Trend Trader / Treinamento / <b>Prática Deliberada</b>';}else if(id==='conquests'){crumb.innerHTML='The Healthy Trend Trader / Treinamento / <b>Minhas Conquistas</b>';}else if(id==='deservingdiary'){crumb.innerHTML='The Healthy Trend Trader / Treinamento / <b>Diário do Merecimento</b>';}else if(id==='tradesimulator'){crumb.innerHTML='The Healthy Trend Trader / Simuladores / <b>Simulador de Trades</b>';}else if(id==='researchlab'){crumb.innerHTML='The Healthy Trend Trader / Simuladores / <b>Laboratório de Pesquisa</b>';}else if(id==='forecast'){crumb.innerHTML='The Healthy Trend Trader / Simuladores / <b>Simulador de Equity</b>';}else if(id==='riskofruin'){crumb.innerHTML='The Healthy Trend Trader / Simuladores / <b>Risco de Ruína</b>';}else if(id==='marketcentral'){crumb.innerHTML='The Healthy Trend Trader / Análise de Mercado / <b>Central de Mercado</b>';}else if(id==='capitalintelligence'){crumb.innerHTML='The Healthy Trend Trader / Análise de Mercado / <b>Visão Sistêmica</b>';}else if(id==='eventplaybook'){crumb.innerHTML='The Healthy Trend Trader / Análise de Mercado / <b>Registro de Eventos</b>';}else if(id==='opportunityradar'){crumb.innerHTML='The Healthy Trend Trader / Análise de Mercado / <b>Radar de Oportunidades</b>';}else if(id==='markettreemap'){crumb.innerHTML='The Healthy Trend Trader / Análise de Mercado / <b>Setores</b>';}else if(id==='bdrintelligence'){crumb.innerHTML='The Healthy Trend Trader / Análise de Mercado / <b>Inteligência BDR</b>';}else if(id==='marketreading'){crumb.innerHTML='The Healthy Trend Trader / Acesso Rápido / <b>Minha Leitura de Mercado</b>';}else{const t=typeof uiText==='function'?uiText(titles[id]):titles[id];crumb.innerHTML='The Healthy Trend Trader / <b>'+(t||'Dashboard')+'</b>';}}if(id==='dailyupdate'){if(typeof window.DailyUpdateHub?.syncFromOperationalState==='function')window.DailyUpdateHub.syncFromOperationalState();if(window.healthyTrendApi?.isAuthenticated?.()&&typeof window.DailyUpdateHub?.syncWithBackend==='function'){window.DailyUpdateHub.syncWithBackend().then(()=>{if(typeof window.DailyUpdateHub?.render==='function')window.DailyUpdateHub.render();}).catch(()=>{});}if(typeof window.DailyUpdateHub?.render==='function')window.DailyUpdateHub.render();}if(id==='marketcentral'&&typeof window.renderMarketCentral==='function'){window.renderMarketCentral();}if(id==='capitalintelligence'&&typeof window.CapitalIntelligenceHub?.render==='function'){window.CapitalIntelligenceHub.render();}if(id==='eventplaybook'&&typeof window.EventPlaybook?.render==='function'){window.EventPlaybook.render();}if(id==='mindset'&&typeof renderMindsetHub==='function'){renderMindsetHub();}if(id==='traderrules'&&typeof renderTraderRules==='function'){renderTraderRules();}if(id==='dashboard'&&typeof window.renderWealthV2==='function'){window.renderWealthV2();}if(id==='platformaccess'&&typeof renderPlatformAccessMetrics==='function')renderPlatformAccessMetrics();if(id==='dailyroutine'&&typeof window.DailyRoutineController?.renderDailyRoutineCard==='function'){window.DailyRoutineController.renderDailyRoutineCard();}if(id==='opportunityradar'&&typeof window.renderOpportunityRadar==='function'){window.renderOpportunityRadar();}if(id==='markettreemap'&&typeof window.renderMarketTreemap==='function'){window.renderMarketTreemap();}if(id==='bdrintelligence'&&typeof window.BdrIntelligence?.render==='function'){window.BdrIntelligence.render(extra);}if(id==='watchlist'&&typeof window.renderWatchlistPage==='function'){window.renderWatchlistPage();}if(id==='relativestrength'){if(typeof window.loadRelativeStrengthClassesForTimeframe==='function'){window.loadRelativeStrengthClassesForTimeframe(window.currentRelativeStrengthTimeframe||'daily');}else if(typeof window.renderRelativeStrengthClassesPage==='function'){window.renderRelativeStrengthClassesPage();}}if(id==='couragechallenge'&&typeof window.renderCourageChallengePage==='function'){window.renderCourageChallengePage();}if(id==='charts'&&typeof window.loadTickerChart==='function'){const targetTicker=extra||window.__pendingChartsTicker;window.__pendingChartsTicker=null;window.loadTickerChart(targetTicker);}if(id==='marketcycle'){const targetMarket=extra||window.__pendingMarketCycle;window.__pendingMarketCycle=null;if(targetMarket&&typeof window.loadMarketCycleV2==='function'){window.loadMarketCycleV2(targetMarket);}}if(id==='tradertraining'&&typeof window.renderTraderTraining==='function'){window.renderTraderTraining();}if(id==='conquests'&&typeof window.ProfitCelebration?.renderPage==='function'){window.ProfitCelebration.renderPage();}if(id==='deservingdiary'&&typeof window.renderDeservingDiaryPage==='function'){window.renderDeservingDiaryPage();}if(id==='mission'&&typeof window.renderMissionPage==='function'){window.renderMissionPage();}if(id==='rebuild'&&typeof window.renderRebuildPage==='function'){window.renderRebuildPage();}if(id==='tradesimulator'&&typeof window.TradeSimulator?.render==='function'){window.TradeSimulator.render();}if(id==='researchlab'&&typeof window.ResearchLab?.render==='function'){window.ResearchLab.render();}if(id==='riskofruin'&&typeof window.renderRiskOfRuinPage==='function'){window.renderRiskOfRuinPage();}if(id==='forecast'&&typeof window.renderForecastSimulator==='function'){window.renderForecastSimulator();}if(id==='riskpolicy'&&typeof window.RiskOfRuinController?.renderRiskPolicySection==='function'){window.RiskOfRuinController.renderRiskPolicySection();}if(id==='analytics'&&typeof window.RiskOfRuinController?.renderAnalyticsSummarySection==='function'){window.RiskOfRuinController.renderAnalyticsSummarySection();}if(id==='newtrade'&&typeof window.populateTradeAccountSelect==='function'){window.populateTradeAccountSelect();}if(id==='newtrade'&&typeof window.TraderTraining?.syncWorkbenchFocusBanner==='function'){window.TraderTraining.syncWorkbenchFocusBanner();}if(id==='newtrade'&&typeof updateTradingRubric==='function'){updateTradingRubric();}if(id==='newtrade'&&window.__pendingTradeContext&&typeof window.applyTradeContext==='function'){const pendingCtx=window.__pendingTradeContext;window.__pendingTradeContext=null;window.applyTradeContext(pendingCtx);}if(id==='manual'&&typeof window.renderKnowledgeCenter==='function'){window.renderKnowledgeCenter();}if(id==='marketreading'&&typeof window.MarketReadingController?.renderPage==='function'){window.MarketReadingController.renderPage();}if(id==='systemquality'&&typeof window.renderSystemQualityPage==='function'){window.renderSystemQualityPage();}if(!window.__preserveScrollOnNavigation)window.scrollTo({top:0,behavior:'smooth'});}
+titles.couragechallenge='Desafio Grade A';titles.charts='Gráficos';titles.markettreemap='Setores';titles.bdrintelligence='Inteligência BDR';titles.futuresintelligence='Inteligência de Futuros';titles.deservingdiary='Diário do Merecimento';titles.tradertraining='Prática Deliberada';titles.mission='Missão';titles.rebuild='Rebuild Mode';titles.tradesimulator='Simulador de Trades';titles.researchlab='Laboratório de Pesquisa';titles.riskofruin='Risco de Ruína';titles.marketnews='Notícias';titles.news='Notícias';titles.marketcentral='Central de Mercado';titles.capitalintelligence='Visão Sistêmica';titles.eventplaybook='Registro de Eventos';titles.conquests='Minhas Conquistas';titles.dailyupdate='Atualização Diária';titles.marketreading='Leitura de Mercado';
+function go(id, extra){if(typeof updateThemeFavicon==='function')updateThemeFavicon();if(id==='news'||id==='marketnews')id='marketcentral';if(id==='marketscans')id='opportunityradar';if(id==='emergingleaders')id='relativestrength';if(id==='couragechallenge')id='mission';if(id==='rebuild')id='mission';document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));const targetPage=document.getElementById(id);if(targetPage)targetPage.classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));const crumb=document.querySelector('.crumb')||document.getElementById('crumb');if(crumb){if(id==='dailyupdate'){crumb.innerHTML='The Healthy Trend Trader / Carteira & Risco / <b>Atualização Diária</b>';}else if(id==='dashboard'){crumb.innerHTML='The Healthy Trend Trader / Dados & Performance / <b>Patrimônio</b>';}else if(id==='systemquality'){crumb.innerHTML='The Healthy Trend Trader / Dados & Performance / <b>Qualidade Estatística do Sistema</b>';}else if(id==='mission'){crumb.innerHTML='The Healthy Trend Trader / Treinamento / <b>Missão</b>';}else if(id==='rebuild'){crumb.innerHTML='The Healthy Trend Trader / Treinamento / <b>Missão</b>';}else if(id==='tradertraining'){crumb.innerHTML='The Healthy Trend Trader / Treinamento / <b>Prática Deliberada</b>';}else if(id==='conquests'){crumb.innerHTML='The Healthy Trend Trader / Treinamento / <b>Minhas Conquistas</b>';}else if(id==='deservingdiary'){crumb.innerHTML='The Healthy Trend Trader / Treinamento / <b>Diário do Merecimento</b>';}else if(id==='commandments'){crumb.innerHTML='The Healthy Trend Trader / Treinamento / <b>Os Mandamentos do Trader</b>';}else if(id==='tradesimulator'){crumb.innerHTML='The Healthy Trend Trader / Simuladores / <b>Simulador de Trades</b>';}else if(id==='researchlab'){crumb.innerHTML='The Healthy Trend Trader / Simuladores / <b>Laboratório de Pesquisa</b>';}else if(id==='forecast'){crumb.innerHTML='The Healthy Trend Trader / Simuladores / <b>Simulador de Equity</b>';}else if(id==='riskofruin'){crumb.innerHTML='The Healthy Trend Trader / Simuladores / <b>Risco de Ruína</b>';}else if(id==='marketcentral'){crumb.innerHTML='The Healthy Trend Trader / Análise de Mercado / <b>Central de Mercado</b>';}else if(id==='capitalintelligence'){crumb.innerHTML='The Healthy Trend Trader / Análise de Mercado / <b>Visão Sistêmica</b>';}else if(id==='eventplaybook'){crumb.innerHTML='The Healthy Trend Trader / Análise de Mercado / <b>Registro de Eventos</b>';}else if(id==='opportunityradar'){crumb.innerHTML='The Healthy Trend Trader / Análise de Mercado / <b>Radar de Oportunidades</b>';}else if(id==='markettreemap'){crumb.innerHTML='The Healthy Trend Trader / Análise de Mercado / <b>Setores</b>';}else if(id==='bdrintelligence'){crumb.innerHTML='The Healthy Trend Trader / Análise de Mercado / <b>Inteligência BDR</b>';}else if(id==='futuresintelligence'){crumb.innerHTML='The Healthy Trend Trader / Análise de Mercado / <b>Inteligência de Futuros</b>';}else if(id==='marketreading'){crumb.innerHTML='The Healthy Trend Trader / Acesso Rápido / <b>Leitura de Mercado</b>';}else{const t=typeof uiText==='function'?uiText(titles[id]):titles[id];crumb.innerHTML='The Healthy Trend Trader / <b>'+(t||'Dashboard')+'</b>';}}if(id==='dailyupdate'){if(typeof window.DailyUpdateHub?.syncFromOperationalState==='function')window.DailyUpdateHub.syncFromOperationalState();if(window.healthyTrendApi?.isAuthenticated?.()&&typeof window.DailyUpdateHub?.syncWithBackend==='function'){window.DailyUpdateHub.syncWithBackend().then(()=>{if(typeof window.DailyUpdateHub?.render==='function')window.DailyUpdateHub.render();}).catch(()=>{});}if(typeof window.DailyUpdateHub?.render==='function')window.DailyUpdateHub.render();}if(id==='marketcentral'&&typeof window.renderMarketCentral==='function'){window.renderMarketCentral();}if(id==='capitalintelligence'&&typeof window.CapitalIntelligenceHub?.render==='function'){window.CapitalIntelligenceHub.render();}if(id==='eventplaybook'&&typeof window.EventPlaybook?.render==='function'){window.EventPlaybook.render();}if(id==='mindset'&&typeof renderMindsetHub==='function'){renderMindsetHub();}if(id==='traderrules'&&typeof renderTraderRules==='function'){renderTraderRules();}if(id==='dashboard'&&typeof window.renderWealthV2==='function'){window.renderWealthV2();}if(id==='platformaccess'&&typeof renderPlatformAccessMetrics==='function')renderPlatformAccessMetrics();if(id==='dailyroutine'&&typeof window.DailyRoutineController?.renderDailyRoutineCard==='function'){window.DailyRoutineController.renderDailyRoutineCard();}if(id==='opportunityradar'&&typeof window.renderOpportunityRadar==='function'){window.renderOpportunityRadar();}if(id==='markettreemap'&&typeof window.renderMarketTreemap==='function'){window.renderMarketTreemap();}if(id==='bdrintelligence'&&typeof window.BdrIntelligence?.render==='function'){window.BdrIntelligence.render(extra);}if(id==='futuresintelligence'&&typeof window.renderFuturesIntelligence==='function'){window.renderFuturesIntelligence(extra);}if(id==='watchlist'&&typeof window.renderWatchlistPage==='function'){window.renderWatchlistPage();}if(id==='relativestrength'){if(typeof window.loadRelativeStrengthClassesForTimeframe==='function'){window.loadRelativeStrengthClassesForTimeframe(window.currentRelativeStrengthTimeframe||'daily');}else if(typeof window.renderRelativeStrengthClassesPage==='function'){window.renderRelativeStrengthClassesPage();}}if(id==='couragechallenge'&&typeof window.renderCourageChallengePage==='function'){window.renderCourageChallengePage();}if(id==='charts'&&typeof window.loadTickerChart==='function'){const targetTicker=extra||window.__pendingChartsTicker;window.__pendingChartsTicker=null;window.loadTickerChart(targetTicker);}if(id==='marketcycle'){const targetMarket=extra||window.__pendingMarketCycle;window.__pendingMarketCycle=null;if(targetMarket&&typeof window.loadMarketCycleV2==='function'){window.loadMarketCycleV2(targetMarket);}}if(id==='tradertraining'&&typeof window.renderTraderTraining==='function'){window.renderTraderTraining();}if(id==='commandments'&&typeof window.renderTraderCommandments==='function'){window.renderTraderCommandments();}if(id==='conquests'&&typeof window.ProfitCelebration?.renderPage==='function'){window.ProfitCelebration.renderPage();}if(id==='deservingdiary'&&typeof window.renderDeservingDiaryPage==='function'){window.renderDeservingDiaryPage();}if(id==='mission'&&typeof window.renderMissionPage==='function'){window.renderMissionPage();}if(id==='rebuild'&&typeof window.renderRebuildPage==='function'){window.renderRebuildPage();}if(id==='tradesimulator'&&typeof window.TradeSimulator?.render==='function'){window.TradeSimulator.render();}if(id==='researchlab'&&typeof window.ResearchLab?.render==='function'){window.ResearchLab.render();}if(id==='riskofruin'&&typeof window.renderRiskOfRuinPage==='function'){window.renderRiskOfRuinPage();}if(id==='forecast'&&typeof window.renderForecastSimulator==='function'){window.renderForecastSimulator();}if(id==='riskpolicy'&&typeof window.RiskOfRuinController?.renderRiskPolicySection==='function'){window.RiskOfRuinController.renderRiskPolicySection();}if(id==='analytics'&&typeof window.RiskOfRuinController?.renderAnalyticsSummarySection==='function'){window.RiskOfRuinController.renderAnalyticsSummarySection();}if(id==='newtrade'&&typeof window.populateTradeAccountSelect==='function'){window.populateTradeAccountSelect();}if(id==='newtrade'&&typeof window.TraderTraining?.syncWorkbenchFocusBanner==='function'){window.TraderTraining.syncWorkbenchFocusBanner();}if(id==='newtrade'&&typeof updateTradingRubric==='function'){updateTradingRubric();}if(id==='newtrade'&&window.__pendingTradeContext&&typeof window.applyTradeContext==='function'){const pendingCtx=window.__pendingTradeContext;window.__pendingTradeContext=null;window.applyTradeContext(pendingCtx);}if(id==='manual'&&typeof window.renderKnowledgeCenter==='function'){window.renderKnowledgeCenter();}if(id==='marketreading'&&typeof window.MarketReadingController?.renderPage==='function'){window.MarketReadingController.renderPage();}if(id==='systemquality'&&typeof window.renderSystemQualityPage==='function'){window.renderSystemQualityPage();}if(!window.__preserveScrollOnNavigation)window.scrollTo({top:0,behavior:'smooth'});}
 
 function marketCandles(seed=0,count=16){return Array.from({length:count},(_,i)=>{const h=18+((i*17+seed*11)%46),mb=7+((i*13+seed*7)%38),wick=h+13+((i*7+seed)%20),trend=i>count*.62?'down':'up';return `<i class="market-candle ${trend}" style="--h:${h}px;--mb:${mb}px;--wick:${wick}px"></i>`}).join('')}
 function setMarketRange(button){document.querySelectorAll('.market-range button').forEach(item=>item.classList.toggle('active',item===button));}
@@ -1482,7 +1486,7 @@ window.operationalStrategyFilter='ALL';
 window.setOperationalStrategyFilter=function(strat){window.operationalStrategyFilter=strat;renderOperationalApp();};
 window.duplicateTradePlan=function(id){window.closeAllPositionMenus();const p=(operationalState?.positions||[]).concat(operationalState?.closedPositions||[]).find(x=>String(x.id)===String(id));if(!p){showToast('Operação não encontrada para duplicação.');return;}const strategy=p.strategyType||'TREND_FOLLOWING';go('newtrade');setTimeout(()=>{if(typeof selectTradeStrategy==='function')selectTradeStrategy(strategy);if(typeof window.populateTradeSetupOptions==='function')window.populateTradeSetupOptions(strategy,p.setupTrigger||p.setup);const assetEl=document.getElementById('tradeAsset');if(assetEl)assetEl.value=p.asset;const marketEl=document.getElementById('tradeMarket');if(marketEl&&p.market)marketEl.value=p.market;const entryEl=document.getElementById('entry');if(entryEl&&p.entry)entryEl.value=p.entry;const stopEl=document.getElementById('stop');if(stopEl&&p.initialStop)stopEl.value=p.initialStop;const atrEl=document.getElementById('atr');if(atrEl&&p.atr)atrEl.value=p.atr;const modeEl=document.getElementById('tradeMode');if(modeEl&&p.mode){modeEl.value=p.mode;}if(typeof window.populateTradeAccountSelect==='function'){window.populateTradeAccountSelect(p.accountId||p.account_id);}const qtyEl=document.getElementById('tradeExecutedQty');if(qtyEl&&p.initialQty)qtyEl.value=p.initialQty;const thesisEl=document.getElementById('tradeThesis');if(thesisEl)thesisEl.value=`[Duplicado de ${p.asset}] `+(p.thesis||'');if(typeof recalc==='function')recalc();showToast(`Operação duplicada preservando a estratégia ${strategy==='VOLATILITY_TRADING'?'Volatility Trading':'Trend Following'}.`);},120);};
 function saveOperationalState(){}
-function positionFromDatabase(trade){const metadata=trade.metadata&&typeof trade.metadata==='object'?trade.metadata:{};const isPending=trade.status==='pending';const entry=Number(trade.execution_price??trade.entry_price??0),quantity=Number(trade.executed_quantity??trade.planned_quantity??0),stop=Number(trade.stop_price??0),openedAt=trade.executed_at||trade.created_at||new Date().toISOString();const rawEvents=Array.isArray(trade.events)?trade.events:[];const events=(rawEvents.length||isPending)?rawEvents.map(event=>({type:event.type,at:event.at,createdAt:event.createdAt||event.at,qty:Number(event.qty||0),price:Number(event.price||0),stop:Number(event.stop||0),atr:Number(event.atr||0),note:event.note||'',context:event.context||{}})):[{type:'entry',at:openedAt,createdAt:openedAt,qty:quantity,price:entry,note:'Trade registrado no workspace.'}];events.sort((a,b)=>{if(a.type==='entry'&&b.type!=='entry')return -1;if(b.type==='entry'&&a.type!=='entry')return 1;const diff=new Date(a.at)-new Date(b.at);if(diff!==0)return diff;return new Date(a.createdAt||a.at)-new Date(b.createdAt||b.at)});const entryEvent=events.find(event=>event.type==='entry')||events[0],initialStop=Number(entryEvent?.stop||stop);const priceEvents=events.filter(e=>Number(e.price)>0);const latestUpdate=priceEvents.filter(e=>e.type==='update').pop();const latestPrice=latestUpdate?latestUpdate.price:([...priceEvents].pop()?.price||entry);const stopEvents=events.filter(e=>Number(e.stop)>0);const latestStopUpdate=stopEvents.filter(e=>e.type==='update').pop();const latestStop=latestStopUpdate?latestStopUpdate.stop:(stop||initialStop);const atrEvents=events.filter(e=>Number(e.atr)>0);const latestAtrUpdate=atrEvents.filter(e=>e.type==='update').pop();const latestAtr=latestAtrUpdate?latestAtrUpdate.atr:Number(trade.atr??0);const closedAt=trade.closed_at||[...events].reverse().find(event=>event.type==='close')?.at||null;const averageEntry=Number(trade.average_entry_price||entry),totalQty=Number(trade.total_quantity||quantity),scaleIns=events.filter(e=>e.type==='scale_in');const strategyType=trade.strategy_type||trade.strategyType||metadata.strategyType||'TREND_FOLLOWING';const strategyConfigId=trade.strategy_config_id||metadata.strategyConfigId||null;const strategyConfigVersion=trade.strategy_config_version||metadata.strategyConfigVersion||null;const entrySetup=trade.entry_setup||trade.setup||null;const exitReason=trade.exit_reason||metadata.exitReason||null;const rubricVersion=trade.rubric_version||metadata.rubricVersion||null;const resolvedAccountId=trade.account_id||trade.accountId||metadata.accountId||metadata.account_id||(metadata.mode==='paper'?'paper':null);const resolvedBroker=trade.broker||metadata.broker||metadata.accountLabel||(metadata.mode==='paper'?'Paper Trading':null);return{id:trade.id,databaseId:trade.id,status:trade.status,isPending,pendingSnapshot:trade.pending_snapshot||null,discardReason:trade.discard_reason||null,verifiedAt:trade.verified_at||null,mode:metadata.mode==='paper'?'paper':'real',accountId:resolvedAccountId,account_id:resolvedAccountId,broker:resolvedBroker,strategy:strategyType,strategyType,strategy_type:strategyType,strategyConfigId,strategyConfigVersion,entrySetup,exitReason,rubricVersion,asset:trade.ticker,market:trade.market||'Ações',direction:trade.direction||'long',setup:trade.setup||'—',setupTrigger:trade.setup_trigger||metadata.setupTrigger||trade.setup||'—',entry,averageEntry,initialQty:quantity,totalQty,scaleInCount:Number(trade.scale_in_count||scaleIns.length),scaleInEnabled:trade.scale_in_enabled!==false,entries:trade.entries||[],currentPrice:latestPrice,currentStop:latestStop,initialStop,atr:latestAtr,openedAt,closedAt,thesis:metadata.thesis||'',marketCycle:trade.rubric_responses?.marketCycleRegime||'—',rubricScore:Number(trade.rubric_score??0),grade:trade.rubric_grade||'—',riskPct:Number(metadata.executableRiskPct??trade.risk_pct??0),riskBudgetPct:Number(metadata.riskBudgetPct??trade.risk_pct??0),limitingLayer:metadata.limitingLayer||null,limitingLayerName:metadata.limitingLayerName||null,riskProfile:metadata.riskProfile||'standard',marketFactor:Number(metadata.marketFactor??1),positionSizeFinal:quantity,initialRisk:Math.abs(entry-initialStop)*quantity,portfolioHeatAtEntry:0,rubricContributions:[],events:isPending?[]:events}}
+function positionFromDatabase(trade){const metadata=trade.metadata&&typeof trade.metadata==='object'?trade.metadata:{};const isPending=trade.status==='pending';const entry=Number(trade.execution_price??trade.entry_price??0),quantity=Number(trade.executed_quantity??trade.planned_quantity??0),stop=Number(trade.stop_price??0),openedAt=trade.executed_at||trade.created_at||new Date().toISOString();const rawEvents=Array.isArray(trade.events)?trade.events:[];const events=(rawEvents.length||isPending)?rawEvents.map(event=>({type:event.type,at:event.at,createdAt:event.createdAt||event.at,qty:Number(event.qty||0),price:Number(event.price||0),stop:Number(event.stop||0),atr:Number(event.atr||0),note:event.note||'',context:event.context||{}})):[{type:'entry',at:openedAt,createdAt:openedAt,qty:quantity,price:entry,note:'Trade registrado no workspace.'}];events.sort((a,b)=>{if(a.type==='entry'&&b.type!=='entry')return -1;if(b.type==='entry'&&a.type!=='entry')return 1;const diff=new Date(a.at)-new Date(b.at);if(diff!==0)return diff;return new Date(a.createdAt||a.at)-new Date(b.createdAt||b.at)});const entryEvent=events.find(event=>event.type==='entry')||events[0],initialStop=Number(entryEvent?.stop||stop);const priceEvents=events.filter(e=>Number(e.price)>0);const latestUpdate=priceEvents.filter(e=>e.type==='update').pop();const latestPrice=latestUpdate?latestUpdate.price:([...priceEvents].pop()?.price||entry);const stopEvents=events.filter(e=>Number(e.stop)>0);const latestStopUpdate=stopEvents.filter(e=>e.type==='update').pop();const latestStop=latestStopUpdate?latestStopUpdate.stop:(stop||initialStop);const atrEvents=events.filter(e=>Number(e.atr)>0);const latestAtrUpdate=atrEvents.filter(e=>e.type==='update').pop();const latestAtr=latestAtrUpdate?latestAtrUpdate.atr:Number(trade.atr??0);const closedAt=trade.closed_at||[...events].reverse().find(event=>event.type==='close')?.at||null;const averageEntry=Number(trade.average_entry_price||entry),totalQty=Number(trade.total_quantity||quantity),scaleIns=events.filter(e=>e.type==='scale_in');const strategyType=trade.strategy_type||trade.strategyType||metadata.strategyType||'TREND_FOLLOWING';const strategyConfigId=trade.strategy_config_id||metadata.strategyConfigId||null;const strategyConfigVersion=trade.strategy_config_version||metadata.strategyConfigVersion||null;const entrySetup=trade.entry_setup||trade.setup||null;const exitReason=trade.exit_reason||metadata.exitReason||null;const rubricVersion=trade.rubric_version||metadata.rubricVersion||null;const resolvedAccountId=trade.account_id||trade.accountId||metadata.accountId||metadata.account_id||(metadata.mode==='paper'?'paper':null);const resolvedBroker=trade.broker||metadata.broker||metadata.accountLabel||(metadata.mode==='paper'?'Paper Trading':null);return{id:trade.id,databaseId:trade.id,status:trade.status,isPending,pendingSnapshot:trade.pending_snapshot||null,discardReason:trade.discard_reason||null,verifiedAt:trade.verified_at||null,mode:metadata.mode==='paper'?'paper':'real',accountId:resolvedAccountId,account_id:resolvedAccountId,broker:resolvedBroker,strategy:strategyType,strategyType,strategy_type:strategyType,strategyConfigId,strategyConfigVersion,entrySetup,exitReason,rubricVersion,asset:trade.ticker,market:trade.market||'Ações',direction:trade.direction||'long',setup:trade.setup||'—',setupTrigger:trade.setup_trigger||metadata.setupTrigger||trade.setup||'—',entry,averageEntry,initialQty:quantity,totalQty,scaleInCount:Number(trade.scale_in_count||scaleIns.length),scaleInEnabled:trade.scale_in_enabled!==false,entries:trade.entries||[],currentPrice:latestPrice,currentStop:latestStop,initialStop,atr:latestAtr,openedAt,closedAt,thesis:metadata.thesis||'',rubricResponses:trade.rubric_responses||metadata.rubricResponses||null,marketCycle:trade.rubric_responses?.marketCycleRegime||'—',rubricScore:Number(trade.rubric_score??0),grade:trade.rubric_grade||'—',riskPct:Number(metadata.executableRiskPct??trade.risk_pct??0),riskBudgetPct:Number(metadata.riskBudgetPct??trade.risk_pct??0),limitingLayer:metadata.limitingLayer||null,limitingLayerName:metadata.limitingLayerName||null,riskProfile:metadata.riskProfile||'standard',marketFactor:Number(metadata.marketFactor??1),positionSizeFinal:quantity,initialRisk:Math.abs(entry-initialStop)*quantity,portfolioHeatAtEntry:0,rubricContributions:[],events:isPending?[]:events}}
 async function syncOperationalFromDatabase(){if(!window.healthyTrendApi?.isAuthenticated())return;try{const result=await window.healthyTrendApi.request('/api/trades');const trades=(Array.isArray(result.trades)?result.trades:[]).map(trade=>({...trade,rubric_grade:TradingRubrics.normalizeHistoricalGrade(trade.rubric_grade,trade.metadata)})),positions=trades.map(positionFromDatabase);synchronizedTrades=trades;window.synchronizedTrades=trades;operationalState.positions=positions.filter(position=>{const st=trades.find(trade=>trade.id===position.id)?.status;return st==='open'||st==='pending';});operationalState.closedPositions=positions.filter(position=>trades.find(trade=>trade.id===position.id)?.status==='closed');operationalState.drafts=trades.filter(trade=>trade.status==='planned').map(trade=>({id:trade.id,databaseId:trade.id,asset:trade.ticker,createdAt:trade.created_at}));saveOperationalState();renderOperationalApp();renderAnalyticsFromDatabase(trades);window.renderWeeklyReview?.();window.dispatchEvent(new CustomEvent('healthyTrend:tradesUpdated'))}catch(error){console.warn('Não foi possível sincronizar as posições.',error)}}
 window.addEventListener('healthyTrend:authenticated',()=>{syncOperationalFromDatabase()});
 function analyticsTrade(trade){const events=Array.isArray(trade.events)?trade.events:[],entryEvent=events.find(event=>event.type==='entry'),entry=Number(entryEvent?.price??trade.execution_price??trade.entry_price??0),quantity=Number(entryEvent?.qty??trade.executed_quantity??0),initialStop=Number(entryEvent?.stop??trade.stop_price??0),sign=trade.direction==='short'?-1:1,scaleIns=events.filter(e=>e.type==='scale_in');let totalBought=quantity,totalCost=quantity*entry;for(const s of scaleIns){const sq=Number(s.qty||0);totalBought+=sq;totalCost+=sq*Number(s.price||0)}const avgEntry=Number(trade.average_entry_price)||(totalBought>0?totalCost/totalBought:entry),exits=events.filter(event=>event.type==='peeloff'||event.type==='close'),result=exits.reduce((sum,event)=>sum+(Number(event.price||0)-avgEntry)*sign*Number(event.qty||0),0),initialRisk=Math.abs(entry-initialStop)*quantity;return{trade,entry,avgEntry,quantity:totalBought,initialQty:quantity,scaleIns:scaleIns.length,result,initialRisk,r:initialRisk?result/initialRisk:0,won:result>0}}
@@ -3177,10 +3181,60 @@ window.tradingRubricPolicy=riskPolicyState;
 function percentInput(value){return Number(value||0)*100}
 function selectedRiskProfile(){return TradingRubrics.profileFor(riskPolicyState)}
 function currentPortfolioHeatPct(){return (operationalState?.positions||[]).filter(position=>position.mode==='real').reduce((total,position)=>total+(operationMetrics(position).riskPct||0),0)}
+function getCurrentFuturesContext(){
+  const market=document.getElementById('tradeMarket')?.value||'Ações';
+  const ticker=document.getElementById('tradeAsset')?.value?.trim()||'';
+  const fcm=window.FuturesContractsModel;
+  const isFutures=Boolean(fcm?.isFuturesMarket?.(market)||String(market).toLowerCase().includes('futur'));
+  if(!isFutures){
+    return { isFutures: false, market, ticker, multiplier: 1, lotSize: 100, spec: null };
+  }
+  const normTicker=ticker.toUpperCase();
+  const spec=fcm?fcm.resolveContractSpec(ticker):{ name: ticker||'Futuro', fullName: ticker||'Contrato Futuro', multiplier: 1, unit: 'por unidade', lotSize: 1, isKnown: false };
+  return {
+    isFutures: true,
+    market,
+    ticker: spec.ticker || normTicker,
+    multiplier: Number(spec.multiplier) > 0 ? Number(spec.multiplier) : 1,
+    lotSize: 1,
+    spec
+  };
+}
+window.getCurrentFuturesContext=getCurrentFuturesContext;
+window.syncFuturesContractField=function(){
+  const ctx=getCurrentFuturesContext();
+  const qtyInput=document.getElementById('tradeExecutedQty');
+  if(!ctx.isFutures){
+    if(qtyInput){qtyInput.step='100';}
+    const oldBox=document.getElementById('futuresContractSpecField');
+    if(oldBox&&oldBox.closest('.form-card'))oldBox.remove();
+    return;
+  }
+  if(qtyInput){qtyInput.step='1';qtyInput.min='0';}
+  const titleEl=document.getElementById('futuresSpecTitle');
+  const multDisplayEl=document.getElementById('futuresSpecMultiplier');
+  const multHiddenEl=document.getElementById('tradeContractMultiplier');
+  const tickSizeEl=document.getElementById('futuresSpecTickSize');
+  const tickValEl=document.getElementById('futuresSpecTickValue');
+  const rpcEl=document.getElementById('futuresRiskPerContract');
+  if(multDisplayEl)multDisplayEl.textContent=Number(ctx.multiplier).toLocaleString('pt-BR');
+  if(multHiddenEl)multHiddenEl.value=String(ctx.multiplier);
+  if(titleEl)titleEl.textContent=ctx.spec?.fullName||ctx.ticker||'Contrato Futuro';
+  const tickSize=Number(ctx.spec?.tickSize)>0?Number(ctx.spec.tickSize):0.01;
+  const tickValue=Number(ctx.spec?.tickValue)>0?Number(ctx.spec.tickValue):(ctx.multiplier*tickSize);
+  if(tickSizeEl)tickSizeEl.textContent=numBR(tickSize,2);
+  if(tickValEl)tickValEl.textContent=moneyBR(tickValue);
+  const entry=Number(document.getElementById('entry')?.value)||0;
+  const stop=Number(document.getElementById('stop')?.value)||0;
+  const dist=entry>0&&stop>0?Math.abs(entry-stop):0;
+  if(rpcEl)rpcEl.textContent=dist>0?moneyBR(dist*ctx.multiplier):'Informe entrada e stop';
+  window.currentTradeLiquidity=null;
+};
 function calculateExecutableSizing(result,values={}){
   const entry=Number(values.entry??document.getElementById('entry')?.value)||0;
   const stop=Number(values.stop??document.getElementById('stop')?.value)||0;
   const atr=Number(values.atr??document.getElementById('atr')?.value)||0;
+  const futuresCtx=getCurrentFuturesContext();
   const realPositions=(operationalState?.positions||[]).filter(position=>position.mode==='real');
   let riskBudgetPct=Number(result?.riskBudgetPct??result?.riskPct)||0;
   const gradeRiskBudgetPct=riskBudgetPct;
@@ -3204,7 +3258,9 @@ function calculateExecutableSizing(result,values={}){
     currentHeatPct:Number(values.currentHeatPct??currentPortfolioHeatPct())||0,
     openPositions:Number(values.openPositions??realPositions.length)||0,
     equity:Number(values.equity??getOperationalEquity())||0,
-    entry,stop,atr,lot:Number(values.lot??100)||100
+    entry,stop,atr,
+    lot:Number(values.lot??(futuresCtx.isFutures?1:100))||(futuresCtx.isFutures?1:100),
+    contractMultiplier:Number(values.contractMultiplier??futuresCtx.multiplier)||1
   });
 
   if (isMissionCapped && sizing.limitingLayer === 'budget') {
@@ -3213,6 +3269,8 @@ function calculateExecutableSizing(result,values={}){
 
   return {
     ...sizing,
+    isFutures: futuresCtx.isFutures,
+    contractSpec: futuresCtx.spec,
     gradeRiskBudgetPct,
     effectiveMissionLimitPct,
     isMissionActive,
@@ -3264,7 +3322,7 @@ function rebuildRiskRubric(){const root=document.getElementById('rubricCriteria'
 function setPolicyRubricRating(key,rating){manualRubricRatings={...manualRubricRatings,[key]:rating};updateTradingRubric()}
 function setMarketCyclePermission(key){manualRubricRatings={...manualRubricRatings,marketCycle:key};updateTradingRubric()}
 currentRubricInput=function(){const profile=selectedRiskProfile(),key=profile.key==='standard'?'healthy':'defensive';return{ratings:{...manualRubricRatings,marketCycle:key},marketCycleRegime:key,profileKey:profile.key}}
-function recalc(){const entry=Number(document.getElementById('entry')?.value)||0,stop=Number(document.getElementById('stop')?.value)||0,atr=Number(document.getElementById('atr')?.value)||0,riskBudgetPct=Number(document.getElementById('riskPct')?.value)||0,sizing=calculateExecutableSizing({riskBudgetPct,riskPct:riskBudgetPct,profile:selectedRiskProfile()},{entry,stop,atr}),layers=sizing.layers||[];const byKey=key=>layers.find(layer=>layer.key===key)?.quantity||0;const set=(id,value)=>{const node=document.getElementById(id);if(node)node.textContent=value};set('qty',sizing.quantity.toLocaleString('pt-BR')+' ações');set('qtyRisk',Number(sizing.theoreticalQuantity||0).toLocaleString('pt-BR'));set('qtyVol',byKey('volatility').toLocaleString('pt-BR'));set('qtyCapital',byKey('capital').toLocaleString('pt-BR'));set('riskMoney',sizing.initialRisk.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}));set('capital',(sizing.quantity*entry).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}));set('limitingLayer',sizing.limitingLayerName||'—');set('atrpct',entry?((atr/entry)*100).toFixed(2).replace('.',',')+'%':'—');document.querySelectorAll('.mini-layer-row').forEach(node=>{const key=node.querySelector('#qtyRisk')?'budget':node.querySelector('#qtyVol')?'volatility':'capital';node.classList.toggle('selected',key===sizing.limitingLayer)})}
+function recalc(){const entry=Number(document.getElementById('entry')?.value)||0,stop=Number(document.getElementById('stop')?.value)||0,atr=Number(document.getElementById('atr')?.value)||0,riskBudgetPct=Number(document.getElementById('riskPct')?.value)||0,sizing=calculateExecutableSizing({riskBudgetPct,riskPct:riskBudgetPct,profile:selectedRiskProfile()},{entry,stop,atr}),layers=sizing.layers||[],unitLabel=sizing.isFutures?' contratos':' ações',notionalVal=sizing.isFutures?sizing.notionalCapital:(sizing.quantity*entry);const byKey=key=>layers.find(layer=>layer.key===key)?.quantity||0;const set=(id,value)=>{const node=document.getElementById(id);if(node)node.textContent=value};set('qty',sizing.quantity.toLocaleString('pt-BR')+unitLabel);set('qtyRisk',Number(sizing.theoreticalQuantity||0).toLocaleString('pt-BR'));set('qtyVol',byKey('volatility').toLocaleString('pt-BR'));set('qtyCapital',byKey('capital').toLocaleString('pt-BR'));set('riskMoney',sizing.initialRisk.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}));set('capital',notionalVal.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}));set('limitingLayer',sizing.limitingLayerName||'—');set('atrpct',entry?((atr/entry)*100).toFixed(2).replace('.',',')+'%':'—');document.querySelectorAll('.mini-layer-row').forEach(node=>{const key=node.querySelector('#qtyRisk')?'budget':node.querySelector('#qtyVol')?'volatility':'capital';node.classList.toggle('selected',key===sizing.limitingLayer)});if(typeof window.syncFuturesContractField==='function')window.syncFuturesContractField();}
 function updateTradingRubric(){const root=document.getElementById('tradingRubric');if(!root)return;const result=TradingRubrics.calculateRubric(currentRubricInput(),riskPolicyState),score=document.getElementById('rubricScore'),grade=document.getElementById('rubricGrade'),risk=document.getElementById('rubricRisk'),regime=document.getElementById('rubricMarketRegime'),experience=document.querySelector('#tradeRubricStage .rubric-experience')||document.getElementById('tradingRubricExperience'),complete=result.complete;if(score)score.textContent=numBR(result.score,2)+' / '+numBR(result.maximumScore,2);if(grade)grade.textContent=result.grade;if(risk)risk.textContent=numBR(result.riskPct*100,2)+'%';if(regime)regime.textContent=cycleLabel(result.marketCycle)+' · '+numBR(result.marketFactor,2)+'×';result.contributions.forEach(item=>{const node=document.querySelector('[data-rubric-points="'+item.key+'"]');if(node)node.textContent=numBR(item.points,2)+' / '+numBR(item.weight,2);node?.closest('.rubric-criterion')?.querySelectorAll('[data-rating]').forEach(button=>button.classList.toggle('active',manualRubricRatings[item.key]===button.dataset.rating))});if(experience){experience.querySelector('#experienceRiskProfile')?.remove();const isDanger=complete&&(result.grade==='D'||result.grade==='No Trade'||result.riskPct===0);const isApproved=complete&&(Boolean(result.qualityAllowed)||['A'].includes(result.grade));const scoreText=complete?numBR(result.score,2)+' / '+numBR(result.maximumScore,2):'— / '+numBR(result.maximumScore,2),gradeText=complete?result.grade:'—',riskText=complete?numBR(result.riskPct*100,2)+'%':'0,00%';const gradeEl=experience.querySelector('#experienceGrade');if(gradeEl){gradeEl.textContent=gradeText;gradeEl.className='grade-val '+(complete?('grade-'+result.grade.toLowerCase().replace('+','-plus')):'grade-pending')}const scoreEl=experience.querySelector('#experienceScore');if(scoreEl)scoreEl.textContent=scoreText;const riskEl=experience.querySelector('#experienceRisk');if(riskEl)riskEl.textContent=riskText;const statusEl=experience.querySelector('#experienceStatus');if(statusEl){if(!complete){statusEl.className='experience-status status-pending';statusEl.textContent='AVALIE TODOS OS CRITÉRIOS'}else if(isDanger){statusEl.className='experience-status status-danger';statusEl.textContent='🔴 OPERAÇÃO NÃO RECOMENDADA'}else if(result.grade==='C'){statusEl.className='experience-status status-caution';statusEl.textContent='🟡 AMBIENTE DESFAVORÁVEL'}else if(result.grade==='B'){statusEl.className='experience-status status-caution';statusEl.textContent='🟡 AMBIENTE MODERADO'}else if(isApproved){statusEl.className='experience-status status-good';statusEl.textContent='🟢 QUALIDADE APROVADA'}else{statusEl.className='experience-status';statusEl.textContent=tradeGradeMessage(result.grade)}}const hintEl=experience.querySelector('#experienceStatusHint');if(hintEl)hintEl.style.display='none';experience.querySelector('#experienceGauge')?.style.setProperty('--gauge',String(complete?Math.round(result.score/result.maximumScore*100):50));const footer=experience.querySelector('#rubricExperienceFooter');if(footer)footer.innerHTML='<span>SCORE TOTAL <b>'+scoreText+'</b></span><span>GRADE DO SETUP <b>'+gradeText+'</b></span>'}const warning=document.getElementById('rubricNoTrade');if(warning)warning.innerHTML=result.riskPct===0?'<div class="rubric-no-trade">A política não libera risco neste cenário. Registre na watchlist e aguarde uma melhora do contexto.</div>':'<div class="rubric-policy-result"><b>Risco final: '+numBR(result.riskPct*100,2)+'%</b> = menor entre Grade ('+numBR(result.gradeRiskPct*100,2)+'%) e perfil ('+numBR(result.profileCapPct*100,2)+'%) × ciclo ('+numBR(result.marketFactor,2)+'×).</div>';syncRubricRiskBaseControl(result.riskPct);syncQualityRulerExperience(result);recalc();return result}
 const plannerPayloadWithEffectiveRisk=plannerPayload;
 plannerPayload=function(){
@@ -3403,6 +3461,8 @@ function syncWorkbenchRiskSummary(result){
   if(quality){
     const gradeBudgetFormatted = numBR(sizing.gradeRiskBudgetPct*100,2)+'%';
     const statusNote = isDanger ? 'OPERAÇÃO NÃO RECOMENDADA' : (sizing.isMissionCapped ? `Definido pelo risco efetivo (${numBR(sizing.riskBudgetPct*100,2)}%) e limitadores.` : 'Definido pela qualidade da oportunidade');
+    const unitText = sizing.isFutures ? ' contratos' : ' ações';
+    const multTag = '';
 
     quality.innerHTML = '<i>1</i><h3>Grade & Risk Budget</h3>'
       + '<div class="layer-content layer-quality-content">'
@@ -3412,7 +3472,8 @@ function syncWorkbenchRiskSummary(result){
       +     (sizing.isMissionCapped ? '<small class="layer-effective-sub">Efetivo: ' + numBR(sizing.riskBudgetPct*100,2) + '%</small>' : '')
       +     '</div>'
       +   '</div>'
-      +   '<div class="layer-metric layer-theoretical"><small>POSITION SIZE TEÓRICO</small><b>' + numBR(sizing.theoreticalQuantity,0) + ' ações</b></div>'
+      +   multTag
+      +   '<div class="layer-metric layer-theoretical"><small>POSITION SIZE TEÓRICO</small><b>' + numBR(sizing.theoreticalQuantity,0) + unitText + '</b></div>'
       +   '<span class="layer-status ' + (isDanger?'status-danger':(isCaution?'status-caution':'status-good')) + '">' + statusNote + '</span>'
       + '</div>';
   }
@@ -3472,7 +3533,8 @@ function syncWorkbenchRiskSummary(result){
       missionBanner.style.display = 'none';
     }
   }
-  const layerLine=layer=>{const limiting=sizing.limitingLayer===layer.key;const okIcon='<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg>';return '<span class="execution-limit '+(limiting?'is-limiting':'')+'"><small>'+({volatility:'Volatilidade',capital:'Capital'})[layer.key]+'</small><b>'+numBR(layer.quantity,0)+' ações</b><em class="'+(limiting?'is-limiting':'is-ok')+'" title="'+(limiting?'Limitador ativo':'Dentro do limite')+'">'+(limiting?'LIMITANTE':okIcon)+'</em></span>'};
+  const layerUnitSuffix = sizing.isFutures ? ' contratos' : ' ações';
+  const layerLine=layer=>{const limiting=sizing.limitingLayer===layer.key;const okIcon='<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg>';return '<span class="execution-limit '+(limiting?'is-limiting':'')+'"><small>'+({volatility:'Volatilidade',capital:'Capital'})[layer.key]+'</small><b>'+numBR(layer.quantity,0)+layerUnitSuffix+'</b><em class="'+(limiting?'is-limiting':'is-ok')+'" title="'+(limiting?'Limitador ativo':'Dentro do limite')+'">'+(limiting?'LIMITANTE':okIcon)+'</em></span>'};
   const exposureStatus=sizing.limitingLayer==='volatility'||sizing.limitingLayer==='capital'?'O menor limite definiu o tamanho executável.':'✓ Nenhum limitador reduziu a posição.';
   if(volatility)volatility.innerHTML='<i>2</i><h3>Limitadores de exposição</h3><div class="layer-content layer-exposure-content">'+sizing.layers.map(layerLine).join('')+'<span class="layer-status '+(sizing.limitingLayer==='volatility'||sizing.limitingLayer==='capital'?'status-caution':'status-good')+'">'+exposureStatus+'</span></div>';
   const portfolioIsLimiting=sizing.limitingLayer==='portfolio'||sizing.limitingLayer==='positions';
@@ -3481,7 +3543,7 @@ function syncWorkbenchRiskSummary(result){
     + '<span class="portfolio-reading"><div class="reading-head"><small>PORTFOLIO HEAT</small><em class="reading-ceiling">MÁX. '+numBR(sizing.maximumHeatPct,2)+'%</em></div><b class="reading-val">'+numBR(sizing.currentHeatPct,2)+'% → '+numBR(portfolio.projectedHeatPct,2)+'%</b></span>'
     + '<span class="portfolio-reading"><div class="reading-head"><small>POSIÇÕES</small><em class="reading-ceiling">MÁX. '+profile.maximumPositions+'</em></div><b class="reading-val">'+portfolio.projectedPositions+' / '+profile.maximumPositions+'</b></span>'
     + '<span class="layer-status '+(portfolioIsLimiting?'status-caution':'status-good')+'">'+portfolioStatus+'</span></div>';
-  if(final)final.textContent=numBR(sizing.quantity,0)+' ações';
+  if(final)final.textContent=numBR(sizing.quantity,0)+(sizing.isFutures?' contratos':' ações');
   const finalContainer=final?.closest('.final-size')||document.querySelector('.final-size');
   finalContainer?.querySelector('.executable-risk-summary')?.remove();
   if(finalContainer)finalContainer.classList.toggle('zero-size',sizing.quantity===0||result.riskPct===0);
@@ -3501,7 +3563,13 @@ function syncWorkbenchRiskSummary(result){
   }else if(!result.qualityAllowed){
     statusNote='Operação Grade '+result.grade+' · Risk Budget '+numBR(sizing.riskBudgetPct*100,2)+'%';
   }
-  if(details)details.textContent='Investimento: '+moneyBR(sizing.quantity*entry)+' · Risco executável: '+moneyBR(sizing.initialRisk)+' · '+statusNote;
+  if(details){
+    if(sizing.isFutures){
+      details.textContent='Exposição nocional: '+moneyBR(sizing.notionalCapital)+' · Risco executável: '+moneyBR(sizing.initialRisk)+' · '+statusNote;
+    }else{
+      details.textContent='Investimento: '+moneyBR(sizing.quantity*entry)+' · Risco executável: '+moneyBR(sizing.initialRisk)+' · '+statusNote;
+    }
+  }
   const executedQuantity=document.getElementById('tradeExecutedQty');
   if(executedQuantity){
     const previousSuggestion=executedQuantity.dataset.calculatedQuantity;
@@ -3608,7 +3676,9 @@ policyAllowsNewTrade=function(){
   const plan=plannerPayload(),rubric=TradingRubrics.calculateRubric(currentRubricInput(),riskPolicyState),profile=selectedRiskProfile(),real=(operationalState?.positions||[]).filter(item=>item.mode==='real'),heat=real.reduce((sum,item)=>sum+operationMetrics(item).riskPct,0);
   const executedQty=Number(document.getElementById('tradeExecutedQty')?.value)||plan.positionSizeFinal;
   const equity=(typeof getOperationalEquity==='function'?getOperationalEquity():(typeof OPERATIONAL_EQUITY!=='undefined'?OPERATIONAL_EQUITY:1029500));
-  const effectiveRiskPct=(plan.entry>0&&plan.stop>0&&equity>0&&executedQty>0)?((Math.abs(plan.entry-plan.stop)*executedQty)/equity)*100:(plan.riskPct*100);
+  const futuresCtx=typeof getCurrentFuturesContext==='function'?getCurrentFuturesContext():{isFutures:false,multiplier:1};
+  const contractMult=futuresCtx.isFutures?futuresCtx.multiplier:1;
+  const effectiveRiskPct=(plan.entry>0&&plan.stop>0&&equity>0&&executedQty>0)?((Math.abs(plan.entry-plan.stop)*contractMult*executedQty)/equity)*100:(plan.riskPct*100);
   const validation=TradingRubrics.validatePortfolio({currentHeatPct:heat,additionalRiskPct:effectiveRiskPct,openPositions:real.length,maximumHeatPct:portfolioHeatLimitPct(),maximumPositions:profile.maximumPositions});
   if((rubric.riskBudgetPct??rubric.riskPct)<=0||rubric.grade==='D'||rubric.grade==='No Trade'){showToast('A Trading Rubric não liberou Risk Budget para setups Grade D.');return false}
   if(plan.limitingLayer==='positions'){showToast('Limite máximo de posições atingido no perfil ativo.');return false}
@@ -3766,9 +3836,23 @@ async function setupTradeAssetSuggestions(){
   const updateMarketState=({resetAsset=false}={})=>{
     const selected=currentMarket();
     const valid=input.value&&catalog?.belongsToMarket(input.value,selected,[...tradeAssetSuggestions.values()]);
-    if((resetAsset&&!valid)||(input.value&&!valid))clearAssetForMarketChange();
+    if(selected==='Futuros'&&(!input.value.trim()||!valid)){
+      const futuresItems=currentItems();
+      const defaultFuture=futuresItems.find(i=>String(i.symbol||'').toUpperCase()==='BGI')||futuresItems[0]||{symbol:'BGI',name:'Boi Gordo'};
+      input.value=String(defaultFuture.symbol||'BGI').toUpperCase();
+      appliedTradeAsset='';
+      input.dataset.comboSelection='true';
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+      input.dispatchEvent(new Event('change',{bubbles:true}));
+    }else if((resetAsset&&!valid)||(input.value&&!valid)){
+      clearAssetForMarketChange();
+    }
     input.disabled=!selected;toggle.disabled=!selected;input.placeholder=selected?'Selecione ou busque um ativo...':'Selecione primeiro o mercado';
     if(!selected)setTradeAssetStatus('Selecione primeiro o mercado.','manual');
+    else if(selected==='Futuros'&&input.value){
+      const currentItem=currentItems().find(i=>String(i.symbol||'').toUpperCase()===input.value.toUpperCase());
+      setTradeAssetStatus(currentItem?`${currentItem.name} · Futuros`:`${input.value} · Futuros`,'ready');
+    }
     else if(selected!=='Ações')setTradeAssetStatus(`${currentItems().length} instrumentos de ${selected} disponíveis.`,'ready');
     else setTradeAssetStatus(`${currentItems().length} ações disponíveis para sugestão.`,'ready');
     menu.hidden=true;
@@ -4174,7 +4258,7 @@ body:has(#capitalintelligence.active) #marketFocusGuard,body:has(#capitalintelli
 @media(max-width:1080px){body:has(#capitalintelligence.active) .content{height:auto!important;min-height:calc(100vh - 78px)!important;overflow-y:auto!important}}
 </style>
 <link rel="stylesheet" href="frontend/materials-page-v2.css?v=20261027-store-cinematic-rebuild-1" />
-<link rel="stylesheet" href="frontend/fundamentals.css?v=20260925-v1" />
+<link rel="stylesheet" href="frontend/fundamentals.css?v=20261202-premium-3" />
 <link rel="stylesheet" href="frontend/theme-audit.css?v=20260923-visual-fidelity-1" />
 <script>
 const MATERIALS_STORAGE='healthy-trend-trader-materials-v1';
@@ -5079,12 +5163,18 @@ renderEffectiveRiskPolicy();
     }
 
     let snapshot = getMarketCycleSnapshotForMarket(mapping.marketId);
+    const snapAgeMs = snapshot?.evaluatedAt ? (Date.now() - new Date(snapshot.evaluatedAt).getTime()) : Infinity;
+    const needsSync = !snapshot || !snapshot.regimeLabel || snapshot.sma7 === undefined || !Number.isFinite(snapAgeMs) || snapAgeMs > 5 * 60 * 1000;
 
-    if (!snapshot && typeof window.loadMarketCycleV2 === 'function') {
-      window.loadMarketCycleV2(mapping.marketId).then(() => {
-        if (typeof rebuildRiskRubric === 'function') rebuildRiskRubric();
-        if (typeof updateTradingRubric === 'function') updateTradingRubric();
-      }).catch(() => {});
+    if (needsSync) {
+      if (typeof window.syncMarketCycleSnapshot === 'function') {
+        window.syncMarketCycleSnapshot(mapping.marketId).catch(() => {});
+      } else if (!snapshot && typeof window.loadMarketCycleV2 === 'function') {
+        window.loadMarketCycleV2(mapping.marketId).then(() => {
+          if (typeof rebuildRiskRubric === 'function') rebuildRiskRubric();
+          if (typeof updateTradingRubric === 'function') updateTradingRubric();
+        }).catch(() => {});
+      }
     }
 
     const stateLabels = {
@@ -5118,7 +5208,7 @@ renderEffectiveRiskPolicy();
       : (rawState === 'healthy' ? 'healthy' : 'defensive');
 
     const suggestedState = normalizedState === 'healthy' ? 'healthy' : 'defensive';
-    const suggestedLabel = suggestedState === 'healthy' ? 'Saudável' : 'Modo Defesa';
+    const suggestedLabel = snapshot.regimeLabel || (suggestedState === 'healthy' ? 'Saudável' : 'Modo Defesa');
     const manualOverride = marketCycleManualOverrides[mapping.marketId] || null;
     const isOverridden = Boolean(manualOverride && manualOverride !== suggestedState);
     const effectiveState = isOverridden ? manualOverride : suggestedState;
@@ -5132,18 +5222,28 @@ renderEffectiveRiskPolicy();
       suggestedState,
       suggestedLabel,
       isOverridden,
+      regime: snapshot.regime || null,
+      regimeLabel: snapshot.regimeLabel || null,
+      direction: snapshot.direction || (suggestedState === 'healthy' ? 'UP' : 'DOWN'),
+      volatility: snapshot.volatility || null,
+      closePrice: snapshot.closePrice ?? snapshot.rawPrice ?? null,
+      dataDate: snapshot.dataDate || null,
       description: isOverridden
         ? `Alterado manualmente · ${mapping.benchmarkSymbol} sugere ${suggestedLabel}`
-        : `${mapping.benchmarkSymbol} · sincronizado com Ciclo de Mercado`,
+        : `${mapping.benchmarkSymbol} · ${suggestedLabel} · sincronizado com Ciclo de Mercado`,
       score: snapshot.score,
-      ema10: snapshot.ema10 ?? snapshot.ema9,
-      ema72: snapshot.ema72 ?? snapshot.ema30,
-      ema9: snapshot.ema10 ?? snapshot.ema9,
-      ema30: snapshot.ema72 ?? snapshot.ema30,
-      above10: snapshot.above10 ?? snapshot.above9,
-      above72: snapshot.above72 ?? snapshot.above30,
-      above9: snapshot.above10 ?? snapshot.above9,
-      above30: snapshot.above72 ?? snapshot.above30,
+      sma7: snapshot.sma7 ?? snapshot.ema10 ?? snapshot.ema9,
+      sma200: snapshot.sma200 ?? snapshot.ema30 ?? snapshot.ema72,
+      above7: snapshot.above7 ?? snapshot.above10 ?? snapshot.above9,
+      above200: snapshot.above200 ?? snapshot.above30 ?? snapshot.above72,
+      ema10: snapshot.sma7 ?? snapshot.ema10 ?? snapshot.ema9,
+      ema72: snapshot.sma200 ?? snapshot.ema72 ?? snapshot.ema30,
+      ema9: snapshot.sma7 ?? snapshot.ema10 ?? snapshot.ema9,
+      ema30: snapshot.sma200 ?? snapshot.ema72 ?? snapshot.ema30,
+      above10: snapshot.above7 ?? snapshot.above10 ?? snapshot.above9,
+      above72: snapshot.above200 ?? snapshot.above72 ?? snapshot.above30,
+      above9: snapshot.above7 ?? snapshot.above10 ?? snapshot.above9,
+      above30: snapshot.above200 ?? snapshot.above72 ?? snapshot.above30,
       structure: snapshot.structure
     };
   }
@@ -5184,7 +5284,13 @@ renderEffectiveRiskPolicy();
   window.restoreAutomaticMarketCycle = restoreAutomaticMarketCycle;
   window.marketCycleManualOverrides = marketCycleManualOverrides;
 
-  const manualKeys=()=>tradingRubricPolicy.criteria.filter(item=>item.key!=='marketCycle'&&item.key!=='volatility').map(item=>item.key);
+  const manualKeys=()=>{
+    const futuresCtx=typeof getCurrentFuturesContext==='function'?getCurrentFuturesContext():{isFutures:false};
+    if(futuresCtx.isFutures){
+      return (TradingRubrics.FUTURES_CRITERIA||[]).filter(item=>item.key!=='volatility').map(item=>item.key);
+    }
+    return tradingRubricPolicy.criteria.filter(item=>item.key!=='marketCycle'&&item.key!=='volatility').map(item=>item.key);
+  };
 
   /* Volatilidade (ATR) é calculada e classificada automaticamente pelo sistema com base na Política de Risco */
   syncAutomaticAtrRating=function(){
@@ -5254,12 +5360,71 @@ renderEffectiveRiskPolicy();
     const root=document.getElementById('rubricCriteria');
     if(!root)return;
     const currentMarket=document.getElementById('tradeMarket')?.value||'Ações';
+    const futuresCtx=typeof getCurrentFuturesContext==='function'?getCurrentFuturesContext():{isFutures:false};
+    const isFutures=futuresCtx.isFutures;
     const cycleInfo=getMarketCycleStateForTrade(currentMarket);
-    manualRubricRatings={...manualRubricRatings,marketCycle:cycleInfo.state};
-    root.innerHTML=tradingRubricPolicy.criteria.map((criterion,index)=>{
+    if(!isFutures){
+      manualRubricRatings={...manualRubricRatings,marketCycle:cycleInfo.state};
+    }
+    const activeCriteriaList=isFutures?(TradingRubrics.FUTURES_CRITERIA||tradingRubricPolicy.criteria):tradingRubricPolicy.criteria;
+    const rawDir=document.getElementById('tradeDirection')?.value||'Long / Compra';
+    const isShortDir=String(rawDir).toLowerCase().includes('short')||String(rawDir).toLowerCase().includes('venda');
+    const dirBadgeLabel=isShortDir?'SELL (Venda)':'BUY (Compra)';
+    const tickSize=Number(futuresCtx.spec?.tickSize)>0?Number(futuresCtx.spec.tickSize):0.01;
+    const tickValue=Number(futuresCtx.spec?.tickValue)>0?Number(futuresCtx.spec.tickValue):(futuresCtx.multiplier*tickSize);
+    const entryVal=Number(document.getElementById('entry')?.value)||0;
+    const stopVal=Number(document.getElementById('stop')?.value)||0;
+    const riskDist=entryVal>0&&stopVal>0?Math.abs(entryVal-stopVal):0;
+    const riskPerContractText=riskDist>0?moneyBR(riskDist*futuresCtx.multiplier):'Informe entrada e stop';
+    const isManualMult=Boolean(window.__futuresManualMultiplier&&window.__futuresManualMultiplier.ticker===futuresCtx.ticker);
+    const futuresBannerHtml=isFutures?`<div class="futures-visual-identity-panel" data-futures-flow="active" data-contract="${futuresCtx.spec?.prefix||''}">
+      <div class="futures-visual-hero" style="background-image:url('${futuresCtx.spec?.imagePath||'assets/futures/financial.jpg'}');">
+        <div class="futures-visual-overlay"></div>
+        <div class="futures-visual-left">
+          <div class="futures-visual-head-row">
+            <div class="futures-visual-top-badges">
+              <span class="futures-class-pill">${futuresCtx.spec?.commodityClassLabel||'Futuros'}</span>
+              <span class="futures-dir-pill ${isShortDir?'is-sell':'is-buy'}">${dirBadgeLabel}</span>
+            </div>
+            <button type="button" class="futures-fund-btn" data-open-futures-intel onclick="window.openFuturesIntelligenceFromNewTrade()" title="Abrir Inteligência de Futuros para ${futuresCtx.spec?.name||futuresCtx.ticker||'este contrato'}">
+              📊 Fundamentos ↗
+            </button>
+          </div>
+          <h4 class="futures-visual-name">${(futuresCtx.spec?.name||futuresCtx.ticker||'Contrato Futuro').toUpperCase()}</h4>
+          <p class="futures-visual-code">${futuresCtx.ticker||futuresCtx.spec?.prefix||'FUT'} · ${futuresCtx.spec?.fullName||'Contrato Futuro'}</p>
+        </div>
+      </div>
+      <div class="futures-spec-card futures-spec-card-step2" id="futuresContractSpecField" data-testid="futures-contract-data-card">
+        <div class="futures-spec-head">
+          <span class="futures-spec-eyebrow">DADOS DO CONTRATO</span>
+          <strong id="futuresSpecTitle">${futuresCtx.spec?.fullName||futuresCtx.ticker||'Contrato Futuro'}</strong>
+        </div>
+        <div class="futures-spec-grid">
+          <div class="futures-spec-metric">
+            <span>Multiplicador</span>
+            <strong id="futuresSpecMultiplier">${Number(futuresCtx.multiplier).toLocaleString('pt-BR')}</strong>
+            <input id="tradeContractMultiplier" type="hidden" value="${futuresCtx.multiplier}" />
+          </div>
+          <div class="futures-spec-metric">
+            <span>Tick Mínimo</span>
+            <strong id="futuresSpecTickSize">${numBR(tickSize,2)}</strong>
+          </div>
+          <div class="futures-spec-metric">
+            <span>Valor do Tick</span>
+            <strong id="futuresSpecTickValue">${moneyBR(tickValue)}</strong>
+          </div>
+          <div class="futures-spec-metric futures-spec-metric-risk">
+            <span>Risco / Contrato</span>
+            <strong id="futuresRiskPerContract">${riskPerContractText}</strong>
+          </div>
+        </div>
+      </div>
+    </div>`:'';
+    root.innerHTML=futuresBannerHtml+activeCriteriaList.map((criterion,index)=>{
       if(criterion.key==='marketCycle'){
         const isOverridden = cycleInfo.isOverridden;
         const isHealthy = cycleInfo.state === 'healthy';
+        const isSideways = !isHealthy && !isOverridden && cycleInfo.direction === 'SIDEWAYS';
         const snapshot = getMarketCycleSnapshotForMarket(cycleInfo.marketId);
 
         const ind = snapshot?.indicators || snapshot || {};
@@ -5273,17 +5438,23 @@ renderEffectiveRiskPolicy();
         const structureOk = typeof ind.structure === 'boolean' ? ind.structure : (isHealthy || (s7Val && s200Val && s7Val > s200Val));
         const structureVal = structureOk ? 'SMA 7 > SMA 200' : 'SMA 7 ≤ SMA 200';
 
-        const permissionVal = isHealthy ? 'Favorável (Expansão)' : 'Cautela (Defesa / Transição)';
-        const shortSummary = isHealthy ? 'Preço acima das SMAs 7 e 200' : (above7 !== above200 ? 'Preço entre as SMAs 7 e 200' : 'Preço abaixo das SMAs 7 e 200');
+        const regimeDisplay = cycleInfo.regimeLabel || (isHealthy ? 'Up (Expansão)' : (isSideways ? 'Sideways (Lateral)' : 'Down (Defesa)'));
+        const permissionVal = isHealthy ? 'Favorável (Expansão)' : (isSideways ? 'Lateral (Cautela / Defesa)' : 'Baixa (Modo Defesa)');
+        const positionSummary = isHealthy ? 'Preço acima das SMAs 7 e 200' : (above7 !== above200 ? 'Preço entre as SMAs 7 e 200' : 'Preço abaixo das SMAs 7 e 200');
+        const shortSummary = cycleInfo.benchmarkSymbol
+          ? `${cycleInfo.benchmarkSymbol} · ${regimeDisplay} · ${positionSummary}`
+          : positionSummary;
+        const pillText = isHealthy ? 'Favorável' : (isSideways ? 'Lateral' : 'Defesa');
+        const statusToneClass = isHealthy ? 'ok' : (isSideways ? 'warn' : 'fail');
 
         const restoreBtn = isOverridden
           ? `<button type="button" class="rubric-sync-restore-btn" onclick="restoreAutomaticMarketCycle()" title="Restaurar ciclo automático (${cycleInfo.benchmarkSymbol}: ${cycleInfo.suggestedLabel})">↻</button>`
           : '';
         const subClass = isOverridden ? 'rubric-compact-summary is-override' : 'rubric-compact-summary';
 
-        const detailedTooltip = `Ciclo de Mercado (Diário — SMA 7 e SMA 200):
-• Regra do Ciclo: Metodologia Unificada com SMA 7 e SMA 200 no Diário.
-• Tendência do Índice: ${trendVal} (${trendOk ? 'OK' : 'Defesa'})
+        const detailedTooltip = `Ciclo de Mercado (${cycleInfo.benchmarkSymbol || 'Índice'} · Diário — SMA 7 e SMA 200):
+• Regime Atual: ${regimeDisplay}
+• Tendência do Índice: ${trendVal} (${trendOk ? 'OK' : 'Cautela'})
 • Estrutura do Índice: ${structureVal} (${structureOk ? 'OK' : 'Defesa'})
 • Contexto de Risco: ${permissionVal}
 ${cycleInfo.description ? '• Status: ' + cycleInfo.description : ''}`;
@@ -5291,25 +5462,25 @@ ${cycleInfo.description ? '• Status: ' + cycleInfo.description : ''}`;
         // Atualiza pill no cabeçalho se existir
         const headerPill = document.getElementById('newTradeCyclePill');
         if (headerPill) {
-          headerPill.className = `newtrade-cycle-pill ${isHealthy ? 'is-healthy' : 'is-defensive'}`;
-          headerPill.innerHTML = `<span class="pill-dot">●</span> Ciclo de Mercado: ${isHealthy ? 'Expansão' : 'Defesa'} <span class="pill-info" title="Regra Diário SMA 7 e SMA 200. Clique para abrir tela Ciclo de Mercado">ⓘ</span>`;
+          headerPill.className = `newtrade-cycle-pill ${isHealthy ? 'is-healthy' : (isSideways ? 'is-sideways' : 'is-defensive')}`;
+          headerPill.innerHTML = `<span class="pill-dot">●</span> Ciclo (${cycleInfo.benchmarkSymbol || 'Mercado'}): ${regimeDisplay} <span class="pill-info" title="Sincronizado com Ciclo de Mercado (SMA 7 e SMA 200). Clique para abrir.">ⓘ</span>`;
         }
 
-        return `<div class="rubric-criterion rubric-market-permission ${isHealthy ? 'is-healthy' : 'is-defensive'}" data-rubric-key="marketCycle">
+        return `<div class="rubric-criterion rubric-market-permission ${isHealthy ? 'is-healthy' : (isSideways ? 'is-sideways' : 'is-defensive')}" data-rubric-key="marketCycle">
           <div class="rubric-criterion-label">
-            <span class="rubric-status-dot ${isHealthy ? 'ok' : 'fail'}" title="${isHealthy ? 'Aprovado · Favorável' : 'Bloqueio · Modo Defesa'}">●</span>
+            <span class="rubric-status-dot ${statusToneClass}" title="${permissionVal}">●</span>
             <div class="rubric-label-content">
               <div class="rubric-name-row">
                 <span class="rubric-criterion-name">Ciclo de Mercado</span>
                 <button type="button" class="rubric-info-tip" title="${detailedTooltip}" aria-label="Detalhes do Ciclo de Mercado">ⓘ</button>
               </div>
-              <small class="${subClass} ${isHealthy ? '' : 'defensive'}">${shortSummary}</small>
+              <small class="${subClass} ${isHealthy ? '' : (isSideways ? 'sideways' : 'defensive')}">${shortSummary}</small>
             </div>
           </div>
           <div class="rubric-market-control-compact">
-            <div class="rubric-market-pill-btn ${isHealthy ? 'ok' : 'fail'}" title="Clique para alternar o regime manualmente">
+            <div class="rubric-market-pill-btn ${statusToneClass}" title="Sincronizado com Ciclo de Mercado (${regimeDisplay}). Clique para alternar manualmente.">
               <span class="pill-dot">●</span>
-              <span class="pill-main">${isHealthy ? 'Favorável' : 'Defesa'}</span>
+              <span class="pill-main">${pillText}</span>
               <select class="rubric-market-select-hidden" onchange="setManualMarketCycleOverride(this.value)" title="${cycleInfo.description}">
                 <option value="healthy" ${isHealthy ? 'selected' : ''}>🟢 Favorável (Pode operar)</option>
                 <option value="defensive" ${!isHealthy ? 'selected' : ''}>🔴 Defesa (Evitar operar)</option>
@@ -5317,7 +5488,7 @@ ${cycleInfo.description ? '• Status: ' + cycleInfo.description : ''}`;
             </div>
             ${restoreBtn}
           </div>
-          <b data-rubric-points="marketCycle" class="rubric-market-points ${isHealthy ? 'ok' : 'fail'}">—</b>
+          <b data-rubric-points="marketCycle" class="rubric-market-points ${statusToneClass}">—</b>
         </div>`;
       }
       if(criterion.key==='volatility'){
@@ -5374,9 +5545,18 @@ ${cycleInfo.description ? '• Status: ' + cycleInfo.description : ''}`;
     manualKeys().forEach(key=>{if(manualRubricRatings[key])ratings[key]=manualRubricRatings[key]});
     if(manualRubricRatings.volatility)ratings.volatility=manualRubricRatings.volatility;
     const currentMarket=document.getElementById('tradeMarket')?.value||'Ações';
+    const futuresCtx=typeof getCurrentFuturesContext==='function'?getCurrentFuturesContext():{isFutures:false};
     const cycleInfo=getMarketCycleStateForTrade(currentMarket);
     const setupTrigger=document.getElementById('tradeSetup')?.value||null;
-    return {ratings,marketCycleRegime:cycleInfo.state,profileKey:selectedRiskProfile().key,setupTrigger};
+    return {
+      ratings,
+      market:currentMarket,
+      isFutures:futuresCtx.isFutures,
+      assetClass:futuresCtx.isFutures?'FUTURES':undefined,
+      marketCycleRegime:futuresCtx.isFutures?'futures_exempt':cycleInfo.state,
+      profileKey:selectedRiskProfile().key,
+      setupTrigger
+    };
   };
   manualRubricIsComplete=function(){return manualKeys().every(key=>Boolean(manualRubricRatings[key]))&&Boolean(manualRubricRatings.volatility)};
   workbenchStageTwoReady=function(){return manualRubricIsComplete()};
@@ -5648,26 +5828,109 @@ ${cycleInfo.description ? '• Status: ' + cycleInfo.description : ''}`;
   plannerPayload=function(){
     const plan=basePlannerPayload();
     const currentMarket=document.getElementById('tradeMarket')?.value||'Ações';
+    const futuresCtx=typeof getCurrentFuturesContext==='function'?getCurrentFuturesContext():{isFutures:false,multiplier:1};
     const cycleInfo=getMarketCycleStateForTrade(currentMarket);
     const snapshot=getMarketCycleSnapshotForMarket(cycleInfo.marketId);
     return{
       ...plan,
-      benchmark:cycleInfo.benchmarkSymbol||null,
-      marketBenchmark:cycleInfo.benchmarkSymbol||null,
+      isFutures:futuresCtx.isFutures,
+      assetClass:futuresCtx.isFutures?'FUTURES':plan.assetClass,
+      contractMultiplier:futuresCtx.isFutures?futuresCtx.multiplier:1,
+      contractMult:futuresCtx.isFutures?futuresCtx.multiplier:1,
+      benchmark:futuresCtx.isFutures?null:(cycleInfo.benchmarkSymbol||null),
+      marketBenchmark:futuresCtx.isFutures?null:(cycleInfo.benchmarkSymbol||null),
       marketType:currentMarket,
-      marketCycleScore:snapshot&&Number.isFinite(Number(snapshot.score))?Number(snapshot.score):null,
-      marketCycleSource:cycleInfo.isOverridden?'MANUAL':'AUTO',
-      marketCycleSuggested:cycleInfo.suggestedLabel||null,
-      marketCycleUsed:cycleInfo.label||null,
-      marketCycleOverride:Boolean(cycleInfo.isOverridden)
+      marketCycleScore:futuresCtx.isFutures?null:(snapshot&&Number.isFinite(Number(snapshot.score))?Number(snapshot.score):null),
+      marketCycleSource:futuresCtx.isFutures?'EXEMPT':(cycleInfo.isOverridden?'MANUAL':'AUTO'),
+      marketCycleSuggested:futuresCtx.isFutures?null:(cycleInfo.suggestedLabel||null),
+      marketCycleUsed:futuresCtx.isFutures?'Fluxo Futuros':(cycleInfo.label||null),
+      marketCycleOverride:futuresCtx.isFutures?false:Boolean(cycleInfo.isOverridden)
     };
   };
   rebuildRiskRubric();
   updateTradingRubric();
-  document.addEventListener('input',event=>{if(['entry','stop','atr'].includes(event.target.id))updateTradingRubric()});
+  document.addEventListener('input',event=>{
+    if(['entry','stop','atr'].includes(event.target.id)){
+      if(typeof window.syncFuturesContractField==='function')window.syncFuturesContractField();
+      updateTradingRubric();
+    }
+    if(event.target&&event.target.id==='tradeAsset'){
+      if(typeof window.syncFuturesContractField==='function')window.syncFuturesContractField();
+      if(typeof getCurrentFuturesContext==='function'&&getCurrentFuturesContext().isFutures){
+        rebuildRiskRubric();
+        updateTradingRubric();
+      }
+    }
+  });
+  window.openFuturesIntelligenceFromNewTrade=function(){
+    const ctx=typeof getCurrentFuturesContext==='function'?getCurrentFuturesContext():{isFutures:true,multiplier:1};
+    const snapshot={
+      market:document.getElementById('tradeMarket')?.value||'Futuros',
+      asset:document.getElementById('tradeAsset')?.value||'',
+      direction:document.getElementById('tradeDirection')?.value||'Long / Compra',
+      setup:document.getElementById('tradeSetup')?.value||'',
+      entry:document.getElementById('entry')?.value||'',
+      stop:document.getElementById('stop')?.value||'',
+      atr:document.getElementById('atr')?.value||'',
+      riskPct:document.getElementById('riskPct')?.value||'',
+      mode:document.getElementById('tradeMode')?.value||'real',
+      account:document.getElementById('tradeAccount')?.value||'',
+      executedQty:document.getElementById('tradeExecutedQty')?.value||'',
+      thesis:document.getElementById('tradeThesis')?.value||'',
+      contractMultiplier:document.getElementById('tradeContractMultiplier')?.value||String(ctx.multiplier||1),
+      contractMultiplierManual:document.getElementById('tradeContractMultiplier')?.dataset?.manualOverride==='true',
+      manualRubricRatings:{...manualRubricRatings}
+    };
+    if(window.FuturesIntelligencePage?.openFromNewTrade){
+      window.FuturesIntelligencePage.openFromNewTrade(snapshot);
+    }
+  };
+  window.restoreNewTradeFromFuturesReturn=function(){
+    const saved=window.FuturesIntelligenceModel?.peekPendingNewTradeReturnState?.();
+    if(!saved)return;
+    const setVal=(id,val)=>{const el=document.getElementById(id);if(el&&val!==undefined&&val!==null)el.value=val;};
+    setVal('tradeMarket',saved.market);
+    setVal('tradeAsset',saved.asset);
+    setVal('tradeDirection',saved.direction);
+    setVal('tradeSetup',saved.setup);
+    setVal('entry',saved.entry);
+    setVal('stop',saved.stop);
+    setVal('atr',saved.atr);
+    setVal('riskPct',saved.riskPct);
+    setVal('tradeMode',saved.mode);
+    if(typeof window.populateTradeAccountSelect==='function')window.populateTradeAccountSelect(saved.account);
+    if(typeof window.syncFuturesContractField==='function')window.syncFuturesContractField();
+    const multEl=document.getElementById('tradeContractMultiplier');
+    if(multEl&&saved.contractMultiplier){
+      multEl.value=saved.contractMultiplier;
+      if(saved.contractMultiplierManual)multEl.dataset.manualOverride='true';
+    }
+    setVal('tradeExecutedQty',saved.executedQty);
+    setVal('tradeThesis',saved.thesis);
+    if(saved.manualRubricRatings&&typeof saved.manualRubricRatings==='object'){
+      manualRubricRatings={...manualRubricRatings,...saved.manualRubricRatings};
+    }
+    window.FuturesIntelligenceModel?.clearPendingNewTradeReturnState?.();
+    rebuildRiskRubric();
+    updateTradingRubric();
+  };
   document.addEventListener('change',event=>{
-    if(event.target&&event.target.id==='tradeMarket'){rebuildRiskRubric();updateTradingRubric()}
-    if(event.target&&['entry','stop','atr'].includes(event.target.id)){syncAutomaticAtrRating();updateTradingRubric()}
+    if(event.target&&event.target.id==='tradeDirection'){
+      if(typeof getCurrentFuturesContext==='function'&&getCurrentFuturesContext().isFutures){
+        rebuildRiskRubric();
+        updateTradingRubric();
+      }
+    }
+    if(event.target&&event.target.id==='tradeMarket'){
+      if(typeof window.syncFuturesContractField==='function')window.syncFuturesContractField();
+      rebuildRiskRubric();
+      updateTradingRubric();
+    }
+    if(event.target&&['entry','stop','atr'].includes(event.target.id)){
+      syncAutomaticAtrRating();
+      if(typeof window.syncFuturesContractField==='function')window.syncFuturesContractField();
+      updateTradingRubric();
+    }
   });
   window.addEventListener('healthyTrend:marketCycleUpdated', () => {
     rebuildRiskRubric();
@@ -5684,6 +5947,8 @@ ${cycleInfo.description ? '• Status: ' + cycleInfo.description : ''}`;
 <script src="frontend/scale-in-model.js"></script>
 <script src="frontend/position-free-roll.js?v=20260923-risk-budget-1"></script>
 <script src="frontend/scale-in.js"></script>
+<link rel="stylesheet" href="frontend/position-command-center.css?v=20261202-3" />
+<script src="frontend/position-command-center.js?v=20261202-3"></script>
 <script src="frontend/position-action-badges.js?v=20260915-2"></script>
 <link rel="stylesheet" href="frontend/risk-policy-rubric.css?v=20260915-1" />
 <link rel="stylesheet" href="frontend/risk-heat-gate.css?v=20260915-1" />
@@ -5700,6 +5965,10 @@ ${cycleInfo.description ? '• Status: ' + cycleInfo.description : ''}`;
 <script src="frontend/watchlist-page.js?v=20261101-pigeon-light-1"></script>
 <link rel="stylesheet" href="frontend/about-page.css?v=20260924-centered-canvas-1" />
 <script src="frontend/about-page.js?v=20260924-centered-canvas-1"></script>
+<link rel="stylesheet" href="frontend/trader-commandments.css?v=20261202-1" />
+<script src="frontend/trader-commandments.js?v=20261202-1"></script>
+<link rel="stylesheet" href="frontend/futures-intelligence.css?v=20261202-1" />
+<script src="frontend/futures-intelligence.js?v=20261202-1"></script>
 <link rel="stylesheet" href="frontend/trade-workbench-v2.css?v=20261109-capital-efficiency-1" />
 <script>
 const goWithAboutPage=go;
@@ -5931,20 +6200,22 @@ go=function(id, ...args){goWithAboutPage(id, ...args);if(id==='about')renderAbou
         }
       }
 
+      const isFuturesTrade = Boolean(sizing.isFutures);
+      const unitWord = isFuturesTrade ? 'contratos' : 'ações';
       missionContainer.innerHTML = `
         <div class="op-summary-panel">
           <div class="op-top-grid">
             <!-- Controle de Quantidade com Stepper e Link de Restauração -->
             <div class="op-qty-row">
               <div class="op-qty-label-wrap">
-                <label for="tradeExecutedQty" class="op-qty-label">Quantidade de ações</label>
-                <button type="button" class="op-restore-btn" id="missionMaxAllowedCard" title="Restaurar quantidade máxima calculada">↺ Restaurar máximo (${numBR(suggestedQty, 0)} ações)</button>
+                <label for="tradeExecutedQty" class="op-qty-label">Quantidade de ${unitWord}</label>
+                <button type="button" class="op-restore-btn" id="missionMaxAllowedCard" title="Restaurar quantidade máxima calculada">↺ Restaurar máximo (${numBR(suggestedQty, 0)} ${unitWord})</button>
               </div>
               <div class="op-qty-stepper">
                 <div class="op-qty-input-wrap" id="missionInputMount"></div>
                 <div class="op-step-btns">
-                  <button type="button" class="op-step-btn" id="missionStepUpBtn" title="Aumentar quantidade (+100)">▲</button>
-                  <button type="button" class="op-step-btn" id="missionStepDownBtn" title="Diminuir quantidade (-100)">▼</button>
+                  <button type="button" class="op-step-btn" id="missionStepUpBtn" title="Aumentar quantidade (+${isFuturesTrade ? 1 : 100})">▲</button>
+                  <button type="button" class="op-step-btn" id="missionStepDownBtn" title="Diminuir quantidade (-${isFuturesTrade ? 1 : 100})">▼</button>
                 </div>
               </div>
             </div>
@@ -5952,7 +6223,7 @@ go=function(id, ...args){goWithAboutPage(id, ...args);if(id==='about')renderAbou
             <!-- B. Position Size Final — informação principal -->
             <div class="op-hero-card">
               <span class="op-hero-eyebrow">POSITION SIZE FINAL</span>
-              <div class="op-hero-qty" id="opHeroQty">${numBR(suggestedQty, 0)} ações</div>
+              <div class="op-hero-qty" id="opHeroQty">${numBR(suggestedQty, 0)} ${unitWord}</div>
               <div class="op-hero-asset-tag" id="opHeroAssetTag">Quantidade máxima calculada para ${assetName}</div>
               <p class="op-hero-limiter" id="opHeroLimiter">${limiterText}</p>
             </div>
@@ -6002,11 +6273,11 @@ go=function(id, ...args){goWithAboutPage(id, ...args);if(id==='about')renderAbou
               </div>` : ''}
               <div class="op-calc-row">
                 <span class="op-dt-label">Tamanho por volatilidade (ATR)</span>
-                <span class="op-dt-val">${numBR(qtyVolatility, 0)} ações</span>
+                <span class="op-dt-val">${numBR(qtyVolatility, 0)} ${unitWord}</span>
               </div>
               <div class="op-calc-row">
                 <span class="op-dt-label">Tamanho por limite de capital</span>
-                <span class="op-dt-val">${numBR(qtyCapital, 0)} ações</span>
+                <span class="op-dt-val">${numBR(qtyCapital, 0)} ${unitWord}</span>
               </div>
               <div class="op-calc-row">
                 <span class="op-dt-label">Capacidade no Portfolio Heat</span>
@@ -6052,7 +6323,7 @@ go=function(id, ...args){goWithAboutPage(id, ...args);if(id==='about')renderAbou
         } else if (riskExceeded) {
           localBlocked = true;
           localTitle = 'Risco acima do limite permitido';
-          localDesc = `A quantidade informada resulta em risco de ${numBR(rPct, 2)}%, excedendo o limite de ${numBR(maxAllowedRiskPct, 2)}%. Reduza a quantidade de ações para continuar.`;
+          localDesc = `A quantidade informada resulta em risco de ${numBR(rPct, 2)}%, excedendo o limite de ${numBR(maxAllowedRiskPct, 2)}%. Reduza a quantidade de ${unitWord} para continuar.`;
         } else if (isGradeD) {
           localBlocked = true;
           localTitle = 'Operação não autorizada pela Trading Rubric';
@@ -6448,7 +6719,8 @@ go=function(id, ...args){goWithAboutPage(id, ...args);if(id==='about')renderAbou
 <script src="frontend/trade-simulator-model.js?v=20261027-sizing-target-grade-1"></script>
   <script src="frontend/volatility-trade-simulator-model.js?v=20261115-multi-strategy-1"></script>
 <script src="frontend/trade-simulator-export-model.js?v=20261027-remove-double-ib-1"></script>
-<script src="frontend/trade-simulator.js?v=20261115-multi-strategy-1"></script>
+<script src="frontend/trade-simulator-wealth-projection-model.js?v=20261202-wealth-proj-1"></script>
+<script src="frontend/trade-simulator.js?v=20261202-wealth-proj-1"></script>
 <script src="frontend/research-lab-model.js?v=20261027-remove-double-ib-1"></script>
 <script src="frontend/research-lab.js?v=20261027-remove-double-ib-1"></script>
 <script src="frontend/event-playbook-model.js?v=20261013-1"></script>

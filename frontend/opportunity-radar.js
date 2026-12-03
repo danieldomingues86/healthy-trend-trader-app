@@ -71,7 +71,7 @@
   ];
 
   const MARKET_CYCLE_DEFINITION = (root.OpportunityRadarModel && root.OpportunityRadarModel.MARKET_CYCLE_DEFINITION) ||
-    'Ciclo de Mercado Positivo: mercado com tendência predominante de alta, caracterizada pelo alinhamento das EMAs 10 e 30 no gráfico Diário, ambas com inclinação favorável. O comportamento do preço e a persistência do alinhamento também são considerados. Após correções, o sistema observa sinais de retomada da tendência.';
+    'Ciclo de Mercado Positivo: regime de alta e expansão validado pelo Market Regime Engine oficial (SMA 7 e SMA 200 no gráfico Diário, com inclinação estrutural favorável e timing do Estocástico Lento 8). Ativos em modo defesa têm novas compras bloqueadas.';
 
   const LOGO_CACHE_KEY = 'htt_asset_logos_status_v1';
 
@@ -816,7 +816,7 @@
             </svg>
           </div>
           <h3>Consolidando oportunidades pelos motores do sistema...</h3>
-          <p>Avaliando Força Relativa (3M), Ciclo de Mercado, Tendência Diária (EMA 10 > EMA 72) e gatilhos confirmados.</p>
+          <p>Avaliando Força Relativa (3M), Ciclo de Mercado, Estrutura da SMA 200 e gatilhos confirmados no Diário.</p>
         </div>
       `;
     }
@@ -891,7 +891,9 @@
             </span>
           </td>
           <td class="col-center">
-            <span class="radar-green-pill">✓ SMA 7 &gt; 200</span>
+            <span class="radar-green-pill" title="Inclinação da SMA 200: ${esc(item.sma200SlopeLabel || 'Ascendente')} (Δ5p: ${item.sma200Slope != null ? (item.sma200Slope > 0 ? '+' : '') + Number(item.sma200Slope).toFixed(2) : '+0.00'}) • Preço ${esc(item.priceVsSma200 || 'Acima')} da SMA 200 e ${esc(item.priceVsSma7 || 'Acima')} da SMA 7">
+              ↗ ${esc(item.sma200SlopeLabel || 'Ascendente')}
+            </span>
           </td>
           <td class="col-center">
             <span class="radar-market-badge market-${esc(marketLower)}">${esc(item.market)}</span>
@@ -935,7 +937,7 @@
             <span class="radar-rr-val">${formatNumberPt(item.rr, 1)}</span>
           </td>
           <td class="col-center">
-            <span class="radar-status-pill" title="Ativo pronto para entrada">↗ Pronto</span>
+            <span class="radar-status-pill" title="${esc(item.approvalReason || item.reason || 'Ativo pronto para entrada')}">↗ Pronto</span>
           </td>
           <td class="col-actions">
             <div class="radar-row-actions">
@@ -965,7 +967,7 @@
               <th class="col-center" title="Média Móvel Simples de 7 períodos">SMA 7</th>
               <th class="col-center" title="Média Móvel Simples de 200 períodos">SMA 200</th>
               <th class="col-center" title="Estocástico Lento (8 períodos)">ESTOCÁSTICO (8)</th>
-              <th class="col-center" title="Alinhamento das médias móveis simples">TENDÊNCIA (SMA 7 &gt; 200)</th>
+              <th class="col-center" title="Inclinação estrutural da SMA 200 comparada a 5 pregões anteriores">ESTRUTURA (SMA 200)</th>
               <th class="col-center">MERCADO</th>
               <th class="col-center">RS (3M)</th>
               <th class="col-center" title="${esc(MARKET_CYCLE_DEFINITION)}">CICLO DE MERCADO</th>
@@ -1547,11 +1549,11 @@
                 <p class="radar-info-desc">O ativo deve atender a todos os critérios abaixo para ser considerado uma oportunidade.</p>
               </div>
               <ul class="radar-criteria-list">
-                <li><span class="radar-check-icon"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#159967"/><path d="M6 10.2L8.7 13 14 7.5" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Força Relativa (3M) &gt; 80</li>
-                <li title="${esc(MARKET_CYCLE_DEFINITION)}"><span class="radar-check-icon"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#159967"/><path d="M6 10.2L8.7 13 14 7.5" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Ciclo de Mercado Positivo: alinhamento das EMAs 10 e 30 com inclinação favorável (Diário)</li>
-                <li><span class="radar-check-icon"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#159967"/><path d="M6 10.2L8.7 13 14 7.5" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Preço &gt; EMA 10 &gt; EMA 72 (Diário)</li>
-                <li><span class="radar-check-icon"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#159967"/><path d="M6 10.2L8.7 13 14 7.5" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Negócios por dia &ge; 500 • Liquidez Mínima: Vol. médio &ge; R$ 500 mil/dia (21 pregões)</li>
-                <li><span class="radar-check-icon"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#159967"/><path d="M6 10.2L8.7 13 14 7.5" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Gatilhos: Inside Bar, 123 Buy, PFR de Compra</li>
+                <li><span class="radar-check-icon"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#159967"/><path d="M6 10.2L8.7 13 14 7.5" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Força Relativa (3M) &gt; 80 (Ativos líderes em relação ao benchmark)</li>
+                <li title="${esc(MARKET_CYCLE_DEFINITION)}"><span class="radar-check-icon"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#159967"/><path d="M6 10.2L8.7 13 14 7.5" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Ciclo de Mercado Positivo: regime de alta e expansão no gráfico Diário (Market Regime Engine oficial)</li>
+                <li><span class="radar-check-icon"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#159967"/><path d="M6 10.2L8.7 13 14 7.5" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Estrutura SMA 200: Inclinação ascendente da SMA 200 (comparação vs. 5 pregões anteriores)</li>
+                <li><span class="radar-check-icon"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#159967"/><path d="M6 10.2L8.7 13 14 7.5" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Negócios por dia &ge; 500 (Liquidez comprovada no Diário)</li>
+                <li><span class="radar-check-icon"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#159967"/><path d="M6 10.2L8.7 13 14 7.5" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Gatilhos no Diário: Inside Bar, 123 Buy ou PFR de Compra</li>
               </ul>
             </div>
           </div>

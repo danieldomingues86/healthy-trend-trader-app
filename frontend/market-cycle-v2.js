@@ -72,39 +72,86 @@
       const marketInfo = MARKET_REGISTRY[marketId] || MARKET_REGISTRY.stock_b3;
       const cycle = payload.cycle || {};
       const history = Array.isArray(payload.benchmark?.history) ? payload.benchmark.history : [];
+      const lastCandle = history.at(-1) || {};
       const currentRegime = payload.marketRegime?.current || {};
-      const isUp = (currentRegime.direction || cycle.direction || '').toUpperCase() === 'UP';
-      const isHealthy = cycle.state === 'healthy' || (cycle.state ? cycle.state === 'healthy' : isUp);
+
+      const closePrice = Number(currentRegime.close_price ?? cycle.price ?? lastCandle.close) || null;
+      const sma7 = Number(currentRegime.sma_7 ?? cycle.sma7 ?? lastCandle.sma7 ?? currentRegime.ema_10 ?? cycle.ema10 ?? cycle.ema9) || null;
+      const sma200 = Number(currentRegime.sma_200 ?? cycle.sma200 ?? lastCandle.sma200 ?? currentRegime.ema_30 ?? cycle.ema30 ?? cycle.ema72) || null;
+
+      let direction = String(currentRegime.direction || cycle.direction || '').toUpperCase();
+      if (!['UP', 'SIDEWAYS', 'DOWN'].includes(direction)) {
+        if (closePrice !== null && sma7 !== null && sma200 !== null) {
+          direction = (closePrice >= sma7 && closePrice >= sma200)
+            ? 'UP'
+            : ((closePrice < sma7 && closePrice < sma200) ? 'DOWN' : 'SIDEWAYS');
+        } else {
+          direction = cycle.state === 'healthy' ? 'UP' : 'DOWN';
+        }
+      }
+
+      const volatility = String(currentRegime.volatility || 'QUIET').toUpperCase() === 'VOLATILE' ? 'VOLATILE' : 'QUIET';
+      const fallbackRegime = `${direction}_${volatility}`;
+      const regimeCode = (currentRegime.regime && REGIME_METADATA[currentRegime.regime])
+        ? currentRegime.regime
+        : (REGIME_METADATA[fallbackRegime] ? fallbackRegime : 'SIDEWAYS_VOLATILE');
+      const regimeMeta = REGIME_METADATA[regimeCode] || REGIME_METADATA.SIDEWAYS_VOLATILE;
+
+      const isUp = direction === 'UP';
+      const isHealthy = isUp;
+      const above7 = closePrice !== null && sma7 !== null ? closePrice >= sma7 : Boolean(cycle.above7 ?? cycle.above10 ?? isUp);
+      const above200 = closePrice !== null && sma200 !== null ? closePrice >= sma200 : Boolean(cycle.above200 ?? cycle.above30 ?? isUp);
+      const structure = sma7 !== null && sma200 !== null ? sma7 > sma200 : isUp;
+
       const snapshot = {
         market: marketId,
         marketLabel: marketInfo.name,
         benchmarkSymbol: marketInfo.benchmarkSymbol,
         benchmarkName: marketInfo.benchmarkName,
         classification: isHealthy ? 'healthy' : 'defensive',
-        score: Number(cycle.score) || (isHealthy ? 73 : 48),
+        direction,
+        volatility,
+        regime: regimeCode,
+        regimeLabel: regimeMeta.label,
+        regimeName: regimeMeta.name,
+        score: Number(cycle.score) || (isHealthy ? 73 : (direction === 'SIDEWAYS' ? 50 : 30)),
         evaluatedAt: new Date().toISOString(),
-        dataDate: cycle.date || history.at(-1)?.date || currentRegime.reference_date || null,
+        dataDate: currentRegime.reference_date || cycle.date || lastCandle.date || null,
         dataVersion: payload.source || 'b3-indexes',
-        ema10: Number(cycle.ema10 ?? cycle.ema9) || null,
-        ema30: Number(cycle.ema30 ?? cycle.ema72) || null,
-        ema72: Number(cycle.ema30 ?? cycle.ema72) || null,
-        ema9: Number(cycle.ema10 ?? cycle.ema9) || null,
-        above10: cycle.above10 !== undefined ? Boolean(cycle.above10) : Boolean(cycle.above9 ?? isUp),
-        above30: cycle.above30 !== undefined ? Boolean(cycle.above30) : Boolean(cycle.above72 ?? isUp),
-        above72: cycle.above30 !== undefined ? Boolean(cycle.above30) : Boolean(cycle.above72 ?? isUp),
-        above9: cycle.above9 !== undefined ? Boolean(cycle.above9) : Boolean(cycle.above10 ?? isUp),
-        rawPrice: Number(cycle.price || history.at(-1)?.close || currentRegime.close_price) || null,
-        closePrice: Number(cycle.price || history.at(-1)?.close || currentRegime.close_price) || null,
-        regime: currentRegime.regime || (isHealthy ? 'UP_QUIET' : 'DOWN_VOLATILE'),
+        sma7,
+        sma200,
+        above7,
+        above200,
+        structure,
+        ema10: sma7,
+        ema30: sma200,
+        ema72: sma200,
+        ema9: sma7,
+        above10: above7,
+        above30: above200,
+        above72: above200,
+        above9: above7,
+        rawPrice: closePrice,
+        closePrice,
         indicators: {
-          above10: cycle.above10 !== undefined ? Boolean(cycle.above10) : Boolean(cycle.above9 ?? isUp),
-          above72: cycle.above72 !== undefined ? Boolean(cycle.above72) : Boolean(cycle.above30 ?? isUp),
-          above9: cycle.above9 !== undefined ? Boolean(cycle.above9) : Boolean(cycle.above10 ?? isUp),
-          above30: cycle.above30 !== undefined ? Boolean(cycle.above30) : Boolean(cycle.above72 ?? isUp)
+          sma7,
+          sma200,
+          above7,
+          above200,
+          structure,
+          above10: above7,
+          above72: above200,
+          above9: above7,
+          above30: above200
         }
       };
       saved[marketId] = snapshot;
       localStorage.setItem(SNAPSHOTS_STORAGE_KEY, JSON.stringify(saved));
+      try {
+        window.dispatchEvent(new CustomEvent('healthyTrend:marketCycleUpdated', {
+          detail: { marketId, snapshot }
+        }));
+      } catch {}
       return snapshot;
     } catch {
       return null;
@@ -825,19 +872,30 @@
     const filteredCandles = candles.slice(-Math.min(count, candles.length));
     const lastCandle = filteredCandles.at(-1) || {};
     const prevCandle = filteredCandles.length > 1 ? filteredCandles.at(-2) : null;
-    
-    const displayCandle = state.hoverCandle || lastCandle;
+
+    const hoveredCandle = state.hoverCandle && state.hoverCandle.index >= 0 && state.hoverCandle.index < filteredCandles.length
+      ? filteredCandles[state.hoverCandle.index]
+      : null;
+    const displayCandle = hoveredCandle || lastCandle;
     const price = hasNumber(displayCandle.close) ? Number(displayCandle.close) : Number(currentRegime?.close_price || 0);
-    const ema10Val = hasNumber(displayCandle.ema10) ? Number(displayCandle.ema10) : (state.showEma10 ? Number(currentRegime?.ema_10 || 0) : null);
-    const ema20Val = hasNumber(displayCandle.ema20) ? Number(displayCandle.ema20) : null;
-    const ema30Val = hasNumber(displayCandle.ema30)
-      ? Number(displayCandle.ema30)
-      : (hasNumber(displayCandle.ema72)
-        ? Number(displayCandle.ema72)
-        : (state.showEma30 ? Number(currentRegime?.ema_30 ?? currentRegime?.ema_72 ?? 0) : null));
-    const ema50Val = hasNumber(displayCandle.ema50) ? Number(displayCandle.ema50) : null;
-    const ema72Val = hasNumber(displayCandle.ema72) ? Number(displayCandle.ema72) : (state.showEma72 ? Number(currentRegime?.ema_72 || 0) : null);
-    const ema200Val = hasNumber(displayCandle.ema200) ? Number(displayCandle.ema200) : null;
+    const showSma7 = state.showSma7 ?? state.showEma10 ?? true;
+    const showSma200 = state.showSma200 ?? state.showEma30 ?? true;
+    const sma7Val = hasNumber(displayCandle.sma7)
+      ? Number(displayCandle.sma7)
+      : (hasNumber(displayCandle.ema10)
+        ? Number(displayCandle.ema10)
+        : (showSma7 && hasNumber(currentRegime?.sma_7 ?? currentRegime?.ema_10) ? Number(currentRegime?.sma_7 ?? currentRegime?.ema_10) : null));
+    const sma200Val = hasNumber(displayCandle.sma200)
+      ? Number(displayCandle.sma200)
+      : (hasNumber(displayCandle.ema30)
+        ? Number(displayCandle.ema30)
+        : (hasNumber(displayCandle.ema72)
+          ? Number(displayCandle.ema72)
+          : (hasNumber(displayCandle.ema200)
+            ? Number(displayCandle.ema200)
+            : (showSma200 && hasNumber(currentRegime?.sma_200 ?? currentRegime?.ema_30 ?? currentRegime?.ema_72)
+              ? Number(currentRegime?.sma_200 ?? currentRegime?.ema_30 ?? currentRegime?.ema_72)
+              : null))));
     
     let varPct = 0;
     if (prevCandle && hasNumber(lastCandle.close) && hasNumber(prevCandle.close) && prevCandle.close > 0) {
@@ -859,8 +917,8 @@
             </span>
           </div>
           <div class="mre-chart-emas-inline">
-            ${(state.showSma7 ?? state.showEma10) && hasNumber(ema10Val) ? `<span class="mre-stat-ema mre-stat-ema10">SMA 7 <strong>${number(ema10Val, 2)}</strong></span>` : ''}
-            ${(state.showSma200 ?? state.showEma200 ?? state.showEma30) && hasNumber(ema200Val || ema30Val) ? `<span class="mre-stat-ema mre-stat-ema200">SMA 200 <strong>${number(ema200Val || ema30Val, 2)}</strong></span>` : ''}
+            ${showSma7 && hasNumber(sma7Val) ? `<span class="mre-stat-ema mre-stat-ema10">SMA 7 <strong>${number(sma7Val, 2)}</strong></span>` : ''}
+            ${showSma200 && hasNumber(sma200Val) ? `<span class="mre-stat-ema mre-stat-ema200">SMA 200 <strong>${number(sma200Val, 2)}</strong></span>` : ''}
           </div>
         </div>
 
@@ -1004,7 +1062,20 @@
     const plotW = W - padLeft - padRight;
     const plotH = H - padTop - padBottom;
 
-    // Calcular limites de preço considerando apenas as EMAs ativas
+    const showSma7 = state.showSma7 ?? state.showEma10 ?? true;
+    const showSma200 = state.showSma200 ?? state.showEma30 ?? true;
+    const getCandleSma7 = c => hasNumber(c.sma7)
+      ? Number(c.sma7)
+      : (hasNumber(c.ema10) ? Number(c.ema10) : null);
+    const getCandleSma200 = c => hasNumber(c.sma200)
+      ? Number(c.sma200)
+      : (hasNumber(c.ema30)
+        ? Number(c.ema30)
+        : (hasNumber(c.ema72)
+          ? Number(c.ema72)
+          : (hasNumber(c.ema200) ? Number(c.ema200) : null)));
+
+    // Calcular limites de preço considerando apenas as SMAs ativas (SMA 7 e SMA 200)
     let minPrice = Infinity;
     let maxPrice = -Infinity;
 
@@ -1026,30 +1097,15 @@
 
       if (low < minPrice) minPrice = low;
       if (high > maxPrice) maxPrice = high;
-      if (state.showEma10 && hasNumber(c.ema10)) {
-        if (c.ema10 < minPrice) minPrice = c.ema10;
-        if (c.ema10 > maxPrice) maxPrice = c.ema10;
+      const cSma7 = getCandleSma7(c);
+      if (showSma7 && hasNumber(cSma7)) {
+        if (cSma7 < minPrice) minPrice = cSma7;
+        if (cSma7 > maxPrice) maxPrice = cSma7;
       }
-      if (state.showEma20 && hasNumber(c.ema20)) {
-        if (c.ema20 < minPrice) minPrice = c.ema20;
-        if (c.ema20 > maxPrice) maxPrice = c.ema20;
-      }
-      const cEma30 = hasNumber(c.ema30) ? c.ema30 : (hasNumber(c.ema72) ? c.ema72 : null);
-      if (state.showEma30 && hasNumber(cEma30)) {
-        if (cEma30 < minPrice) minPrice = cEma30;
-        if (cEma30 > maxPrice) maxPrice = cEma30;
-      }
-      if (state.showEma50 && hasNumber(c.ema50)) {
-        if (c.ema50 < minPrice) minPrice = c.ema50;
-        if (c.ema50 > maxPrice) maxPrice = c.ema50;
-      }
-      if (state.showEma72 && hasNumber(c.ema72)) {
-        if (c.ema72 < minPrice) minPrice = c.ema72;
-        if (c.ema72 > maxPrice) maxPrice = c.ema72;
-      }
-      if (state.showEma200 && hasNumber(c.ema200)) {
-        if (c.ema200 < minPrice) minPrice = c.ema200;
-        if (c.ema200 > maxPrice) maxPrice = c.ema200;
+      const cSma200 = getCandleSma200(c);
+      if (showSma200 && hasNumber(cSma200)) {
+        if (cSma200 < minPrice) minPrice = cSma200;
+        if (cSma200 > maxPrice) maxPrice = cSma200;
       }
     }
 
@@ -1084,15 +1140,11 @@
       dateLabels.push(`<text x="${x.toFixed(1)}" y="${H - 10}" fill="#64748b" font-size="11" font-weight="500" text-anchor="middle" font-family="Inter,sans-serif">${esc(monthStr)}</text>`);
     }
 
-    // Candlesticks (Wicks e Bodies) e séries de EMAs ativas
+    // Candlesticks (Wicks e Bodies) e séries oficiais SMA 7 e SMA 200
     const candleW = Math.max(2.0, Math.min(6.0, (plotW / candles.length) * 0.75));
     const candleElements = [];
-    const ema10Points = [];
-    const ema20Points = [];
-    const ema30Points = [];
-    const ema50Points = [];
-    const ema72Points = [];
-    const ema200Points = [];
+    const sma7Points = [];
+    const sma200Points = [];
 
     for (let i = 0; i < candles.length; i++) {
       const c = candles[i];
@@ -1129,13 +1181,10 @@
         </g>
       `);
 
-      const cEma30 = hasNumber(c.ema30) ? c.ema30 : (hasNumber(c.ema72) ? c.ema72 : null);
-      if (hasNumber(c.ema10)) ema10Points.push(`${x.toFixed(1)},${getY(c.ema10).toFixed(1)}`);
-      if (hasNumber(c.ema20)) ema20Points.push(`${x.toFixed(1)},${getY(c.ema20).toFixed(1)}`);
-      if (hasNumber(cEma30)) ema30Points.push(`${x.toFixed(1)},${getY(cEma30).toFixed(1)}`);
-      if (hasNumber(c.ema50)) ema50Points.push(`${x.toFixed(1)},${getY(c.ema50).toFixed(1)}`);
-      if (hasNumber(c.ema72)) ema72Points.push(`${x.toFixed(1)},${getY(c.ema72).toFixed(1)}`);
-      if (hasNumber(c.ema200)) ema200Points.push(`${x.toFixed(1)},${getY(c.ema200).toFixed(1)}`);
+      const cSma7 = getCandleSma7(c);
+      const cSma200 = getCandleSma200(c);
+      if (hasNumber(cSma7)) sma7Points.push(`${x.toFixed(1)},${getY(cSma7).toFixed(1)}`);
+      if (hasNumber(cSma200)) sma200Points.push(`${x.toFixed(1)},${getY(cSma200).toFixed(1)}`);
     }
 
     // Tooltip interativo / Crosshair
@@ -1156,28 +1205,17 @@
         const regCode = hc.regime || (hc.direction === 'UP' ? 'UP_QUIET' : (hc.direction === 'DOWN' ? 'DOWN_VOLATILE' : 'SIDEWAYS_QUIET'));
         const regMeta = REGIME_METADATA[regCode] || REGIME_METADATA.UP_QUIET;
 
-        // Linhas de médias ativas no tooltip
+        // Linhas de médias ativas no tooltip (estritamente SMA 7 e SMA 200)
         const tipEmaRows = [];
-        if (state.showEma10 && hasNumber(hc.ema10)) {
-          tipEmaRows.push(`<div class="mre-tip-row">
-            <span class="mre-tip-ema10" style="color:#10b981;">— EMA 10</span>
-            <strong>${number(hc.ema10, 2)}</strong>
-          </div>`);
-        }
-        if (state.showEma20 && hasNumber(hc.ema20)) {
-          tipEmaRows.push(`<div class="mre-tip-row">
-            <span class="mre-tip-ema20" style="color:#f59e0b;">— EMA 20</span>
-            <strong>${number(hc.ema20, 2)}</strong>
-          </div>`);
-        }
-        if ((state.showSma7 ?? state.showEma10) && hasNumber(hc.sma7 || hc.ema10)) {
+        const hcSma7 = getCandleSma7(hc);
+        if (showSma7 && hasNumber(hcSma7)) {
           tipEmaRows.push(`<div class="mre-tip-row">
             <span class="mre-tip-ema10" style="color:#10b981;">— SMA 7</span>
-            <strong>${number(hc.sma7 || hc.ema10, 2)}</strong>
+            <strong>${number(hcSma7, 2)}</strong>
           </div>`);
         }
-        const hcSma200 = hasNumber(hc.sma200) ? hc.sma200 : (hasNumber(hc.ema200) ? hc.ema200 : (hasNumber(hc.ema30) ? hc.ema30 : hc.ema72));
-        if ((state.showSma200 ?? state.showEma200 ?? state.showEma30) && hasNumber(hcSma200)) {
+        const hcSma200 = getCandleSma200(hc);
+        if (showSma200 && hasNumber(hcSma200)) {
           tipEmaRows.push(`<div class="mre-tip-row">
             <span class="mre-tip-ema200" style="color:#f97316;">— SMA 200</span>
             <strong>${number(hcSma200, 2)}</strong>
@@ -1216,8 +1254,8 @@
       <svg viewBox="0 0 ${W} ${H}" class="mre-candlestick-svg" preserveAspectRatio="none" data-chart-svg>
         <g class="mre-grid-lines">${gridLines.join('')}</g>
         <g class="mre-candles-group">${candleElements.join('')}</g>
-        ${(state.showSma200 ?? state.showEma200 ?? state.showEma30) && (ema200Points.length > 1 || ema30Points.length > 1) ? `<polyline points="${(ema200Points.length > 1 ? ema200Points : ema30Points).join(' ')}" fill="none" stroke="#f97316" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>` : ''}
-        ${(state.showSma7 ?? state.showEma10) && ema10Points.length > 1 ? `<polyline points="${ema10Points.join(' ')}" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>` : ''}
+        ${showSma200 && sma200Points.length > 1 ? `<polyline data-series="sma200" points="${sma200Points.join(' ')}" fill="none" stroke="#f97316" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>` : ''}
+        ${showSma7 && sma7Points.length > 1 ? `<polyline data-series="sma7" points="${sma7Points.join(' ')}" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>` : ''}
         <g class="mre-crosshair-group">${crosshairHtml}</g>
         ${tooltipHtml}
         <g class="mre-dates-axis">${dateLabels.join('')}</g>
@@ -1374,27 +1412,24 @@
 
     const historyCandles = dataEntry?.benchmark?.history || [];
 
-    // 1. Garantir que todas as EMAs (incluindo EMA 10 e EMA 30 oficiais do Ciclo de Mercado) estejam calculadas para cada candle
+    // 1. Garantir que as médias oficiais (SMA 7 e SMA 200) estejam calculadas para cada candle (nunca EMA)
     if (historyCandles.length > 0) {
       const closes = historyCandles.map(c => Number(c.close));
-      const e10 = calculateEmaSeries(closes, 10);
-      const e20 = calculateEmaSeries(closes, 20);
-      const e30 = calculateEmaSeries(closes, Math.min(30, closes.length));
-      const e50 = calculateEmaSeries(closes, 50);
-      const e72 = calculateEmaSeries(closes, Math.min(72, closes.length));
-      const e200 = closes.length >= 200 ? calculateEmaSeries(closes, 200) : [];
+      const s7 = calculateSmaSeries(closes, 7);
+      const s200 = closes.length >= 200 ? calculateSmaSeries(closes, 200) : [];
       for (let i = 0; i < historyCandles.length; i++) {
         const c = historyCandles[i];
-        if (!hasNumber(c.ema10) && hasNumber(e10[i])) c.ema10 = e10[i];
-        if (!hasNumber(c.ema20) && hasNumber(e20[i])) c.ema20 = e20[i];
-        if (!hasNumber(c.ema30) && hasNumber(e30[i])) c.ema30 = e30[i];
-        if (!hasNumber(c.ema50) && hasNumber(e50[i])) c.ema50 = e50[i];
-        if (!hasNumber(c.ema72) && hasNumber(e72[i])) c.ema72 = e72[i];
-        if (!hasNumber(c.ema200) && hasNumber(e200[i])) c.ema200 = e200[i];
+        if (!hasNumber(c.sma7) && hasNumber(s7[i])) c.sma7 = s7[i];
+        if (!hasNumber(c.sma200) && hasNumber(s200[i])) c.sma200 = s200[i];
+        if (hasNumber(c.sma7)) c.ema10 = Number(c.sma7);
+        if (hasNumber(c.sma200)) {
+          c.ema30 = Number(c.sma200);
+          c.ema200 = Number(c.sma200);
+        }
       }
     }
 
-    // 2. Anexar rigorosamente a classificação canônica do Market Regime Engine a cada candle
+    // 2. Anexar rigorosamente a classificação canônica e as SMAs oficiais do Market Regime Engine a cada candle
     const regimeByDate = new Map();
     if (Array.isArray(marketRegimeData.regimes)) {
       for (const r of marketRegimeData.regimes) {
@@ -1412,13 +1447,25 @@
         c.regime = match.regime;
         c.direction = match.direction;
         c.volatility = match.volatility;
-        if (hasNumber(match.ema_10)) c.ema10 = Number(match.ema_10);
-        if (hasNumber(match.ema_30)) c.ema30 = Number(match.ema_30);
-        if (hasNumber(match.ema_72) && !hasNumber(c.ema30)) c.ema30 = Number(match.ema_72);
+        const matchSma7 = hasNumber(match.sma_7) ? Number(match.sma_7) : (hasNumber(match.ema_10) ? Number(match.ema_10) : null);
+        const matchSma200 = hasNumber(match.sma_200)
+          ? Number(match.sma_200)
+          : (hasNumber(match.ema_30) ? Number(match.ema_30) : (hasNumber(match.ema_72) ? Number(match.ema_72) : null));
+        if (hasNumber(matchSma7)) {
+          c.sma7 = matchSma7;
+          c.ema10 = matchSma7;
+        }
+        if (hasNumber(matchSma200)) {
+          c.sma200 = matchSma200;
+          c.ema30 = matchSma200;
+          c.ema72 = matchSma200;
+          c.ema200 = matchSma200;
+        }
       } else if (!c.regime) {
-        const slowRef = hasNumber(c.ema30) ? c.ema30 : (c.ema72 || c.close);
-        const isUp = c.close >= (c.ema10 || c.close) && c.close >= slowRef;
-        const isDown = c.close < (c.ema10 || c.close) && c.close < slowRef;
+        const fastRef = hasNumber(c.sma7) ? Number(c.sma7) : (hasNumber(c.ema10) ? Number(c.ema10) : c.close);
+        const slowRef = hasNumber(c.sma200) ? Number(c.sma200) : (hasNumber(c.ema30) ? Number(c.ema30) : (c.ema72 || c.close));
+        const isUp = c.close >= fastRef && c.close >= slowRef;
+        const isDown = c.close < fastRef && c.close < slowRef;
         const dir = isUp ? 'UP' : (isDown ? 'DOWN' : 'SIDEWAYS');
         c.direction = dir;
         c.volatility = 'QUIET';
@@ -1433,11 +1480,19 @@
       const refIso = normalizeIsoDate(currentRegime.reference_date);
       if (lastIso && refIso && lastIso === refIso) {
         if (hasNumber(currentRegime.close_price)) lastHistoryCandle.close = Number(currentRegime.close_price);
-        if (hasNumber(currentRegime.ema_10)) lastHistoryCandle.ema10 = Number(currentRegime.ema_10);
-        if (hasNumber(currentRegime.ema_30)) lastHistoryCandle.ema30 = Number(currentRegime.ema_30);
-        if (hasNumber(currentRegime.ema_72)) {
-          lastHistoryCandle.ema72 = Number(currentRegime.ema_72);
-          if (!hasNumber(currentRegime.ema_30)) lastHistoryCandle.ema30 = Number(currentRegime.ema_72);
+        const curSma7 = hasNumber(currentRegime.sma_7) ? Number(currentRegime.sma_7) : (hasNumber(currentRegime.ema_10) ? Number(currentRegime.ema_10) : null);
+        const curSma200 = hasNumber(currentRegime.sma_200)
+          ? Number(currentRegime.sma_200)
+          : (hasNumber(currentRegime.ema_30) ? Number(currentRegime.ema_30) : (hasNumber(currentRegime.ema_72) ? Number(currentRegime.ema_72) : null));
+        if (hasNumber(curSma7)) {
+          lastHistoryCandle.sma7 = curSma7;
+          lastHistoryCandle.ema10 = curSma7;
+        }
+        if (hasNumber(curSma200)) {
+          lastHistoryCandle.sma200 = curSma200;
+          lastHistoryCandle.ema30 = curSma200;
+          lastHistoryCandle.ema72 = curSma200;
+          lastHistoryCandle.ema200 = curSma200;
         }
         if (currentRegime.regime) lastHistoryCandle.regime = currentRegime.regime;
       }
@@ -1668,8 +1723,42 @@
     }
   }, true);
 
+  const pendingSnapshotSyncs = {};
+  async function syncMarketSnapshotBackground(marketId) {
+    const key = String(marketId || 'stock_b3').toLowerCase();
+    if (pendingSnapshotSyncs[key]) return pendingSnapshotSyncs[key];
+    const benchmarkMap = {
+      stock_b3: 'IBOV',
+      fii: 'IFIX',
+      bdr: 'BDRX',
+      sp500: 'SP500',
+      nasdaq: 'NASDAQ'
+    };
+    const benchId = benchmarkMap[key] || normalizeMarketId(key);
+    const req = (async () => {
+      try {
+        const res = await fetch(`${(window.MARKET_DATA_API_URL || 'http://localhost:8787/api')}/market-cycle?market=${encodeURIComponent(key)}&benchmark=${encodeURIComponent(benchId)}`);
+        if (!res || !res.ok) return null;
+        const payload = await res.json();
+        if (payload && typeof payload === 'object') {
+          payload._loadedAt = Date.now();
+          state.data[benchId] = payload;
+          return persistMarketSnapshot(key, payload);
+        }
+      } catch (_) {
+        return null;
+      } finally {
+        delete pendingSnapshotSyncs[key];
+      }
+      return null;
+    })();
+    pendingSnapshotSyncs[key] = req;
+    return req;
+  }
+
   window.renderMarketCycle = render;
   window.loadMarketCycleV2 = load;
+  window.syncMarketCycleSnapshot = syncMarketSnapshotBackground;
   window.normalizeMarketCycleId = normalizeMarketId;
   window.MARKET_REGISTRY = MARKET_REGISTRY;
   window.getMarketCycleSnapshot = getMarketSnapshot;

@@ -1,11 +1,21 @@
 {
   "NVDA": {
     "rawPayload": {
-      "reportText": "NVIDIA Corporation Common Stock is expected* to report earnings on 11/17/2026 after market close.",
+      "reportText": "Our vendor, Zacks Investment Research, hasn't provided us with the upcoming earnings report date.",
       "heading": "NVDA Earnings Date",
-      "announcement": "Earnings announcement* for NVDA: Nov 17, 2026"
+      "announcement": "Earnings announcement* for NVDA: ",
+      "eQRResposeModel": {
+        "text": [
+          "NVDA has a \"high\" Earnings Quality Ranking (EQR) for the 2nd consecutive week. Earnings quality refers to the extent to which current earnings predict future earnings. \"High-quality\" earnings are expected to persist, while \"low-quality\" earnings do not. EQR is a weekly ranking of relative earnings quality for a large universe of publicly traded US equities. Companies are compared to peers in their industry. Find out more about EQR data."
+        ],
+        "boldText": null,
+        "dataLinkUrl": {
+          "label": "Find out more about EQR data",
+          "value": "https://data.nasdaq.com/databases/EQR"
+        }
+      }
     },
-    "timestamp": 1795970941102
+    "timestamp": 1796259211119
   },
   "MSTR": {
     "rawPayload": {
@@ -150,7 +160,7 @@
         "dataLinkUrl": null
       }
     },
-    "timestamp": 1795987352012
+    "timestamp": 1796259202578
   },
   "TSLA": {
     "rawPayload": {
@@ -167,11 +177,16 @@
   },
   "WMT": {
     "rawPayload": {
-      "reportText": "Walmart Inc. Common Stock is estimated to report earnings on 12/03/2026.",
+      "reportText": "Our vendor, Zacks Investment Research, hasn't provided us with the upcoming earnings report date.",
       "heading": "WMT Earnings Date",
-      "announcement": "Earnings announcement* for WMT: Dec 03, 2026"
+      "announcement": "Earnings announcement* for WMT: ",
+      "eQRResposeModel": {
+        "text": null,
+        "boldText": null,
+        "dataLinkUrl": null
+      }
     },
-    "timestamp": 1795823272418
+    "timestamp": 1796233723824
   },
   "TSM": {
     "rawPayload": {
@@ -251,7 +266,7 @@
         }
       }
     },
-    "timestamp": 1795959670971
+    "timestamp": 1796233723821
   },
   "MSFT": {
     "rawPayload": {
@@ -264,7 +279,7 @@
         "dataLinkUrl": null
       }
     },
-    "timestamp": 1795959670961
+    "timestamp": 1796233723809
   },
   "BAC": {
     "rawPayload": {
@@ -295,6 +310,37 @@
         "dataLinkUrl": null
       }
     },
-    "timestamp": 1795959670970
+    "timestamp": 1796248738376
+  },
+  "V": {
+    "rawPayload": {
+      "reportText": "Our vendor, Zacks Investment Research, hasn't provided us with the upcoming earnings report date.",
+      "heading": "V Earnings Date",
+      "announcement": "Earnings announcement* for V: ",
+      "eQRResposeModel": {
+        "text": [
+          "V has a \"high\" Earnings Quality Ranking (EQR) for the 103rd consecutive week. Earnings quality refers to the extent to which current earnings predict future earnings. \"High-quality\" earnings are expected to persist, while \"low-quality\" earnings do not. EQR is a weekly ranking of relative earnings quality for a large universe of publicly traded US equities. Companies are compared to peers in their industry. Find out more about EQR data."
+        ],
+        "boldText": null,
+        "dataLinkUrl": {
+          "label": "Find out more about EQR data",
+          "value": "https://data.nasdaq.com/databases/EQR"
+        }
+      }
+    },
+    "timestamp": 1796233723827
+  },
+  "NU": {
+    "rawPayload": {
+      "reportText": "Our vendor, Zacks Investment Research, hasn't provided us with the upcoming earnings report date.",
+      "heading": "NU Earnings Date",
+      "announcement": "Earnings announcement* for NU: ",
+      "eQRResposeModel": {
+        "text": null,
+        "boldText": null,
+        "dataLinkUrl": null
+      }
+    },
+    "timestamp": 1796259184313
   }
 }

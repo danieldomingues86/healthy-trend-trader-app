@@ -27,6 +27,7 @@ const { nasdaqRelativeStrengthEngine } = require('./nasdaq-relative-strength');
 const tickerChart = require('./ticker-chart');
 const bdrInternational = require('./bdr-international');
 const bdrIntelligence = require('./bdr-intelligence');
+const futuresIntelligence = require('./futures-intelligence');
 const traderTraining = require('./trader-training');
 const tradeSimulator = require('./trade-simulator');
 const marketNews = require('./market-news');
@@ -1234,6 +1235,33 @@ const server = http.createServer(async (request, response) => {
       return send(response, 200, payload);
     }
 
+    if (url.pathname === '/api/futures-intelligence' && request.method === 'GET') {
+      const contractParam = url.searchParams.get('contract') || url.searchParams.get('ticker');
+      if (contractParam) {
+        const payload = await futuresIntelligence.getContractAnalysis(contractParam);
+        return send(response, 200, payload);
+      }
+      const payload = await futuresIntelligence.listContractsSummary();
+      return send(response, 200, payload);
+    }
+
+    if (url.pathname === '/api/futures-intelligence/evaluate' && request.method === 'POST') {
+      const user = await auth.session(bearer(request));
+      if (!user) return send(response, 401, { error: 'Sessão inválida ou expirada.' });
+      const body = await readBody(request);
+      const contractParam = body?.contractPrefix || body?.ticker || url.searchParams.get('contract');
+      const payload = await futuresIntelligence.recordContractUpdate(contractParam, body || {});
+      return send(response, 200, payload);
+    }
+
+    if (url.pathname === '/api/futures-intelligence/policy' && request.method === 'PUT') {
+      const user = await auth.session(bearer(request));
+      if (!user) return send(response, 401, { error: 'Sessão inválida ou expirada.' });
+      const body = await readBody(request);
+      const policy = await futuresIntelligence.savePolicy(body?.policy || body);
+      return send(response, 200, { policy });
+    }
+
     if (!['/api/opportunity-radar','/api/market-central','/api/market-cycle','/api/market-scans','/api/relative-strength/classes','/api/relative-strength/classify','/api/relative-strength','/api/trading-analytics/performance-by-regime','/api/market-regime/current','/api/market-regime/history','/api/market-regime/periods','/api/market-regime/configuration'].includes(url.pathname)) return send(response, 404, { error: 'Not found' });
     let cache = await refreshIfDue();
     if (!cache) return send(response, 503, { error: 'Dados ainda não disponíveis. Execute a primeira atualização após configurar BRAPI_TOKEN.' });
@@ -1356,6 +1384,16 @@ const server = http.createServer(async (request, response) => {
               c.regime = reg.regime;
               c.direction = reg.direction;
               c.volatility = reg.volatility;
+              if (Number.isFinite(Number(reg.sma_7))) {
+                c.sma7 = Number(reg.sma_7);
+                c.ema10 = Number(reg.sma_7);
+              }
+              if (Number.isFinite(Number(reg.sma_200))) {
+                c.sma200 = Number(reg.sma_200);
+                c.ema30 = Number(reg.sma_200);
+                c.ema72 = Number(reg.sma_200);
+                c.ema200 = Number(reg.sma_200);
+              }
             }
           }
         }

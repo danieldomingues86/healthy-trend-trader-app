@@ -46,6 +46,7 @@
     ['conquests','Minhas Conquistas','Ritual de vitória e recompensas.',null,'Comemore o lucro realizado conforme o plano, escolha recompensas pessoais e acompanhe seus marcos de disciplina.'],
     ['deservingdiary','Diário do Merecimento','Psicologia do lucro e merecimento.',null,'Registre e revise a experiência psicológica ao embolsar lucros, observe suas emoções e pratique uma relação serena e próspera com o recebimento de resultados positivos.'],
     ['mistakesbook','Erros e Lições','Catálogo de aprendizados.',null,'Registre erros operacionais e comportamentais para identificar padrões e consolidar lições aprendidas.'],
+    ['commandments','Os Mandamentos do Trader','Código de conduta operacional.',null,'Painel institucional com os 12 mandamentos inegociáveis da metodologia: gráfico Diário, SMA 200 ascendente, força relativa, volatilidade controlada, gestão de risco e disciplina.'],
     ['charts','Gráficos','Leitura técnica e benchmarking.','manual-charts','Analise candles diários com médias móveis, volume institucional, benchmarking automático (IBOV, BDRX, IFIX) e avaliação instantânea de Grade pela Trading Rubric.'],
     ['marketcentral','Central de Mercado','Observatório macro e breadth.','manual-marketcentral','Acompanhe em tempo real o regime do mercado, indicadores de breadth, mercados globais (S&P 500, Nasdaq, Dólar, US10Y), notícias do dia e mapa setorial.'],
     ['capitalintelligence','Visão Sistêmica','Mapa vivo dos fluxos globais de dinheiro.',null,'Explore visualmente o ecossistema financeiro através de esferas conectadas, fluxos de liquidez entre Brasil, EUA, Macroeconomia e seu Patrimônio, com insights explicáveis e simulação de cenários.'],
@@ -55,6 +56,7 @@
     ['relativestrength','Força Relativa','Encontre líderes.',null,'Compare os ativos dentro do seu universo. Força relativa indica liderança; a entrada ainda depende do setup.'],
     ['fundamentals','Fundamentalista','Score em 6 dimensões com CVM e SEC.',null,'Pesquise ações B3 ou BDRs internacionais. Score ponderado de 0 a 10 com régua de 5 patamares e Cobertura dos Dados (dado ausente não é zero).'],
     ['bdrintelligence','Inteligência BDR','Análise integrada de BDRs.',null,'Avalie o ciclo do mercado internacional, a força estrutural da empresa e o impacto cambial (USD/BRL) de forma independente antes de operar.'],
+    ['futuresintelligence','Inteligência de Futuros','Fundamentos e cenário por contrato futuro.',null,'Consulte a análise fundamentalista específica por classe de futuro (agrícolas, pecuários e financeiros), notícias auditáveis por fonte e histórico preservado de notas, integrada ao Novo Trade.'],
     ['markettreemap','Setores','Treemap interativo de todo o mercado acionário da B3.',null,'Visualize o mercado brasileiro por setor com o tamanho das empresas proporcional ao seu Market Cap, variação diária e navegação direta para análise gráfica.'],
     ['dashboard','Patrimônio','Visão patrimonial e alocações.',null,'Acompanhe a curva de capital da estratégia, separe o rendimento real dos aportes e gerencie as alocações da sua carteira.'],
     ['dailyupdate','Atualização Diária','Rotina de fechamento diário.',null,'Atualize rapidamente o patrimônio total das contas, confira posições abertas e consolide o fechamento diário sem planilhas externas.'],
@@ -89,6 +91,14 @@
 
   // Guides dictionary (Required by backend/test/manual-knowledge.test.js)
   const additionalGuides = {
+    futuresintelligence: [
+      'A tela Inteligência de Futuros oferece análise fundamentalista independente por classe de contrato (Agrícolas, Pecuários e Financeiros), sem contaminar a nota técnica do Rubric.',
+      'Integra-se diretamente ao Novo Trade: ao clicar em "Consultar fundamentos" de um contrato futuro, o trader analisa o cenário completo e retorna ao Novo Trade com todo o planejamento preservado.'
+    ],
+    commandments: [
+      'Painel institucional permanente com os 12 Mandamentos do Trader Profissional para consulta rápida antes de qualquer decisão operacional.',
+      'Consolida os pilares centrais da metodologia: operação exclusiva no gráfico Diário, estrutura com SMA 7 e SMA 200 (exigindo SMA 200 ascendente para compras), Estocástico Lento (8), força relativa, volatilidade controlada com ATR(21), liquidez mínima de 500 negócios e gestão disciplinada de risco e portfólio.'
+    ],
     today: [
       'A tela Visão Geral é seu centro de comando diário: visualize o status geral do mercado, as posições que demandam atenção imediata e as próximas ações recomendadas.',
       'Cockpit Matinal: comece seu dia revisando as posições abertas, trailing stops ativos e o alinhamento com a sua Política de Risco antes da abertura do pregão.'

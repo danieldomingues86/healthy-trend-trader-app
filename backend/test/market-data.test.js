@@ -49,16 +49,24 @@ test('expectedClosingDate calcula o fechamento devido considerando dias úteis e
 });
 
 test('série do Ciclo de Mercado é derivada do histórico real sem inventar observações', () => {
+  const TechnicalAnalysisConfig = require('../../frontend/technical-analysis-config');
   const history = Array.from({ length: 230 }, (_, index) => ({
     date: `2026${String(Math.floor(index / 28) + 1).padStart(2, '0')}${String(index % 28 + 1).padStart(2, '0')}`,
-    close: 100000 + index * 100
+    close: index < 180 ? 100000 + index * 250 : 145000 - (index - 180) * 600
   }));
+  const closes = history.map((item) => item.close);
+  const expectedSma7 = TechnicalAnalysisConfig.calculateSMA(closes, 7).at(-1);
+  const expectedSma200 = TechnicalAnalysisConfig.calculateSMA(closes, 200).at(-1);
+
   const series = marketCycleSeries(history);
   assert.equal(series.length, history.length - 29);
   assert.equal(series.at(-1).date, history.at(-1).date);
   assert.equal(series.at(-1).close, history.at(-1).close);
   assert.ok(Number.isFinite(series.at(-1).ema9));
   assert.ok(Number.isFinite(series.at(-1).ema30));
+  assert.equal(Number(series.at(-1).sma7.toFixed(2)), Number(expectedSma7.toFixed(2)));
+  assert.equal(Number(series.at(-1).sma200.toFixed(2)), Number(expectedSma200.toFixed(2)));
+  assert.equal(Number(series.at(-1).ema200.toFixed(2)), Number(expectedSma200.toFixed(2)));
   assert.equal(series.at(-1).atr21, null);
 });
 

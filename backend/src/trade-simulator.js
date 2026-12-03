@@ -49,6 +49,64 @@ function loadIndexSeries(symbol = 'IBOV', cacheDirectory = path.join(__dirname, 
   return rows;
 }
 
+function loadBenchmarkCandles(benchmarkSymbol) {
+  const sym = String(benchmarkSymbol || 'IBOV').toUpperCase().trim();
+  if (sym === 'QQQ' || sym === 'SP500' || sym === 'SPY') {
+    if (tickerChart && typeof tickerChart.loadNasdaqHistory === 'function') {
+      try {
+        const nasdaq = tickerChart.loadNasdaqHistory();
+        const target = sym === 'SP500' ? 'SPY' : sym;
+        if (nasdaq && nasdaq.has(target)) {
+          return nasdaq.get(target);
+        }
+      } catch (_) {}
+    }
+  }
+
+  try {
+    const rawSeries = loadIndexSeries(sym);
+    if (Array.isArray(rawSeries) && rawSeries.length > 0) {
+      return rawSeries.map((r, i) => {
+        const prevC = i > 0 ? rawSeries[i - 1].close : r.close;
+        const open = prevC;
+        const close = r.close;
+        const spread = Math.abs(close - open);
+        const shadow = Math.max(close * 0.0018, spread * 0.3);
+        const iso = String(r.date || r.time).slice(0, 10);
+        return {
+          time: iso,
+          date: iso,
+          open: Number(open.toFixed(2)),
+          high: Number((Math.max(open, close) + shadow).toFixed(2)),
+          low: Number((Math.min(open, close) - shadow).toFixed(2)),
+          close: Number(close.toFixed(2)),
+          volume: 0
+        };
+      });
+    }
+  } catch (_) {}
+
+  try {
+    const regCachePath = path.join(__dirname, '..', 'data', 'market-regimes-cache.json');
+    if (fs.existsSync(regCachePath)) {
+      const reg = JSON.parse(fs.readFileSync(regCachePath, 'utf8'));
+      if (reg && reg.benchmarks && reg.benchmarks[sym] && Array.isArray(reg.benchmarks[sym].candles)) {
+        return reg.benchmarks[sym].candles.map(c => ({
+          time: String(c.time || c.date).slice(0, 10),
+          date: String(c.time || c.date).slice(0, 10),
+          open: Number(c.open || c.close),
+          high: Number(c.high || c.close),
+          low: Number(c.low || c.close),
+          close: Number(c.close),
+          volume: Number(c.volume || 0)
+        }));
+      }
+    }
+  } catch (_) {}
+
+  return [];
+}
+
 function getPrecomputedBenchmarkCycleMap() {
   if (_cachedBenchmarkCycleMap) return _cachedBenchmarkCycleMap;
   const map = new Map();
@@ -269,6 +327,9 @@ async function list(userId, client = database, options = {}) {
           }
           if (isResearchMode) {
             s.trendAlignment = alignment;
+            if (typeof model.getTradeVisionAtivo === 'function') {
+              s.visionAtivo = model.getTradeVisionAtivo(s);
+            }
             return true;
           }
           return false;
@@ -1159,7 +1220,71 @@ async function buildSnapshot(userId, payload = {}, options = {}) {
     }
   }
 
-  return { snapshot: model.buildSimulationSnapshot(simulation, history || [], { source }) };
+  const assetSnapshot = model.buildSimulationSnapshot(simulation, history || [], { source });
+
+  // Resolve o benchmark automático por tipo de ativo
+  const assetClassification = model.classifySimulatorAsset ? model.classifySimulatorAsset(symbol, raw) : null;
+  let benchmarkSymbol = 'IBOV';
+  let benchmarkName = 'Índice Bovespa (IBOV)';
+  let benchmarkClass = 'Ações B3';
+
+  if (assetClassification) {
+    if (assetClassification.assetClass === 'FII' || (symbol.endsWith('11') && !symbol.startsWith('BOVA') && !symbol.startsWith('SMAL') && !symbol.startsWith('XFIX') && !symbol.startsWith('IVVB'))) {
+      benchmarkSymbol = 'IFIX';
+      benchmarkName = 'Índice de Fundos Imobiliários (IFIX)';
+      benchmarkClass = 'FIIs';
+    } else if (assetClassification.assetClass === 'BDR' || /(31|32|33|34|35|39)$/.test(symbol)) {
+      benchmarkSymbol = 'BDRX';
+      benchmarkName = 'Índice de BDRs Não Patrocinados (BDRX)';
+      benchmarkClass = 'BDRs';
+    } else if (assetClassification.assetClass === 'STOCK_US' || assetClassification.market === 'US') {
+      benchmarkSymbol = 'QQQ';
+      benchmarkName = 'Nasdaq-100 (QQQ)';
+      benchmarkClass = 'EUA (Nasdaq)';
+    } else {
+      benchmarkSymbol = 'IBOV';
+      benchmarkName = 'Índice Bovespa (IBOV)';
+      benchmarkClass = 'Ações B3';
+    }
+  } else {
+    if (symbol.endsWith('11') && !symbol.startsWith('BOVA') && !symbol.startsWith('SMAL') && !symbol.startsWith('XFIX') && !symbol.startsWith('IVVB')) {
+      benchmarkSymbol = 'IFIX';
+      benchmarkName = 'Índice de Fundos Imobiliários (IFIX)';
+      benchmarkClass = 'FIIs';
+    } else if (/(31|32|33|34|35|39)$/.test(symbol)) {
+      benchmarkSymbol = 'BDRX';
+      benchmarkName = 'Índice de BDRs Não Patrocinados (BDRX)';
+      benchmarkClass = 'BDRs';
+    } else if (/^[A-Z]{1,5}$/.test(symbol) && !['PETR4', 'VALE3', 'ITUB4', 'MULT3', 'BBAS3'].includes(symbol)) {
+      benchmarkSymbol = 'QQQ';
+      benchmarkName = 'Nasdaq-100 (QQQ)';
+      benchmarkClass = 'EUA (Nasdaq)';
+    } else {
+      benchmarkSymbol = 'IBOV';
+      benchmarkName = 'Índice Bovespa (IBOV)';
+      benchmarkClass = 'Ações B3';
+    }
+  }
+
+  const indexCandles = loadBenchmarkCandles(benchmarkSymbol);
+  const indexSnapshot = model.buildBenchmarkIndexSnapshot
+    ? model.buildBenchmarkIndexSnapshot(simulation, indexCandles, {
+        benchmarkSymbol,
+        benchmarkName,
+        benchmarkClass,
+        assetCandles: (assetSnapshot && assetSnapshot.available) ? assetSnapshot.candles : []
+      })
+    : null;
+
+  return {
+    snapshot: assetSnapshot,
+    indexSnapshot,
+    benchmark: {
+      symbol: benchmarkSymbol,
+      name: benchmarkName,
+      assetClass: benchmarkClass
+    }
+  };
 }
 
 /**

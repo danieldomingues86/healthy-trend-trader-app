@@ -249,19 +249,18 @@ function scoreCycle(history) {
   };
 }
 function marketCycleSeries(history) {
-  const closes = history.map((item) => Number(item.adjustedClose ?? item.close)).filter(Number.isFinite);
-  const ema10All = calculateEmaSeries(closes, 10);
-  const ema20All = calculateEmaSeries(closes, 20);
-  const ema30All = calculateEmaSeries(closes, 30);
-  const ema50All = calculateEmaSeries(closes, 50);
-  const ema72All = calculateEmaSeries(closes, 72);
-  const ema200All = closes.length >= 200 ? calculateEmaSeries(closes, 200) : [];
+  const validHistory = (Array.isArray(history) ? history : []).filter((item) => Number.isFinite(Number(item?.adjustedClose ?? item?.close)));
+  const closes = validHistory.map((item) => Number(item.adjustedClose ?? item.close));
+  const sma7All = TechnicalAnalysisConfig.calculateSMA(closes, MARKET_CYCLE_SMA_FAST);
+  const sma200All = closes.length >= MARKET_CYCLE_SMA_SLOW
+    ? TechnicalAnalysisConfig.calculateSMA(closes, MARKET_CYCLE_SMA_SLOW)
+    : [];
 
-  return history.map((candle, index) => {
+  return validHistory.map((candle, index) => {
     if (index < 29) return null;
-    const reading = scoreCycle(history.slice(0, index + 1));
+    const reading = scoreCycle(validHistory.slice(0, index + 1));
     const close = reading.price;
-    const prevCandle = index > 0 ? history[index - 1] : null;
+    const prevCandle = index > 0 ? validHistory[index - 1] : null;
     const hasRealOhlc = candle.open !== undefined && candle.high !== undefined && candle.low !== undefined &&
       Number.isFinite(Number(candle.open)) && Number.isFinite(Number(candle.high)) && Number.isFinite(Number(candle.low)) &&
       (Number(candle.high) > Number(candle.low) || Number(candle.open) !== Number(candle.close));
@@ -276,24 +275,32 @@ function marketCycleSeries(history) {
       ? Number(candle.low)
       : Math.min(open, close) - Math.abs(close - open) * 0.25 - (close * 0.001);
 
+    const sma7Val = Number.isFinite(sma7All[index]) ? sma7All[index] : (reading.sma7 ?? null);
+    const sma200Val = closes.length >= MARKET_CYCLE_SMA_SLOW
+      ? (Number.isFinite(sma200All[index]) ? sma200All[index] : null)
+      : (reading.sma200 ?? null);
+
     return {
       date: candle.date,
       open,
       high,
       low,
       close,
-      ema10: reading.ema10 ?? ema10All[index] ?? null,
-      ema20: ema20All[index] ?? null,
-      ema30: reading.ema30 ?? ema30All[index] ?? null,
-      ema50: ema50All[index] ?? null,
-      ema72: ema72All[index] ?? reading.ema30 ?? null,
-      ema200: ema200All[index] ?? reading.ema200 ?? null,
+      sma7: sma7Val,
+      sma200: sma200Val,
+      // Aliases retrocompatíveis alinhados exclusivamente à metodologia oficial (SMA 7 e SMA 200)
+      ema10: sma7Val,
+      ema20: sma7Val,
+      ema30: sma200Val ?? reading.ema30 ?? null,
+      ema50: null,
+      ema72: sma200Val ?? reading.ema72 ?? null,
+      ema200: sma200Val,
       atr21: reading.atr21,
       atrPct: reading.atrPct,
       score: reading.score,
       state: reading.state,
       // Compatibilidade legada
-      ema9: reading.ema10
+      ema9: sma7Val
     };
   }).filter(Boolean);
 }

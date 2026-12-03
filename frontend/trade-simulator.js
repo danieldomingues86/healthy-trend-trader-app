@@ -13,10 +13,16 @@
   const state = {
     activeStrategyMode: 'TREND_FOLLOWING', // 'TREND_FOLLOWING' | 'VOLATILITY_TRADING' | 'SYSTEM_COMPARISON'
     activeStrategy: 'TREND_FOLLOWING',
-    screenTab: 'summary', // 'summary' | 'trades' | 'assets' | 'setups' | 'timeline' | 'comparison'
+    screenTab: 'summary', // 'summary' | 'trades' | 'assets' | 'setups' | 'timeline' | 'projection' | 'comparison'
     summaryView: 'financial', // 'financial' | 'statistical'
     initialCapital: 500000,
     tradeStatusFilter: 'ALL', // 'ALL' | 'GAIN' | 'LOSS' | 'BREAKEVEN'
+    wealthProjection: {
+      movementType: 'NONE', // 'NONE' | 'DEPOSIT' | 'WITHDRAWAL'
+      monthlyAmount: 2000,
+      startDate: '',
+      timing: 'START_OF_MONTH' // 'START_OF_MONTH' | 'END_OF_MONTH'
+    },
     volatilityState: {
       loading: false,
       loadingText: '',
@@ -140,7 +146,27 @@
         return true;
       }
     })(),
-    rubricComparisonExpanded: false
+    rubricComparisonExpanded: false,
+    dynamicRiskConfig: (function() {
+      try {
+        const saved = localStorage.getItem('healthy-trade-simulator-dynamic-risk');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          return {
+            gradeA: Number(parsed.gradeA != null ? parsed.gradeA : 1.00),
+            gradeB: Number(parsed.gradeB != null ? parsed.gradeB : 0.50),
+            gradeC: Number(parsed.gradeC != null ? parsed.gradeC : 0.25),
+            minSampleTrades: Number(parsed.minSampleTrades || 15)
+          };
+        }
+      } catch (_) {}
+      return {
+        gradeA: 1.00,
+        gradeB: 0.50,
+        gradeC: 0.25,
+        minSampleTrades: 15
+      };
+    })(),
   };
 
   function escapeHtml(str) {
@@ -1933,6 +1959,7 @@
     const isTradesActive = tab === 'trades';
     const isAnalyticsActive = tab === 'analytics' || tab === 'assets' || tab === 'setups';
     const isTimelineActive = tab === 'timeline';
+    const isProjectionActive = tab === 'projection';
 
     return `
       <nav class="sim-screen-tabs-container" aria-label="Navegação das Abas do Simulador">
@@ -1978,6 +2005,15 @@
             </span>
             <span class="sim-tab-label">Evolução</span>
           </button>
+          <button type="button" class="sim-screen-tab-btn ${isProjectionActive ? 'active' : ''}" data-screen-tab="projection" role="tab" aria-selected="${isProjectionActive}">
+            <span class="sim-tab-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                <polyline points="17 6 23 6 23 12"></polyline>
+              </svg>
+            </span>
+            <span class="sim-tab-label">Projeção Patrimonial</span>
+          </button>
         </div>
       </nav>
     `;
@@ -2008,6 +2044,10 @@
   }
 
   function renderActiveTabContent(screenTab, rubricReport, stats, filteredTrades) {
+    if (screenTab === 'projection') {
+      return renderWealthProjectionTab(rubricReport, stats);
+    }
+
     if (screenTab === 'comparison' || (state.activeStrategyMode === 'SYSTEM_COMPARISON' && (!screenTab || screenTab === 'summary' || screenTab === 'comparison'))) {
       return renderStrategyComparisonTab(rubricReport, stats, filteredTrades);
     }
@@ -2042,6 +2082,353 @@
   }
 
   /**
+   * ==========================================================================
+   * ABA 5: PROJEÇÃO PATRIMONIAL (CAMADA INDEPENDENTE COM APORTES E SAQUES)
+   * ==========================================================================
+   */
+  function renderWealthProjectionChartSvg(projection) {
+    const series = Array.isArray(projection?.series) ? projection.series : [];
+    if (series.length < 2) {
+      return `
+        <div class="sim-wp-chart-empty">
+          Execute uma simulação com pelo menos 2 pontos na curva patrimonial para visualizar o comparativo.
+        </div>
+      `;
+    }
+
+    const W = 920;
+    const H = 320;
+    const padL = 82;
+    const padR = 24;
+    const padT = 22;
+    const padB = 42;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    let minVal = Infinity;
+    let maxVal = -Infinity;
+    for (const pt of series) {
+      if (pt.originalEquity < minVal) minVal = pt.originalEquity;
+      if (pt.originalEquity > maxVal) maxVal = pt.originalEquity;
+      if (pt.projectedEquity < minVal) minVal = pt.projectedEquity;
+      if (pt.projectedEquity > maxVal) maxVal = pt.projectedEquity;
+    }
+    if (!Number.isFinite(minVal) || !Number.isFinite(maxVal)) {
+      minVal = 0;
+      maxVal = 100000;
+    }
+    if (minVal === maxVal) {
+      minVal = Math.max(0, minVal * 0.9);
+      maxVal = maxVal * 1.1 || 1000;
+    }
+    const span = maxVal - minVal;
+    const yMin = Math.max(0, minVal - span * 0.08);
+    const yMax = maxVal + span * 0.08;
+    const ySpan = Math.max(1, yMax - yMin);
+
+    const xAt = (idx) => padL + (idx / (series.length - 1)) * plotW;
+    const yAt = (val) => padT + plotH - ((val - yMin) / ySpan) * plotH;
+
+    const origPoints = series.map((pt, i) => `${xAt(i).toFixed(1)},${yAt(pt.originalEquity).toFixed(1)}`).join(' ');
+    const projPoints = series.map((pt, i) => `${xAt(i).toFixed(1)},${yAt(pt.projectedEquity).toFixed(1)}`).join(' ');
+    const projArea = `M ${xAt(0).toFixed(1)} ${(padT + plotH).toFixed(1)} ` +
+      series.map((pt, i) => `L ${xAt(i).toFixed(1)} ${yAt(pt.projectedEquity).toFixed(1)}`).join(' ') +
+      ` L ${xAt(series.length - 1).toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
+
+    const fmtCompactBRL = (val) => {
+      if (Math.abs(val) >= 1000000) return 'R$ ' + (val / 1000000).toFixed(2).replace('.', ',') + 'M';
+      if (Math.abs(val) >= 1000) return 'R$ ' + (val / 1000).toFixed(0) + 'k';
+      return 'R$ ' + Math.round(val);
+    };
+    const fmtShortDate = (iso) => {
+      if (!iso || iso.length < 10) return iso || '';
+      return `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(2, 4)}`;
+    };
+
+    const yTicks = 5;
+    let gridHtml = '';
+    for (let i = 0; i < yTicks; i++) {
+      const ratio = i / (yTicks - 1);
+      const val = yMax - ratio * ySpan;
+      const y = padT + ratio * plotH;
+      gridHtml += `
+        <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" class="sim-wp-grid-line" />
+        <text x="${padL - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" class="sim-wp-axis-label">${fmtCompactBRL(val)}</text>
+      `;
+    }
+
+    const xLabelCount = Math.min(6, series.length);
+    let xTicksHtml = '';
+    for (let i = 0; i < xLabelCount; i++) {
+      const idx = Math.round((i / Math.max(1, xLabelCount - 1)) * (series.length - 1));
+      const x = xAt(idx);
+      xTicksHtml += `
+        <text x="${x.toFixed(1)}" y="${H - 12}" text-anchor="middle" class="sim-wp-axis-label">${fmtShortDate(series[idx].date)}</text>
+      `;
+    }
+
+    const step = Math.max(1, Math.ceil(series.length / 80));
+    let hotspotsHtml = '';
+    for (let i = 0; i < series.length; i += step) {
+      const pt = series[i];
+      const cx = xAt(i).toFixed(1);
+      const cyProj = yAt(pt.projectedEquity).toFixed(1);
+      const cyOrig = yAt(pt.originalEquity).toFixed(1);
+      hotspotsHtml += `
+        <g class="sim-wp-hotspot" data-wp-point="${i}" data-wp-date="${pt.date}" data-wp-orig="${pt.originalEquity}" data-wp-proj="${pt.projectedEquity}" data-wp-mov="${pt.movementDelta || 0}">
+          <rect x="${(Number(cx) - 8).toFixed(1)}" y="${padT}" width="16" height="${plotH}" fill="transparent" />
+          <circle cx="${cx}" cy="${cyOrig}" r="3.5" class="sim-wp-dot-orig" />
+          <circle cx="${cx}" cy="${cyProj}" r="4" class="sim-wp-dot-proj" />
+        </g>
+      `;
+    }
+
+    return `
+      <div class="sim-wp-svg-wrap">
+        <svg viewBox="0 0 ${W} ${H}" class="sim-wp-svg" role="img" aria-label="Comparativo entre curva original da estratégia e projeção patrimonial">
+          <defs>
+            <linearGradient id="simWpProjGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#d6aa50" stop-opacity="0.24" />
+              <stop offset="100%" stop-color="#d6aa50" stop-opacity="0.01" />
+            </linearGradient>
+          </defs>
+          ${gridHtml}
+          ${xTicksHtml}
+          <path d="${projArea}" fill="url(#simWpProjGrad)" />
+          <polyline fill="none" stroke="#16935a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" points="${origPoints}" />
+          <polyline fill="none" stroke="#d6aa50" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="${projection.config.movementType === 'NONE' ? '6 4' : 'none'}" points="${projPoints}" />
+          ${hotspotsHtml}
+        </svg>
+        <div class="sim-wp-tooltip" id="simWpChartTooltip" hidden></div>
+      </div>
+    `;
+  }
+
+  function renderWealthProjectionTab(rubricReport, stats) {
+    const Model = root.TradeSimulatorWealthProjectionModel;
+    const isVol = state.activeStrategyMode === 'VOLATILITY_TRADING';
+    const volSim = isVol ? (state.volatilityState && state.volatilityState.simulationResult) : null;
+    const originalCurve = isVol
+      ? (Array.isArray(volSim?.equityCurve) ? volSim.equityCurve : [])
+      : (Array.isArray(rubricReport?.equityCurve) ? rubricReport.equityCurve : []);
+    const initialCapital = isVol
+      ? Number(volSim?.metadata?.config?.initialCapital || state.initialCapital || 500000)
+      : Number(rubricReport?.initialCapital || state.initialCapital || 500000);
+    const strategyLabel = isVol ? 'Volatility Trading (IFR 2)' : 'Trend Following';
+
+    if (!Model || typeof Model.calculateWealthProjection !== 'function') {
+      return `
+        <section class="sim-wp-section">
+          <div class="sim-wp-empty-card">Módulo de Projeção Patrimonial não carregado. Recarregue a página.</div>
+        </section>
+      `;
+    }
+
+    const wpState = state.wealthProjection || {
+      movementType: 'NONE',
+      monthlyAmount: 2000,
+      startDate: '',
+      timing: 'START_OF_MONTH'
+    };
+
+    const projection = Model.calculateWealthProjection({
+      originalCurve,
+      initialCapital,
+      config: wpState
+    });
+
+    const fmtBRL = (val) => {
+      const n = Number(val) || 0;
+      return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    };
+    const fmtSignedBRL = (val) => {
+      const n = Number(val) || 0;
+      const sign = n > 0 ? '+' : n < 0 ? '-' : '';
+      return sign + Math.abs(n).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    };
+    const fmtPct = (val) => {
+      const n = Number(val) || 0;
+      const sign = n > 0 ? '+' : '';
+      return `${sign}${n.toFixed(2).replace('.', ',')}%`;
+    };
+    const fmtDateBR = (iso) => {
+      if (!iso || iso.length < 10) return '—';
+      return `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
+    };
+
+    const isDisabled = projection.config.movementType === 'NONE';
+    const effectiveStartInputVal = wpState.startDate || projection.config.startDate || '';
+    const opTone = projection.operationalResult > 0 ? 'pos' : projection.operationalResult < 0 ? 'neg' : 'neutral';
+    const totalTone = projection.projectedTotalDelta > 0 ? 'pos' : projection.projectedTotalDelta < 0 ? 'neg' : 'neutral';
+    const diffVsOriginal = Math.round((projection.finalProjectedEquity - projection.finalOriginalEquity) * 100) / 100;
+
+    return `
+      <section class="sim-wp-section" aria-label="Projeção Patrimonial">
+        <header class="sim-wp-hero">
+          <div class="sim-wp-hero-copy">
+            <span class="sim-wp-eyebrow">CAMADA PATRIMONIAL INDEPENDENTE · ${strategyLabel.toUpperCase()}</span>
+            <h2>Projeção Patrimonial com Aportes e Saques Mensais</h2>
+            <p>
+              Visualize como o patrimônio evoluiria com movimentações mensais de capital aplicadas sobre a curva real da estratégia.
+              <strong>Os trades, sinais, métricas e rentabilidade original permanecem 100% inalterados</strong> — aportes não contam como lucro e saques não contam como prejuízo.
+            </p>
+          </div>
+          <div class="sim-wp-hero-badge">
+            <span class="sim-wp-badge-dot"></span>
+            Estratégia Original Isolada
+          </div>
+        </header>
+
+        <div class="sim-wp-config-card">
+          <div class="sim-wp-config-group sim-wp-config-group--type">
+            <label class="sim-wp-label">Tipo de Movimentação</label>
+            <div class="sim-wp-segmented" role="group" aria-label="Tipo de movimentação mensal">
+              <button type="button" class="sim-wp-seg-btn ${projection.config.movementType === 'NONE' ? 'active' : ''}" data-wp-type="NONE">
+                Desativada
+              </button>
+              <button type="button" class="sim-wp-seg-btn ${projection.config.movementType === 'DEPOSIT' ? 'active' : ''}" data-wp-type="DEPOSIT">
+                + Aporte Mensal
+              </button>
+              <button type="button" class="sim-wp-seg-btn ${projection.config.movementType === 'WITHDRAWAL' ? 'active' : ''}" data-wp-type="WITHDRAWAL">
+                − Saque Mensal
+              </button>
+            </div>
+          </div>
+
+          <div class="sim-wp-config-group">
+            <label class="sim-wp-label" for="simWpAmount">Valor Mensal (R$)</label>
+            <input
+              type="number"
+              id="simWpAmount"
+              class="sim-wp-input"
+              min="0"
+              step="100"
+              value="${Number(wpState.monthlyAmount || 0)}"
+              ${isDisabled ? 'disabled' : ''}
+            />
+          </div>
+
+          <div class="sim-wp-config-group">
+            <label class="sim-wp-label" for="simWpStartDate">Data de Início</label>
+            <input
+              type="date"
+              id="simWpStartDate"
+              class="sim-wp-input"
+              value="${effectiveStartInputVal}"
+              ${isDisabled ? 'disabled' : ''}
+            />
+          </div>
+
+          <div class="sim-wp-config-group">
+            <label class="sim-wp-label" for="simWpTiming">Momento no Mês</label>
+            <select id="simWpTiming" class="sim-wp-input" ${isDisabled ? 'disabled' : ''}>
+              <option value="START_OF_MONTH" ${projection.config.timing === 'START_OF_MONTH' ? 'selected' : ''}>Início do mês (dia 01)</option>
+              <option value="END_OF_MONTH" ${projection.config.timing === 'END_OF_MONTH' ? 'selected' : ''}>Final do mês (último dia)</option>
+            </select>
+          </div>
+        </div>
+
+        ${projection.cappedWithdrawalsCount > 0 ? `
+          <div class="sim-wp-alert-warn" role="status">
+            <strong>Proteção de saldo ativada:</strong> em ${projection.cappedWithdrawalsCount} mês(es), o saque mensal foi limitado ao patrimônio disponível para impedir saldo negativo.
+          </div>
+        ` : ''}
+
+        <div class="sim-wp-kpi-grid">
+          <article class="sim-wp-kpi-card">
+            <span class="sim-wp-kpi-label">Patrimônio Inicial</span>
+            <strong class="sim-wp-kpi-value">${fmtBRL(projection.initialCapital)}</strong>
+            <span class="sim-wp-kpi-sub">Capital base da simulação</span>
+          </article>
+
+          <article class="sim-wp-kpi-card">
+            <span class="sim-wp-kpi-label">Total Aportado</span>
+            <strong class="sim-wp-kpi-value is-deposit">${fmtBRL(projection.totalDeposited)}</strong>
+            <span class="sim-wp-kpi-sub">Movimentação de capital (não é lucro)</span>
+          </article>
+
+          <article class="sim-wp-kpi-card">
+            <span class="sim-wp-kpi-label">Total Sacado</span>
+            <strong class="sim-wp-kpi-value is-withdrawal">${fmtBRL(projection.totalWithdrawn)}</strong>
+            <span class="sim-wp-kpi-sub">Retirada de capital (não é prejuízo)</span>
+          </article>
+
+          <article class="sim-wp-kpi-card sim-wp-kpi-card--strategy">
+            <span class="sim-wp-kpi-label">Resultado Operacional da Estratégia</span>
+            <strong class="sim-wp-kpi-value is-${opTone}">${fmtSignedBRL(projection.operationalResult)}</strong>
+            <span class="sim-wp-kpi-sub">Rentabilidade original: ${fmtPct(projection.originalReturnPct)} (inalterada)</span>
+          </article>
+
+          <article class="sim-wp-kpi-card sim-wp-kpi-card--projected">
+            <span class="sim-wp-kpi-label">Patrimônio Final Projetado</span>
+            <strong class="sim-wp-kpi-value">${fmtBRL(projection.finalProjectedEquity)}</strong>
+            <span class="sim-wp-kpi-sub">Original: ${fmtBRL(projection.finalOriginalEquity)} (${fmtSignedBRL(diffVsOriginal)})</span>
+          </article>
+
+          <article class="sim-wp-kpi-card">
+            <span class="sim-wp-kpi-label">Evolução Patrimonial Total</span>
+            <strong class="sim-wp-kpi-value is-${totalTone}">${fmtSignedBRL(projection.projectedTotalDelta)}</strong>
+            <span class="sim-wp-kpi-sub">${fmtPct(projection.projectedTotalDeltaPct)} (operação + movimentações)</span>
+          </article>
+        </div>
+
+        <div class="sim-wp-chart-card">
+          <div class="sim-wp-chart-head">
+            <div>
+              <h3>Curva Comparativa — Estratégia Original vs. Projeção Patrimonial</h3>
+              <p>${isDisabled ? 'Movimentações desativadas: a curva projetada espelha exatamente a estratégia original.' : 'Passe o cursor sobre o gráfico para comparar o patrimônio original e projetado em cada data.'}</p>
+            </div>
+            <div class="sim-wp-legend">
+              <span class="sim-wp-legend-item"><i class="sim-wp-swatch sim-wp-swatch--orig"></i>Estratégia Original</span>
+              <span class="sim-wp-legend-item"><i class="sim-wp-swatch sim-wp-swatch--proj"></i>Projeção Patrimonial</span>
+            </div>
+          </div>
+          ${renderWealthProjectionChartSvg(projection)}
+        </div>
+
+        ${projection.movements.length > 0 ? `
+          <div class="sim-wp-movements-card">
+            <div class="sim-wp-movements-head">
+              <h3>Extrato de Movimentações Mensais (${projection.movements.length})</h3>
+              <span class="sim-wp-movements-note">Aplicadas em ${projection.config.timing === 'END_OF_MONTH' ? 'final de cada mês' : 'início de cada mês'} a partir de ${fmtDateBR(projection.config.startDate)}</span>
+            </div>
+            <div class="sim-wp-table-wrap">
+              <table class="sim-wp-table">
+                <thead>
+                  <tr>
+                    <th>Data</th>
+                    <th>Tipo</th>
+                    <th>Solicitado</th>
+                    <th>Aplicado</th>
+                    <th>Patrimônio Projetado Após</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${projection.movements.map((mv) => `
+                    <tr>
+                      <td>${fmtDateBR(mv.date)}</td>
+                      <td><span class="sim-wp-pill ${mv.type === 'DEPOSIT' ? 'is-deposit' : 'is-withdrawal'}">${mv.type === 'DEPOSIT' ? 'Aporte' : 'Saque'}</span></td>
+                      <td>${fmtBRL(mv.requestedAmount)}</td>
+                      <td class="${mv.type === 'DEPOSIT' ? 'is-pos' : 'is-neg'}">${mv.type === 'DEPOSIT' ? '+' : '−'} ${fmtBRL(mv.appliedAmount)}</td>
+                      <td><strong>${fmtBRL(mv.projectedEquityAfter)}</strong></td>
+                      <td>${mv.capped ? '<span class="sim-wp-pill is-warn">Limitado ao saldo</span>' : '<span class="sim-wp-status-ok">Integral</span>'}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ` : `
+          <div class="sim-wp-footnote">
+            Ative <strong>Aporte Mensal</strong> ou <strong>Saque Mensal</strong> acima para projetar movimentações periódicas de capital sem alterar nenhum indicador da estratégia original.
+          </div>
+        `}
+      </section>
+    `;
+  }
+
+  /**
    * ABA 1: RESUMO (Conforme Referência Visual Obrigatória media_1793106466712_20165f0c.png)
    */
   function renderSummaryTab(rubricReport, stats) {
@@ -2055,9 +2442,11 @@
     const profitFactor = Number(rubricReport?.performance?.profitFactor != null ? rubricReport.performance.profitFactor : (stats.profitFactor || 0));
     const maxDrawdownPct = Number(rubricReport?.risk?.maxDrawdownPct != null ? rubricReport.risk.maxDrawdownPct : (stats.maxDrawdownPct || 0));
     const avgPnLPerTrade = executedCount > 0 ? (totalNetPnL / executedCount) : 0;
-    const topGrade = rubricReport?.topPositiveGrade || 'A';
-
     const gradeBreakdown = rubricReport?.qualityAndSizing?.gradeBreakdown || {};
+    const topGrade = rubricReport?.topPositiveGrade || 'A';
+    const topEfficiencyGrade = rubricReport?.topEfficiencyGrade || rubricReport?.qualityAndSizing?.topEfficiencyGrade || 'A';
+    const topPosData = gradeBreakdown[topGrade] || {};
+    const topEffData = gradeBreakdown[topEfficiencyGrade] || {};
 
     const gradesList = ['A', 'B', 'C'];
     const rowsHtml = gradesList.map(gr => {
@@ -2089,6 +2478,12 @@
             <span class="sim-rebuild-grade-badge grade-${gr.toLowerCase().replace('+', '-plus')}">${gr}</span>
           </td>
           <td style="text-align: center; font-weight: 600;">${gData.count}</td>
+          <td style="text-align: center; font-weight: 700; color: ${hasTrades && (gData.rPerTrade || 0) >= 0 ? '#059669' : (hasTrades ? '#ef4444' : '#64748b')};" title="Eficiência: ${hasTrades ? ((gData.rPerTrade || 0) >= 0 ? '+' : '') + (gData.rPerTrade || 0).toFixed(3).replace('.', ',') + 'R por trade' : '—'}">
+            <div style="display: flex; align-items: center; justify-content: center; gap: 6px;">
+              <span>${hasTrades ? `${(gData.rPerTrade || 0) >= 0 ? '+' : ''}${(gData.rPerTrade || 0).toFixed(2).replace('.', ',')}R` : '—'}</span>
+              ${hasTrades && gData.efficiencyRank ? `<span class="sim-efficiency-rank-pill ${gData.isTopEfficiency ? 'top' : ''}">${gData.efficiencyRank}º</span>` : ''}
+            </div>
+          </td>
           <td style="text-align: center; font-weight: 600; color: #0f172a;" title="Percentual nominal oficial da Política de Risco">${configuredRiskFormatted}</td>
           <td style="text-align: center; color: #475569;" title="Média real executada com lote padrão (100 ações na B3)">${avgRiskFormatted}</td>
           <td style="text-align: center; font-weight: 700; color: ${hasTrades && gData.totalR >= 0 ? '#059669' : (hasTrades ? '#ef4444' : '#64748b')};">
@@ -2134,6 +2529,7 @@
           </div>
 
           <!-- 2 Subcards de Destaque Superior -->
+          <!-- 3 Subcards de Destaque Superior: Total, Maior Contribuição Financeira e Maior Eficiência por Trade -->
           <div class="sim-summary-subcards-row">
             <!-- Subcard 1: Resultado Total -->
             <div class="sim-subcard-box subcard-total">
@@ -2159,7 +2555,7 @@
               </div>
             </div>
 
-            <!-- Subcard 2: Destaque da Maior Contribuição -->
+            <!-- Subcard 2: Destaque da Maior Contribuição Financeira Acumulada -->
             <div class="sim-subcard-box subcard-trophy">
               <div class="sim-subcard-icon icon-trophy">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -2172,22 +2568,46 @@
               </div>
               <div class="sim-subcard-body">
                 <div class="sim-subcard-trophy-title">
-                  ${topGrade ? `Grade ${topGrade}: maior contribuição positiva` : 'Resultado por Qualidade do Rubric'}
+                  Grade ${topGrade}: maior contribuição positiva
+                </div>
+                <div class="sim-subcard-main-val pos" style="font-size: 20px; margin-bottom: 2px;">
+                  + R$ ${formatMoney(Math.abs(topPosData.netPnL || 0)).replace('R$ ', '')}
                 </div>
                 <p class="sim-subcard-trophy-text">
-                  ${topGrade ? 'Trades de alta qualidade, com melhor relação risco-retorno e maior consistência, foram os principais responsáveis pelo resultado.' : 'Avalie a distribuição das operações em cada classificação do Rubric.'}
+                  Líder em volume acumulado (${(topPosData.contribPct || 0).toFixed(1).replace('.', ',')}% do total) em ${topPosData.count || 0} trades executados.
+                </p>
+              </div>
+            </div>
+
+            <!-- Subcard 3: Destaque da Maior Eficiência por Trade -->
+            <div class="sim-subcard-box subcard-efficiency">
+              <div class="sim-subcard-icon icon-efficiency">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <circle cx="12" cy="12" r="6"></circle>
+                  <circle cx="12" cy="12" r="2"></circle>
+                </svg>
+              </div>
+              <div class="sim-subcard-body">
+                <div class="sim-subcard-trophy-title">
+                  Grade ${topEfficiencyGrade}: maior eficiência
+                </div>
+                <div class="sim-subcard-main-val pos" style="font-size: 20px; margin-bottom: 2px;">
+                  ${(topEffData.rPerTrade || 0) >= 0 ? '+' : ''}${(topEffData.rPerTrade || 0).toFixed(2).replace('.', ',')}R / trade
+                </div>
+                <p class="sim-subcard-trophy-text">
+                  Maior resultado médio por operação (${topEffData.count || 0} trades | total de ${(topEffData.totalR || 0) >= 0 ? '+' : ''}${(topEffData.totalR || 0).toFixed(2).replace('.', ',')}R).
                 </p>
               </div>
             </div>
           </div>
-
-          <!-- Tabela Comparativa de Grades -->
           <div class="sim-rebuild-table-wrap">
             <table class="sim-rebuild-grade-table">
               <thead>
                 <tr>
                   <th style="width: 70px;">Grade</th>
                   <th style="text-align: center; width: 75px;">Trades</th>
+                  <th style="text-align: center; width: 140px;" title="R médio gerado por operação = Resultado em R / Quantidade de trades">Eficiência (R/trade)</th>
                   <th style="text-align: center; width: 135px;" title="Percentual nominal configurado na Política de Risco para este Grade">Risco configurado</th>
                   <th style="text-align: center; width: 145px;" title="Média real executada com lote padrão (100 ações na B3), onde o risco configurado por Grade é o risco-alvo soberano">Risco médio aplicado</th>
                   <th style="text-align: center; width: 125px;">Resultado em R</th>
@@ -2321,6 +2741,9 @@
         </div>
 
         <!-- System Quality Analytics (SQN - Metodologia Van K. Tharp) -->
+        <!-- Rubric Intelligence & Alocação Inteligente de Risco (Etapa 1 & Etapa 2) -->
+        ${renderRubricIntelligenceAndDynamicRiskSection(rubricReport, stats, getScopedSimulations())}
+
         ${renderSimulatorSqnCard(stats)}
         ${renderExtremeEventSummarySection(stats)}
       </div>
@@ -2330,6 +2753,247 @@
   /**
    * Renderiza o painel de estatísticas e calendário de Proteção Obrigatória contra Eventos Extremos na aba Resumo.
    */
+
+  /**
+   * Renderiza a Seção Avançada: Rubric Intelligence & Alocação Inteligente de Risco (Etapa 1 & Etapa 2)
+   */
+  function renderRubricIntelligenceAndDynamicRiskSection(rubricReport, stats, scopedSims) {
+    const qs = rubricReport?.qualityAndSizing || {};
+    const gb = qs.gradeBreakdown || {};
+    const gradesList = ['A', 'B', 'C'];
+    const isCanonical = Boolean(qs.isCanonicalRubric);
+    const topEffGrade = qs.topEfficiencyGrade || 'A';
+    const minTrades = Number(state.dynamicRiskConfig?.minSampleTrades || 15);
+
+    const actualRiskA = gb.A?.configuredRiskPct != null ? Number(gb.A.configuredRiskPct) : 0.40;
+    const actualRiskB = gb.B?.configuredRiskPct != null ? Number(gb.B.configuredRiskPct) : 0.20;
+    const actualRiskC = gb.C?.configuredRiskPct != null ? Number(gb.C.configuredRiskPct) : 0.10;
+
+    // Executa simulação comparativa de alocação de risco (Cenário A vs Cenário B)
+    let dynamicSim = null;
+    if (root.TradeSimulatorModel && typeof root.TradeSimulatorModel.simulateDynamicRiskAllocation === 'function') {
+      try {
+        dynamicSim = root.TradeSimulatorModel.simulateDynamicRiskAllocation(scopedSims, {
+          initialCapital: rubricReport?.initialCapital || state.initialCapital || 500000,
+          scenarioRiskA: { A: actualRiskA, B: actualRiskB, C: actualRiskC },
+          scenarioRiskB: {
+            A: Number(state.dynamicRiskConfig?.gradeA != null ? state.dynamicRiskConfig.gradeA : 1.00),
+            B: Number(state.dynamicRiskConfig?.gradeB != null ? state.dynamicRiskConfig.gradeB : 0.50),
+            C: Number(state.dynamicRiskConfig?.gradeC != null ? state.dynamicRiskConfig.gradeC : 0.25)
+          },
+          minTradesForEfficiency: minTrades,
+          maxPortfolioHeatPct: 5.0
+        });
+      } catch (err) {
+        console.warn('Erro ao executar simulação de risco dinâmico:', err);
+      }
+    }
+
+    const scA = dynamicSim?.scenarioA || {};
+    const scB = dynamicSim?.scenarioB || {};
+    const deltas = dynamicSim?.deltas || {};
+
+    let diagnosisBadge = isCanonical ? 'Validação Canônica Confirmada' : 'Evidência Empírica da Amostra';
+    let diagnosisClass = isCanonical ? 'canonical' : 'empirical';
+    let diagnosisText = '';
+    if (isCanonical) {
+      diagnosisText = `Comprovação Estatística: A eficiência média por trade seguiu estritamente a hierarquia de qualidade do Rubric (Grade A entregou ${gb.A?.rPerTradeFormatted || '+0,00R'}, Grade B entregou ${gb.B?.rPerTradeFormatted || '+0,00R'} e Grade C entregou ${gb.C?.rPerTradeFormatted || '+0,00R'}). Todas as classes atingiram a amostra mínima confiável (≥ ${minTrades} trades).`;
+    } else {
+      const topData = gb[topEffGrade] || {};
+      diagnosisText = `Resultado Empírico na Amostra: A Grade ${topEffGrade} apresentou a maior eficiência individual (+${(topData.rPerTrade || 0).toFixed(2).replace('.', ',')}R/trade em ${topData.count || 0} trades). Avalie a dispersão amostral e os intervalos de confiança antes de alterar o orçamento de risco.`;
+    }
+
+    const statRowsHtml = gradesList.map(gr => {
+      const g = gb[gr] || { count: 0, rPerTrade: 0, winRate: 0, payoff: 0, profitFactor: 0, maxDrawdownPct: 0, stdDevR: 0 };
+      const hasTrades = g.count > 0;
+      const ciText = (g.ci95Low != null && g.ci95High != null)
+        ? `[${g.ci95Low >= 0 ? '+' : ''}${g.ci95Low.toFixed(2).replace('.', ',')}R a ${g.ci95High >= 0 ? '+' : ''}${g.ci95High.toFixed(2).replace('.', ',')}R]`
+        : '—';
+      const reliabilityBadgeClass = g.sampleReliability === 'high' ? 'pos' : (g.sampleReliability === 'moderate' ? 'warn' : 'neutral');
+
+      return `
+        <tr>
+          <td><span class="sim-rebuild-grade-badge grade-${gr.toLowerCase()}">${gr}</span></td>
+          <td style="text-align: center; font-weight: 600;">
+            ${g.count}
+            <span class="sim-reliability-chip ${reliabilityBadgeClass}">${g.sampleReliabilityLabel || '—'}</span>
+          </td>
+          <td style="text-align: center; font-weight: 700; color: ${g.rPerTrade >= 0 ? '#059669' : '#ef4444'};">
+            ${hasTrades ? `${g.rPerTrade >= 0 ? '+' : ''}${g.rPerTrade.toFixed(2).replace('.', ',')}R` : '—'}
+            ${hasTrades && g.efficiencyRank ? `<span class="sim-efficiency-rank-pill ${g.isTopEfficiency ? 'top' : ''}">${g.efficiencyRank}º</span>` : ''}
+          </td>
+          <td style="text-align: center; font-size: 12px; color: #475569;">${ciText}</td>
+          <td style="text-align: center; font-weight: 600;">${hasTrades ? `${g.winRate.toFixed(1).replace('.', ',')}%` : '—'}</td>
+          <td style="text-align: center; font-weight: 600;">${hasTrades ? g.payoff.toFixed(2).replace('.', ',') : '—'}</td>
+          <td style="text-align: center; font-weight: 600;">${hasTrades ? (g.profitFactor >= 99 ? '∞' : g.profitFactor.toFixed(2).replace('.', ',')) : '—'}</td>
+          <td style="text-align: center; font-weight: 600; color: #ef4444;">${hasTrades ? `-${g.maxDrawdownPct.toFixed(1).replace('.', ',')}%` : '—'}</td>
+          <td style="text-align: center; color: #64748b;">${hasTrades ? `±${g.stdDevR.toFixed(2).replace('.', ',')}R` : '—'}</td>
+        </tr>
+      `;
+    }).join('');
+
+    return `
+      <div class="sim-rebuild-card sim-rubric-intelligence-card" id="simRubricIntelligenceCard">
+        <div class="sim-rebuild-card-head">
+          <div class="sim-rebuild-card-head-left">
+            <span class="sim-rebuild-head-icon icon-brain">🧠</span>
+            <div>
+              <h2 class="sim-rebuild-card-title">Rubric Intelligence & Alocação Inteligente de Risco</h2>
+              <p class="sim-rebuild-card-desc">Validação estatística da eficiência por Grade e laboratório de simulação de alocação de risco</p>
+            </div>
+          </div>
+          <div class="sim-intelligence-status-badge ${diagnosisClass}">
+            <span class="sim-status-dot"></span>
+            <strong>${diagnosisBadge}</strong>
+          </div>
+        </div>
+
+        <div class="sim-intelligence-diagnosis-box ${diagnosisClass}">
+          <div class="diagnosis-icon">📈</div>
+          <div class="diagnosis-content">
+            <div class="diagnosis-title">Diagnóstico de Qualidade do Rubric</div>
+            <p class="diagnosis-text">${diagnosisText}</p>
+          </div>
+        </div>
+
+        <div class="sim-rebuild-table-wrap" style="margin-top: 18px;">
+          <div class="sim-intelligence-section-title">
+            <span>Métricas Estatísticas e Incerteza Amostral por Grade</span>
+          </div>
+          <table class="sim-rebuild-grade-table sim-stat-val-table">
+            <thead>
+              <tr>
+                <th style="width: 70px;">Grade</th>
+                <th style="text-align: center; width: 150px;">Amostra (N)</th>
+                <th style="text-align: center; width: 140px;">Eficiência (R/trade)</th>
+                <th style="text-align: center; width: 170px;" title="Intervalo de Confiança de 95% para o retorno médio esperado">IC 95% (Expectativa)</th>
+                <th style="text-align: center; width: 110px;">Taxa de Acerto</th>
+                <th style="text-align: center; width: 110px;" title="Relação ganho médio vs perda média">Payoff Médio</th>
+                <th style="text-align: center; width: 110px;">Profit Factor</th>
+                <th style="text-align: center; width: 110px;">Drawdown Máx</th>
+                <th style="text-align: center; width: 110px;" title="Desvio padrão amostral dos resultados em R">Dispersão (σ)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${statRowsHtml}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="sim-risk-allocation-lab-box">
+          <div class="sim-lab-header">
+            <div class="sim-lab-header-left">
+              <span class="sim-lab-icon">⚖️</span>
+              <div>
+                <h3 class="sim-lab-title">Simulação de Alocação de Risco (Cenários Comparativos)</h3>
+                <p class="sim-lab-desc">Compare a política de risco uniforme versus uma alocação diferenciada calibrada pela qualidade do Rubric.</p>
+              </div>
+            </div>
+            <div class="sim-lab-controls-group">
+              <div class="sim-lab-input-item">
+                <label for="simRiskGradeA">Risco Grade A:</label>
+                <div class="input-pct-wrap">
+                  <input type="number" id="simRiskGradeA" min="0.05" max="10.00" step="0.05" value="${(state.dynamicRiskConfig?.gradeA != null ? state.dynamicRiskConfig.gradeA : 1.00).toFixed(2)}">
+                  <span>%</span>
+                </div>
+              </div>
+              <div class="sim-lab-input-item">
+                <label for="simRiskGradeB">Risco Grade B:</label>
+                <div class="input-pct-wrap">
+                  <input type="number" id="simRiskGradeB" min="0.05" max="10.00" step="0.05" value="${(state.dynamicRiskConfig?.gradeB != null ? state.dynamicRiskConfig.gradeB : 0.50).toFixed(2)}">
+                  <span>%</span>
+                </div>
+              </div>
+              <div class="sim-lab-input-item">
+                <label for="simRiskGradeC">Risco Grade C:</label>
+                <div class="input-pct-wrap">
+                  <input type="number" id="simRiskGradeC" min="0.05" max="10.00" step="0.05" value="${(state.dynamicRiskConfig?.gradeC != null ? state.dynamicRiskConfig.gradeC : 0.25).toFixed(2)}">
+                  <span>%</span>
+                </div>
+              </div>
+              <button type="button" class="sim-btn-recalc-risk" id="simBtnRecalculateDynamicRisk">
+                <span>🔄 Recalcular</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="sim-rebuild-table-wrap">
+            <table class="sim-rebuild-grade-table sim-scenario-comp-table">
+              <thead>
+                <tr>
+                  <th style="width: 220px;">Métrica de Portfólio</th>
+                  <th style="text-align: center; width: 200px;">
+                    <div>Cenário A (Risco Atual)</div>
+                    <div style="font-size: 11px; font-weight: 500; opacity: 0.85; margin-top: 2px;">A: ${actualRiskA.toFixed(2)}% | B: ${actualRiskB.toFixed(2)}% | C: ${actualRiskC.toFixed(2)}%</div>
+                  </th>
+                  <th style="text-align: center; width: 220px;">
+                    <div>Cenário B (Alocação Diferenciada)</div>
+                    <div style="font-size: 11px; font-weight: 500; opacity: 0.85; margin-top: 2px;">A: ${Number(state.dynamicRiskConfig?.gradeA != null ? state.dynamicRiskConfig.gradeA : 1.00).toFixed(2)}% | B: ${Number(state.dynamicRiskConfig?.gradeB != null ? state.dynamicRiskConfig.gradeB : 0.50).toFixed(2)}% | C: ${Number(state.dynamicRiskConfig?.gradeC != null ? state.dynamicRiskConfig.gradeC : 0.25).toFixed(2)}%</div>
+                  </th>
+                  <th style="text-align: center; width: 160px;">Impacto Comparativo (Δ)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Patrimônio Final</strong></td>
+                  <td style="text-align: center; font-weight: 600;">R$ ${formatMoney(scA.finalEquity || 500000).replace('R$ ', '')}</td>
+                  <td style="text-align: center; font-weight: 700; color: #047857;">R$ ${formatMoney(scB.finalEquity || 500000).replace('R$ ', '')}</td>
+                  <td style="text-align: center; font-weight: 700; color: ${deltas.deltaFinalEquity >= 0 ? '#059669' : '#ef4444'};">
+                    ${deltas.deltaFinalEquity >= 0 ? '+' : '-'}R$ ${formatMoney(Math.abs(deltas.deltaFinalEquity || 0)).replace('R$ ', '')}
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Retorno Percentual Líquido</strong></td>
+                  <td style="text-align: center; font-weight: 600;">${(scA.netReturnPct || 0) >= 0 ? '+' : ''}${(scA.netReturnPct || 0).toFixed(2).replace('.', ',')}%</td>
+                  <td style="text-align: center; font-weight: 700; color: #047857;">${(scB.netReturnPct || 0) >= 0 ? '+' : ''}${(scB.netReturnPct || 0).toFixed(2).replace('.', ',')}%</td>
+                  <td style="text-align: center; font-weight: 700; color: ${deltas.deltaNetReturnPct >= 0 ? '#059669' : '#ef4444'};">
+                    ${deltas.deltaNetReturnPct >= 0 ? '+' : ''}${(deltas.deltaNetReturnPct || 0).toFixed(2).replace('.', ',')} pp
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Resultado Acumulado em R</strong></td>
+                  <td style="text-align: center; font-weight: 600;">${(scA.totalR || 0) >= 0 ? '+' : ''}${(scA.totalR || 0).toFixed(2).replace('.', ',')}R</td>
+                  <td style="text-align: center; font-weight: 700; color: #047857;">${(scB.totalR || 0) >= 0 ? '+' : ''}${(scB.totalR || 0).toFixed(2).replace('.', ',')}R</td>
+                  <td style="text-align: center; font-weight: 700; color: ${deltas.deltaTotalR >= 0 ? '#059669' : '#ef4444'};">
+                    ${deltas.deltaTotalR >= 0 ? '+' : ''}${(deltas.deltaTotalR || 0).toFixed(2).replace('.', ',')}R
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Drawdown Máximo</strong></td>
+                  <td style="text-align: center; font-weight: 600; color: #ef4444;">-${Math.abs(scA.maxDrawdownPct || 0).toFixed(2).replace('.', ',')}%</td>
+                  <td style="text-align: center; font-weight: 600; color: #ef4444;">-${Math.abs(scB.maxDrawdownPct || 0).toFixed(2).replace('.', ',')}%</td>
+                  <td style="text-align: center; font-weight: 600; color: ${deltas.deltaMaxDrawdownPct <= 0 ? '#059669' : '#f59e0b'};">
+                    ${deltas.deltaMaxDrawdownPct <= 0 ? '' : '+'}${(deltas.deltaMaxDrawdownPct || 0).toFixed(2).replace('.', ',')} pp
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Exposição Máxima (Heat de Portfólio)</strong></td>
+                  <td style="text-align: center; font-weight: 600;">${(scA.maxPortfolioHeatPct || 0).toFixed(2).replace('.', ',')}%</td>
+                  <td style="text-align: center; font-weight: 600;">
+                    ${(scB.maxPortfolioHeatPct || 0).toFixed(2).replace('.', ',')}%
+                    <span class="sim-heat-badge ${(scB.maxPortfolioHeatPct || 0) <= 5.0 ? 'safe' : 'warn'}">
+                      ${(scB.maxPortfolioHeatPct || 0) <= 5.0 ? '✓ Limite 5% OK' : '⚠️ Alerta de Heat'}
+                    </span>
+                  </td>
+                  <td style="text-align: center; font-weight: 600;">
+                    ${deltas.deltaMaxHeatPct >= 0 ? '+' : ''}${(deltas.deltaMaxHeatPct || 0).toFixed(2).replace('.', ',')} pp
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="sim-governance-guardrail-banner">
+          <div class="guardrail-icon">🛡️</div>
+          <div class="guardrail-text">
+            <strong>Segurança & Governança do Capital:</strong> Esta simulação de alocação de risco é estritamente analítica e hipotética para estudo de eficiência estatística. Ela <strong>NÃO</strong> altera automaticamente a sua Política de Risco real e <strong>NÃO</strong> executa ordens. Toda calibração de risco deve ser uma decisão consciente e soberana do trader após validação robusta da estabilidade temporal do sistema.
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   function renderExtremeEventSummarySection(stats) {
     const extStats = (stats && stats.extremeEventStats) || {
       count: stats?.extremeEventExitsCount || 0,
@@ -3220,7 +3884,7 @@
           <div class="sim-header-titles">
             <div class="sim-title-row">
               <div class="sim-hero-eyebrow">
-                <span>SIMULADOR DE TRADES</span>
+                <span class="sim-hero-eyebrow-text">SIMULADOR DE TRADES</span>
                 <button type="button" class="sim-audit-status-pill ${isConsistent ? 'consistent' : 'inconsistent'}" id="simBtnAuditModal" title="Abrir Relatório de Auditoria e Consistência dos Dados">
                   <span>${isConsistent ? '🛡️ 100% Consistente' : `⚠️ ${invalidCount} alerta(s)`}</span>
                 </button>
@@ -6214,7 +6878,7 @@
               <span class="summary-check-icon">${SNAPSHOT_ICONS.trend}</span> Tendência
             </div>
             <div class="summary-check-right">
-              <span class="vision-status ${vision.trend.status}">● ${vision.trend.formula}</span>
+              <span class="vision-status ${vision.trend.status}"${vision.trend.values ? ` title="${escapeHtml(`T0 (${formatDateBR(vision.trend.evalDate || sim.signalDate)}): Fechamento R$ ${Number(vision.trend.values.close).toFixed(2).replace('.', ',')} | SMA 7 R$ ${Number(vision.trend.values.sma7).toFixed(2).replace('.', ',')} | SMA 200 R$ ${Number(vision.trend.values.sma200).toFixed(2).replace('.', ',')}`)}"` : ''}>● ${vision.trend.formula}</span>
             </div>
           </div>
           <div class="summary-check-row">
@@ -6624,15 +7288,18 @@
             </div>
           </div>
 
-          <!-- Print / Foto do Momento da Captura & Execução + Visão do Ativo (Trading Rubric) -->
+          <!-- Print / Foto do Momento da Captura & Execução: Ativo + Índice de Referência lado a lado -->
           ${renderExtremeEventProtectionCard(sim)}
           <div class="sim-snapshot-body-split">
-            <div class="sim-snapshot-chart-card">
+            <div class="sim-snapshot-chart-card sim-snapshot-asset-card">
               ${renderSnapshotChartSvg(sim)}
             </div>
-            <div class="sim-snapshot-vision-container">
-              ${renderTradeVisionAtivoCard(sim)}
+            <div class="sim-snapshot-chart-card sim-snapshot-index-card">
+              ${renderSnapshotIndexChartSvg(sim)}
             </div>
+          </div>
+          <div class="sim-snapshot-vision-fullwidth">
+            ${renderTradeVisionAtivoCard(sim)}
           </div>
           ${renderSnapshotExitPolicyAnalysis(sim)}
           ${renderSnapshotAuditModal(sim)}
@@ -6935,7 +7602,7 @@
     state.snapshotSimId = simId;
     state.snapshotZoom = '1M';
     state.snapshotAuditModalOpen = false;
-    state.snapshotData = { simId, status: 'loading', snapshot: null, error: null };
+    state.snapshotData = { simId, status: 'loading', snapshot: null, indexSnapshot: null, benchmark: null, error: null };
     render();
     if (!sim) return;
     try {
@@ -6955,7 +7622,25 @@
                 const clientSnap = root.TradeSimulatorModel.buildSimulationSnapshot(sim, chartRes.candles, {
                   source: chartRes.source || 'B3 (COTAHIST, ajustado a eventos corporativos)'
                 });
-                res = { snapshot: clientSnap };
+                let clientIndexSnap = null;
+                let clientBenchmark = null;
+                try {
+                  const classification = root.TradeSimulatorModel.classifySimulatorAsset(sim.symbol, sim);
+                  const benchSymbol = classification.benchmark || 'IBOV';
+                  const benchRes = await root.healthyTrendApi.request(`/api/market-data/ticker-chart?ticker=${encodeURIComponent(benchSymbol)}`);
+                  if (benchRes && Array.isArray(benchRes.candles) && benchRes.candles.length > 0) {
+                    clientIndexSnap = root.TradeSimulatorModel.buildBenchmarkIndexSnapshot(sim, benchRes.candles, {
+                      benchmarkSymbol: benchSymbol,
+                      assetCandles: clientSnap.candles
+                    });
+                    clientBenchmark = {
+                      symbol: benchSymbol,
+                      name: clientIndexSnap.benchmarkName,
+                      assetClass: classification.assetClassShortLabel || classification.assetClass
+                    };
+                  }
+                } catch (_) {}
+                res = { snapshot: clientSnap, indexSnapshot: clientIndexSnap, benchmark: clientBenchmark };
               }
             } catch (_) {}
           }
@@ -6967,6 +7652,9 @@
       if (state.snapshotSimId !== simId) return;
       if (res && res.snapshot && Array.isArray(res.snapshot.candles) && res.snapshot.candles.length > 0) {
         sim.candles = res.snapshot.candles;
+        if (res.snapshot.trendAlignmentAtSignal && typeof res.snapshot.trendAlignmentAtSignal === 'object') {
+          sim.trendAlignment = res.snapshot.trendAlignmentAtSignal;
+        }
         if (root.TradeSimulatorModel && typeof root.TradeSimulatorModel.getTradeVisionAtivo === 'function') {
           sim.visionAtivo = root.TradeSimulatorModel.getTradeVisionAtivo(sim);
         }
@@ -7022,13 +7710,22 @@
           }
         }
       }
-      state.snapshotData = { simId, status: 'ready', snapshot: res && res.snapshot ? res.snapshot : null, error: null };
+      state.snapshotData = {
+        simId,
+        status: 'ready',
+        snapshot: res && res.snapshot ? res.snapshot : null,
+        indexSnapshot: res && res.indexSnapshot ? res.indexSnapshot : null,
+        benchmark: res && res.benchmark ? res.benchmark : null,
+        error: null
+      };
     } catch (e) {
       if (state.snapshotSimId !== simId) return;
       state.snapshotData = {
         simId,
         status: 'error',
         snapshot: null,
+        indexSnapshot: null,
+        benchmark: null,
         error: (e && e.message) || 'Falha ao carregar o histórico diário real do ativo.'
       };
     }
@@ -7139,11 +7836,11 @@
                 </tr>
                 <tr>
                   <td>Look-ahead / Vazamento Futuro</td>
-                  <td><span style="color: #34d399; font-weight: 700;">${snapEsc(sm.lookAhead || 'Não identificado')}</span> — nenhum candle posterior foi usado para calcular EMAs, gatilhos ou stops</td>
+                  <td><span style="color: #34d399; font-weight: 700;">${snapEsc(sm.lookAhead || 'Não identificado')}</span> — nenhum candle posterior foi usado para calcular SMAs 7/200, gatilhos ou stops</td>
                 </tr>
                 <tr>
                   <td>Ciclo de Mercado (Benchmark)</td>
-                  <td>${renderMarketCyclePill(sim)} <small style="margin-left: 8px; color: #94a3b8;">${snapEsc((sim.marketPermission?.reason) || (sim.marketCycle === 'Positivo' ? 'Elegível: Índice acima das EMAs 10 e 72 no Diário' : 'Verificado na data do sinal'))}</small></td>
+                  <td>${renderMarketCyclePill(sim)} <small style="margin-left: 8px; color: #94a3b8;">${snapEsc((sim.marketPermission?.reason) || (sim.marketCycle === 'Positivo' ? 'Elegível: Índice acima das SMAs 7 e 200 no Diário' : 'Verificado na data do sinal'))}</small></td>
                 </tr>
                 <tr>
                   <td>Força Relativa (RS na Entrada)</td>
@@ -7306,19 +8003,19 @@
         : ''
     ].join('');
 
-    // EMAs causais (EMA 10 azul, EMA 72 laranja)
-    let ema10Path = '';
-    let ema72Path = '';
+    // SMAs causais oficiais (SMA 7 azul, SMA 200 laranja) — mesma fonte usada pelo filtro de tendência em T0
+    let sma7Path = '';
+    let sma200Path = '';
     candles.forEach((c, idx) => {
       const x = getX(idx);
-      const v10 = c.ema10 != null ? c.ema10 : c.ema9;
-      const v72 = c.ema72 != null ? c.ema72 : c.ema30;
-      if (v10 != null) ema10Path += `${ema10Path ? ' L' : 'M'} ${x} ${getY(v10)}`;
-      if (v72 != null) ema72Path += `${ema72Path ? ' L' : 'M'} ${x} ${getY(v72)}`;
+      const vShort = c.sma7 != null ? c.sma7 : (c.ema10 != null ? c.ema10 : c.ema9);
+      const vLong = c.sma200 != null ? c.sma200 : (c.ema72 != null ? c.ema72 : c.ema30);
+      if (vShort != null) sma7Path += `${sma7Path ? ' L' : 'M'} ${x} ${getY(vShort)}`;
+      if (vLong != null) sma200Path += `${sma200Path ? ' L' : 'M'} ${x} ${getY(vLong)}`;
     });
     const emaSvg = `
-      ${ema72Path ? `<path d="${ema72Path}" fill="none" stroke="#f59e0b" stroke-width="1.4" stroke-opacity="0.9" />` : ''}
-      ${ema10Path ? `<path d="${ema10Path}" fill="none" stroke="#38bdf8" stroke-width="1.4" stroke-opacity="0.95" />` : ''}
+      ${sma200Path ? `<path d="${sma200Path}" fill="none" stroke="#f59e0b" stroke-width="1.4" stroke-opacity="0.9" />` : ''}
+      ${sma7Path ? `<path d="${sma7Path}" fill="none" stroke="#38bdf8" stroke-width="1.4" stroke-opacity="0.95" />` : ''}
     `;
 
     // Candles reais (OHLC originais)
@@ -7373,9 +8070,9 @@
     }
 
     // Gatilho (candle do sinal) — pill discreto com seta
-    const sigCandle = candles[sigIdx];
+    const sigCandle = (sigIdx != null && candles[sigIdx]) ? candles[sigIdx] : (candles[0] || null);
     const gatilhoAbove = signalMarkerAnchor === 'low';
-    const gy = gatilhoAbove ? getY(sigCandle.high) - 20 : getY(sigCandle.low) + 20;
+    const gy = sigCandle ? (gatilhoAbove ? getY(sigCandle.high) - 20 : getY(sigCandle.low) + 20) : (padTop + 20);
     const gatilhoSvg = `
       <g transform="translate(${sigX}, ${gy})">
         <rect x="-24" y="-8" width="48" height="16" rx="4" fill="#0284c7" />
@@ -7508,7 +8205,243 @@
         ${axisSvg}
       </svg>
     `;
-  }  function bindLocalEvents(container) {
+  }
+
+  /**
+   * Renderiza o gráfico do índice de mercado correspondente lado a lado com o ativo no Trade by Trade.
+   * Mantém o mesmo período e datas alinhadas 1:1, com escala de preços/pontos independente.
+   */
+  function renderSnapshotIndexChartSvg(sim) {
+    if (!sim) return '';
+    const data = state.snapshotData;
+    if (!data || data.simId !== sim.id || data.status === 'loading') {
+      return '<div class="sim-snapshot-loading">Carregando índice de referência correspondente…</div>';
+    }
+
+    const baseIndexSnap = data.indexSnapshot;
+    const baseAssetSnap = data.snapshot;
+    const benchmarkInfo = data.benchmark || {};
+
+    if (!baseIndexSnap || !baseIndexSnap.available) {
+      const reasonMsg = (baseIndexSnap && baseIndexSnap.message) || 'Histórico diário do índice não disponível para o período.';
+      return `
+        <div class="sim-snapshot-chart-header">
+          <div class="sim-snap-title-group">
+            <span class="sim-snap-ticker" style="color: #f59e0b;">
+              ${snapEsc(benchmarkInfo.symbol || 'Índice')} • ${snapEsc(benchmarkInfo.name || 'Índice de Referência')}
+            </span>
+          </div>
+        </div>
+        ${renderSnapshotUnavailable('Índice de referência indisponível', reasonMsg)}
+      `;
+    }
+
+    const zoomPreset = state.snapshotZoom || '1M';
+    const assetSnap = root.TradeSimulatorModel && typeof root.TradeSimulatorModel.sliceSnapshotByZoom === 'function' && baseAssetSnap
+      ? root.TradeSimulatorModel.sliceSnapshotByZoom(baseAssetSnap, zoomPreset)
+      : baseAssetSnap;
+    const assetCandles = (assetSnap && assetSnap.candles) || [];
+
+    // Alinha 1:1 com as datas exatas do ativo no zoom ativo
+    const indexSnap = root.TradeSimulatorModel && typeof root.TradeSimulatorModel.buildBenchmarkIndexSnapshot === 'function' && Array.isArray(baseIndexSnap.allCandles) && baseIndexSnap.allCandles.length > 0
+      ? root.TradeSimulatorModel.buildBenchmarkIndexSnapshot(sim, baseIndexSnap.allCandles, {
+          benchmarkSymbol: baseIndexSnap.benchmarkSymbol,
+          benchmarkName: baseIndexSnap.benchmarkName,
+          benchmarkClass: baseIndexSnap.benchmarkClass,
+          assetCandles: assetCandles
+        })
+      : baseIndexSnap;
+
+    const candles = indexSnap.candles || [];
+    const n = candles.length;
+    if (n < 2) {
+      return `
+        <div class="sim-snapshot-chart-header">
+          <div class="sim-snap-title-group">
+            <span class="sim-snap-ticker" style="color: #f59e0b;">
+              ${snapEsc(indexSnap.benchmarkSymbol)} • ${snapEsc(indexSnap.benchmarkName || 'Índice')}
+            </span>
+          </div>
+        </div>
+        ${renderSnapshotUnavailable('Histórico insuficiente', 'Candles insuficientes para o índice na janela selecionada.')}
+      `;
+    }
+
+    // Dimensões do SVG (idênticas ao gráfico do ativo)
+    const svgW = 960;
+    const svgH = 460;
+    const padLeft = 66;
+    const padRight = 54;
+    const padTop = 38;
+    const padBottom = 38;
+    const plotW = svgW - padLeft - padRight;
+    const plotH = svgH - padTop - padBottom;
+
+    // Escala independente de preços / pontos do índice
+    const prices = [];
+    candles.forEach(c => {
+      if (Number.isFinite(c.high)) prices.push(c.high);
+      if (Number.isFinite(c.low)) prices.push(c.low);
+      if (Number.isFinite(c.close)) prices.push(c.close);
+      if (Number.isFinite(c.sma7)) prices.push(c.sma7);
+      if (Number.isFinite(c.sma200)) prices.push(c.sma200);
+    });
+    let minP = Math.min(...prices);
+    let maxP = Math.max(...prices);
+    const pMargin = (maxP - minP) * 0.08 || 100;
+    minP -= pMargin;
+    maxP += pMargin;
+
+    const getY = (price) => padTop + plotH - ((price - minP) / (maxP - minP)) * plotH;
+    const colW = plotW / n;
+    const bodyW = Math.max(3, Math.min(13, colW * 0.72));
+    const getX = (idx) => padLeft + (idx + 0.5) * colW;
+
+    // Localização sincronizada do período do trade no índice
+    const entryIdx = indexSnap.tradeEntryIndex >= 0 ? indexSnap.tradeEntryIndex : 0;
+    const exitIdx = indexSnap.tradeExitIndex >= 0 ? indexSnap.tradeExitIndex : (n - 1);
+    const minTradeIdx = Math.min(entryIdx, exitIdx);
+    const maxTradeIdx = Math.max(entryIdx, exitIdx);
+    const bandX = padLeft + minTradeIdx * colW;
+    const bandW = Math.max(colW, (maxTradeIdx - minTradeIdx + 1) * colW);
+
+    // Grade horizontal e eixo de pontos (esquerda)
+    let gridSvg = '';
+    for (let i = 0; i <= 6; i++) {
+      const p = minP + (i / 6) * (maxP - minP);
+      const y = getY(p);
+      const labelP = p >= 1000 ? Math.round(p).toLocaleString('pt-BR') : p.toFixed(2).replace('.', ',');
+      gridSvg += `<line x1="${padLeft}" y1="${y}" x2="${padLeft + plotW}" y2="${y}" stroke="rgba(255,255,255,0.05)" stroke-width="1" stroke-dasharray="3,3" />`;
+      gridSvg += `<text x="${padLeft - 8}" y="${y + 3}" fill="#64748b" font-size="9.5" text-anchor="end" font-family="monospace">${labelP}</text>`;
+    }
+
+    // Faixa translúcida delimitando a duração exata da operação no mercado
+    const idxReturn = Number(indexSnap.indexReturnPct) || 0;
+    const idxReturnSign = idxReturn >= 0 ? '+' : '';
+    const idxReturnColor = idxReturn >= 0 ? '#10b981' : '#ef4444';
+    const regionSvg = `
+      <rect x="${bandX}" y="${padTop}" width="${bandW}" height="${plotH}" fill="rgba(245,158,11,0.05)" rx="4" />
+      <line x1="${bandX}" y1="${padTop}" x2="${bandX}" y2="${padTop + plotH}" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="3,3" opacity="0.75" />
+      <line x1="${bandX + bandW}" y1="${padTop}" x2="${bandX + bandW}" y2="${padTop + plotH}" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="3,3" opacity="0.75" />
+      <text x="${bandX + 8}" y="${padTop - 8}" fill="#f59e0b" font-size="9.5" font-weight="700" font-family="system-ui">
+        Período do Trade: <tspan fill="${idxReturnColor}">${idxReturnSign}${idxReturn.toFixed(2).replace('.', ',')}%</tspan> no índice
+      </text>
+    `;
+
+    // SMAs causais (SMA 7 cyan, SMA 200 amber)
+    let sma7Path = '';
+    let sma200Path = '';
+    candles.forEach((c, idx) => {
+      const x = getX(idx);
+      if (c.sma7 != null) sma7Path += `${sma7Path ? ' L' : 'M'} ${x} ${getY(c.sma7)}`;
+      if (c.sma200 != null) sma200Path += `${sma200Path ? ' L' : 'M'} ${x} ${getY(c.sma200)}`;
+    });
+    const smaSvg = `
+      ${sma200Path ? `<path d="${sma200Path}" fill="none" stroke="#f59e0b" stroke-width="1.4" stroke-opacity="0.9" />` : ''}
+      ${sma7Path ? `<path d="${sma7Path}" fill="none" stroke="#38bdf8" stroke-width="1.4" stroke-opacity="0.95" />` : ''}
+    `;
+
+    // Candles do índice e eixo temporal inferior
+    let candlesSvg = '';
+    let axisSvg = '';
+    const tickStep = Math.max(1, Math.ceil(n / 8));
+    candles.forEach((c, idx) => {
+      const cx = getX(idx);
+      const isBull = c.close >= c.open;
+      const color = isBull ? '#10b981' : '#ef4444';
+      const yH = getY(c.high);
+      const yL = getY(c.low);
+      const yO = getY(c.open);
+      const yC = getY(c.close);
+      const topY = Math.min(yO, yC);
+      const bodyH = Math.max(1.5, Math.abs(yO - yC));
+
+      candlesSvg += `<g><title>${snapEsc(c.time)} • ${snapEsc(indexSnap.benchmarkSymbol)}: A ${c.open?.toLocaleString('pt-BR')} • M ${c.high?.toLocaleString('pt-BR')} • m ${c.low?.toLocaleString('pt-BR')} • F ${c.close?.toLocaleString('pt-BR')}</title>`
+        + `<line x1="${cx}" y1="${yH}" x2="${cx}" y2="${yL}" stroke="${color}" stroke-width="1.3" />`
+        + `<rect x="${cx - bodyW / 2}" y="${topY}" width="${bodyW}" height="${bodyH}" fill="${color}" /></g>`;
+
+      if (idx % tickStep === 0 || idx === n - 1) {
+        const label = formatSnapshotAxisDate(c.time);
+        axisSvg += `<text x="${cx}" y="${svgH - 12}" fill="#64748b" font-size="9" text-anchor="middle" font-family="system-ui">${label}</text>`;
+        axisSvg += `<line x1="${cx}" y1="${padTop + plotH}" x2="${cx}" y2="${padTop + plotH + 4}" stroke="#334155" stroke-width="1" />`;
+      }
+    });
+
+    // Marcadores de Entrada e Saída da operação no índice de mercado
+    let markersSvg = '';
+    if (candles[entryIdx]) {
+      const ex = getX(entryIdx);
+      const ey = getY(candles[entryIdx].close);
+      markersSvg += `
+        <g transform="translate(${ex}, ${ey - 16})">
+          <rect x="-42" y="-8" width="84" height="16" rx="4" fill="#0284c7" />
+          <text x="0" y="3.5" fill="#fff" font-size="8.5" font-weight="700" text-anchor="middle" font-family="system-ui">▲ Entrada</text>
+        </g>
+        <circle cx="${ex}" cy="${ey}" r="4" fill="#38bdf8" stroke="#ffffff" stroke-width="1.2" />
+      `;
+    }
+    if (candles[exitIdx] && exitIdx !== entryIdx) {
+      const xx = getX(exitIdx);
+      const xy = getY(candles[exitIdx].close);
+      const isGain = sim && sim.status === 'CLOSED_GAIN';
+      const exitBadgeColor = isGain ? '#059669' : '#dc2626';
+      markersSvg += `
+        <g transform="translate(${xx}, ${xy - 16})">
+          <rect x="-38" y="-8" width="76" height="16" rx="4" fill="${exitBadgeColor}" />
+          <text x="0" y="3.5" fill="#fff" font-size="8.5" font-weight="700" text-anchor="middle" font-family="system-ui">★ Saída</text>
+        </g>
+        <circle cx="${xx}" cy="${xy}" r="4" fill="${exitBadgeColor}" stroke="#ffffff" stroke-width="1.2" />
+      `;
+    }
+
+    // Badge do último fechamento do índice no eixo direito
+    const lastCandle = candles[candles.length - 1];
+    let lastBadgeSvg = '';
+    if (lastCandle && Number.isFinite(lastCandle.close)) {
+      const ly = getY(lastCandle.close);
+      const lastLabel = lastCandle.close >= 1000 ? Math.round(lastCandle.close).toLocaleString('pt-BR') : lastCandle.close.toFixed(2).replace('.', ',');
+      lastBadgeSvg = `
+        <line x1="${padLeft}" y1="${ly}" x2="${padLeft + plotW}" y2="${ly}" stroke="#f59e0b" stroke-width="1" stroke-dasharray="2,3" opacity="0.6" />
+        <g transform="translate(${padLeft + plotW + 4}, ${ly - 8})">
+          <rect width="52" height="16" rx="3" fill="#78350f" />
+          <text x="26" y="11.5" fill="#fef3c7" font-size="8.5" font-weight="700" text-anchor="middle" font-family="monospace">${lastLabel}</text>
+        </g>
+      `;
+    }
+
+    const headerHtml = `
+      <div class="sim-snapshot-chart-header">
+        <div class="sim-snap-title-group">
+          <span class="sim-snap-ticker" style="color: #f59e0b;">
+            ${snapEsc(indexSnap.benchmarkSymbol)} • ${snapEsc(indexSnap.benchmarkName || 'Índice de Referência')}
+          </span>
+          <span class="sim-snap-ema-leg" style="color: #38bdf8;">— SMA 7</span>
+          <span class="sim-snap-ema-leg" style="color: #f59e0b;">— SMA 200</span>
+        </div>
+        <div class="sim-snapshot-relative-perf-wrap">
+          <span class="sim-snap-relative-perf-pill ${indexSnap.relativeBadgeClass || 'neutral'}" title="Desempenho relativo: retorno do ativo (${Number(indexSnap.assetReturnPct || 0).toFixed(1).replace('.', ',')}%) vs retorno do índice (${Number(indexSnap.indexReturnPct || 0).toFixed(1).replace('.', ',')}%) durante o trade">
+            ${indexSnap.relativeLabel || 'Acompanhou o Mercado'}
+          </span>
+        </div>
+      </div>
+    `;
+
+    return `
+      ${headerHtml}
+      <svg class="sim-snapshot-chart-svg" viewBox="0 0 ${svgW} ${svgH}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Histórico diário do índice ${snapEsc(indexSnap.benchmarkSymbol)} sincronizado no mesmo período">
+        <rect x="0" y="0" width="${svgW}" height="${svgH}" fill="#06150f" rx="10" />
+        ${gridSvg}
+        ${regionSvg}
+        ${lastBadgeSvg}
+        ${smaSvg}
+        ${candlesSvg}
+        ${markersSvg}
+        ${axisSvg}
+      </svg>
+    `;
+  }
+
+  function bindLocalEvents(container) {
 
     // Alternância de Abas Superiores (Resumo, Lista de Trades, Análise por Ativo, Análise por Gatilho, Evolução no Tempo)
     container.querySelectorAll('[data-screen-tab]').forEach(btn => {
@@ -7536,6 +8469,58 @@
         render();
       });
     });
+
+    // Controles da Aba Projeção Patrimonial (camada pura e isolada — nunca recalcula a estratégia)
+    container.querySelectorAll('[data-wp-type]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!state.wealthProjection) state.wealthProjection = { movementType: 'NONE', monthlyAmount: 2000, startDate: '', timing: 'START_OF_MONTH' };
+        state.wealthProjection.movementType = btn.dataset.wpType || 'NONE';
+        render();
+      });
+    });
+
+    container.querySelector('#simWpAmount')?.addEventListener('change', (e) => {
+      const val = Math.max(0, Number(e.target.value) || 0);
+      if (!state.wealthProjection) state.wealthProjection = { movementType: 'NONE', monthlyAmount: 2000, startDate: '', timing: 'START_OF_MONTH' };
+      state.wealthProjection.monthlyAmount = val;
+      render();
+    });
+
+    container.querySelector('#simWpStartDate')?.addEventListener('change', (e) => {
+      if (!state.wealthProjection) state.wealthProjection = { movementType: 'NONE', monthlyAmount: 2000, startDate: '', timing: 'START_OF_MONTH' };
+      state.wealthProjection.startDate = e.target.value || '';
+      render();
+    });
+
+    container.querySelector('#simWpTiming')?.addEventListener('change', (e) => {
+      if (!state.wealthProjection) state.wealthProjection = { movementType: 'NONE', monthlyAmount: 2000, startDate: '', timing: 'START_OF_MONTH' };
+      state.wealthProjection.timing = e.target.value || 'START_OF_MONTH';
+      render();
+    });
+
+    const wpTooltip = container.querySelector('#simWpChartTooltip');
+    if (wpTooltip) {
+      const fmtCur = (n) => Number(n || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      container.querySelectorAll('[data-wp-point]').forEach(g => {
+        g.addEventListener('mouseenter', () => {
+          const iso = g.dataset.wpDate || '';
+          const dBr = iso.length >= 10 ? (iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4)) : iso;
+          const orig = Number(g.dataset.wpOrig || 0);
+          const proj = Number(g.dataset.wpProj || 0);
+          const diff = proj - orig;
+          wpTooltip.innerHTML =
+            '<div class="sim-wp-tt-date">' + dBr + '</div>' +
+            '<div class="sim-wp-tt-row"><span>Estratégia Original:</span><strong>' + fmtCur(orig) + '</strong></div>' +
+            '<div class="sim-wp-tt-row"><span>Projeção Patrimonial:</span><strong>' + fmtCur(proj) + '</strong></div>' +
+            '<div class="sim-wp-tt-row"><span>Diferença de Capital:</span><strong>' + (diff >= 0 ? '+' : '-') + fmtCur(Math.abs(diff)) + '</strong></div>';
+          wpTooltip.hidden = false;
+        });
+        g.addEventListener('mouseleave', () => {
+          wpTooltip.hidden = true;
+        });
+      });
+    }
 
     // Filtros do Cabeçalho (atualizam estado; a execução ocorre ao clicar em "Aplicar e Executar" no modal)
     container.querySelector('#simFilterPeriod')?.addEventListener('change', (e) => {
@@ -7575,6 +8560,72 @@
         }
       });
     }
+
+    // Simulação de Alocação de Risco por Grade (Laboratório de Cenários Comparativos)
+    const applyDynamicRisk = () => {
+      const inputA = container.querySelector('#simRiskGradeA');
+      const inputB = container.querySelector('#simRiskGradeB');
+      const inputC = container.querySelector('#simRiskGradeC');
+
+      const valA = inputA ? parseFloat(String(inputA.value).replace(',', '.')) : 1.00;
+      const valB = inputB ? parseFloat(String(inputB.value).replace(',', '.')) : 0.50;
+      const valC = inputC ? parseFloat(String(inputC.value).replace(',', '.')) : 0.25;
+
+      state.dynamicRiskConfig = {
+        gradeA: (!isNaN(valA) && valA > 0) ? Math.max(0.01, Math.min(10.0, valA)) : 1.00,
+        gradeB: (!isNaN(valB) && valB > 0) ? Math.max(0.01, Math.min(10.0, valB)) : 0.50,
+        gradeC: (!isNaN(valC) && valC > 0) ? Math.max(0.01, Math.min(10.0, valC)) : 0.25,
+        minSampleTrades: state.dynamicRiskConfig?.minSampleTrades || 15
+      };
+
+      try {
+        localStorage.setItem('healthy-trade-simulator-dynamic-risk', JSON.stringify(state.dynamicRiskConfig));
+      } catch (_) {}
+
+      const prevScrollY = typeof window !== 'undefined' ? window.scrollY : 0;
+      render();
+      if (typeof window !== 'undefined') {
+        window.scrollTo(0, prevScrollY);
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(() => {
+            window.scrollTo(0, prevScrollY);
+          });
+        }
+      }
+
+      if (typeof root.showToast === 'function') {
+        root.showToast(`✓ Cenários recalculados: Grade A (${state.dynamicRiskConfig.gradeA.toFixed(2)}%), Grade B (${state.dynamicRiskConfig.gradeB.toFixed(2)}%), Grade C (${state.dynamicRiskConfig.gradeC.toFixed(2)}%)`);
+      }
+    };
+
+    const recalcRiskBtn = container.querySelector('#simBtnRecalculateDynamicRisk');
+    if (recalcRiskBtn) {
+      recalcRiskBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        applyDynamicRisk();
+      });
+    }
+
+    ['#simRiskGradeA', '#simRiskGradeB', '#simRiskGradeC'].forEach(sel => {
+      const inp = container.querySelector(sel);
+      if (inp) {
+        inp.addEventListener('input', (e) => {
+          const val = parseFloat(String(e.target.value).replace(',', '.'));
+          if (!isNaN(val) && val > 0) {
+            if (sel === '#simRiskGradeA') state.dynamicRiskConfig.gradeA = val;
+            if (sel === '#simRiskGradeB') state.dynamicRiskConfig.gradeB = val;
+            if (sel === '#simRiskGradeC') state.dynamicRiskConfig.gradeC = val;
+          }
+        });
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            e.stopPropagation();
+            applyDynamicRisk();
+          }
+        });
+      }
+    });
 
     // Alternância entre Modo Oficial e Laboratório de Pesquisa Quantitativa
     const switchToOfficial = (e) => {
@@ -9121,10 +10172,12 @@
         <div class="sim-hero-left-presentation">
           <div class="sim-header-titles">
             <div class="sim-title-row">
-              <span>SIMULADOR DE TRADES</span>
-              <button type="button" class="sim-audit-status-pill ${audit.isValid ? 'consistent' : 'inconsistent'}" title="Auditoria de Execução Sem Look-Ahead Bias (Timeframe Diário)">
-                <span>${audit.isValid ? '🛡️ 100% Sem Look-Ahead' : `⚠️ ${audit.issues.length} alerta(s)`}</span>
-              </button>
+              <div class="sim-hero-eyebrow">
+                <span class="sim-hero-eyebrow-text">SIMULADOR DE TRADES</span>
+                <button type="button" class="sim-audit-status-pill ${audit.isValid ? 'consistent' : 'inconsistent'}" title="Auditoria de Execução Sem Look-Ahead Bias (Timeframe Diário)">
+                  <span>${audit.isValid ? '🛡️ 100% Sem Look-Ahead' : `⚠️ ${audit.issues.length} alerta(s)`}</span>
+                </button>
+              </div>
             </div>
             <h1 class="sim-hero-system-title">Volatility Trading</h1>
             <p class="sim-hero-desc">Reversão à média em gráfico Diário: entrada em T+1 (Open) em exaustão de curto prazo e saída na recuperação da média curta ou limite temporal.</p>
@@ -9185,10 +10238,12 @@
         <div class="sim-hero-left-presentation">
           <div class="sim-header-titles">
             <div class="sim-title-row">
-              <span>SIMULADOR DE TRADES</span>
-              <span class="sim-audit-status-pill consistent">
-                <span>🛡️ Backtests Independentes</span>
-              </span>
+              <div class="sim-hero-eyebrow">
+                <span class="sim-hero-eyebrow-text">SIMULADOR DE TRADES</span>
+                <span class="sim-audit-status-pill consistent">
+                  <span>🛡️ Backtests Independentes</span>
+                </span>
+              </div>
             </div>
             <h1 class="sim-hero-system-title">Comparação entre Sistemas</h1>
             <p class="sim-hero-desc">Avaliação lado a lado de Trend Following e Volatility Trading sob a mesma base histórica, período, universo de ativos e capital inicial — sem misturar operações.</p>

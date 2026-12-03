@@ -2181,6 +2181,12 @@ body:has(#newtrade.active) .content {
   color: #fca5a5 !important;
 }
 
+#newtrade .rubric-market-pill-btn.warn {
+  background: rgba(249, 115, 22, 0.2) !important;
+  border: 1px solid rgba(251, 146, 60, 0.5) !important;
+  color: #fdba74 !important;
+}
+
 #newtrade .rubric-market-pill-btn:hover {
   filter: brightness(1.15) !important;
 }
@@ -5177,4 +5183,270 @@ body:has(#newtrade.active) .content {
 #tradeVolPolicySummary,
 .trade-vol-policy-banner {
   display: none !important;
+}
+
+/* ── FUTURES CONTRACT SPEC & SIMPLIFIED FLOW ──────────────────────────── */
+
+#newtrade .futures-spec-card {
+  padding: 10px 14px 12px;
+  border-radius: 0;
+  background: linear-gradient(180deg, rgba(6, 22, 15, 0.94), rgba(5, 17, 12, 0.98));
+  border-top: 1px solid rgba(214, 170, 80, 0.32);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#newtrade .futures-spec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#newtrade .futures-spec-eyebrow {
+  display: inline-block;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #e4be6c;
+}
+
+#newtrade .futures-spec-head strong {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #cfe0d6;
+}
+
+#newtrade .futures-spec-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  align-items: end;
+}
+
+#newtrade .futures-mult-field {
+  display: block;
+  margin: 0;
+}
+
+#newtrade .futures-mult-field span,
+#newtrade .futures-spec-metric span {
+  display: block;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #a9c4b5;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#newtrade .futures-mult-field input {
+  width: 100%;
+  box-sizing: border-box;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #f3faf6;
+  padding: 7px 8px;
+  border-radius: 9px;
+  background: rgba(11, 35, 24, 0.85);
+  border: 1px solid rgba(143, 224, 170, 0.28);
+}
+
+#newtrade .futures-spec-metric strong {
+  display: block;
+  font-size: 12.5px;
+  color: #f3faf6;
+  padding: 7px 8px;
+  border-radius: 9px;
+  background: rgba(6, 20, 14, 0.65);
+  border: 1px solid rgba(143, 224, 170, 0.16);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#newtrade .futures-spec-metric-risk strong {
+  color: #f9e2a4;
+  border-color: rgba(214, 170, 80, 0.36);
+}
+
+#newtrade .futures-rubric-banner {
+  padding: 12px 14px;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  background: linear-gradient(135deg, rgba(14, 48, 33, 0.88), rgba(8, 25, 18, 0.94));
+  border: 1px solid rgba(214, 170, 80, 0.42);
+}
+
+#newtrade .futures-rubric-banner-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+#newtrade .futures-rubric-banner-head span {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #e4be6c;
+}
+
+#newtrade .futures-rubric-banner-head strong {
+  font-size: 13px;
+  color: #ffffff;
+}
+
+#newtrade .futures-rubric-banner-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 11.5px;
+  color: #c9dfd2;
+}
+
+#newtrade .futures-rubric-banner-meta b {
+  color: #f9e2a4;
+}
+
+@media (max-width: 1440px) {
+  #newtrade .futures-spec-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  #newtrade .futures-spec-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── DYNAMIC VISUAL IDENTITY PANEL IN NOVO TRADE (FUTUROS) ─────────────── */
+
+#newtrade .futures-visual-identity-panel {
+  margin-bottom: 12px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(214, 170, 80, 0.45);
+  background: #071e14;
+  box-shadow: 0 10px 24px rgba(5, 18, 12, 0.22);
+}
+
+#newtrade .futures-visual-hero {
+  position: relative;
+  padding: 14px 16px;
+  background-color: #071e14;
+  background-size: cover;
+  background-position: right center;
+}
+
+#newtrade .futures-visual-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(6, 23, 15, 0.94) 0%,
+    rgba(7, 29, 19, 0.84) 58%,
+    rgba(6, 22, 15, 0.48) 100%
+  );
+  pointer-events: none;
+}
+
+#newtrade .futures-visual-left {
+  position: relative;
+  z-index: 1;
+}
+
+#newtrade .futures-visual-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+#newtrade .futures-visual-top-badges {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+#newtrade .futures-fund-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 170, 80, 0.62);
+  background: rgba(6, 23, 15, 0.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #fae3a2;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+#newtrade .futures-fund-btn:hover {
+  background: rgba(214, 170, 80, 0.22);
+  border-color: #f3d27d;
+  color: #fff3cc;
+  transform: translateY(-1px);
+}
+
+#newtrade .futures-class-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(214, 170, 80, 0.2);
+  border: 1px solid rgba(214, 170, 80, 0.52);
+  color: #fae3a2;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+#newtrade .futures-dir-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+#newtrade .futures-dir-pill.is-buy {
+  background: rgba(16, 185, 129, 0.22);
+  border: 1px solid rgba(52, 211, 153, 0.5);
+  color: #a7f3d0;
+}
+
+#newtrade .futures-dir-pill.is-sell {
+  background: rgba(239, 68, 68, 0.22);
+  border: 1px solid rgba(248, 113, 113, 0.5);
+  color: #fecaca;
+}
+
+#newtrade .futures-visual-name {
+  margin: 0 0 2px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.1;
+}
+
+#newtrade .futures-visual-code {
+  margin: 0;
+  font-size: 11.5px;
+  color: #cfe0d6;
 }

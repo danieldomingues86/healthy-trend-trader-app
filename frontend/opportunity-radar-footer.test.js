@@ -28,9 +28,9 @@ test('Radar de Oportunidades: Card do rodapé exibe "Requisitos Obrigatórios de
   // 3. Critérios preservados
   assert.ok(radarJs.includes('Força Relativa (3M) &gt; 80'), 'Deve manter Força Relativa (3M) > 80');
   assert.ok(radarJs.includes('Ciclo de Mercado Positivo'), 'Deve manter Ciclo de Mercado Positivo');
-  assert.ok(radarJs.includes('Preço &gt; EMA 10 &gt; EMA 72 (Diário)'), 'Deve manter Preço > EMA 10 > EMA 72 (Diário)');
-  assert.ok(radarJs.includes('Liquidez Mínima: Vol. médio &ge; R$ 500 mil/dia (21 pregões)'), 'Deve conter o requisito obrigatório de Liquidez Mínima');
-  assert.ok(radarJs.includes('Gatilhos: Inside Bar, 123 Buy, PFR de Compra'), 'Deve manter os gatilhos oficiais');
+  assert.ok(radarJs.includes('Estrutura SMA 200: Inclinação ascendente da SMA 200 (comparação vs. 5 pregões anteriores)'), 'Deve conter Estrutura SMA 200 com inclinação ascendente');
+  assert.ok(radarJs.includes('Negócios por dia &ge; 500 (Liquidez comprovada no Diário)'), 'Deve conter o requisito obrigatório de Negócios por dia >= 500');
+  assert.ok(radarJs.includes('Gatilhos no Diário: Inside Bar, 123 Buy ou PFR de Compra'), 'Deve manter os gatilhos oficiais');
 
   // 4. Preservação dos demais cards do rodapé
   assert.ok(radarJs.includes('<h3>Mercados disponíveis</h3>'), 'Deve preservar card "Mercados disponíveis"');
@@ -85,7 +85,7 @@ test('Radar de Oportunidades: Requisito de Ciclo de Mercado Positivo é especifi
   const radarJs = fs.readFileSync(radarJsPath, 'utf8');
 
   const EXPECTED_DEFINITION =
-    'Ciclo de Mercado Positivo: mercado com tendência predominante de alta, caracterizada pelo alinhamento das EMAs 10 e 30 no gráfico Diário, ambas com inclinação favorável. O comportamento do preço e a persistência do alinhamento também são considerados. Após correções, o sistema observa sinais de retomada da tendência.';
+    'Ciclo de Mercado Positivo: regime de alta e expansão validado pelo Market Regime Engine oficial (SMA 7 e SMA 200 no gráfico Diário, com inclinação estrutural favorável e timing do Estocástico Lento 8). Ativos em modo defesa têm novas compras bloqueadas.';
 
   // 1. Definição canônica exportada pelo modelo e idêntica à especificação
   assert.strictEqual(
@@ -96,7 +96,7 @@ test('Radar de Oportunidades: Requisito de Ciclo de Mercado Positivo é especifi
 
   // 2. No card de requisitos obrigatórios, a regra é exibida diretamente em texto igual às outras linhas (sem ícone interativo)
   assert.ok(
-    radarJs.includes('Ciclo de Mercado Positivo: alinhamento das EMAs 10 e 30 com inclinação favorável (Diário)'),
+    radarJs.includes('Ciclo de Mercado Positivo: regime de alta e expansão no gráfico Diário (Market Regime Engine oficial)'),
     'Deve conter a especificação técnica em texto puro na linha do card, alinhado ao padrão das demais linhas'
   );
   assert.ok(

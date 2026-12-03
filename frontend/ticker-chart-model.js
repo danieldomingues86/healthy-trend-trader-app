@@ -949,28 +949,51 @@
     const sliceCandles = len === candles.length ? candles : candles.slice(0, len);
     const closes = sliceCandles.map(c => Number(c.close));
 
-    let s7Series = [];
-    if (Array.isArray(sma7Values) && sma7Values.some(v => v != null && Number.isFinite(Number(v)))) {
-      s7Series = sma7Values.slice(0, len).filter(v => v != null && Number.isFinite(Number(v))).map(Number);
+    let s7_0 = null;
+    let s7_1 = null;
+    if (Array.isArray(sma7Values) && sma7Values.length >= len) {
+      s7_0 = sma7Values[len - 1] != null ? Number(sma7Values[len - 1]) : null;
+      s7_1 = sma7Values[len - 2] != null ? Number(sma7Values[len - 2]) : null;
+    } else if (Array.isArray(sma7Values) && sma7Values.length >= 2) {
+      s7_0 = sma7Values[sma7Values.length - 1] != null ? Number(sma7Values[sma7Values.length - 1]) : null;
+      s7_1 = sma7Values[sma7Values.length - 2] != null ? Number(sma7Values[sma7Values.length - 2]) : null;
     } else {
-      s7Series = calculateSma(closes, 7).filter(v => v != null && Number.isFinite(Number(v)));
+      const calc7 = calculateSma(closes, 7);
+      if (calc7.length >= len) {
+        s7_0 = calc7[len - 1] != null ? Number(calc7[len - 1]) : null;
+        s7_1 = calc7[len - 2] != null ? Number(calc7[len - 2]) : null;
+      }
     }
 
-    let s200Series = [];
-    if (Array.isArray(sma200Values) && sma200Values.some(v => v != null && Number.isFinite(Number(v)))) {
-      s200Series = sma200Values.slice(0, len).filter(v => v != null && Number.isFinite(Number(v))).map(Number);
+    let s200_0 = null;
+    let s200_1 = null;
+    if (Array.isArray(sma200Values) && sma200Values.length >= len) {
+      s200_0 = sma200Values[len - 1] != null ? Number(sma200Values[len - 1]) : null;
+      s200_1 = sma200Values[len - 2] != null ? Number(sma200Values[len - 2]) : null;
+    } else if (Array.isArray(sma200Values) && sma200Values.length >= 2) {
+      s200_0 = sma200Values[sma200Values.length - 1] != null ? Number(sma200Values[sma200Values.length - 1]) : null;
+      s200_1 = sma200Values[sma200Values.length - 2] != null ? Number(sma200Values[sma200Values.length - 2]) : null;
     } else {
       const p200 = Math.min(200, Math.max(2, closes.length));
-      s200Series = calculateSma(closes, p200).filter(v => v != null && Number.isFinite(Number(v)));
+      const calc200 = calculateSma(closes, p200);
+      if (calc200.length >= len) {
+        s200_0 = calc200[len - 1] != null ? Number(calc200[len - 1]) : null;
+        s200_1 = calc200[len - 2] != null ? Number(calc200[len - 2]) : null;
+      }
     }
 
-    if (s7Series.length < 2 || s200Series.length < 2) {
+    if (
+      !Number.isFinite(s7_0) || !Number.isFinite(s7_1) ||
+      !Number.isFinite(s200_0) || !Number.isFinite(s200_1)
+    ) {
       const msg = 'Rejeitado: Série de SMAs insuficiente para confirmar inclinação no Diário';
       return {
         isValid: false,
         reason: msg,
         reasons: [msg],
         timeframe: '1D',
+        signalDate,
+        evalDate: signalDate,
         checks: {
           priceAboveSma7: false,
           priceAboveSma200: false,
@@ -988,13 +1011,8 @@
       };
     }
 
-    const s7_0 = s7Series[s7Series.length - 1];
-    const s7_1 = s7Series[s7Series.length - 2];
-    const s200_0 = s200Series[s200Series.length - 1];
-    const s200_1 = s200Series[s200Series.length - 2];
-
-    const priceAboveSma7 = Number.isFinite(latestClose) && latestClose >= s7_0;
-    const priceAboveSma200 = Number.isFinite(latestClose) && latestClose >= s200_0;
+    const priceAboveSma7 = Number.isFinite(latestClose) && latestClose > s7_0;
+    const priceAboveSma200 = Number.isFinite(latestClose) && latestClose > s200_0;
     const sma7AboveSma200 = s7_0 > s200_0;
 
     const sma7Ascending = s7_0 > s7_1;
@@ -1036,6 +1054,7 @@
       reasons,
       timeframe: '1D',
       signalDate,
+      evalDate: signalDate,
       checks: {
         priceAboveSma7,
         priceAboveSma200,
