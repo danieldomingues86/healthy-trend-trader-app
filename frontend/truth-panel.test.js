@@ -258,17 +258,19 @@ test('TruthPanel: Paleta Pigeon Light sem resíduos de gradientes ou blocos azul
   assert.ok(!css.includes('#06130f'), 'Não deve conter fundo escuro não-Pigeon');
 });
 
-test('TruthPanel: Presença e navegação clara para o Monthly Tracker em Aba 1 e Aba 3', () => {
+test('TruthPanel: Aba Monthly Tracker no menu (com ícone de agenda) e sem banner redundante na Aba 1', () => {
   const container = createMockElement('section', 'analytics');
 
-  // Na Aba 1 (Visão Geral), deve haver a chamada direta para o Monthly Tracker
+  // Na Aba 1 (Visão Geral), não deve existir banner redundante direcionando ao Monthly Tracker
   TruthPanel.setActiveTab('overview');
   TruthPanel.render(container, mockTrades);
   let html = container.innerHTML;
-  assert.ok(html.includes('Monthly Tracker · Acompanhamento dos 12 Meses'), 'Aba 1 deve conter chamada explícita para o Monthly Tracker');
-  assert.ok(html.includes('data-switch-to-tab="quality"'), 'Aba 1 deve conter botão para abrir Monthly Tracker na Aba 3');
+  assert.ok(!html.includes('Monthly Tracker · Acompanhamento dos 12 Meses'), 'Aba 1 não deve exibir banner redundante do Monthly Tracker');
+  assert.ok(html.includes('<span>Monthly Tracker</span>'), 'Menu de abas deve exibir apenas "Monthly Tracker"');
+  assert.ok(!html.includes('Qualidade & Monthly Tracker'), 'Menu não deve mais exibir "Qualidade & Monthly Tracker"');
+  assert.ok(html.includes('<span class="truth-tab-icon">📅</span>'), 'Aba Monthly Tracker deve usar ícone de agenda');
 
-  // Na Aba 3 (Qualidade & Monthly Tracker), a tabela completa de 12 meses deve existir
+  // Na Aba 3 (Monthly Tracker), a tabela completa de 12 meses deve existir
   TruthPanel.setActiveTab('quality');
   TruthPanel.render(container, mockTrades);
   html = container.innerHTML;

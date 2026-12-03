@@ -26,6 +26,10 @@
   let disciplineState = null;
   let currentLiquidityEvaluation = null;
   let selectedNoteCategory = 'plano';
+  let activeChartView = 'context'; // 'context' | 'price-action'
+  let currentPriceActionDiagnosis = null;
+  let showPaChartOverlay = true;
+  let paPriceLines = [];
 
   const NOTES_STORAGE_KEY = 'healthy-trend-ticker-notes';
   const INDICATORS_STORAGE_KEY = 'healthy-trend-chart-indicators';
@@ -1173,6 +1177,10 @@
     }
 
     const effectiveOpportunityGrade = tickerData.rubric?.finalGrade || tickerData.trigger?.grade || 'A';
+    currentPriceActionDiagnosis = (window.TickerChartPriceAction && typeof window.TickerChartPriceAction.evaluateForChart === 'function')
+      ? window.TickerChartPriceAction.evaluateForChart(tickerData)
+      : null;
+    const isPriceActionView = activeChartView === 'price-action';
 
     // Avalia status semânticos (good = verde, neutral = cinza, bad = vermelho)
     const gradeVisual = getRubricGradeVisual(tickerData.rubric?.finalGrade);
@@ -1448,8 +1456,11 @@
         </div>
       </div>
 
-      <!-- 2.5 BANNER DE DESTAQUE: GATILHO IDENTIFICADO (apenas quando houver gatilho de compra válido) -->
-      ${renderTriggerBanner(tickerData.trigger, effectiveOpportunityGrade)}
+      <!-- 2.2 SELETOR DE VISÃO: CONTEXTO DE MERCADO VS. ANÁLISE DE PRICE ACTION -->
+      ${window.TickerChartPriceAction ? window.TickerChartPriceAction.renderViewSwitcher(activeChartView, currentPriceActionDiagnosis) : ''}
+
+      <!-- 2.5 BANNER DE DESTAQUE: GATILHO IDENTIFICADO (apenas na visão Contexto de Mercado) -->
+      ${isPriceActionView ? '' : renderTriggerBanner(tickerData.trigger, effectiveOpportunityGrade)}
 
       <!-- 3. MAIN CHART & VISÃO DO ATIVO GRID -->
       <div class="ticker-main-grid">
@@ -1611,8 +1622,10 @@
           </div>
         </div>
 
-        <!-- VISÃO DO ATIVO CARD -->
-        <div class="ticker-summary-card">
+        <!-- PAINEL LATERAL: VISÃO DO ATIVO (CONTEXTO) OU PRICE ACTION QUALITY SCORE -->
+        ${isPriceActionView && window.TickerChartPriceAction
+          ? window.TickerChartPriceAction.renderHeroQualityWidget(currentPriceActionDiagnosis, tickerData.tickerInfo, { showOverlay: showPaChartOverlay })
+          : `<div class="ticker-summary-card">
           <div class="summary-card-head">
             <div class="summary-card-head-left">
               <div class="summary-trophy-badge">${ICONS.trophy}</div>
@@ -1711,10 +1724,12 @@
               </div>
             </div>
           </div>
-        </div>
+        </div>`}
       </div>
 
-      <!-- 4. METHOD INDICATOR WIDGETS (ROW 1 - 6 CARDS) -->
+      ${isPriceActionView && window.TickerChartPriceAction
+        ? window.TickerChartPriceAction.renderPriceActionDetailsSection(currentPriceActionDiagnosis)
+        : `<!-- 4. METHOD INDICATOR WIDGETS (ROW 1 - 6 CARDS) -->
       <div class="method-widgets-row">
         <!-- Card 1: Força Relativa -->
         <div class="method-card">
@@ -2115,6 +2130,8 @@
         </div>
       </div>
 
+      `}
+
       <!-- 8. ANOTAÇÕES FLYOUT DRAWER & OVERLAY -->
       <div class="chart-notes-overlay" id="chartNotesOverlay"></div>
       <div class="chart-notes-drawer" id="chartNotesDrawer">
@@ -2152,6 +2169,62 @@
 
     // Conecta eventos de UI
     setupEventListeners();
+  }
+
+  function applyPriceActionChartOverlays() {
+    if (!candleSeries) return;
+    if (Array.isArray(paPriceLines) && paPriceLines.length > 0) {
+      for (const line of paPriceLines) {
+        try { candleSeries.removePriceLine(line); } catch (_) {}
+      }
+      paPriceLines = [];
+    }
+
+    const diag = currentPriceActionDiagnosis;
+    if (activeChartView !== 'price-action' || !showPaChartOverlay || !diag || diag.status !== 'OK') {
+      try { candleSeries.setMarkers([]); } catch (_) {}
+      return;
+    }
+
+    const evidences = diag.chartEvidences || {};
+    const markers = Array.isArray(evidences.pivotMarkers)
+      ? evidences.pivotMarkers
+          .filter((m) => m && m.time)
+          .sort((a, b) => String(a.time).localeCompare(String(b.time)))
+          .map((m) => ({
+            time: m.time,
+            position: m.type === 'HIGH' ? 'aboveBar' : 'belowBar',
+            color: m.role === 'good' ? '#10b981' : m.role === 'bad' ? '#ef4444' : '#64748b',
+            shape: m.type === 'HIGH' ? 'arrowDown' : 'arrowUp',
+            text: m.label
+          }))
+      : [];
+    try { candleSeries.setMarkers(markers); } catch (_) {}
+
+    if (evidences.supportLevel && Number.isFinite(Number(evidences.supportLevel.price))) {
+      try {
+        paPriceLines.push(candleSeries.createPriceLine({
+          price: Number(evidences.supportLevel.price),
+          color: '#10b981',
+          lineWidth: 1,
+          lineStyle: 2,
+          axisLabelVisible: true,
+          title: 'Pivô Fundo'
+        }));
+      } catch (_) {}
+    }
+    if (evidences.resistanceLevel && Number.isFinite(Number(evidences.resistanceLevel.price))) {
+      try {
+        paPriceLines.push(candleSeries.createPriceLine({
+          price: Number(evidences.resistanceLevel.price),
+          color: '#64748b',
+          lineWidth: 1,
+          lineStyle: 2,
+          axisLabelVisible: true,
+          title: 'Pivô Topo'
+        }));
+      } catch (_) {}
+    }
   }
 
   function renderDonutMini(state) {
@@ -2578,6 +2651,7 @@
       visible: chartSettings.type !== 'line'
     });
     candleSeries.setData(data.ohlc);
+    applyPriceActionChartOverlays();
 
     // Line Series (opcional, para visualização de linha)
     lineSeries = chartInstance.addLineSeries({
@@ -3121,6 +3195,31 @@
   }
 
   function setupEventListeners() {
+    // Alternância de visão: Contexto de Mercado vs. Análise de Price Action
+    document.querySelectorAll('[data-tc-view]').forEach((tabBtn) => {
+      tabBtn.addEventListener('click', () => {
+        const nextView = tabBtn.getAttribute('data-tc-view') === 'price-action' ? 'price-action' : 'context';
+        if (nextView === activeChartView) return;
+        activeChartView = nextView;
+        renderAll();
+      });
+    });
+
+    // Toggle de evidências visuais de Price Action (pivôs e níveis) no gráfico Diário
+    const btnTogglePaOverlay = document.getElementById('btnTogglePaChartOverlay');
+    if (btnTogglePaOverlay) {
+      btnTogglePaOverlay.addEventListener('click', () => {
+        showPaChartOverlay = !showPaChartOverlay;
+        btnTogglePaOverlay.classList.toggle('is-active', showPaChartOverlay);
+        btnTogglePaOverlay.setAttribute('aria-pressed', showPaChartOverlay ? 'true' : 'false');
+        const labelSpan = btnTogglePaOverlay.querySelector('span');
+        if (labelSpan) {
+          labelSpan.textContent = showPaChartOverlay ? 'Ocultar pivôs no gráfico Diário' : 'Mostrar pivôs no gráfico Diário';
+        }
+        applyPriceActionChartOverlays();
+      });
+    }
+
     setupSearchEvents();
     setupDisciplineDrawerEvents();
     setupPopoverEvents();
@@ -3366,6 +3465,10 @@
     initDiscipline();
     const target = requestedTicker || window.__pendingChartsTicker || currentTicker || defaultTicker;
     window.__pendingChartsTicker = null;
+    if (window.__pendingChartView === 'price-action' || window.__pendingChartView === 'context') {
+      activeChartView = window.__pendingChartView;
+    }
+    window.__pendingChartView = null;
     currentTicker = target;
 
     // Renderiza layout e skeleton imediatamente para que a tela nunca fique em branco

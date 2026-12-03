@@ -20,6 +20,8 @@
       market: 'IBOV',
       grade: 'ALL',
       trigger: 'ALL',
+      priceAction: 'ALL',
+      sortBy: 'DEFAULT',
       search: ''
     },
     volatilityFilters: {
@@ -869,6 +871,49 @@
     return null;
   }
 
+  function renderRadarPriceActionCell(item, sym) {
+    const pa = item?.priceAction || null;
+    const isOk = Boolean(pa && pa.status === 'OK' && Number.isFinite(Number(pa.score)));
+    const tone = isOk ? (pa.tone || 'neutral') : 'insufficient';
+    const label = isOk ? (pa.classification || 'Regular') : 'Dados insuficientes';
+    const scoreStr = isOk ? `${Math.round(Number(pa.score))}/100` : '—';
+    const icon = tone === 'good' ? '✓' : tone === 'neutral' ? '—' : tone === 'warn' ? '⚠' : tone === 'bad' ? '✕' : 'ℹ';
+    const shortReason = isOk
+      ? (pa.shortReason || pa.naturalSummary || `Fase: ${pa.phaseLabel || '—'}`)
+      : 'Histórico diário insuficiente para avaliação de Price Action.';
+    const tooltip = isOk
+      ? `${pa.classification} (${scoreStr}) · Fase: ${pa.phaseLabel || '—'}. ${pa.naturalSummary || shortReason} Clique para abrir a Análise de Price Action no gráfico Diário.`
+      : `${shortReason} Clique para abrir o gráfico Diário.`;
+    return `
+      <div class="radar-pa-cell">
+        <button
+          type="button"
+          class="radar-pa-pill tone-${esc(tone)}"
+          onclick="window.openRadarTickerChart('${esc(sym)}', null, 'price-action')"
+          title="${esc(tooltip)}"
+        >
+          <span class="radar-pa-icon" aria-hidden="true">${icon}</span>
+          <span class="radar-pa-label">${esc(label)}</span>
+          ${isOk ? `<span class="radar-pa-score font-numeric">${esc(scoreStr)}</span>` : ''}
+        </button>
+        <span class="radar-pa-reason" title="${esc(shortReason)}">${esc(shortReason)}</span>
+      </div>
+    `;
+  }
+
+  function toggleRadarPriceActionSort() {
+    if (state.filters.sortBy === 'PRICE_ACTION_DESC') {
+      state.filters.sortBy = 'PRICE_ACTION_ASC';
+    } else if (state.filters.sortBy === 'PRICE_ACTION_ASC') {
+      state.filters.sortBy = 'DEFAULT';
+    } else {
+      state.filters.sortBy = 'PRICE_ACTION_DESC';
+    }
+    const sortEl = document.getElementById('radarSortBy');
+    if (sortEl) sortEl.value = state.filters.sortBy;
+    updateTableAndCounterOnly();
+  }
+
   function renderVolatilityTable(items) {
     if (!items || !items.length) {
       return `
@@ -1462,7 +1507,7 @@
     }, 120);
   };
 
-  function openRadarTickerChart(symbol, strategy) {
+  function openRadarTickerChart(symbol, strategy, initialView) {
     const sym = String(symbol || '').trim().toUpperCase();
     if (!sym) return;
 
@@ -1471,6 +1516,7 @@
     root.__radarLastViewedTicker = sym;
     root.__pendingChartsTicker = sym;
     root.__pendingChartStrategy = strat;
+    root.__pendingChartView = initialView === 'price-action' ? 'price-action' : 'context';
     if (strat === 'VOLATILITY_TRADING') {
       root.__pendingChartIndicatorIfr2 = true;
       root.__pendingChartIndicatorSma7 = true;
@@ -1710,6 +1756,28 @@
             </select>
           </div>
 
+          <div class="radar-filter-card">
+            <label for="radarFilterPriceAction">Price Action</label>
+            <select id="radarFilterPriceAction">
+              <option value="ALL" ${state.filters.priceAction === 'ALL' ? 'selected' : ''}>Todos</option>
+              <option value="EXCELENTE" ${state.filters.priceAction === 'EXCELENTE' ? 'selected' : ''}>Excelente (90–100)</option>
+              <option value="FORTE" ${state.filters.priceAction === 'FORTE' ? 'selected' : ''}>Forte (75–89)</option>
+              <option value="REGULAR" ${state.filters.priceAction === 'REGULAR' ? 'selected' : ''}>Regular (60–74)</option>
+              <option value="FRACO" ${state.filters.priceAction === 'FRACO' ? 'selected' : ''}>Fraco (40–59)</option>
+              <option value="DETERIORANDO" ${state.filters.priceAction === 'DETERIORANDO' ? 'selected' : ''}>Deteriorando (0–39)</option>
+              <option value="DADOS_INSUFICIENTES" ${state.filters.priceAction === 'DADOS_INSUFICIENTES' ? 'selected' : ''}>Dados insuficientes</option>
+            </select>
+          </div>
+
+          <div class="radar-filter-card">
+            <label for="radarSortBy">Ordenação</label>
+            <select id="radarSortBy">
+              <option value="DEFAULT" ${state.filters.sortBy === 'DEFAULT' ? 'selected' : ''}>Padrão (Força Relativa)</option>
+              <option value="PRICE_ACTION_DESC" ${state.filters.sortBy === 'PRICE_ACTION_DESC' ? 'selected' : ''}>Price Action (Maior nota)</option>
+              <option value="PRICE_ACTION_ASC" ${state.filters.sortBy === 'PRICE_ACTION_ASC' ? 'selected' : ''}>Price Action (Menor nota)</option>
+            </select>
+          </div>
+
           <div class="radar-search-card">
             <div class="radar-search-input-wrap">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1848,6 +1916,20 @@
       const marketEl = document.getElementById('radarFilterMarket');
       const conditionEl = document.getElementById('radarFilterCondition');
       const searchEl = document.getElementById('radarSearchInput');
+    const priceActionEl = document.getElementById('radarFilterPriceAction');
+    const sortByEl = document.getElementById('radarSortBy');
+    if (priceActionEl) {
+      priceActionEl.addEventListener('change', (e) => {
+        state.filters.priceAction = e.target.value || 'ALL';
+        updateTableAndCounterOnly();
+      });
+    }
+    if (sortByEl) {
+      sortByEl.addEventListener('change', (e) => {
+        state.filters.sortBy = e.target.value || 'DEFAULT';
+        updateTableAndCounterOnly();
+      });
+    }
 
       if (marketEl) {
         marketEl.addEventListener('change', (e) => {
@@ -2242,6 +2324,7 @@
   root.renderOpportunityRadar = renderOpportunityRadar;
   root.refreshOpportunityRadar = refreshOpportunityRadar;
   root.openRadarTickerChart = openRadarTickerChart;
+  root.toggleRadarPriceActionSort = toggleRadarPriceActionSort;
   root.toggleRadarRowSelection = toggleRadarRowSelection;
   root.removeRadarSelectionTicker = removeRadarSelectionTicker;
   root.clearRadarSelectionWithConfirm = clearRadarSelectionWithConfirm;

@@ -304,7 +304,7 @@ body:has(#opportunityradar.active) .content {
 /* Filters Row */
 .radar-filters-row {
   display: grid;
-  grid-template-columns: repeat(3, minmax(180px, 1fr)) minmax(220px, 1.15fr);
+  grid-template-columns: repeat(5, minmax(150px, 1fr)) minmax(195px, 1.15fr);
   gap: 14px;
   align-items: stretch;
 }
@@ -2936,4 +2936,91 @@ body[data-theme="gold"] .radar-earnings-pill:hover {
   .radar-intl-index-grid {
     grid-template-columns: 1fr;
   }
+}
+
+
+/* ==========================================================================
+   PRICE ACTION COLUMN, ACCESSIBLE PILLS & SORTABLE HEADER (RADAR)
+   ========================================================================== */
+.radar-th-sortable {
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+.radar-th-sortable:hover {
+  color: #047857;
+}
+.radar-sort-indicator {
+  display: inline-block;
+  margin-left: 3px;
+  font-size: 11px;
+  opacity: 0.75;
+}
+.radar-pa-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 158px;
+  max-width: 215px;
+}
+.radar-pa-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform 0.14s ease, filter 0.14s ease;
+  white-space: nowrap;
+}
+.radar-pa-pill:hover {
+  transform: translateY(-1px);
+  filter: brightness(0.96);
+}
+.radar-pa-pill.tone-good {
+  background: rgba(16, 185, 129, 0.15);
+  color: #047857;
+  border-color: rgba(16, 185, 129, 0.35);
+}
+.radar-pa-pill.tone-neutral {
+  background: rgba(100, 116, 139, 0.14);
+  color: #334155;
+  border-color: rgba(100, 116, 139, 0.32);
+}
+.radar-pa-pill.tone-warn {
+  background: rgba(245, 158, 11, 0.16);
+  color: #b45309;
+  border-color: rgba(245, 158, 11, 0.38);
+}
+.radar-pa-pill.tone-bad {
+  background: rgba(239, 68, 68, 0.15);
+  color: #b91c1c;
+  border-color: rgba(239, 68, 68, 0.36);
+}
+.radar-pa-pill.tone-insufficient {
+  background: rgba(148, 163, 184, 0.18);
+  color: #475569;
+  border-color: rgba(148, 163, 184, 0.36);
+}
+.radar-pa-score {
+  padding-left: 5px;
+  margin-left: 2px;
+  border-left: 1px solid currentColor;
+  opacity: 0.9;
+}
+.radar-pa-reason {
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--muted, #64748b);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 210px;
 }

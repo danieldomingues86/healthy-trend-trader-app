@@ -58,6 +58,7 @@
       rsComparisonResult: null,
       selectedVolTradeId: null
     },
+    hasExecutedSimulation: false,
     simulations: [],
     rejectedSimulations: [],
     loading: false,
@@ -207,11 +208,29 @@
   /**
    * Inicialização do módulo
    */
+  function resetToZeroedInitialState() {
+    state.hasExecutedSimulation = false;
+    state.simulations = [];
+    state.rejectedSimulations = [];
+    state.comparison = null;
+    state.hypothesisComparison = null;
+    state.auditReport = null;
+    state.massResultSummary = null;
+    state.loading = false;
+    if (state.volatilityState) {
+      state.volatilityState.simulationResult = null;
+      state.volatilityState.comparisonResult = null;
+      state.volatilityState.rsComparisonResult = null;
+      state.volatilityState.selectedVolTradeId = null;
+    }
+  }
+
   async function init() {
     const container = document.getElementById('tradeSimulatorRoot');
     if (!container) return;
 
-    await loadData();
+    // Inicia sempre zerado: resultados só aparecem após a primeira simulação executada pelo usuário
+    resetToZeroedInitialState();
     render();
     bindGlobalEvents();
   }
@@ -317,8 +336,9 @@
       return null;
     }
 
-    if (!Array.isArray(state.simulations) || state.simulations.length === 0) {
-      await loadData();
+    state.hasExecutedSimulation = true;
+    if (!Array.isArray(state.simulations)) {
+      state.simulations = [];
     }
 
     const normalizedGrade = root.TradeSimulatorModel?.normalizeSimulatorGrade
@@ -650,6 +670,7 @@
           render();
           await yieldToUiFrame();
 
+          state.hasExecutedSimulation = true;
           state.simulations = sanitizeSimulationsList(res.simulations);
           state.comparison = res.comparison || (root.TradeSimulatorModel ? root.TradeSimulatorModel.compareManagementScenarios(state.simulations) : null);
           state.hypothesisComparison = res.hypothesisComparison || (root.TradeSimulatorModel ? root.TradeSimulatorModel.compareInsideBarTriggers(state.simulations) : null);
@@ -703,6 +724,7 @@
           render();
           await yieldToUiFrame();
 
+          state.hasExecutedSimulation = true;
           state.simulations = sanitizeSimulationsList(res.simulations);
           state.comparison = res.comparison || (root.TradeSimulatorModel ? root.TradeSimulatorModel.compareManagementScenarios(state.simulations) : null);
           state.auditReport = res.auditReport || (root.TradeSimulatorModel?.auditSimulationsBatch ? root.TradeSimulatorModel.auditSimulationsBatch(state.simulations, { parameters: payload }) : null);
@@ -1960,6 +1982,7 @@
     const isAnalyticsActive = tab === 'analytics' || tab === 'assets' || tab === 'setups';
     const isTimelineActive = tab === 'timeline';
     const isProjectionActive = tab === 'projection';
+    const isRubricIntelActive = tab === 'rubric-intelligence';
 
     return `
       <nav class="sim-screen-tabs-container" aria-label="Navegação das Abas do Simulador">
@@ -2014,6 +2037,15 @@
             </span>
             <span class="sim-tab-label">Projeção Patrimonial</span>
           </button>
+          <button type="button" class="sim-screen-tab-btn ${isRubricIntelActive ? 'active' : ''}" data-screen-tab="rubric-intelligence" role="tab" aria-selected="${isRubricIntelActive}">
+            <span class="sim-tab-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <path d="M9 12l2 2 4-4"></path>
+              </svg>
+            </span>
+            <span class="sim-tab-label">Rubric Intelligence</span>
+          </button>
         </div>
       </nav>
     `;
@@ -2043,7 +2075,54 @@
     `;
   }
 
+  function renderZeroedSimulatorEmptyState() {
+    const isVol = state.activeStrategyMode === 'VOLATILITY_TRADING';
+    const isComp = state.activeStrategyMode === 'SYSTEM_COMPARISON';
+    const title = isComp
+      ? 'Execute uma simulação para comparar os sistemas'
+      : 'Nenhuma simulação executada ainda';
+    const desc = isComp
+      ? 'O Simulador inicia sempre zerado para evitar dados defasados. Execute sua primeira simulação em Trend Following ou Volatility Trading para habilitar os comparativos.'
+      : 'Para evitar resultados defasados, o Simulador de Trades sempre inicia zerado. Configure período, capital, gatilhos e regras de gestão para rodar sua primeira simulação.';
+    return `
+      <section class="sim-zeroed-empty-card" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:20px;padding:44px 28px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 8px 24px rgba(15,23,42,0.04);margin-top:8px;">
+        <div style="width:56px;height:56px;border-radius:16px;background:rgba(16,185,129,0.12);color:#047857;display:flex;align-items:center;justify-content:center;">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+        </div>
+        <div style="max-width:560px;">
+          <div style="font-size:11px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#059669;margin-bottom:6px;">SIMULADOR ZERADO · PRONTO PARA RODAR</div>
+          <h3 style="margin:0 0 8px 0;font-size:20px;font-weight:800;color:#0f172a;">${title}</h3>
+          <p style="margin:0;font-size:13.5px;line-height:1.55;color:#475569;">${desc}</p>
+        </div>
+        ${!isVol ? `
+          <button type="button" class="sim-btn-primary" onclick="window.TradeSimulator.openMassModal()" style="margin-top:6px;display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:999px;border:none;background:#059669;color:#ffffff;font-size:13.5px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(5,150,105,0.28);">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            <span>Configurar e Executar Simulação</span>
+          </button>
+        ` : ''}
+      </section>
+    `;
+  }
+
   function renderActiveTabContent(screenTab, rubricReport, stats, filteredTrades) {
+    const hasTrendSims = state.hasExecutedSimulation && Array.isArray(state.simulations) && state.simulations.length > 0;
+    const hasVolSims = Boolean(state.volatilityState && state.volatilityState.simulationResult);
+    if (state.activeStrategyMode !== 'VOLATILITY_TRADING' && !hasTrendSims) {
+      if (state.activeStrategyMode === 'SYSTEM_COMPARISON' && hasVolSims) {
+        // permite visualizar comparativo se já rodou volatilidade
+      } else {
+        return renderZeroedSimulatorEmptyState();
+      }
+    }
+    if (screenTab === 'rubric-intelligence') {
+      const scopedSims = getScopedSimulations();
+      const sectionHtml = renderRubricIntelligenceAndDynamicRiskSection(rubricReport, stats, scopedSims);
+      if (!sectionHtml) {
+        return `<div class="sim-zeroed-empty-card" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:20px;padding:36px 24px;text-align:center;color:#475569;font-size:13.5px;">Execute uma simulação em <strong>Trend Following</strong> para visualizar a análise de <strong>Rubric Intelligence &amp; Alocação Inteligente de Risco</strong>.</div>`;
+      }
+      return `<div class="sim-rebuild-summary-stack">${sectionHtml}</div>`;
+    }
+
     if (screenTab === 'projection') {
       return renderWealthProjectionTab(rubricReport, stats);
     }
@@ -2741,8 +2820,6 @@
         </div>
 
         <!-- System Quality Analytics (SQN - Metodologia Van K. Tharp) -->
-        <!-- Rubric Intelligence & Alocação Inteligente de Risco (Etapa 1 & Etapa 2) -->
-        ${renderRubricIntelligenceAndDynamicRiskSection(rubricReport, stats, getScopedSimulations())}
 
         ${renderSimulatorSqnCard(stats)}
         ${renderExtremeEventSummarySection(stats)}

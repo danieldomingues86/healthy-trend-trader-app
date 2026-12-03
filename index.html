@@ -42,6 +42,7 @@
 <link rel="stylesheet" href="frontend/mental-audio-library.css" />
 <link rel="stylesheet" href="frontend/trader-rules.css?v=20261119-premium-1" />
 <link rel="stylesheet" href="frontend/ticker-chart.css?v=20261127-fix-1" />
+  <link rel="stylesheet" href="frontend/ticker-chart-price-action.css?v=20261203-pa-2" />
 <link rel="stylesheet" href="frontend/trade-simulator.css?v=20261202-wealth-proj-1" />
 <link rel="stylesheet" href="frontend/research-lab.css?v=20261027-remove-double-ib-1" />
 <link rel="stylesheet" href="frontend/mission.css" />
@@ -1860,7 +1861,7 @@ async function saveTradePlan(){
   if(saveButton){saveButton.dataset.isSubmitting='true';saveButton.disabled=true;saveButton.textContent='Registrando trade…'}
   try{
     const rubric=updateTradingRubric(),{planningScreenshot,...tradeForDatabase}=plan;
-    const result=await window.healthyTrendApi.request('/api/trades',{method:'POST',body:JSON.stringify({...tradeForDatabase,rubricResponses:currentRubricInput(),rubricContributions:rubric?.contributions||plan.rubricContributions||[]})});
+    const paSnapshot=(window.PriceActionRubricModel&&window.currentTradePriceAction&&String(window.currentTradePriceAction.symbol||'').toUpperCase()===String(plan.asset||'').toUpperCase())?window.PriceActionRubricModel.buildImmutableSnapshot(window.currentTradePriceAction,{symbol:plan.asset,operationDate:plan.entryDate}):null;const result=await window.healthyTrendApi.request('/api/trades',{method:'POST',body:JSON.stringify({...tradeForDatabase,priceActionSnapshot:paSnapshot,rubricResponses:currentRubricInput(),rubricContributions:rubric?.contributions||plan.rubricContributions||[]})});
     const openedAt=new Date().toISOString(),diverged=plan.executedQty!==plan.suggestedQty,entry=Number(result.trade.executionPrice||plan.entry),quantity=Number(result.trade.executedQuantity||plan.executedQty);
     const position={id:result.trade.id,databaseId:result.trade.id,accountId:plan.accountId||(plan.mode==='paper'?'paper':null),account_id:plan.accountId||(plan.mode==='paper'?'paper':null),broker:plan.broker||(plan.mode==='paper'?'Paper Trading':null),mode:plan.mode,strategy:plan.strategyType,strategyType:plan.strategyType,strategy_type:plan.strategyType,entryDate:plan.entryDate||openedAt.slice(0,10),asset:plan.asset,market:plan.market,direction:plan.direction,setup:plan.setup,setupTrigger:plan.setupTrigger,entry,initialQty:quantity,currentPrice:entry,currentStop:plan.stop,atr:plan.atr,openedAt,thesis:plan.thesis,planningScreenshot:plan.planningScreenshot,rubricRatings:{...manualRubricRatings},rubricResponses:plan.rubricResponses,marketCycle:plan.marketCycle,rubricScore:plan.rubricScore,grade:plan.grade,riskPct:plan.riskPct,riskBudgetPct:plan.riskBudgetPct,executableRiskPct:plan.executableRiskPct,limitingLayer:plan.limitingLayer,limitingLayerName:plan.limitingLayerName,positionSizeFinal:plan.positionSizeFinal,initialRisk:Math.abs(entry-plan.stop)*quantity,portfolioHeatAtEntry:operationalState.positions.filter(item=>item.mode==='real').reduce((total,item)=>total+operationMetrics(item).riskPct,0),rubricContributions:plan.rubricContributions,events:[{type:'entry',at:openedAt,qty:quantity,price:entry,note:diverged?`Quantidade registrada diferente da sugestão: ${plan.suggestedQty} unidades.`:'Trade registrado conforme quantidade sugerida.'}]};
     operationalState.positions.unshift(position);saveOperationalState();renderOperationalApp();window.dispatchEvent(new CustomEvent('healthyTrend:tradesUpdated',{detail:{action:'create',tradeId:result.trade.id,asset:plan.asset}}));showToast(`Trade de ${plan.asset} registrado e aberto.`);openPosition(position.id);
@@ -3742,6 +3743,7 @@ async function applyTradeAssetCache(){
   const instrument=catalog?.find(symbol,market,[...tradeAssetSuggestions.values()]);
   if(market!=='Ações'){
     appliedTradeAsset=symbol;
+  if(window.PriceActionRubricPanel&&typeof window.PriceActionRubricPanel.refreshForSymbol==='function'){window.PriceActionRubricPanel.refreshForSymbol(symbol);}
     setTradeAssetStatus(instrument?`${instrument.name} · ${market}`:`${symbol} · ${market}`,'ready');
     return;
   }
@@ -3769,6 +3771,12 @@ async function applyTradeAssetCache(){
       const chartRes = await fetch(`${MARKET_DATA_API_URL}/ticker-chart?ticker=${encodeURIComponent(symbol)}`);
       if (chartRes.ok) {
         const chartData = await chartRes.json();
+        if (window.PriceActionEngineModel && typeof window.PriceActionEngineModel.diagnosePriceAction === 'function') {
+          window.currentTradePriceAction = window.PriceActionEngineModel.diagnosePriceAction(chartData.ohlc || [], { symbol });
+          if (window.PriceActionRubricPanel && typeof window.PriceActionRubricPanel.renderBesideRubric === 'function') {
+            window.PriceActionRubricPanel.renderBesideRubric(window.currentTradePriceAction);
+          }
+        }
         if (chartData.liquidity) {
           window.currentTradeLiquidity = chartData.liquidity;
           if (!chartData.liquidity.isEligible) {
@@ -6712,7 +6720,11 @@ go=function(id, ...args){goWithAboutPage(id, ...args);if(id==='about')renderAbou
 <script src="frontend/vendor/lightweight-charts.standalone.production.js"></script>
 <script src="assets/vendor/html2canvas-1.4.1.min.js"></script>
 <script src="frontend/ticker-chart-model.js?v=20261127-fix-1"></script>
-<script src="frontend/ticker-chart.js?v=20261127-fix-1"></script>
+<script src="frontend/price-action-engine-model.js?v=20261203-pa-2"></script>
+  <script src="frontend/price-action-rubric-model.js?v=20261203-pa-4"></script>
+  <script src="frontend/price-action-rubric-panel.js?v=20261203-pa-6"></script>
+  <script src="frontend/ticker-chart-price-action.js?v=20261203-pa-2"></script>
+  <script src="frontend/ticker-chart.js?v=20261127-fix-1"></script>
 <link rel="stylesheet" href="frontend/trader-training.css?v=20261106-focus-banner-2" />
 <script src="frontend/trader-training-model.js?v=20261003-1"></script>
 <script src="frontend/trader-training.js?v=20261106-focus-banner-2"></script>

@@ -29,6 +29,8 @@ const bdrInternational = require('./bdr-international');
 const bdrIntelligence = require('./bdr-intelligence');
 const futuresIntelligence = require('./futures-intelligence');
 const correlationIntelligence = require('./correlation-intelligence');
+const priceAction = require('./price-action');
+const PriceActionRubricModel = require('../../frontend/price-action-rubric-model');
 const traderTraining = require('./trader-training');
 const tradeSimulator = require('./trade-simulator');
 const marketNews = require('./market-news');
@@ -1276,6 +1278,43 @@ const server = http.createServer(async (request, response) => {
       };
       const result = await correlationIntelligence.evaluateForUser(user.id, payload);
       return send(response, 200, result);
+    }
+
+    if (url.pathname === '/api/price-action/diagnose' && request.method === 'GET') {
+      const symbolParam = url.searchParams.get('symbol') || url.searchParams.get('ticker');
+      if (!symbolParam) return send(response, 400, { error: 'Parâmetro symbol é obrigatório.' });
+      const dateParam = url.searchParams.get('date') || undefined;
+      const lookbackParam = url.searchParams.get('lookback') ? Number(url.searchParams.get('lookback')) : undefined;
+      const persistParam = url.searchParams.get('persist') === 'false' ? false : true;
+      const result = priceAction.diagnoseAsset(symbolParam, {
+        date: dateParam,
+        lookback: lookbackParam,
+        persistSnapshot: persistParam
+      });
+      return send(response, 200, result);
+    }
+
+    if (url.pathname === '/api/price-action/history' && request.method === 'GET') {
+      const symbolParam = url.searchParams.get('symbol') || url.searchParams.get('ticker');
+      if (!symbolParam) return send(response, 400, { error: 'Parâmetro symbol é obrigatório.' });
+      const limitParam = url.searchParams.get('limit') ? Number(url.searchParams.get('limit')) : undefined;
+      const fromDate = url.searchParams.get('fromDate') || undefined;
+      const toDate = url.searchParams.get('toDate') || undefined;
+      const result = priceAction.getAuditHistory(symbolParam, {
+        limit: limitParam,
+        fromDate,
+        toDate
+      });
+      return send(response, 200, result);
+    }
+
+    if (url.pathname === '/api/price-action/rubric-stats' && request.method === 'GET') {
+      const user = await auth.session(bearer(request));
+      if (!user) return send(response, 401, { error: 'Sessão inválida ou expirada.' });
+      const strategyParam = url.searchParams.get('strategy') || 'all';
+      const userTrades = await trades.listPlans(user.id, { strategy: strategyParam });
+      const stats = PriceActionRubricModel.computePriceActionTradeStats(userTrades);
+      return send(response, 200, stats);
     }
 
     if (!['/api/opportunity-radar','/api/market-central','/api/market-cycle','/api/market-scans','/api/relative-strength/classes','/api/relative-strength/classify','/api/relative-strength','/api/trading-analytics/performance-by-regime','/api/market-regime/current','/api/market-regime/history','/api/market-regime/periods','/api/market-regime/configuration'].includes(url.pathname)) return send(response, 404, { error: 'Not found' });
