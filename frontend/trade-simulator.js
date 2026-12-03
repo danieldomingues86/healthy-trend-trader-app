@@ -13,10 +13,16 @@
   const state = {
     activeStrategyMode: 'TREND_FOLLOWING', // 'TREND_FOLLOWING' | 'VOLATILITY_TRADING' | 'SYSTEM_COMPARISON'
     activeStrategy: 'TREND_FOLLOWING',
-    screenTab: 'summary', // 'summary' | 'trades' | 'assets' | 'setups' | 'timeline' | 'comparison'
+    screenTab: 'summary', // 'summary' | 'trades' | 'assets' | 'setups' | 'timeline' | 'projection' | 'comparison'
     summaryView: 'financial', // 'financial' | 'statistical'
     initialCapital: 500000,
     tradeStatusFilter: 'ALL', // 'ALL' | 'GAIN' | 'LOSS' | 'BREAKEVEN'
+    wealthProjection: {
+      movementType: 'NONE', // 'NONE' | 'DEPOSIT' | 'WITHDRAWAL'
+      monthlyAmount: 2000,
+      startDate: '',
+      timing: 'START_OF_MONTH' // 'START_OF_MONTH' | 'END_OF_MONTH'
+    },
     volatilityState: {
       loading: false,
       loadingText: '',
@@ -1953,6 +1959,7 @@
     const isTradesActive = tab === 'trades';
     const isAnalyticsActive = tab === 'analytics' || tab === 'assets' || tab === 'setups';
     const isTimelineActive = tab === 'timeline';
+    const isProjectionActive = tab === 'projection';
 
     return `
       <nav class="sim-screen-tabs-container" aria-label="Navegação das Abas do Simulador">
@@ -1998,6 +2005,15 @@
             </span>
             <span class="sim-tab-label">Evolução</span>
           </button>
+          <button type="button" class="sim-screen-tab-btn ${isProjectionActive ? 'active' : ''}" data-screen-tab="projection" role="tab" aria-selected="${isProjectionActive}">
+            <span class="sim-tab-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                <polyline points="17 6 23 6 23 12"></polyline>
+              </svg>
+            </span>
+            <span class="sim-tab-label">Projeção Patrimonial</span>
+          </button>
         </div>
       </nav>
     `;
@@ -2028,6 +2044,10 @@
   }
 
   function renderActiveTabContent(screenTab, rubricReport, stats, filteredTrades) {
+    if (screenTab === 'projection') {
+      return renderWealthProjectionTab(rubricReport, stats);
+    }
+
     if (screenTab === 'comparison' || (state.activeStrategyMode === 'SYSTEM_COMPARISON' && (!screenTab || screenTab === 'summary' || screenTab === 'comparison'))) {
       return renderStrategyComparisonTab(rubricReport, stats, filteredTrades);
     }
@@ -2059,6 +2079,353 @@
       default:
         return renderSummaryTab(rubricReport, stats);
     }
+  }
+
+  /**
+   * ==========================================================================
+   * ABA 5: PROJEÇÃO PATRIMONIAL (CAMADA INDEPENDENTE COM APORTES E SAQUES)
+   * ==========================================================================
+   */
+  function renderWealthProjectionChartSvg(projection) {
+    const series = Array.isArray(projection?.series) ? projection.series : [];
+    if (series.length < 2) {
+      return `
+        <div class="sim-wp-chart-empty">
+          Execute uma simulação com pelo menos 2 pontos na curva patrimonial para visualizar o comparativo.
+        </div>
+      `;
+    }
+
+    const W = 920;
+    const H = 320;
+    const padL = 82;
+    const padR = 24;
+    const padT = 22;
+    const padB = 42;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    let minVal = Infinity;
+    let maxVal = -Infinity;
+    for (const pt of series) {
+      if (pt.originalEquity < minVal) minVal = pt.originalEquity;
+      if (pt.originalEquity > maxVal) maxVal = pt.originalEquity;
+      if (pt.projectedEquity < minVal) minVal = pt.projectedEquity;
+      if (pt.projectedEquity > maxVal) maxVal = pt.projectedEquity;
+    }
+    if (!Number.isFinite(minVal) || !Number.isFinite(maxVal)) {
+      minVal = 0;
+      maxVal = 100000;
+    }
+    if (minVal === maxVal) {
+      minVal = Math.max(0, minVal * 0.9);
+      maxVal = maxVal * 1.1 || 1000;
+    }
+    const span = maxVal - minVal;
+    const yMin = Math.max(0, minVal - span * 0.08);
+    const yMax = maxVal + span * 0.08;
+    const ySpan = Math.max(1, yMax - yMin);
+
+    const xAt = (idx) => padL + (idx / (series.length - 1)) * plotW;
+    const yAt = (val) => padT + plotH - ((val - yMin) / ySpan) * plotH;
+
+    const origPoints = series.map((pt, i) => `${xAt(i).toFixed(1)},${yAt(pt.originalEquity).toFixed(1)}`).join(' ');
+    const projPoints = series.map((pt, i) => `${xAt(i).toFixed(1)},${yAt(pt.projectedEquity).toFixed(1)}`).join(' ');
+    const projArea = `M ${xAt(0).toFixed(1)} ${(padT + plotH).toFixed(1)} ` +
+      series.map((pt, i) => `L ${xAt(i).toFixed(1)} ${yAt(pt.projectedEquity).toFixed(1)}`).join(' ') +
+      ` L ${xAt(series.length - 1).toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
+
+    const fmtCompactBRL = (val) => {
+      if (Math.abs(val) >= 1000000) return 'R$ ' + (val / 1000000).toFixed(2).replace('.', ',') + 'M';
+      if (Math.abs(val) >= 1000) return 'R$ ' + (val / 1000).toFixed(0) + 'k';
+      return 'R$ ' + Math.round(val);
+    };
+    const fmtShortDate = (iso) => {
+      if (!iso || iso.length < 10) return iso || '';
+      return `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(2, 4)}`;
+    };
+
+    const yTicks = 5;
+    let gridHtml = '';
+    for (let i = 0; i < yTicks; i++) {
+      const ratio = i / (yTicks - 1);
+      const val = yMax - ratio * ySpan;
+      const y = padT + ratio * plotH;
+      gridHtml += `
+        <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" class="sim-wp-grid-line" />
+        <text x="${padL - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" class="sim-wp-axis-label">${fmtCompactBRL(val)}</text>
+      `;
+    }
+
+    const xLabelCount = Math.min(6, series.length);
+    let xTicksHtml = '';
+    for (let i = 0; i < xLabelCount; i++) {
+      const idx = Math.round((i / Math.max(1, xLabelCount - 1)) * (series.length - 1));
+      const x = xAt(idx);
+      xTicksHtml += `
+        <text x="${x.toFixed(1)}" y="${H - 12}" text-anchor="middle" class="sim-wp-axis-label">${fmtShortDate(series[idx].date)}</text>
+      `;
+    }
+
+    const step = Math.max(1, Math.ceil(series.length / 80));
+    let hotspotsHtml = '';
+    for (let i = 0; i < series.length; i += step) {
+      const pt = series[i];
+      const cx = xAt(i).toFixed(1);
+      const cyProj = yAt(pt.projectedEquity).toFixed(1);
+      const cyOrig = yAt(pt.originalEquity).toFixed(1);
+      hotspotsHtml += `
+        <g class="sim-wp-hotspot" data-wp-point="${i}" data-wp-date="${pt.date}" data-wp-orig="${pt.originalEquity}" data-wp-proj="${pt.projectedEquity}" data-wp-mov="${pt.movementDelta || 0}">
+          <rect x="${(Number(cx) - 8).toFixed(1)}" y="${padT}" width="16" height="${plotH}" fill="transparent" />
+          <circle cx="${cx}" cy="${cyOrig}" r="3.5" class="sim-wp-dot-orig" />
+          <circle cx="${cx}" cy="${cyProj}" r="4" class="sim-wp-dot-proj" />
+        </g>
+      `;
+    }
+
+    return `
+      <div class="sim-wp-svg-wrap">
+        <svg viewBox="0 0 ${W} ${H}" class="sim-wp-svg" role="img" aria-label="Comparativo entre curva original da estratégia e projeção patrimonial">
+          <defs>
+            <linearGradient id="simWpProjGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#d6aa50" stop-opacity="0.24" />
+              <stop offset="100%" stop-color="#d6aa50" stop-opacity="0.01" />
+            </linearGradient>
+          </defs>
+          ${gridHtml}
+          ${xTicksHtml}
+          <path d="${projArea}" fill="url(#simWpProjGrad)" />
+          <polyline fill="none" stroke="#16935a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" points="${origPoints}" />
+          <polyline fill="none" stroke="#d6aa50" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="${projection.config.movementType === 'NONE' ? '6 4' : 'none'}" points="${projPoints}" />
+          ${hotspotsHtml}
+        </svg>
+        <div class="sim-wp-tooltip" id="simWpChartTooltip" hidden></div>
+      </div>
+    `;
+  }
+
+  function renderWealthProjectionTab(rubricReport, stats) {
+    const Model = root.TradeSimulatorWealthProjectionModel;
+    const isVol = state.activeStrategyMode === 'VOLATILITY_TRADING';
+    const volSim = isVol ? (state.volatilityState && state.volatilityState.simulationResult) : null;
+    const originalCurve = isVol
+      ? (Array.isArray(volSim?.equityCurve) ? volSim.equityCurve : [])
+      : (Array.isArray(rubricReport?.equityCurve) ? rubricReport.equityCurve : []);
+    const initialCapital = isVol
+      ? Number(volSim?.metadata?.config?.initialCapital || state.initialCapital || 500000)
+      : Number(rubricReport?.initialCapital || state.initialCapital || 500000);
+    const strategyLabel = isVol ? 'Volatility Trading (IFR 2)' : 'Trend Following';
+
+    if (!Model || typeof Model.calculateWealthProjection !== 'function') {
+      return `
+        <section class="sim-wp-section">
+          <div class="sim-wp-empty-card">Módulo de Projeção Patrimonial não carregado. Recarregue a página.</div>
+        </section>
+      `;
+    }
+
+    const wpState = state.wealthProjection || {
+      movementType: 'NONE',
+      monthlyAmount: 2000,
+      startDate: '',
+      timing: 'START_OF_MONTH'
+    };
+
+    const projection = Model.calculateWealthProjection({
+      originalCurve,
+      initialCapital,
+      config: wpState
+    });
+
+    const fmtBRL = (val) => {
+      const n = Number(val) || 0;
+      return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    };
+    const fmtSignedBRL = (val) => {
+      const n = Number(val) || 0;
+      const sign = n > 0 ? '+' : n < 0 ? '-' : '';
+      return sign + Math.abs(n).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    };
+    const fmtPct = (val) => {
+      const n = Number(val) || 0;
+      const sign = n > 0 ? '+' : '';
+      return `${sign}${n.toFixed(2).replace('.', ',')}%`;
+    };
+    const fmtDateBR = (iso) => {
+      if (!iso || iso.length < 10) return '—';
+      return `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
+    };
+
+    const isDisabled = projection.config.movementType === 'NONE';
+    const effectiveStartInputVal = wpState.startDate || projection.config.startDate || '';
+    const opTone = projection.operationalResult > 0 ? 'pos' : projection.operationalResult < 0 ? 'neg' : 'neutral';
+    const totalTone = projection.projectedTotalDelta > 0 ? 'pos' : projection.projectedTotalDelta < 0 ? 'neg' : 'neutral';
+    const diffVsOriginal = Math.round((projection.finalProjectedEquity - projection.finalOriginalEquity) * 100) / 100;
+
+    return `
+      <section class="sim-wp-section" aria-label="Projeção Patrimonial">
+        <header class="sim-wp-hero">
+          <div class="sim-wp-hero-copy">
+            <span class="sim-wp-eyebrow">CAMADA PATRIMONIAL INDEPENDENTE · ${strategyLabel.toUpperCase()}</span>
+            <h2>Projeção Patrimonial com Aportes e Saques Mensais</h2>
+            <p>
+              Visualize como o patrimônio evoluiria com movimentações mensais de capital aplicadas sobre a curva real da estratégia.
+              <strong>Os trades, sinais, métricas e rentabilidade original permanecem 100% inalterados</strong> — aportes não contam como lucro e saques não contam como prejuízo.
+            </p>
+          </div>
+          <div class="sim-wp-hero-badge">
+            <span class="sim-wp-badge-dot"></span>
+            Estratégia Original Isolada
+          </div>
+        </header>
+
+        <div class="sim-wp-config-card">
+          <div class="sim-wp-config-group sim-wp-config-group--type">
+            <label class="sim-wp-label">Tipo de Movimentação</label>
+            <div class="sim-wp-segmented" role="group" aria-label="Tipo de movimentação mensal">
+              <button type="button" class="sim-wp-seg-btn ${projection.config.movementType === 'NONE' ? 'active' : ''}" data-wp-type="NONE">
+                Desativada
+              </button>
+              <button type="button" class="sim-wp-seg-btn ${projection.config.movementType === 'DEPOSIT' ? 'active' : ''}" data-wp-type="DEPOSIT">
+                + Aporte Mensal
+              </button>
+              <button type="button" class="sim-wp-seg-btn ${projection.config.movementType === 'WITHDRAWAL' ? 'active' : ''}" data-wp-type="WITHDRAWAL">
+                − Saque Mensal
+              </button>
+            </div>
+          </div>
+
+          <div class="sim-wp-config-group">
+            <label class="sim-wp-label" for="simWpAmount">Valor Mensal (R$)</label>
+            <input
+              type="number"
+              id="simWpAmount"
+              class="sim-wp-input"
+              min="0"
+              step="100"
+              value="${Number(wpState.monthlyAmount || 0)}"
+              ${isDisabled ? 'disabled' : ''}
+            />
+          </div>
+
+          <div class="sim-wp-config-group">
+            <label class="sim-wp-label" for="simWpStartDate">Data de Início</label>
+            <input
+              type="date"
+              id="simWpStartDate"
+              class="sim-wp-input"
+              value="${effectiveStartInputVal}"
+              ${isDisabled ? 'disabled' : ''}
+            />
+          </div>
+
+          <div class="sim-wp-config-group">
+            <label class="sim-wp-label" for="simWpTiming">Momento no Mês</label>
+            <select id="simWpTiming" class="sim-wp-input" ${isDisabled ? 'disabled' : ''}>
+              <option value="START_OF_MONTH" ${projection.config.timing === 'START_OF_MONTH' ? 'selected' : ''}>Início do mês (dia 01)</option>
+              <option value="END_OF_MONTH" ${projection.config.timing === 'END_OF_MONTH' ? 'selected' : ''}>Final do mês (último dia)</option>
+            </select>
+          </div>
+        </div>
+
+        ${projection.cappedWithdrawalsCount > 0 ? `
+          <div class="sim-wp-alert-warn" role="status">
+            <strong>Proteção de saldo ativada:</strong> em ${projection.cappedWithdrawalsCount} mês(es), o saque mensal foi limitado ao patrimônio disponível para impedir saldo negativo.
+          </div>
+        ` : ''}
+
+        <div class="sim-wp-kpi-grid">
+          <article class="sim-wp-kpi-card">
+            <span class="sim-wp-kpi-label">Patrimônio Inicial</span>
+            <strong class="sim-wp-kpi-value">${fmtBRL(projection.initialCapital)}</strong>
+            <span class="sim-wp-kpi-sub">Capital base da simulação</span>
+          </article>
+
+          <article class="sim-wp-kpi-card">
+            <span class="sim-wp-kpi-label">Total Aportado</span>
+            <strong class="sim-wp-kpi-value is-deposit">${fmtBRL(projection.totalDeposited)}</strong>
+            <span class="sim-wp-kpi-sub">Movimentação de capital (não é lucro)</span>
+          </article>
+
+          <article class="sim-wp-kpi-card">
+            <span class="sim-wp-kpi-label">Total Sacado</span>
+            <strong class="sim-wp-kpi-value is-withdrawal">${fmtBRL(projection.totalWithdrawn)}</strong>
+            <span class="sim-wp-kpi-sub">Retirada de capital (não é prejuízo)</span>
+          </article>
+
+          <article class="sim-wp-kpi-card sim-wp-kpi-card--strategy">
+            <span class="sim-wp-kpi-label">Resultado Operacional da Estratégia</span>
+            <strong class="sim-wp-kpi-value is-${opTone}">${fmtSignedBRL(projection.operationalResult)}</strong>
+            <span class="sim-wp-kpi-sub">Rentabilidade original: ${fmtPct(projection.originalReturnPct)} (inalterada)</span>
+          </article>
+
+          <article class="sim-wp-kpi-card sim-wp-kpi-card--projected">
+            <span class="sim-wp-kpi-label">Patrimônio Final Projetado</span>
+            <strong class="sim-wp-kpi-value">${fmtBRL(projection.finalProjectedEquity)}</strong>
+            <span class="sim-wp-kpi-sub">Original: ${fmtBRL(projection.finalOriginalEquity)} (${fmtSignedBRL(diffVsOriginal)})</span>
+          </article>
+
+          <article class="sim-wp-kpi-card">
+            <span class="sim-wp-kpi-label">Evolução Patrimonial Total</span>
+            <strong class="sim-wp-kpi-value is-${totalTone}">${fmtSignedBRL(projection.projectedTotalDelta)}</strong>
+            <span class="sim-wp-kpi-sub">${fmtPct(projection.projectedTotalDeltaPct)} (operação + movimentações)</span>
+          </article>
+        </div>
+
+        <div class="sim-wp-chart-card">
+          <div class="sim-wp-chart-head">
+            <div>
+              <h3>Curva Comparativa — Estratégia Original vs. Projeção Patrimonial</h3>
+              <p>${isDisabled ? 'Movimentações desativadas: a curva projetada espelha exatamente a estratégia original.' : 'Passe o cursor sobre o gráfico para comparar o patrimônio original e projetado em cada data.'}</p>
+            </div>
+            <div class="sim-wp-legend">
+              <span class="sim-wp-legend-item"><i class="sim-wp-swatch sim-wp-swatch--orig"></i>Estratégia Original</span>
+              <span class="sim-wp-legend-item"><i class="sim-wp-swatch sim-wp-swatch--proj"></i>Projeção Patrimonial</span>
+            </div>
+          </div>
+          ${renderWealthProjectionChartSvg(projection)}
+        </div>
+
+        ${projection.movements.length > 0 ? `
+          <div class="sim-wp-movements-card">
+            <div class="sim-wp-movements-head">
+              <h3>Extrato de Movimentações Mensais (${projection.movements.length})</h3>
+              <span class="sim-wp-movements-note">Aplicadas em ${projection.config.timing === 'END_OF_MONTH' ? 'final de cada mês' : 'início de cada mês'} a partir de ${fmtDateBR(projection.config.startDate)}</span>
+            </div>
+            <div class="sim-wp-table-wrap">
+              <table class="sim-wp-table">
+                <thead>
+                  <tr>
+                    <th>Data</th>
+                    <th>Tipo</th>
+                    <th>Solicitado</th>
+                    <th>Aplicado</th>
+                    <th>Patrimônio Projetado Após</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${projection.movements.map((mv) => `
+                    <tr>
+                      <td>${fmtDateBR(mv.date)}</td>
+                      <td><span class="sim-wp-pill ${mv.type === 'DEPOSIT' ? 'is-deposit' : 'is-withdrawal'}">${mv.type === 'DEPOSIT' ? 'Aporte' : 'Saque'}</span></td>
+                      <td>${fmtBRL(mv.requestedAmount)}</td>
+                      <td class="${mv.type === 'DEPOSIT' ? 'is-pos' : 'is-neg'}">${mv.type === 'DEPOSIT' ? '+' : '−'} ${fmtBRL(mv.appliedAmount)}</td>
+                      <td><strong>${fmtBRL(mv.projectedEquityAfter)}</strong></td>
+                      <td>${mv.capped ? '<span class="sim-wp-pill is-warn">Limitado ao saldo</span>' : '<span class="sim-wp-status-ok">Integral</span>'}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ` : `
+          <div class="sim-wp-footnote">
+            Ative <strong>Aporte Mensal</strong> ou <strong>Saque Mensal</strong> acima para projetar movimentações periódicas de capital sem alterar nenhum indicador da estratégia original.
+          </div>
+        `}
+      </section>
+    `;
   }
 
   /**
@@ -6511,7 +6878,7 @@
               <span class="summary-check-icon">${SNAPSHOT_ICONS.trend}</span> Tendência
             </div>
             <div class="summary-check-right">
-              <span class="vision-status ${vision.trend.status}">● ${vision.trend.formula}</span>
+              <span class="vision-status ${vision.trend.status}"${vision.trend.values ? ` title="${escapeHtml(`T0 (${formatDateBR(vision.trend.evalDate || sim.signalDate)}): Fechamento R$ ${Number(vision.trend.values.close).toFixed(2).replace('.', ',')} | SMA 7 R$ ${Number(vision.trend.values.sma7).toFixed(2).replace('.', ',')} | SMA 200 R$ ${Number(vision.trend.values.sma200).toFixed(2).replace('.', ',')}`)}"` : ''}>● ${vision.trend.formula}</span>
             </div>
           </div>
           <div class="summary-check-row">
@@ -7285,6 +7652,9 @@
       if (state.snapshotSimId !== simId) return;
       if (res && res.snapshot && Array.isArray(res.snapshot.candles) && res.snapshot.candles.length > 0) {
         sim.candles = res.snapshot.candles;
+        if (res.snapshot.trendAlignmentAtSignal && typeof res.snapshot.trendAlignmentAtSignal === 'object') {
+          sim.trendAlignment = res.snapshot.trendAlignmentAtSignal;
+        }
         if (root.TradeSimulatorModel && typeof root.TradeSimulatorModel.getTradeVisionAtivo === 'function') {
           sim.visionAtivo = root.TradeSimulatorModel.getTradeVisionAtivo(sim);
         }
@@ -7466,11 +7836,11 @@
                 </tr>
                 <tr>
                   <td>Look-ahead / Vazamento Futuro</td>
-                  <td><span style="color: #34d399; font-weight: 700;">${snapEsc(sm.lookAhead || 'Não identificado')}</span> — nenhum candle posterior foi usado para calcular EMAs, gatilhos ou stops</td>
+                  <td><span style="color: #34d399; font-weight: 700;">${snapEsc(sm.lookAhead || 'Não identificado')}</span> — nenhum candle posterior foi usado para calcular SMAs 7/200, gatilhos ou stops</td>
                 </tr>
                 <tr>
                   <td>Ciclo de Mercado (Benchmark)</td>
-                  <td>${renderMarketCyclePill(sim)} <small style="margin-left: 8px; color: #94a3b8;">${snapEsc((sim.marketPermission?.reason) || (sim.marketCycle === 'Positivo' ? 'Elegível: Índice acima das EMAs 10 e 72 no Diário' : 'Verificado na data do sinal'))}</small></td>
+                  <td>${renderMarketCyclePill(sim)} <small style="margin-left: 8px; color: #94a3b8;">${snapEsc((sim.marketPermission?.reason) || (sim.marketCycle === 'Positivo' ? 'Elegível: Índice acima das SMAs 7 e 200 no Diário' : 'Verificado na data do sinal'))}</small></td>
                 </tr>
                 <tr>
                   <td>Força Relativa (RS na Entrada)</td>
@@ -7633,19 +8003,19 @@
         : ''
     ].join('');
 
-    // EMAs causais (EMA 10 azul, EMA 72 laranja)
-    let ema10Path = '';
-    let ema72Path = '';
+    // SMAs causais oficiais (SMA 7 azul, SMA 200 laranja) — mesma fonte usada pelo filtro de tendência em T0
+    let sma7Path = '';
+    let sma200Path = '';
     candles.forEach((c, idx) => {
       const x = getX(idx);
-      const v10 = c.ema10 != null ? c.ema10 : c.ema9;
-      const v72 = c.ema72 != null ? c.ema72 : c.ema30;
-      if (v10 != null) ema10Path += `${ema10Path ? ' L' : 'M'} ${x} ${getY(v10)}`;
-      if (v72 != null) ema72Path += `${ema72Path ? ' L' : 'M'} ${x} ${getY(v72)}`;
+      const vShort = c.sma7 != null ? c.sma7 : (c.ema10 != null ? c.ema10 : c.ema9);
+      const vLong = c.sma200 != null ? c.sma200 : (c.ema72 != null ? c.ema72 : c.ema30);
+      if (vShort != null) sma7Path += `${sma7Path ? ' L' : 'M'} ${x} ${getY(vShort)}`;
+      if (vLong != null) sma200Path += `${sma200Path ? ' L' : 'M'} ${x} ${getY(vLong)}`;
     });
     const emaSvg = `
-      ${ema72Path ? `<path d="${ema72Path}" fill="none" stroke="#f59e0b" stroke-width="1.4" stroke-opacity="0.9" />` : ''}
-      ${ema10Path ? `<path d="${ema10Path}" fill="none" stroke="#38bdf8" stroke-width="1.4" stroke-opacity="0.95" />` : ''}
+      ${sma200Path ? `<path d="${sma200Path}" fill="none" stroke="#f59e0b" stroke-width="1.4" stroke-opacity="0.9" />` : ''}
+      ${sma7Path ? `<path d="${sma7Path}" fill="none" stroke="#38bdf8" stroke-width="1.4" stroke-opacity="0.95" />` : ''}
     `;
 
     // Candles reais (OHLC originais)
@@ -8099,6 +8469,58 @@
         render();
       });
     });
+
+    // Controles da Aba Projeção Patrimonial (camada pura e isolada — nunca recalcula a estratégia)
+    container.querySelectorAll('[data-wp-type]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!state.wealthProjection) state.wealthProjection = { movementType: 'NONE', monthlyAmount: 2000, startDate: '', timing: 'START_OF_MONTH' };
+        state.wealthProjection.movementType = btn.dataset.wpType || 'NONE';
+        render();
+      });
+    });
+
+    container.querySelector('#simWpAmount')?.addEventListener('change', (e) => {
+      const val = Math.max(0, Number(e.target.value) || 0);
+      if (!state.wealthProjection) state.wealthProjection = { movementType: 'NONE', monthlyAmount: 2000, startDate: '', timing: 'START_OF_MONTH' };
+      state.wealthProjection.monthlyAmount = val;
+      render();
+    });
+
+    container.querySelector('#simWpStartDate')?.addEventListener('change', (e) => {
+      if (!state.wealthProjection) state.wealthProjection = { movementType: 'NONE', monthlyAmount: 2000, startDate: '', timing: 'START_OF_MONTH' };
+      state.wealthProjection.startDate = e.target.value || '';
+      render();
+    });
+
+    container.querySelector('#simWpTiming')?.addEventListener('change', (e) => {
+      if (!state.wealthProjection) state.wealthProjection = { movementType: 'NONE', monthlyAmount: 2000, startDate: '', timing: 'START_OF_MONTH' };
+      state.wealthProjection.timing = e.target.value || 'START_OF_MONTH';
+      render();
+    });
+
+    const wpTooltip = container.querySelector('#simWpChartTooltip');
+    if (wpTooltip) {
+      const fmtCur = (n) => Number(n || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      container.querySelectorAll('[data-wp-point]').forEach(g => {
+        g.addEventListener('mouseenter', () => {
+          const iso = g.dataset.wpDate || '';
+          const dBr = iso.length >= 10 ? (iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4)) : iso;
+          const orig = Number(g.dataset.wpOrig || 0);
+          const proj = Number(g.dataset.wpProj || 0);
+          const diff = proj - orig;
+          wpTooltip.innerHTML =
+            '<div class="sim-wp-tt-date">' + dBr + '</div>' +
+            '<div class="sim-wp-tt-row"><span>Estratégia Original:</span><strong>' + fmtCur(orig) + '</strong></div>' +
+            '<div class="sim-wp-tt-row"><span>Projeção Patrimonial:</span><strong>' + fmtCur(proj) + '</strong></div>' +
+            '<div class="sim-wp-tt-row"><span>Diferença de Capital:</span><strong>' + (diff >= 0 ? '+' : '-') + fmtCur(Math.abs(diff)) + '</strong></div>';
+          wpTooltip.hidden = false;
+        });
+        g.addEventListener('mouseleave', () => {
+          wpTooltip.hidden = true;
+        });
+      });
+    }
 
     // Filtros do Cabeçalho (atualizam estado; a execução ocorre ao clicar em "Aplicar e Executar" no modal)
     container.querySelector('#simFilterPeriod')?.addEventListener('change', (e) => {

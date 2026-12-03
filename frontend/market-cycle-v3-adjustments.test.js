@@ -499,3 +499,112 @@ test('Configuração Técnica Unificada: Ciclo de Mercado e Estrutura dos Ativos
 
   global.fetch = originalFetch;
 });
+
+test('Regressão SMA 200: gráfico, cabeçalho e tooltip do Ciclo de Mercado usam SMA 200 real e nunca EMA 200 legada', async () => {
+  const TechnicalAnalysisConfig = require('./technical-analysis-config');
+  const env = createMockEnvironment();
+  env.mockWindow.TechnicalAnalysisConfig = TechnicalAnalysisConfig;
+
+  // Simula série com 220 candles (alta seguida de queda) onde EMA 200 diverge significativamente da SMA 200
+  const history = [];
+  for (let i = 0; i < 220; i++) {
+    const close = i < 160
+      ? Number((150000 + i * 350).toFixed(2))
+      : Number((206000 - (i - 160) * 520).toFixed(2));
+    const d = new Date(Date.UTC(2026, 0, 1 + i));
+    const iso = d.toISOString().slice(0, 10);
+    // Simula cache legado onde ema200 trazia valor errado de EMA 200 (~4.500 pts abaixo)
+    history.push({
+      date: iso.replace(/-/g, ''),
+      close,
+      ema200: Number((close - 4500).toFixed(2))
+    });
+  }
+
+  const closes = history.map(c => c.close);
+  const expectedSma7 = TechnicalAnalysisConfig.calculateSMA(closes, 7).at(-1);
+  const expectedSma200 = TechnicalAnalysisConfig.calculateSMA(closes, 200).at(-1);
+  const wrongLegacyEma200 = history.at(-1).ema200;
+  assert.ok(Math.abs(expectedSma200 - wrongLegacyEma200) > 1000, 'Cenário garante divergência relevante entre SMA 200 e EMA 200 legada');
+
+  const lastIso = `${history.at(-1).date.slice(0, 4)}-${history.at(-1).date.slice(4, 6)}-${history.at(-1).date.slice(6, 8)}`;
+
+  const originalFetch = global.fetch;
+  global.fetch = async () => ({
+    ok: true,
+    json: async () => ({
+      updatedAt: `${lastIso}T20:00:00Z`,
+      market: 'stock_b3',
+      cycle: { state: 'defensive', score: 36, price: closes.at(-1), sma7: expectedSma7, sma200: expectedSma200, ema10: expectedSma7, ema30: expectedSma200, date: history.at(-1).date },
+      benchmark: {
+        symbol: 'IBOV',
+        name: 'Índice Bovespa',
+        history
+      },
+      marketRegime: {
+        current: {
+          reference_date: lastIso,
+          regime: 'SIDEWAYS_VOLATILE',
+          direction: 'SIDEWAYS',
+          volatility: 'VOLATILE',
+          close_price: closes.at(-1),
+          sma_7: expectedSma7,
+          sma_200: expectedSma200,
+          ema_10: expectedSma7,
+          ema_30: expectedSma200,
+          ema_72: expectedSma200
+        },
+        regimes: [
+          {
+            reference_date: lastIso,
+            regime: 'SIDEWAYS_VOLATILE',
+            direction: 'SIDEWAYS',
+            volatility: 'VOLATILE',
+            close_price: closes.at(-1),
+            sma_7: expectedSma7,
+            sma_200: expectedSma200,
+            ema_10: expectedSma7,
+            ema_30: expectedSma200,
+            ema_72: expectedSma200
+          }
+        ]
+      }
+    })
+  });
+
+  const code = fs.readFileSync(path.join(__dirname, 'market-cycle-v2.js'), 'utf8');
+  const runCode = new Function('document', 'window', 'localStorage', 'MutationObserver', 'fetch', code);
+  runCode(env.mockDocument, env.mockWindow, env.mockLocalStorage, env.mockWindow.MutationObserver, global.fetch);
+
+  await env.mockWindow.loadMarketCycleV2('stock_b3');
+
+  const html = env.rootElement.innerHTML;
+  const formattedSma7 = expectedSma7.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const formattedSma200 = expectedSma200.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const formattedWrongEma200 = wrongLegacyEma200.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  assert.ok(html.includes(`SMA 7 <strong>${formattedSma7}</strong>`), `Cabeçalho deve exibir SMA 7 exata (${formattedSma7})`);
+  assert.ok(html.includes(`SMA 200 <strong>${formattedSma200}</strong>`), `Cabeçalho deve exibir SMA 200 exata (${formattedSma200})`);
+  assert.ok(!html.includes(formattedWrongEma200), `Cabeçalho/gráfico nunca deve exibir a EMA 200 legada (${formattedWrongEma200})`);
+  assert.ok(html.includes('data-series="sma200"'), 'Gráfico SVG renderiza polyline dedicada da SMA 200');
+  assert.ok(html.includes('data-series="sma7"'), 'Gráfico SVG renderiza polyline dedicada da SMA 7');
+
+  // Verifica que o último candle foi sincronizado com SMA 200 exata e não mantém EMA 200 legada
+  assert.equal(Number(history.at(-1).sma200.toFixed(2)), Number(expectedSma200.toFixed(2)));
+  assert.equal(Number(history.at(-1).ema200.toFixed(2)), Number(expectedSma200.toFixed(2)));
+
+  // Simula hover no último candle para garantir que o tooltip exibe apenas SMA 7 e SMA 200 (sem EMA 10 duplicada e sem EMA 200)
+  env.rootElement.trigger('mousemove', {
+    target: {
+      closest: (sel) => (sel === '.mre-candle' ? { getAttribute: () => String(history.length - 1) } : null)
+    }
+  });
+  const hoverHtml = env.rootElement.innerHTML;
+  assert.ok(hoverHtml.includes('— SMA 7'), 'Tooltip exibe linha SMA 7');
+  assert.ok(hoverHtml.includes('— SMA 200'), 'Tooltip exibe linha SMA 200');
+  assert.ok(!hoverHtml.includes('— EMA 10'), 'Tooltip não duplica EMA 10 legada');
+  assert.ok(hoverHtml.includes(formattedSma200), 'Tooltip exibe valor exato da SMA 200');
+  assert.ok(!hoverHtml.includes(formattedWrongEma200), 'Tooltip não exibe EMA 200 legada');
+
+  global.fetch = originalFetch;
+});

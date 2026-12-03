@@ -147,7 +147,7 @@
     {
       id: 'marketreading',
       page: 'marketreading',
-      label: 'Minha Leitura de Mercado',
+      label: 'Leitura de Mercado',
       labelEn: 'Market Reading',
       category: 'daily',
       icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>`,
@@ -211,6 +211,17 @@
       desc: 'Transforme falhas operacionais em aprendizado.',
       descEn: 'Turn operational mistakes into wisdom.',
       proOnly: true
+    },
+    {
+      id: 'commandments',
+      page: 'commandments',
+      label: 'Os Mandamentos do Trader',
+      labelEn: 'Trader Commandments',
+      category: 'training-recovery',
+      icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>`,
+      desc: 'Os 12 princípios inegociáveis da metodologia para consulta rápida.',
+      descEn: 'The 12 non-negotiable methodology principles for quick reference.',
+      proOnly: false
     },
 
     // Análise de Mercado
@@ -311,6 +322,17 @@
       icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>`,
       desc: 'Análise integrada de mercado de origem, empresa e câmbio.',
       descEn: 'Integrated analysis of origin market cycle, underlying stock and FX.',
+      proOnly: false
+    },
+    {
+      id: 'futuresintelligence',
+      page: 'futuresintelligence',
+      label: 'Inteligência de Futuros',
+      labelEn: 'Futures Intelligence',
+      category: 'market-analysis',
+      icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>`,
+      desc: 'Análise fundamentalista, notícias e histórico por contrato futuro.',
+      descEn: 'Fundamental analysis, news and history by futures contract.',
       proOnly: false
     },
 
@@ -653,7 +675,7 @@
       id: 'fast',
       label: 'Fast',
       labelEn: 'Fast',
-      desc: 'Acesso ultrarrápido às ferramentas mais frequentes (Atualização Diária, Dashboard, Novo Trade, Diário, Watchlist, Gráficos, Hábitos, Minha Leitura de Mercado), com categorias organizadas para fluxo ágil.',
+      desc: 'Acesso ultrarrápido às ferramentas mais frequentes (Atualização Diária, Dashboard, Novo Trade, Diário, Watchlist, Gráficos, Hábitos, Leitura de Mercado), com categorias organizadas para fluxo ágil.',
       descEn: 'Lightning-fast access to most frequent tools with streamlined categories.',
       quickAccess: ['dailyupdate', 'today', 'newtrade', 'journal', 'watchlist', 'charts', 'habits', 'marketreading'],
       categoryOrder: ['market-analysis', 'daily', 'portfolio-risk', 'training-recovery', 'simulators', 'data-performance', 'mindset', 'resources'],

@@ -150,8 +150,8 @@ test('Trade Simulator create(): Rejeita criação com 422 quando regime for defe
   );
 });
 
-test('Trades createPlan() e createPendingOrder(): Bloqueiam compras em ciclo defensivo', async () => {
-  // createPlan com marketCycle: 'defensive'
+test('Trades createPlan() e createPendingOrder(): Bloqueiam Grade D e permitem Grades A, B e C mesmo em mercado lateral/defensivo', async () => {
+  // createPlan com Grade D -> bloqueado
   await assert.rejects(
     async () => {
       await trades.createPlan('user-test-123', {
@@ -160,19 +160,19 @@ test('Trades createPlan() e createPendingOrder(): Bloqueiam compras em ciclo def
         entry: 30.0,
         stop: 28.5,
         plannedQuantity: 100,
-        riskPct: 0.005,
-        grade: 'B',
+        riskPct: 0,
+        grade: 'D',
         marketCycle: 'defensive',
         rubricResponses: { marketCycle: 'defensive' }
       });
     },
     (err) => {
-      assert.match(err.message, /ENTRADA BLOQUEADA — CICLO DE MERCADO DEFENSIVO/);
+      assert.match(err.message, /ENTRADA BLOQUEADA — GRADE D/);
       return true;
     }
   );
 
-  // createPendingOrder com marketCycle: 'defensive'
+  // createPendingOrder com Grade D -> bloqueado
   await assert.rejects(
     async () => {
       await trades.createPendingOrder('user-test-123', {
@@ -182,12 +182,13 @@ test('Trades createPlan() e createPendingOrder(): Bloqueiam compras em ciclo def
         stop: 28.5,
         quantity: 100,
         setup: 'Inside Bar',
+        grade: 'D',
         marketCycle: 'defensive',
-        snapshotMarketData: { marketCycle: 'defensive' }
+        snapshotMarketData: { marketCycle: 'defensive', grade: 'D' }
       });
     },
     (err) => {
-      assert.match(err.message, /ENTRADA BLOQUEADA — CICLO DE MERCADO DEFENSIVO/);
+      assert.match(err.message, /ENTRADA BLOQUEADA — GRADE D/);
       return true;
     }
   );

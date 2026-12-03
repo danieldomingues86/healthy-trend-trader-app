@@ -11,6 +11,35 @@
   let tickerSuggestions = [];
   let tickerSuggestionsLoading = null;
 
+  const ICONS = {
+    search: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="6"/><path d="m14 14 4 4"/></svg>',
+    score: '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="9.5" r="5.5" fill="#16935a" fill-opacity="0.16" stroke="#136f44" stroke-width="2"/><path d="M8.5 14 7 22l5-2.6L17 22l-1.5-8" stroke="#136f44" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    audit: '<svg viewBox="0 0 24 24" fill="none"><path d="m12 3 9 4.8-9 4.8-9-4.8L12 3Z" fill="#16935a" fill-opacity="0.18" stroke="#136f44" stroke-width="2" stroke-linejoin="round"/><path d="m3 12.5 9 4.8 9-4.8M3 17l9 4.5 9-4.5" stroke="#136f44" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    raiox: '<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="3" fill="#16935a" fill-opacity="0.13" stroke="#136f44" stroke-width="2"/><path d="M7 14l3-3 3 2.5 4-5" stroke="#136f44" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    history: '<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5" fill="#16935a" fill-opacity="0.13" stroke="#136f44" stroke-width="2"/><path d="M3 9.5h18M8 3v3M16 3v3" stroke="#136f44" stroke-width="2" stroke-linecap="round"/></svg>',
+    highlights: '<svg viewBox="0 0 24 24" fill="none"><polygon points="12 2.5 14.9 8.4 21.4 9.3 16.7 13.9 17.8 20.4 12 17.3 6.2 20.4 7.3 13.9 2.6 9.3 9.1 8.4 12 2.5" fill="#d99a26" fill-opacity="0.2" stroke="#a66f0c" stroke-width="1.9" stroke-linejoin="round"/></svg>',
+    takeaway: '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#16935a" fill-opacity="0.14" stroke="#136f44" stroke-width="2"/><path d="m9 12 2 2 4-4" stroke="#136f44" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    profit: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16h14M5 13V9M10 13V6M15 13V4"/></svg>',
+    consistency: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7.5"/><path d="m7 10.2 2 2 4.2-4.4"/></svg>',
+    growth: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14.5 8 9.5l3 3 6-6.5"/><path d="M13 6h4v4"/></svg>',
+    debt: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 18s6-3 6-8V4.5L10 2 4 4.5V10c0 5 6 8 6 8Z"/></svg>',
+    valuation: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7.5"/><path d="M10 6v8M7.5 8.5c0-1 1.1-1.5 2.5-1.5s2.5.6 2.5 1.5-1 1.4-2.5 1.5-2.5.6-2.5 1.5 1.1 1.5 2.5 1.5 2.5-.6 2.5-1.5"/></svg>',
+    dividends: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="8.5" cy="6" rx="5.5" ry="2.4"/><path d="M3 6v4c0 1.3 2.5 2.4 5.5 2.4S14 11.3 14 10V6"/><path d="M3 10v4c0 1.3 2.5 2.4 5.5 2.4"/><circle cx="14.5" cy="14" r="3.2"/></svg>'
+  };
+
+  function getDimensionIcon(name) {
+    const n = String(name || '').toLowerCase();
+    if (n.includes('rentab') || n.includes('profit')) return ICONS.profit;
+    if (n.includes('consist')) return ICONS.consistency;
+    if (n.includes('cresc') || n.includes('growth')) return ICONS.growth;
+    if (n.includes('endivid') || n.includes('debt') || n.includes('solv')) return ICONS.debt;
+    if (n.includes('valuat')) return ICONS.valuation;
+    return ICONS.dividends;
+  }
+
+  const QUICK_PICKS_B3 = ['WEGE3', 'PETR4', 'ITUB4', 'PRIO3', 'VALE3', 'CEAB3'];
+  const QUICK_PICKS_BDR = ['NVDC34', 'AMZO34', 'AAPL34', 'MSFT34', 'ROXO34', 'MELI34'];
+
   const BDR_SUGGESTIONS = [
     { ticker: 'ROXO34', name: 'Nu Holdings (Nubank)' },
     { ticker: 'MELI34', name: 'MercadoLibre' },
@@ -107,6 +136,7 @@
           menu.hidden = true;
           input.dataset.comboSelection = 'true';
           input.dispatchEvent(new Event('input', { bubbles: true }));
+          analyzeTicker(item.ticker);
         });
         return option;
       }));
@@ -125,36 +155,72 @@
     });
   }
 
+  function renderEmptyState() {
+    return `
+      <section class="fund-empty-panel">
+        <div class="fund-empty-hero">
+          <div class="fund-empty-badge">${ICONS.score}</div>
+          <h2>${copy('Consulte a saúde financeira antes de operar', 'Evaluate financial health before trading')}</h2>
+          <p>${copy(
+            'Pesquise qualquer ação da B3 ou BDR internacional para visualizar o Score Fundamentalista (0 a 10), cobertura real de dados, auditoria das 6 dimensões e Raio-X econômico completo.',
+            'Search any B3 stock or international BDR to view the Fundamental Score (0–10), data coverage, 6-dimension audit and full economic X-Ray.'
+          )}</p>
+        </div>
+        <div class="fund-quick-groups">
+          <div class="fund-quick-group">
+            <span class="fund-quick-label">${copy('Ações B3 em destaque', 'Featured B3 Stocks')}</span>
+            <div class="fund-quick-chips">
+              ${QUICK_PICKS_B3.map(t => `<button type="button" class="fund-quick-chip" data-fund-quick="${t}">${t}</button>`).join('')}
+            </div>
+          </div>
+          <div class="fund-quick-group">
+            <span class="fund-quick-label">${copy('BDRs Internacionais em destaque', 'Featured International BDRs')}</span>
+            <div class="fund-quick-chips">
+              ${QUICK_PICKS_BDR.map(t => `<button type="button" class="fund-quick-chip is-bdr" data-fund-quick="${t}">${t}</button>`).join('')}
+            </div>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
   function render(state) {
     const root = document.getElementById('fundamentalsRoot');
     if (!root) return;
     const analysis = state?.analysis;
     root.innerHTML = `
-      <div class="fund-head">
-        <div>
-          <div class="eyebrow">${copy('Análise Fundamentalista', 'Fundamental Analysis')}</div>
-          <h1>${copy('Fundamentos simples. Decisões mais assertivas.', 'Simple fundamentals. Better decisions.')}</h1>
-          <p>${copy('Somente o contexto financeiro que pode adicionar Edge ao seu Trading Rubric — Ações B3 e BDRs Internacionais.', 'Financial context that can add an edge to your Trading Rubric — B3 Stocks & International BDRs.')}</p>
-        </div>
-        <form id="fundSearch">
-          <div class="ticker-combo-field">
-            <input id="fundTicker" value="${text(analysis?.ticker || state?.ticker)}" placeholder="PETR4, AAPL34, NVDC34, CEAB3..." aria-label="Ticker B3 ou BDR">
+      <div class="fund-shell">
+        <header class="fund-head">
+          <div class="fund-head-copy">
+            <div class="eyebrow">${copy('Análise de Mercado · Inteligência Fundamentalista', 'Market Analysis · Fundamental Intelligence')}</div>
+            <h1>${copy('Análise Fundamentalista', 'Fundamental Analysis')}</h1>
+            <p>${copy('Qualidade financeira auditável em 6 dimensões para reforçar o Edge do seu Trading Rubric — Ações B3 e BDRs Internacionais.', 'Auditable 6-dimension financial quality to strengthen your Trading Rubric edge — B3 Stocks & International BDRs.')}</p>
           </div>
-          <button class="primary" type="submit">${copy('Analisar', 'Analyze')}</button>
-        </form>
+          <form id="fundSearch" class="fund-search-bar">
+            <div class="ticker-combo-field">
+              <span class="fund-search-ico" aria-hidden="true">${ICONS.search}</span>
+              <input id="fundTicker" value="${text(analysis?.ticker || state?.ticker)}" placeholder="PETR4, WEGE3, AAPL34, NVDC34..." aria-label="Ticker B3 ou BDR">
+            </div>
+            <button class="primary fund-search-btn" type="submit">${copy('Analisar', 'Analyze')}</button>
+          </form>
+        </header>
+
+        ${state?.loading
+          ? `<div class="fund-loading"><span class="fund-spinner" aria-hidden="true"></span><span>${copy('Consultando demonstrações contábeis e indicadores…', 'Loading financial statements & ratios…')}</span></div>`
+          : state?.error
+            ? `<div class="fund-error"><strong>${copy('Não foi possível concluir a consulta', 'Lookup unavailable')}</strong><p>${text(state.error)}</p></div>`
+            : analysis
+              ? overview(analysis)
+              : renderEmptyState()
+        }
       </div>
-      ${state?.loading
-        ? `<div class="fund-loading">${copy('Consultando dados fundamentalistas…', 'Loading fundamental data…')}</div>`
-        : state?.error
-          ? `<div class="fund-error">${text(state.error)}</div>`
-          : analysis
-            ? overview(analysis)
-            : `<div class="fund-empty">${copy('Pesquise um ticker da B3 ou BDR internacional (ex: PETR4, AAPL34, NVDC34, ROXO34, TSLA34, CEAB3) para analisar a qualidade financeira da empresa.', 'Search for a B3 stock or international BDR (e.g. PETR4, AAPL34, NVDC34, ROXO34, TSLA34, CEAB3) to analyze the company’s financial quality.')}</div>`
-      }
     `;
     root.querySelector('#fundSearch')?.addEventListener('submit', search);
     root.querySelector('#fundTicker')?.addEventListener('input', (event) => {
       event.currentTarget.value = normalizeTicker(event.currentTarget.value);
+    });
+    root.querySelectorAll('[data-fund-quick]').forEach((btn) => {
+      btn.addEventListener('click', () => analyzeTicker(btn.dataset.fundQuick));
     });
     setupTickerCombo(root);
   }
@@ -190,7 +256,6 @@
     await analyzeTicker(ticker);
   };
 
-  // Helper para gerar badges contextuais com base em critérios financeiros
   function getContextBadge(type, value) {
     if (value == null) return { label: copy('Indisponível', 'Unavailable'), status: 'unavailable' };
     const num = Number(value);
@@ -264,31 +329,30 @@
   function overview(analysis) {
     const metrics = analysis.metrics || {};
     const isBdr = Boolean(analysis.isBdr || analysis.originalSymbol || analysis.bdrTicker);
+    const changePct = analysis.market?.changePct;
+    const changeTone = changePct == null ? 'neutral' : (Number(changePct) > 0 ? 'good' : (Number(changePct) < 0 ? 'bad' : 'neutral'));
 
-    // 1. Market Cap humanizado
     const marketCapObj = typeof FundamentalScore?.formatLargeNumber === 'function'
       ? FundamentalScore.formatLargeNumber(analysis.market?.marketCap)
       : { formatted: money(analysis.market?.marketCap), full: money(analysis.market?.marketCap) };
 
-    // 2. Cálculo da Régua Horizontal
     const scoreClamped = Math.min(10, Math.max(0, analysis.score || 0));
     const scorePct = `${(scoreClamped * 10).toFixed(1)}%`;
     const coverageClass = analysis.dataCoveragePct === 100 ? 'complete' : 'partial';
 
-    // 3. Montagem da fórmula matemática auditada
     const breakdown = analysis.dimensionsBreakdown || [];
     const formulaEquation = breakdown.map((d) => {
       const pts = d.displayContribution != null ? d.displayContribution.toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '0,0';
       if (d.available) {
-        return `<span>${text(d.name)}: <b>+${pts}</b></span>`;
+        return `<span class="fund-eq-term">${text(d.name)} <b>+${pts}</b></span>`;
       }
-      return `<span style="opacity:0.55">${text(d.name)}: <b>N/D (0,0)</b></span>`;
-    }).join(' <span style="opacity:0.4">+</span> ');
+      return `<span class="fund-eq-term is-na">${text(d.name)} <b>N/D</b></span>`;
+    }).join('<span class="fund-eq-plus">+</span>');
 
-    // 4. Raio-X Categorizado
     const raioxCategories = [
       {
         title: copy('Rentabilidade', 'Profitability'),
+        icon: ICONS.profit,
         items: [
           { name: 'ROE', value: pct(metrics.roe), ...getContextBadge('roe', metrics.roe) },
           { name: 'ROIC', value: pct(metrics.roic), ...getContextBadge('roic', metrics.roic) },
@@ -298,6 +362,7 @@
       },
       {
         title: copy('Crescimento & Consistência', 'Growth & Consistency'),
+        icon: ICONS.growth,
         items: [
           { name: copy('Crescimento 5a (CAGR)', '5y Earnings Growth'), value: pct(metrics.earningsCagr), ...getContextBadge('earningsCagr', metrics.earningsCagr) },
           {
@@ -310,6 +375,7 @@
       },
       {
         title: copy('Endividamento', 'Debt & Solvency'),
+        icon: ICONS.debt,
         items: [
           { name: copy('Dív. Líquida / PL', 'Net Debt / Equity'), value: metrics.netDebtToEquity == null ? 'N/D' : `${fmt(metrics.netDebtToEquity)}x`, ...getContextBadge('debt', metrics.netDebtToEquity) },
           { name: copy('Dív. Líquida / EBITDA', 'Net Debt / EBITDA'), value: metrics.netDebtToEbitda == null ? 'N/D' : `${fmt(metrics.netDebtToEbitda)}x`, ...getContextBadge('debt', metrics.netDebtToEbitda) }
@@ -317,6 +383,7 @@
       },
       {
         title: copy('Valuation', 'Valuation'),
+        icon: ICONS.valuation,
         items: [
           { name: 'P/L', value: metrics.priceEarnings == null ? 'N/D' : `${fmt(metrics.priceEarnings)}x`, ...getContextBadge('pe', metrics.priceEarnings) },
           { name: 'P/VP', value: metrics.priceToBook == null ? 'N/D' : `${fmt(metrics.priceToBook)}x`, ...getContextBadge('pb', metrics.priceToBook) },
@@ -325,72 +392,95 @@
       },
       {
         title: copy('Retorno ao Acionista', 'Shareholder Return'),
+        icon: ICONS.dividends,
         items: [
           { name: 'Dividend Yield', value: pct(metrics.dividendYield), ...getContextBadge('dy', metrics.dividendYield) }
         ]
       }
     ];
 
-    // 5. Histórico de Lucros
-    const historySectionHtml = analysis.hasHistory && analysis.yearsCount > 0
+    const consistencyStatusBadge = !analysis.hasHistory
+      ? `<span class="fund-cons-badge neutral">${copy('Indisponível', 'Unavailable')}</span>`
+      : (analysis.positiveYears === analysis.yearsCount
+        ? `<span class="fund-cons-badge good">${analysis.positiveYears}/${analysis.yearsCount} ${copy('anos positivos', 'positive yrs')}</span>`
+        : `<span class="fund-cons-badge warn">${analysis.positiveYears}/${analysis.yearsCount} ${copy('anos positivos', 'positive yrs')}</span>`);
+
+    const headerConsistencyHtml = analysis.hasHistory && analysis.yearsCount > 0
       ? `
-        <div class="fund-history-years">
-          ${(analysis.incomeHistory || []).map((item) => `
-            <span class="fund-year-pill ${Number(item.netIncome) > 0 ? 'positive' : 'negative'}">
-              <span>${text(item.year)}</span>
-              <b>${Number(item.netIncome) > 0 ? '✓' : '×'}</b>
-            </span>
-          `).join('')}
+        <div class="fund-snapshot-consistency">
+          <div class="fund-cons-head">
+            <span class="fund-cons-title">${ICONS.history}<span>${copy('Consistência de Lucros Líquidos', 'Net Income Consistency')}</span></span>
+            ${consistencyStatusBadge}
+          </div>
+          <div class="fund-history-years is-compact">
+            ${(analysis.incomeHistory || []).map((item) => `
+              <span class="fund-year-pill ${Number(item.netIncome) > 0 ? 'positive' : 'negative'}">
+                <span>${text(item.year)}</span>
+                <b>${Number(item.netIncome) > 0 ? '✓' : '×'}</b>
+              </span>
+            `).join('')}
+          </div>
         </div>
       `
       : `
-        <div class="fund-history-unavailable">
-          <b>${copy('Dados históricos indisponíveis', 'Historical data unavailable')}</b>
-          <p>${copy(
-            'Não há série contábil anual suficiente sincronizada para este ativo na base CVM / Fundamentus. Conforme a regra de transparência (dado ausente não é zero), este componente foi reponderado e não penalizou a nota.',
-            'Insufficient annual financial history synchronized for this ticker from CVM / Fundamentus. Per the transparency rule (missing data is not zero), this component was re-weighted and did not penalize the score.'
-          )}</p>
+        <div class="fund-snapshot-consistency is-unavailable" title="${text(copy('Não há série contábil anual suficiente sincronizada. Conforme a regra de transparência (dado ausente não é zero), este componente foi reponderado.', 'Insufficient annual financial history. Re-weighted without penalty.'))}">
+          <div class="fund-cons-head">
+            <span class="fund-cons-title">${ICONS.history}<span>${copy('Consistência de Lucros Líquidos', 'Net Income Consistency')}</span></span>
+            ${consistencyStatusBadge}
+          </div>
+          <p class="fund-cons-na-note">${copy('Série anual não sincronizada · componente reponderado sem penalizar a nota.', 'Annual series unavailable · re-weighted without penalty.')}</p>
         </div>
       `;
 
-    // 6. Destaques Qualitativos
     const highlightsHtml = (analysis.highlights || []).length > 0
       ? `<div class="fund-highlights-list">
           ${(analysis.highlights || []).map(([kind, label]) => `
             <div class="fund-highlight-item ${kind}">
-              <span>${kind === 'good' ? '✓' : '⚠'}</span>
+              <span class="fund-hl-dot">${kind === 'good' ? '✓' : '!'}</span>
               <span>${text(localized(label))}</span>
             </div>
           `).join('')}
         </div>`
-      : `<p style="color:var(--muted); font-size:12px;">${copy('Dados insuficientes para destaques qualitativos.', 'Insufficient data for qualitative highlights.')}</p>`;
+      : `<p class="fund-muted-note">${copy('Dados insuficientes para destaques qualitativos.', 'Insufficient data for qualitative highlights.')}</p>`;
+
+    const avatarText = String(analysis.ticker || '').replace(/[0-9]+$/, '').slice(0, 4) || analysis.ticker;
 
     return `
-      <!-- COMPANY SNAPSHOT -->
-      <article class="fund-snapshot">
-        <div class="fund-snapshot-main">
-          <div class="eyebrow">${copy('Empresa analisada', 'Company analyzed')}</div>
-          <div class="fund-snapshot-title">
-            <h2>${text(analysis.ticker)}</h2>
-            <small>${text(analysis.company?.name || analysis.ticker)}</small>
+      <!-- 1. IDENTIFICAÇÃO DO ATIVO & SNAPSHOT DE MERCADO -->
+      <article class="fund-card fund-snapshot">
+        <div class="fund-snapshot-left">
+          <div class="fund-avatar" aria-hidden="true">${text(avatarText)}</div>
+          <div class="fund-snapshot-main">
+            <div class="fund-snapshot-title">
+              <h2>${text(analysis.ticker)}</h2>
+              <small>${text(analysis.company?.name || analysis.ticker)}</small>
+            </div>
+            <div class="fund-snapshot-tags">
+              ${isBdr ? `<span class="fund-tag fund-tag-bdr">BDR B3 · ${text(analysis.originalSymbol || analysis.ticker)} (${text(analysis.exchange || 'EUA')})</span>` : `<span class="fund-tag fund-tag-b3">Ação B3</span>`}
+              ${analysis.company?.sector ? `<span class="fund-tag">${text(analysis.company.sector)}</span>` : ''}
+              ${analysis.company?.industry && analysis.company.industry !== analysis.company.sector ? `<span class="fund-tag">${text(analysis.company.industry)}</span>` : ''}
+            </div>
+            <div class="fund-snapshot-actions">
+              <button type="button" class="fund-action-pill is-primary" onclick="if(typeof window.addToWatchlist==='function'){window.addToWatchlist('${text(analysis.ticker)}', { origin: 'fundamentalista', scoreFundamentals: ${Math.round(analysis.score * 10)}, price: ${analysis.market?.price || 0}, name: '${text(analysis.company?.name || analysis.ticker)}', sector: '${text(analysis.company?.sector || '')}' })}">
+                ★ ${copy('Adicionar à Watchlist', 'Add to Watchlist')}
+              </button>
+              <button type="button" class="fund-action-pill" onclick="window.__pendingChartsTicker='${text(analysis.ticker)}';if(typeof go==='function')go('charts','${text(analysis.ticker)}');if(window.TickerChart?.loadTicker)window.TickerChart.loadTicker('${text(analysis.ticker)}');">
+                📈 ${copy('Abrir Gráfico Diário ↗', 'Open Daily Chart ↗')}
+              </button>
+            </div>
           </div>
-          <div class="fund-snapshot-tags">
-            ${isBdr ? `<span class="fund-tag fund-tag-bdr">🌐 ${copy('BDR B3', 'B3 BDR')} · ${text(analysis.originalSymbol || analysis.ticker)} (${text(analysis.exchange || 'EUA')})</span>` : ''}
-            <span class="fund-tag">${text(analysis.company?.sector || copy('Setor N/D', 'Sector N/A'))}</span>
-            <span class="fund-tag">${text(analysis.company?.industry || copy('Segmento N/D', 'Industry N/A'))}</span>
-          </div>
-          <button type="button" class="fund-watchlist-btn" onclick="if(typeof window.addToWatchlist==='function'){window.addToWatchlist('${text(analysis.ticker)}', { origin: 'fundamentalista', scoreFundamentals: ${Math.round(analysis.score * 10)}, price: ${analysis.market?.price || 0}, name: '${text(analysis.company?.name || analysis.ticker)}', sector: '${text(analysis.company?.sector || '')}' })}">
-            ★ ${copy('Adicionar à Watchlist', 'Add to Watchlist')}
-          </button>
         </div>
+
+        ${headerConsistencyHtml}
+
         <div class="fund-snapshot-market">
           <div class="fund-snapshot-metric">
-            <small>${copy('Preço atual', 'Current price')}</small>
+            <small>${copy('Preço Atual', 'Current Price')}</small>
             <b>${money(analysis.market?.price)}</b>
           </div>
           <div class="fund-snapshot-metric">
             <small>${copy('Variação', 'Change')}</small>
-            <b>${analysis.market?.changePct == null ? 'N/D' : `${fmt(analysis.market?.changePct)}%`}</b>
+            <span class="fund-change-pill ${changeTone}">${changePct == null ? 'N/D' : `${Number(changePct) > 0 ? '+' : ''}${fmt(changePct)}%`}</span>
           </div>
           <div class="fund-snapshot-metric">
             <small>Market Cap</small>
@@ -400,83 +490,99 @@
         </div>
       </article>
 
-      <!-- HERO DO SCORE & RÉGUA HORIZONTAL -->
-      <section class="fund-score-card">
-        <div class="fund-score-header">
-          <h3>${copy('Score Fundamentalista', 'Fundamental Score')}</h3>
+      <!-- 2. SCORE FUNDAMENTALISTA, RÉGUA & DIAGNÓSTICO EXECUTIVO -->
+      <section class="fund-card fund-score-card">
+        <div class="fund-score-top">
+          <div class="fund-card-title">
+            <span class="fund-head-svg">${ICONS.score}</span>
+            <h3>${copy('Score Fundamentalista & Diagnóstico', 'Fundamental Score & Diagnosis')}</h3>
+          </div>
           <div class="fund-coverage-pill ${coverageClass}">
             <span class="fund-coverage-dot"></span>
             <span>${copy('Cobertura dos dados', 'Data coverage')}: <b>${analysis.dataCoveragePct}%</b></span>
           </div>
         </div>
 
-        <div class="fund-score-hero-row">
-          <div class="fund-score-number">
-            ${analysis.score.toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })}<small>/10</small>
-          </div>
-          <div class="fund-badge-class ${text(analysis.classification)}">
-            ${text(localized(analysis.classification))}
-          </div>
-          <div class="fund-score-takeaway-inline">
-            ${text(localized(analysis.takeaway))}
-          </div>
-        </div>
+        <div class="fund-score-overview-grid">
+          <div class="fund-score-left">
+            <div class="fund-score-hero-row">
+              <div class="fund-score-number">
+                ${analysis.score.toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })}<small>/10</small>
+              </div>
+              <div class="fund-badge-class ${text(analysis.classification)}">
+                ${text(localized(analysis.classification))}
+              </div>
+            </div>
 
-        ${analysis.isPartial && analysis.coverageWarning ? `
-          <div class="fund-warning-box">
-            <span>⚠</span>
-            <span>${text(analysis.coverageWarning)}</span>
-          </div>
-        ` : ''}
-
-        <!-- RÉGUA HORIZONTAL MATEMATICAMENTE PRECISA -->
-        <div class="fund-ruler-container">
-          <div class="fund-ruler-labels">
-            <span>${copy('Ruim', 'Poor')} (&lt;3)</span>
-            <span>${copy('Fraco', 'Weak')} (3-5)</span>
-            <span>${copy('Médio', 'Fair')} (5-7)</span>
-            <span>${copy('Bom', 'Good')} (7-9)</span>
-            <span>${copy('Excelente', 'Great')} (9+)</span>
-          </div>
-          <div class="fund-ruler-track">
-            <div class="fund-ruler-pointer" style="--score-pos: ${scorePct};">
-              <div class="fund-ruler-badge">${analysis.score.toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</div>
-              <div class="fund-ruler-pin"></div>
+            <div class="fund-ruler-container">
+              <div class="fund-ruler-labels">
+                <span>${copy('Ruim', 'Poor')} (&lt;3)</span>
+                <span>${copy('Fraco', 'Weak')} (3–5)</span>
+                <span>${copy('Médio', 'Fair')} (5–7)</span>
+                <span>${copy('Bom', 'Good')} (7–9)</span>
+                <span>${copy('Excelente', 'Great')} (9+)</span>
+              </div>
+              <div class="fund-ruler-track">
+                <div class="fund-ruler-pointer" style="--score-pos: ${scorePct};">
+                  <div class="fund-ruler-badge">${analysis.score.toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</div>
+                  <div class="fund-ruler-pin"></div>
+                </div>
+              </div>
             </div>
           </div>
+
+          <aside class="fund-diagnosis-box">
+            <div class="fund-diagnosis-head">
+              <span class="fund-diag-ico">${ICONS.takeaway}</span>
+              <strong>${copy('Diagnóstico para o Trader', 'Trader Diagnosis')}</strong>
+            </div>
+            <p>${text(localized(analysis.takeaway))}</p>
+            ${analysis.isPartial && analysis.coverageWarning ? `
+              <div class="fund-warning-box">
+                <span>⚠</span>
+                <span>${text(analysis.coverageWarning)}</span>
+              </div>
+            ` : ''}
+          </aside>
         </div>
       </section>
 
-      <!-- SEÇÃO TRANSPARÊNCIA: COMO ESTA NOTA FOI CALCULADA -->
-      <section class="fund-calculation-section">
+      <!-- 3. AUDITORIA MATEMÁTICA: COMO ESTA NOTA FOI CALCULADA -->
+      <section class="fund-card fund-calculation-section">
         <div class="fund-section-head">
-          <div class="eyebrow">${copy('Auditoria e Transparência', 'Audit & Transparency')}</div>
-          <h3>${copy('Como esta nota foi calculada', 'How this score was calculated')}</h3>
-          <p>${copy(
-            'Demonstração matemática das 6 dimensões fundamentais, seus pesos oficiais e a contribuição real de cada componente para a formação do Score.',
-            'Mathematical breakdown of all 6 fundamental dimensions, their official weights, and their exact contribution to the final Score.'
-          )}</p>
+          <div class="fund-card-title">
+            <span class="fund-head-svg">${ICONS.audit}</span>
+            <div>
+              <h3>${copy('Como esta nota foi calculada', 'How this score was calculated')}</h3>
+              <p>${copy(
+                'Demonstração matemática das 6 dimensões oficiais, seus pesos e a contribuição exata de cada pilar.',
+                'Mathematical breakdown of all 6 official dimensions, weights, and exact contribution to the score.'
+              )}</p>
+            </div>
+          </div>
+          <div class="fund-formula-score">
+            <span>${copy('Score Final', 'Final Score')}</span>
+            <strong>${analysis.score.toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} / 10</strong>
+          </div>
         </div>
 
         <div class="fund-formula-bar">
-          <div class="fund-formula-equation">
-            <span>${copy('Soma das Contribuições', 'Sum of Contributions')}:</span>
-            ${formulaEquation}
-          </div>
-          <div class="fund-formula-score">
-            = ${analysis.score.toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} / 10
-          </div>
+          <span class="fund-formula-label">${copy('Fórmula Auditada', 'Audited Formula')}:</span>
+          <div class="fund-formula-equation">${formulaEquation}</div>
         </div>
 
         <div class="fund-dims-grid">
           ${breakdown.map((d) => `
             <article class="fund-dim-card ${d.available ? '' : 'unavailable'}">
               <div class="fund-dim-header">
-                <div>
-                  <h4 class="fund-dim-title">${text(d.name)}</h4>
-                  <span class="fund-dim-weight-badge">
-                    ${copy('Peso', 'Weight')}: ${d.officialWeightPct}% ${d.effectiveWeightPct && d.effectiveWeightPct !== d.officialWeightPct ? `· ${d.effectiveWeightPct}% ${copy('efetivo', 'eff.')}` : ''}
-                  </span>
+                <div class="fund-dim-title-wrap">
+                  <span class="fund-dim-ico">${getDimensionIcon(d.name)}</span>
+                  <div>
+                    <h4 class="fund-dim-title">${text(d.name)}</h4>
+                    <span class="fund-dim-weight-badge">
+                      ${copy('Peso', 'Weight')}: ${d.officialWeightPct}%${d.effectiveWeightPct && d.effectiveWeightPct !== d.officialWeightPct ? ` · ${d.effectiveWeightPct}% ${copy('efetivo', 'eff.')}` : ''}
+                    </span>
+                  </div>
                 </div>
                 <span class="fund-dim-status-pill ${d.status}">${text(d.statusLabel)}</span>
               </div>
@@ -507,7 +613,7 @@
                         </div>
                         <div class="fund-dim-ind-desc">
                           <span>${text(ind.interpretation)}</span>
-                          ${ind.benchmark ? `<br><small style="color:var(--muted); opacity:0.85;">${text(ind.benchmark)}</small>` : ''}
+                          ${ind.benchmark ? `<small>${text(ind.benchmark)}</small>` : ''}
                         </div>
                       </div>
                     `).join('')}
@@ -519,19 +625,23 @@
         </div>
       </section>
 
-      <!-- RAIO-X FUNDAMENTALISTA -->
-      <section class="fund-raiox-section">
+      <!-- 4. RAIO-X FUNDAMENTALISTA -->
+      <section class="fund-card fund-raiox-section">
         <div class="fund-section-head">
-          <div class="eyebrow">${copy('Visão Abrangente', 'Comprehensive Overview')}</div>
-          <h3>${copy('Raio-X Fundamentalista', 'Fundamental X-Ray')}</h3>
-          <p>${copy('Métricas organizadas por significado econômico com leitura contextualizada baseada em regras reais.', 'Financial metrics organized by economic meaning with contextual interpretations.')}</p>
+          <div class="fund-card-title">
+            <span class="fund-head-svg">${ICONS.raiox}</span>
+            <div>
+              <h3>${copy('Raio-X Fundamentalista', 'Fundamental X-Ray')}</h3>
+              <p>${copy('Indicadores agrupados por significado econômico com leitura contextualizada por regras reais.', 'Financial metrics organized by economic meaning with contextual rules.')}</p>
+            </div>
+          </div>
         </div>
 
         <div class="fund-raiox-grid">
           ${raioxCategories.map((cat) => `
             <div class="fund-raiox-group">
               <div class="fund-raiox-group-title">
-                <span>◉</span>
+                <span class="fund-raiox-ico">${cat.icon}</span>
                 <span>${text(cat.title)}</span>
               </div>
               <div class="fund-raiox-items">
@@ -550,25 +660,23 @@
         </div>
       </section>
 
-      <!-- HISTÓRICO & DESTAQUES -->
-      <div class="fund-bottom-grid">
-        <section class="fund-bottom-card">
-          <h3>${copy('Consistência de Lucros Líquidos', 'Net Income Consistency')}</h3>
-          ${historySectionHtml}
-        </section>
-
-        <section class="fund-bottom-card">
-          <h3>${copy('Destaques Qualitativos', 'Qualitative Highlights')}</h3>
-          ${highlightsHtml}
-        </section>
-      </div>
-
-      <!-- TAKEAWAY PARA O TRADER -->
-      <section class="fund-trader-takeaway">
-        <h3>${copy('Takeaway para o Trader', 'Trader Takeaway')}</h3>
-        <p>${text(localized(analysis.takeaway))}</p>
-        <small>${copy('Fonte dos dados', 'Data source')}: ${text(analysis.provider || 'CVM / Fundamentus')} · ${copy('Sincronizado em', 'Synchronized at')}: ${new Date(analysis.fetchedAt || Date.now()).toLocaleString(locale())}</small>
+      <!-- 5. DESTAQUES QUALITATIVOS & PONTOS DE ATENÇÃO -->
+      <section class="fund-card fund-highlights-card">
+        <div class="fund-card-title" style="margin-bottom:14px;">
+          <span class="fund-head-svg">${ICONS.highlights}</span>
+          <h3>${copy('Destaques Qualitativos & Pontos de Atenção', 'Qualitative Highlights & Attention Points')}</h3>
+        </div>
+        ${highlightsHtml}
       </section>
+
+      <!-- 6. RODAPÉ DE PROVENIÊNCIA -->
+      <footer class="fund-provenance-bar">
+        <span>${copy('Fonte dos dados', 'Data source')}: <strong>${text(analysis.provider || 'CVM / Fundamentus')}</strong></span>
+        <span>·</span>
+        <span>${copy('Sincronizado em', 'Synchronized at')}: <strong>${new Date(analysis.fetchedAt || Date.now()).toLocaleString(locale())}</strong></span>
+        <span>·</span>
+        <span>${copy('Princípio inviolável: dado ausente nunca é zerado', 'Transparency rule: missing data is never zeroed')}</span>
+      </footer>
     `;
   }
 

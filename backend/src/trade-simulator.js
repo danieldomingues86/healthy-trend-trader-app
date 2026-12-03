@@ -327,6 +327,9 @@ async function list(userId, client = database, options = {}) {
           }
           if (isResearchMode) {
             s.trendAlignment = alignment;
+            if (typeof model.getTradeVisionAtivo === 'function') {
+              s.visionAtivo = model.getTradeVisionAtivo(s);
+            }
             return true;
           }
           return false;

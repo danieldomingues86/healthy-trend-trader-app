@@ -202,7 +202,8 @@ test('NavigationSystemModel: Categoria Análise de Mercado segue ordem estrita d
     'capitalintelligence',
     'fundamentals',
     'markettreemap',
-    'bdrintelligence'
+    'bdrintelligence',
+    'futuresintelligence'
   ], 'Itens de Análise de Mercado devem respeitar a ordem prioritária de uso diário');
 
   // Validação dos textos e descrições do menu
@@ -412,7 +413,7 @@ test('NavigationSystemModel: Minha Leitura de Mercado está presente em MODULES 
   const moduleItem = MODULES.find(m => m.id === 'marketreading');
   assert.ok(moduleItem, 'Módulo marketreading deve existir no catálogo oficial');
   assert.equal(moduleItem.page, 'marketreading');
-  assert.equal(moduleItem.label, 'Minha Leitura de Mercado');
+  assert.equal(moduleItem.label, 'Leitura de Mercado');
   assert.equal(moduleItem.category, 'daily');
 
   // No Acesso Rápido

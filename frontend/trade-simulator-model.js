@@ -3777,6 +3777,87 @@
   }
 
   /**
+   * Resolve a Tendência na Visão do Ativo estritamente a partir das condições em T0 (sem look-ahead).
+   * Fonte única de verdade: sim.trendAlignment ou validação causal dos candles <= signalDate.
+   */
+  function resolveTrendForVision(sim, cycleStatus, isLoss, sDate, grade, existingTrend = null) {
+    let alignment = (sim && sim.trendAlignment && typeof sim.trendAlignment === 'object')
+      ? sim.trendAlignment
+      : null;
+
+    if (!alignment && sim && Array.isArray(sim.candles) && sim.candles.length >= 2 && sDate) {
+      const causalCandles = [];
+      for (let i = 0; i < sim.candles.length; i++) {
+        const c = sim.candles[i];
+        if (!c) continue;
+        const d = String(c.time || c.date || '').slice(0, 10);
+        if (d && d <= sDate) {
+          causalCandles.push({
+            time: d,
+            open: Number(c.open != null ? c.open : c.close),
+            high: Number(c.high != null ? c.high : c.close),
+            low: Number(c.low != null ? c.low : c.close),
+            close: Number(c.close)
+          });
+        }
+      }
+      if (causalCandles.length >= 2 && causalCandles[causalCandles.length - 1].time === sDate) {
+        alignment = validateDailySmaAlignment(causalCandles);
+      }
+    }
+
+    if (alignment) {
+      const checks = alignment.checks || {};
+      const hasSmaAlignment = alignment.isValid === true &&
+        checks.priceAboveSma7 !== false &&
+        checks.sma7AboveSma200 !== false;
+      const evalDate = alignment.evalDate || alignment.signalDate || sDate || null;
+      const values = alignment.values || null;
+      if (hasSmaAlignment) {
+        return {
+          formula: 'Preço > SMA 7 > SMA 200',
+          status: 'good',
+          isValid: true,
+          evalDate,
+          values
+        };
+      }
+      let formula = alignment.reason || 'Médias desalinhadas em T0';
+      if (checks.sma7AboveSma200 === false) {
+        formula = 'SMA 7 ≤ SMA 200 (T0)';
+      } else if (checks.priceAboveSma7 === false) {
+        formula = 'Preço ≤ SMA 7 (T0)';
+      } else if (typeof formula === 'string') {
+        formula = formula.replace(/EMA\s*10/g, 'SMA 7').replace(/EMA\s*72/g, 'SMA 200');
+      }
+      return {
+        formula,
+        status: 'bad',
+        isValid: false,
+        evalDate,
+        values
+      };
+    }
+
+    if (existingTrend && typeof existingTrend === 'object') {
+      return {
+        ...existingTrend,
+        formula: typeof existingTrend.formula === 'string'
+          ? existingTrend.formula.replace(/EMA\s*10/g, 'SMA 7').replace(/EMA\s*72/g, 'SMA 200')
+          : existingTrend.formula
+      };
+    }
+
+    if (cycleStatus === 'bad' || (isLoss && sDate && sDate < '2026-07-01')) {
+      return { formula: 'Preço < SMA 7', status: 'bad' };
+    }
+    if (cycleStatus === 'neutral' || grade === 'C') {
+      return { formula: 'Preço > SMA 7', status: 'neutral' };
+    }
+    return { formula: 'Preço > SMA 7 > SMA 200', status: 'good' };
+  }
+
+  /**
    * Resolve a 'Visão do Ativo' (Trading Rubric congelada no momento do sinal/entrada do trade).
    * Retorna os 8 critérios reais do método Healthy Trend Trader sem valores fictícios.
    */
@@ -3792,7 +3873,7 @@
     const risk = Math.max(0.01, Math.abs(entry - stop));
     const isLoss = sim.status === STATUS.CLOSED_LOSS;
 
-    // Se já possui visionAtivo, sincroniza estritamente a Força Relativa e o Ciclo com os dados do trade (evitando divergências)
+    // Se já possui visionAtivo, sincroniza estritamente a Força Relativa, o Ciclo e a Tendência em T0 com os dados do trade (evitando divergências)
     if (sim.visionAtivo && sim.visionAtivo.relativeStrength && sim.visionAtivo.marketCycle) {
       const v = sim.visionAtivo;
       const tName = (v.trigger && v.trigger.name) || sim.triggerName || 'Inside Bar';
@@ -3812,12 +3893,20 @@
         effGrade = 'D';
       }
 
-      const updatedTrend = v.trend ? {
-        ...v.trend,
-        formula: typeof v.trend.formula === 'string'
-          ? v.trend.formula.replace(/EMA\s*10/g, 'SMA 7').replace(/EMA\s*72/g, 'SMA 200')
-          : v.trend.formula
-      } : v.trend;
+      const cycleStat = v.marketCycle?.status || 'good';
+      const updatedTrend = resolveTrendForVision(sim, cycleStat, isLoss, sDate, effGrade, v.trend);
+      let updatedContext = v.context;
+      if (updatedTrend) {
+        if (updatedTrend.status === 'good' && cycleStat === 'good') {
+          updatedContext = { title: 'Super Contexto', status: 'good' };
+        } else if (updatedTrend.status === 'bad' || cycleStat === 'bad') {
+          updatedContext = { title: 'Desfavorável', status: 'bad' };
+        } else if (cycleStat === 'neutral') {
+          updatedContext = { title: 'Favorável', status: 'good' };
+        } else {
+          updatedContext = { title: 'Neutro', status: 'neutral' };
+        }
+      }
 
       return {
         ...v,
@@ -3830,6 +3919,7 @@
           text: `${rsClass} (${activeRs})`
         },
         trend: updatedTrend,
+        context: updatedContext,
         trigger: {
           ...(v.trigger || {}),
           name: tName,
@@ -3904,24 +3994,10 @@
       cycleStatus = sim.marketCycle === 'Positivo' ? 'good' : (sim.marketCycle === 'Defensivo' ? 'bad' : 'neutral');
     }
 
-    // 4. Tendência
-    let trendFormula = 'Preço > SMA 7 > SMA 200';
-    let trendStatus = 'good';
-    if (sim.trendAlignment && typeof sim.trendAlignment === 'object') {
-      if (sim.trendAlignment.isValid) {
-        trendFormula = 'Preço > SMA 7 > SMA 200';
-        trendStatus = 'good';
-      } else {
-        trendFormula = sim.trendAlignment.reason || 'Preço < SMA 7';
-        trendStatus = 'bad';
-      }
-    } else if (cycleStatus === 'bad' || (isLoss && sDate < '2026-07-01')) {
-      trendFormula = 'Preço < SMA 7';
-      trendStatus = 'bad';
-    } else if (cycleStatus === 'neutral' || grade === 'C') {
-      trendFormula = 'Preço > SMA 7';
-      trendStatus = 'neutral';
-    }
+    // 4. Tendência (avaliada estritamente em T0)
+    const resolvedTrend = resolveTrendForVision(sim, cycleStatus, isLoss, sDate, grade, null);
+    const trendFormula = resolvedTrend.formula;
+    const trendStatus = resolvedTrend.status;
 
     // 5. Estrutura
     let structureLabel = 'Correção';
@@ -3961,12 +4037,12 @@
     if (trendStatus === 'good' && cycleStatus === 'good') {
       contextTitle = 'Super Contexto';
       contextStatus = 'good';
+    } else if (trendStatus === 'bad' || cycleStatus === 'bad') {
+      contextTitle = 'Desfavorável';
+      contextStatus = 'bad';
     } else if (cycleStatus === 'neutral') {
       contextTitle = 'Favorável';
       contextStatus = 'good';
-    } else if (cycleStatus === 'bad') {
-      contextTitle = 'Desfavorável';
-      contextStatus = 'bad';
     } else {
       contextTitle = 'Neutro';
       contextStatus = 'neutral';
@@ -3996,10 +4072,7 @@
         regime: cycleRegime,
         status: cycleStatus
       },
-      trend: {
-        formula: trendFormula,
-        status: trendStatus
-      },
+      trend: resolvedTrend,
       structure: {
         label: structureLabel,
         status: structureStatus
@@ -6494,7 +6567,7 @@
       `Detecção usou ${detectionSeries.length} candles, o último em ${lastDetectionTime || '—'} (data do sinal: ${signalDate}).`
     );
 
-    const emaAlignment = validateDailyEmaAlignment(detectionSeries);
+    const emaAlignment = validateDailySmaAlignment(detectionSeries);
     const shortLabel = emaAlignment.values && emaAlignment.values.sma7 != null ? 'SMA 7' : 'EMA 10';
     const longLabel = emaAlignment.values && emaAlignment.values.sma200 != null ? 'SMA 200' : 'EMA 72';
     const shortVal = emaAlignment.values ? (emaAlignment.values.sma7 != null ? emaAlignment.values.sma7 : emaAlignment.values.ema10) : '';
@@ -6690,8 +6763,10 @@
       target2R: riskUnit != null && Number.isFinite(baseEntryForTargets) ? round2(baseEntryForTargets + 2 * riskUnit) : null
     };
 
-    // Série histórica completa com EMAs causais para zoom contextual instantâneo
+    // Série histórica completa com SMAs 7/200 (oficiais) e EMAs legadas causais para zoom contextual instantâneo
     const allCloses = history.map(c => c.close);
+    const allSma7 = calculateSmaSeries(allCloses, 7);
+    const allSma200 = calculateSmaSeries(allCloses, 200);
     const allEma10 = calculateEmaSeries(allCloses, 10);
     const allEma72 = calculateEmaSeries(allCloses, 72);
     const allEma9 = allEma10;
@@ -6703,6 +6778,9 @@
       low: c.low,
       close: c.close,
       volume: c.volume,
+      trades: c.trades != null ? c.trades : null,
+      sma7: allSma7[idx],
+      sma200: allSma200[idx],
       ema10: allEma10[idx],
       ema72: allEma72[idx],
       ema9: allEma9[idx],
@@ -6747,6 +6825,7 @@
       exitIdxInHistory: exitIdx,
       triggerName,
       triggerId: detected ? detected.id : null,
+      trendAlignmentAtSignal: emaAlignment,
       candles: displayed,
       allCandles,
       patternMarkers,
@@ -7765,69 +7844,96 @@
     } else {
       const closes = sliceCandles.map(c => Number(c.close));
 
-      let s7Series = [];
-      if (Array.isArray(sma7Values) && sma7Values.some(v => v != null && Number.isFinite(Number(v)))) {
-        s7Series = sma7Values.slice(0, len).filter(v => v != null && Number.isFinite(Number(v))).map(Number);
-      } else if (sliceCandles.some(c => c && (c.sma7 != null || c.ema10 != null || c.ema9 != null))) {
-        s7Series = sliceCandles
-          .map(c => (c.sma7 != null ? Number(c.sma7) : (c.ema10 != null ? Number(c.ema10) : (c.ema9 != null ? Number(c.ema9) : null))))
-          .filter(v => v != null && Number.isFinite(v));
+      const hasExplicitSma7 = Array.isArray(sma7Values) && sma7Values.length > 0 && sma7Values.some(v => v != null && Number.isFinite(Number(v)));
+      const hasCandleSma7 = sliceCandles.some(c => c && c.sma7 != null);
+      const hasCandleLegacyShort = !hasCandleSma7 && sliceCandles.some(c => c && (c.ema10 != null || c.ema9 != null));
+
+      if (hasExplicitSma7) {
+        if (sma7Values.length >= len) {
+          s7_0 = sma7Values[len - 1] != null ? Number(sma7Values[len - 1]) : null;
+          s7_1 = sma7Values[len - 2] != null ? Number(sma7Values[len - 2]) : null;
+        } else if (sma7Values.length >= 2) {
+          s7_0 = sma7Values[sma7Values.length - 1] != null ? Number(sma7Values[sma7Values.length - 1]) : null;
+          s7_1 = sma7Values[sma7Values.length - 2] != null ? Number(sma7Values[sma7Values.length - 2]) : null;
+        }
+      } else if (hasCandleSma7) {
+        const c0 = sliceCandles[len - 1];
+        const c1 = sliceCandles[len - 2];
+        s7_0 = c0 && c0.sma7 != null ? Number(c0.sma7) : null;
+        s7_1 = c1 && c1.sma7 != null ? Number(c1.sma7) : null;
+      } else if (hasCandleLegacyShort) {
+        const c0 = sliceCandles[len - 1];
+        const c1 = sliceCandles[len - 2];
+        s7_0 = c0 && (c0.ema10 != null || c0.ema9 != null) ? Number(c0.ema10 != null ? c0.ema10 : c0.ema9) : null;
+        s7_1 = c1 && (c1.ema10 != null || c1.ema9 != null) ? Number(c1.ema10 != null ? c1.ema10 : c1.ema9) : null;
       } else {
-        s7Series = calculateSmaSeriesRaw(closes, 7);
+        const calc7 = calculateSmaSeriesRaw(closes, 7);
+        s7_0 = calc7.length >= len ? calc7[len - 1] : null;
+        s7_1 = calc7.length >= len ? calc7[len - 2] : null;
       }
 
-      let s200Series = [];
-      if (Array.isArray(sma200Values) && sma200Values.some(v => v != null && Number.isFinite(Number(v)))) {
-        s200Series = sma200Values.slice(0, len).filter(v => v != null && Number.isFinite(Number(v))).map(Number);
-      } else if (sliceCandles.some(c => c && (c.sma200 != null || c.ema72 != null || c.ema30 != null || c.ema20 != null))) {
-        s200Series = sliceCandles
-          .map(c => (c.sma200 != null ? Number(c.sma200) : (c.ema72 != null ? Number(c.ema72) : (c.ema30 != null ? Number(c.ema30) : (c.ema20 != null ? Number(c.ema20) : null)))))
-          .filter(v => v != null && Number.isFinite(v));
+      const hasExplicitSma200 = Array.isArray(sma200Values) && sma200Values.length > 0 && sma200Values.some(v => v != null && Number.isFinite(Number(v)));
+      const hasCandleSma200 = sliceCandles.some(c => c && c.sma200 != null);
+      const hasCandleLegacyLong = !hasCandleSma200 && sliceCandles.some(c => c && (c.ema72 != null || c.ema30 != null || c.ema20 != null));
+
+      if (hasExplicitSma200) {
+        if (sma200Values.length >= len) {
+          s200_0 = sma200Values[len - 1] != null ? Number(sma200Values[len - 1]) : null;
+          s200_1 = sma200Values[len - 2] != null ? Number(sma200Values[len - 2]) : null;
+        } else if (sma200Values.length >= 2) {
+          s200_0 = sma200Values[sma200Values.length - 1] != null ? Number(sma200Values[sma200Values.length - 1]) : null;
+          s200_1 = sma200Values[sma200Values.length - 2] != null ? Number(sma200Values[sma200Values.length - 2]) : null;
+        }
+      } else if (hasCandleSma200) {
+        const c0 = sliceCandles[len - 1];
+        const c1 = sliceCandles[len - 2];
+        s200_0 = c0 && c0.sma200 != null ? Number(c0.sma200) : null;
+        s200_1 = c1 && c1.sma200 != null ? Number(c1.sma200) : null;
+      } else if (hasCandleLegacyLong) {
+        const c0 = sliceCandles[len - 1];
+        const c1 = sliceCandles[len - 2];
+        const pickLong = (c) => (c.ema72 != null ? Number(c.ema72) : (c.ema30 != null ? Number(c.ema30) : (c.ema20 != null ? Number(c.ema20) : null)));
+        s200_0 = c0 ? pickLong(c0) : null;
+        s200_1 = c1 ? pickLong(c1) : null;
       } else {
         const p200 = Math.min(200, Math.max(2, closes.length));
-        s200Series = calculateSmaSeriesRaw(closes, p200);
+        const calc200 = calculateSmaSeriesRaw(closes, p200);
+        s200_0 = calc200.length >= len ? calc200[len - 1] : null;
+        s200_1 = calc200.length >= len ? calc200[len - 2] : null;
       }
-
-      if (s7Series.length < 2) {
-        s7Series = calculateSmaSeriesRaw(closes, 7);
-      }
-      if (s200Series.length < 2) {
-        s200Series = calculateSmaSeriesRaw(closes, Math.min(200, Math.max(2, closes.length)));
-      }
-
-      if (s7Series.length < 2 || s200Series.length < 2) {
-        const msg = `Rejeitado: Série de médias (${avgLabelShort}/${avgLabelLong}) insuficiente para confirmar inclinação no Diário`;
-        return {
-          isValid: false,
-          reason: msg,
-          reasons: [msg],
-          timeframe: '1D',
-          checks: {
-            priceAboveSma7: false,
-            priceAboveSma200: false,
-            sma7AboveSma200: false,
-            sma7Ascending: false,
-            sma200Ascending: false,
-            bothAscending: false,
-            priceAboveEma10: false,
-            priceAboveEma72: false,
-            ema10AboveEma72: false,
-            ema10Ascending: false,
-            ema72Ascending: false
-          },
-          values: null
-        };
-      }
-
-      s7_0 = s7Series[s7Series.length - 1];
-      s7_1 = s7Series[s7Series.length - 2];
-
-      s200_0 = s200Series[s200Series.length - 1];
-      s200_1 = s200Series[s200Series.length - 2];
     }
 
-    const priceAboveSma7 = Number.isFinite(latestClose) && latestClose >= s7_0;
-    const priceAboveSma200 = Number.isFinite(latestClose) && latestClose >= s200_0;
+    if (
+      !Number.isFinite(s7_0) || !Number.isFinite(s7_1) ||
+      !Number.isFinite(s200_0) || !Number.isFinite(s200_1)
+    ) {
+      const msg = `Rejeitado: Série de médias (${avgLabelShort}/${avgLabelLong}) insuficiente para confirmar alinhamento em T0 no Diário`;
+      return {
+        isValid: false,
+        reason: msg,
+        reasons: [msg],
+        timeframe: '1D',
+        signalDate,
+        evalDate: signalDate,
+        checks: {
+          priceAboveSma7: false,
+          priceAboveSma200: false,
+          sma7AboveSma200: false,
+          sma7Ascending: false,
+          sma200Ascending: false,
+          bothAscending: false,
+          priceAboveEma10: false,
+          priceAboveEma72: false,
+          ema10AboveEma72: false,
+          ema10Ascending: false,
+          ema72Ascending: false
+        },
+        values: null
+      };
+    }
+
+    const priceAboveSma7 = Number.isFinite(latestClose) && latestClose > s7_0;
+    const priceAboveSma200 = Number.isFinite(latestClose) && latestClose > s200_0;
     const sma7AboveSma200 = s7_0 > s200_0;
 
     const sma7Ascending = s7_0 > s7_1;
@@ -7869,6 +7975,7 @@
       reasons,
       timeframe: '1D',
       signalDate,
+      evalDate: signalDate,
       checks: {
         priceAboveSma7,
         priceAboveSma200,
@@ -7914,6 +8021,7 @@
     const entry = Number(entryPrice) || 1;
     const stop = Number(stopLoss) || entry;
     const riskPct = ((entry - stop) / entry) * 100;
+    const closeAboveSma7 = (latestSma7 == null) ? true : (Number(latestClose) > Number(latestSma7));
     const smaAligned = (latestSma7 == null || latestSma200 == null) ? true : (latestSma7 > latestSma200);
     const smaRising = (latestSma7 == null || prevSma7 == null) ? true : (latestSma7 > prevSma7);
     const atr = Number(atrValue);
@@ -7922,8 +8030,8 @@
     // Alinhamento estrito com Novo Trade / TradingRubrics:
     // - Volatilidade ATR excessiva (≥ 4.00% do preço pelo DEFAULT_POLICY.atrVolatility.maxGood)
     // - Risco gráfico excessivo (> 8.5% de stop)
-    // - Desalinhamento estrutural de médias ou preço abaixo de 97% da SMA 200
-    if (!smaAligned || !smaRising || riskPct > 8.5 || (atrPct !== null && atrPct >= 4.00) || latestClose < (latestSma200 || 0) * 0.97) {
+    // - Desalinhamento estrutural de médias (Fechamento <= SMA 7 ou SMA 7 <= SMA 200) ou preço abaixo de 97% da SMA 200
+    if (!closeAboveSma7 || !smaAligned || !smaRising || riskPct > 8.5 || (atrPct !== null && atrPct >= 4.00) || latestClose < (latestSma200 || 0) * 0.97) {
       return 'D';
     }
     if (riskPct > 5.2 || (atrPct !== null && atrPct > 3.0)) {
@@ -9588,36 +9696,61 @@ if (marketPermission && !marketPermission.isPermitted && !allowDefensiveCycle) {
     }
 
     if (hasPreSignalContext) {
-      // 2.1. Revalidação causal das EMAs 10 e 72 e detecção de contaminação por dados futuros
+      // 2.1. Revalidação causal das SMAs 7 e 200 em T0 (zero look-ahead) e detecção de contaminação por dados futuros
       if (causalLen >= 5) {
-        const causalEma = validateDailyEmaAlignment(
+        let auditSma7 = candleSeries._precomputedSma7 || candleSeries._precomputedEma10 || null;
+        let auditSma200 = candleSeries._precomputedSma200 || candleSeries._precomputedEma72 || null;
+        if (!auditSma7 || !auditSma200) {
+          const causalCloses = new Array(causalLen);
+          for (let i = 0; i < causalLen; i++) causalCloses[i] = Number(causalSlice[i].close);
+          auditSma7 = calculateSmaSeriesRaw(causalCloses, 7);
+          auditSma200 = calculateSmaSeriesRaw(causalCloses, Math.min(200, Math.max(2, causalCloses.length)));
+        }
+        const causalSma = validateDailySmaAlignment(
           causalSlice,
-          candleSeries._precomputedEma10,
-          candleSeries._precomputedEma72,
+          auditSma7,
+          auditSma200,
           causalLen - 1
         );
-        if (!causalEma.isValid && !allowTrendMisalignment) {
+        if (!causalSma.isValid && !allowTrendMisalignment) {
           pushError(
             'TREND_MISALIGNMENT',
             REJECTION_CATEGORIES.MANDATORY_FILTER_VIOLATION,
             'trendAlignment',
-            causalEma.reason || 'Tendência incompatível com o alinhamento altista das EMAs 10 e 72 na data do sinal.'
+            causalSma.reason || 'Tendência incompatível com o alinhamento altista das SMAs 7 e 200 na data do sinal (T0).'
           );
         }
 
-        // Verifica se a EMA anexada ao trade foi contaminada por candles posteriores ao sinal
-        const recordedEma10 = sim.ema10AtSignal != null
-          ? Number(sim.ema10AtSignal)
-          : (sim.trendAlignment && sim.trendAlignment.values && sim.trendAlignment.values.ema10 != null
-            ? Number(sim.trendAlignment.values.ema10)
-            : null);
-        if (recordedEma10 != null && causalEma.values && causalEma.values.ema10 != null && candleSeries.length > causalLen) {
-          if (Math.abs(recordedEma10 - causalEma.values.ema10) > 0.05) {
+        // Verifica se a média registrada no trade foi contaminada por candles posteriores ao sinal
+        const recordedShort = sim.sma7AtSignal != null
+          ? Number(sim.sma7AtSignal)
+          : (sim.ema10AtSignal != null
+            ? Number(sim.ema10AtSignal)
+            : (sim.trendAlignment && sim.trendAlignment.values && (sim.trendAlignment.values.sma7 != null || sim.trendAlignment.values.ema10 != null)
+              ? Number(sim.trendAlignment.values.sma7 != null ? sim.trendAlignment.values.sma7 : sim.trendAlignment.values.ema10)
+              : null));
+        if (recordedShort != null && causalSma.values && causalSma.values.sma7 != null && candleSeries.length > causalLen) {
+          if (Math.abs(recordedShort - causalSma.values.sma7) > 0.05) {
             pushError(
               'LOOKAHEAD_CONTAMINATION',
               REJECTION_CATEGORIES.TEMPORAL_INCONSISTENCY,
               'trendAlignment',
-              `Indicador EMA 10 registrado (${recordedEma10}) diverge do valor causal em ${signalDate} (${causalEma.values.ema10}); possível uso de dados futuros.`
+              `Indicador SMA 7 registrado (${recordedShort}) diverge do valor causal em ${signalDate} (${causalSma.values.sma7}); possível uso de dados futuros.`
+            );
+          }
+        }
+        const recordedLong = sim.sma200AtSignal != null
+          ? Number(sim.sma200AtSignal)
+          : (sim.trendAlignment && sim.trendAlignment.values && sim.trendAlignment.values.sma200 != null
+            ? Number(sim.trendAlignment.values.sma200)
+            : null);
+        if (recordedLong != null && causalSma.values && causalSma.values.sma200 != null && candleSeries.length > causalLen) {
+          if (Math.abs(recordedLong - causalSma.values.sma200) > 0.05) {
+            pushError(
+              'LOOKAHEAD_CONTAMINATION',
+              REJECTION_CATEGORIES.TEMPORAL_INCONSISTENCY,
+              'trendAlignment',
+              `Indicador SMA 200 registrado (${recordedLong}) diverge do valor causal em ${signalDate} (${causalSma.values.sma200}); possível uso de dados futuros.`
             );
           }
         }

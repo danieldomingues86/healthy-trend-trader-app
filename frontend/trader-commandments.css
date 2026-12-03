@@ -1,0 +1,490 @@
+/* =========================================================================
+   HEALTHY TREND TRADER — OS 12 MANDAMENTOS DO TRADER PROFISSIONAL
+   Redesign Premium: Health Green + Pigeon Light + Gold.
+   Uses existing project tokens without introducing competing palettes.
+   ========================================================================= */
+
+#commandments.page.active {
+  display: block;
+}
+
+.cmd-shell {
+  max-width: 1560px;
+  margin: 0 auto;
+  padding: 4px 2px 44px;
+  color: var(--ink, #11251b);
+}
+
+/* ── 1. EDITORIAL HERO SECTION (Health Green + Mountain Horizon + Gold) ── */
+
+.cmd-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: 34px 40px 30px;
+  margin-bottom: 22px;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(6, 23, 15, 0.98) 0%,
+      rgba(7, 28, 19, 0.94) 44%,
+      rgba(7, 28, 19, 0.56) 72%,
+      rgba(7, 28, 19, 0.22) 100%
+    ),
+    url('../assets/courage-hero-landscape.jpg') right center / cover no-repeat;
+  border: 1px solid rgba(214, 170, 80, 0.36);
+  box-shadow: 0 20px 48px rgba(7, 24, 16, 0.18);
+  color: #f6f3ea;
+}
+
+.cmd-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 22% 0%, rgba(214, 170, 80, 0.1), transparent 55%);
+  pointer-events: none;
+}
+
+.cmd-hero-inner {
+  position: relative;
+  z-index: 1;
+  max-width: 740px;
+  text-align: left;
+}
+
+.cmd-hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #dfb962;
+  margin-bottom: 12px;
+}
+
+.cmd-hero-kicker::before {
+  content: '';
+  width: 22px;
+  height: 1.5px;
+  background: linear-gradient(90deg, #dfb962, transparent);
+}
+
+.cmd-hero-title {
+  margin: 0 0 12px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(26px, 2.7vw, 40px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+}
+
+.cmd-hero-title-gold {
+  display: block;
+  background: linear-gradient(180deg, #f9e6b3 0%, #dfba63 62%, #ba8d32 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.cmd-hero-subtitle {
+  margin: 0 0 22px;
+  max-width: 590px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: #d6e2db;
+}
+
+.cmd-hero-pillars {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.cmd-pillar-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  background: rgba(6, 22, 15, 0.72);
+  border: 1px solid rgba(137, 217, 159, 0.3);
+  color: #e4f3ea;
+  font-size: 12.5px;
+  font-weight: 600;
+  backdrop-filter: blur(6px);
+}
+
+.cmd-pillar-chip-icon {
+  display: inline-flex;
+  color: #89d99f;
+}
+
+.cmd-pillar-chip--gold {
+  background: rgba(24, 24, 14, 0.76);
+  border-color: rgba(214, 170, 80, 0.56);
+  color: #f9e6b3;
+}
+
+.cmd-pillar-chip--gold .cmd-pillar-chip-icon {
+  color: #e5be67;
+}
+
+/* ── 2. 12 COMMANDMENTS GRID (Pigeon Light Body + Health Green Header + Gold) ── */
+
+.cmd-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 24px;
+  align-items: stretch;
+}
+
+.cmd-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--surface, #fbfcf8);
+  border: 1px solid var(--line, #cfdbd2);
+  box-shadow: 0 8px 24px rgba(17, 37, 27, 0.06);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.cmd-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(46, 125, 88, 0.38);
+  box-shadow: 0 14px 32px rgba(17, 37, 27, 0.1);
+}
+
+.cmd-card--pillar {
+  border: 1.5px solid rgba(200, 168, 78, 0.72);
+  box-shadow: 0 12px 30px rgba(17, 37, 27, 0.09), 0 0 0 1px rgba(214, 170, 80, 0.14);
+}
+
+/* Card Header — Deep Health Green */
+.cmd-card-head {
+  position: relative;
+  padding: 16px 18px 15px;
+  background:
+    radial-gradient(ellipse at 90% 0%, rgba(58, 138, 92, 0.34), transparent 58%),
+    linear-gradient(145deg, #071e14 0%, #0d2f20 65%, #082015 100%);
+  border-bottom: 1.5px solid rgba(214, 170, 80, 0.34);
+  color: #ffffff;
+}
+
+.cmd-card--pillar .cmd-card-head {
+  background:
+    radial-gradient(ellipse at 90% 0%, rgba(214, 170, 80, 0.24), transparent 55%),
+    linear-gradient(145deg, #082216 0%, #103725 65%, #092418 100%);
+  border-bottom-color: rgba(214, 170, 80, 0.62);
+}
+
+.cmd-card-head-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.cmd-card-num-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cmd-card-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 7px;
+  background: rgba(214, 170, 80, 0.15);
+  border: 1px solid rgba(214, 170, 80, 0.56);
+  color: #f3d589;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+
+.cmd-pillar-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(214, 170, 80, 0.2);
+  border: 1px solid rgba(236, 200, 114, 0.5);
+  color: #fae4a8;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cmd-card-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: rgba(214, 170, 80, 0.12);
+  border: 1px solid rgba(214, 170, 80, 0.28);
+  color: #e6c16b;
+  flex-shrink: 0;
+}
+
+.cmd-card-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.28;
+  letter-spacing: 0.03em;
+  color: #ffffff;
+  text-transform: uppercase;
+}
+
+/* Card Body — Pigeon Light */
+.cmd-card-body {
+  flex: 1;
+  padding: 18px 18px 19px;
+  background: var(--surface, #fbfcf8);
+  color: var(--ink, #11251b);
+}
+
+.cmd-card-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cmd-card-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.46;
+  color: var(--ink-2, #385747);
+}
+
+.cmd-card-item--highlight {
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: rgba(46, 125, 88, 0.09);
+  border: 1px solid rgba(46, 125, 88, 0.22);
+  color: var(--ink, #11251b);
+  font-weight: 600;
+}
+
+/* Dedicated callout for Mandamento 02 SMA 200 rising rule */
+.cmd-sma200-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, rgba(46, 125, 88, 0.14), rgba(214, 170, 80, 0.1));
+  border: 1px solid rgba(46, 125, 88, 0.34);
+  border-left: 3.5px solid #2e7d58;
+  color: #0e2d1e;
+  font-size: 13px;
+  line-height: 1.45;
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(17, 37, 27, 0.05);
+}
+
+.cmd-sma200-callout-label {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8f671e;
+  margin-bottom: 2px;
+}
+
+.cmd-check {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(46, 125, 88, 0.14);
+  color: #1f7a4f;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.cmd-card-item--highlight .cmd-check,
+.cmd-sma200-callout .cmd-check {
+  background: #1f7a4f;
+  color: #ffffff;
+}
+
+.cmd-em {
+  color: #0f3824;
+  font-weight: 700;
+}
+
+/* ── 3. BOTTOM INSTITUTIONAL BANNER (Health Green + Gold) ───────────────── */
+
+.cmd-objective {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 24px 30px;
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at 92% 50%, rgba(214, 170, 80, 0.16), transparent 46%),
+    linear-gradient(125deg, #061c13 0%, #0d2f20 55%, #071d14 100%);
+  border: 1.5px solid rgba(214, 170, 80, 0.54);
+  box-shadow: 0 18px 42px rgba(7, 24, 16, 0.18);
+  color: #f6f1e4;
+}
+
+.cmd-objective-watermark {
+  position: absolute;
+  right: 20px;
+  bottom: -6px;
+  width: 180px;
+  height: 92px;
+  color: #d6aa50;
+  opacity: 0.14;
+  pointer-events: none;
+}
+
+.cmd-objective-icon {
+  position: relative;
+  z-index: 1;
+  width: 56px;
+  height: 56px;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  background: rgba(214, 170, 80, 0.14);
+  border: 1px solid rgba(214, 170, 80, 0.48);
+  color: #ecc977;
+  flex-shrink: 0;
+}
+
+.cmd-objective-content {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+}
+
+.cmd-objective-kicker {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #dfb962;
+  margin-bottom: 5px;
+}
+
+.cmd-objective-quote {
+  margin: 0 0 6px;
+  font-size: clamp(17px, 1.65vw, 24px);
+  font-weight: 800;
+  letter-spacing: 0.015em;
+  color: #ffffff;
+}
+
+.cmd-objective-desc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #d4e3da;
+  max-width: 960px;
+}
+
+/* ── 4. THEME SUPPORT (Strict Isolation: Gold / Healthy / Pigeon) ──────── */
+
+body[data-theme="gold"] .cmd-shell {
+  color: #11251b;
+}
+
+body[data-theme="gold"] .cmd-card {
+  background: #fbfaf6;
+  border-color: rgba(200, 168, 78, 0.34);
+}
+
+body[data-theme="gold"] .cmd-card--pillar {
+  border-color: rgba(200, 168, 78, 0.85);
+}
+
+body[data-theme="pigeon"] .cmd-card {
+  background: #ffffff;
+  border-color: rgba(17, 37, 27, 0.1);
+}
+
+body[data-theme="pigeon"] .cmd-card-body {
+  background: #ffffff;
+}
+
+/* ── 5. RESPONSIVE BREAKPOINTS ─────────────────────────────────────────── */
+
+@media (max-width: 1260px) {
+  .cmd-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 920px) {
+  .cmd-hero {
+    padding: 26px 24px;
+    background:
+      linear-gradient(
+        180deg,
+        rgba(6, 23, 15, 0.94) 0%,
+        rgba(7, 28, 19, 0.88) 60%,
+        rgba(7, 28, 19, 0.72) 100%
+      ),
+      url('../assets/courage-hero-landscape.jpg') right center / cover no-repeat;
+  }
+
+  .cmd-objective {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 22px;
+  }
+}
+
+@media (max-width: 600px) {
+  .cmd-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .cmd-hero {
+    padding: 22px 18px;
+    border-radius: 16px;
+  }
+
+  .cmd-pillar-chip {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .cmd-card {
+    border-radius: 16px;
+  }
+
+  .cmd-objective {
+    border-radius: 16px;
+    padding: 20px 18px;
+  }
+}

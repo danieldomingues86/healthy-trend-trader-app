@@ -9,6 +9,7 @@ const setupTriggers = require('../../frontend/setup-triggers-catalog');
 const paperPendingModel = require('../../frontend/paper-trading-pending-model');
 const marketRegime = require('./market-regime');
 const LiquidityGateModel = require('../../frontend/liquidity-gate-model');
+const FuturesContractsModel = require('../../frontend/futures-contracts-model');
 let tickerChart = null;
 try {
   tickerChart = require('./ticker-chart');
@@ -179,6 +180,14 @@ function normalizePlan(payload = {}) {
       marketCycleUsed: payload.marketCycleUsed ? String(payload.marketCycleUsed).slice(0, 40) : null,
       marketCycleOverride: payload.marketCycleOverride === true,
       timeframe: String(payload.timeframe || 'Diário').slice(0, 30),
+      isFutures: FuturesContractsModel.isFuturesMarket(payload.market),
+      assetClass: FuturesContractsModel.isFuturesMarket(payload.market) ? 'FUTURES' : (payload.assetClass ? String(payload.assetClass).slice(0, 30) : null),
+      contractMultiplier: FuturesContractsModel.isFuturesMarket(payload.market)
+        ? FuturesContractsModel.resolveContractSpec(ticker, payload.contractMultiplier ?? payload.contractMult).multiplier
+        : 1,
+      contractMult: FuturesContractsModel.isFuturesMarket(payload.market)
+        ? FuturesContractsModel.resolveContractSpec(ticker, payload.contractMultiplier ?? payload.contractMult).multiplier
+        : 1,
       tradeContext: (payload.tradeContext && typeof payload.tradeContext === 'object') ? payload.tradeContext : null
     },
     entryTimestamp: entryTimestamp(payload.entryDate)
@@ -186,6 +195,7 @@ function normalizePlan(payload = {}) {
 }
 
 function validateLiquidityGate(plan, policy) {
+  if (plan?.metadata?.isFutures || FuturesContractsModel.isFuturesMarket(plan?.market)) return;
   if (!LiquidityGateModel) return;
   if (!tickerChart) {
     try { tickerChart = require('./ticker-chart'); } catch {}
@@ -209,9 +219,15 @@ function validateLiquidityGate(plan, policy) {
 }
 function validateRareTrade(plan, policy) {
   if (plan.rubricGrade !== 'A') return;
-  const verified = rubricModel.calculateRubric({ ...(plan.rubricResponses || {}), strategyType: plan.strategyType }, policy);
+  const isFutures = Boolean(plan.metadata?.isFutures || FuturesContractsModel.isFuturesMarket(plan.market));
+  const verified = rubricModel.calculateRubric({
+    ...(plan.rubricResponses || {}),
+    strategyType: plan.strategyType,
+    market: plan.market,
+    isFutures
+  }, policy);
   if (!verified.qualityAllowed || Math.abs(verified.score - plan.rubricScore) > 0.11) {
-    const minScore = plan.strategyType === 'VOLATILITY_TRADING' ? 85 : 95;
+    const minScore = isFutures ? 95 : (plan.strategyType === 'VOLATILITY_TRADING' ? 85 : 95);
     throw invalid(`Grade A exige score de pelo menos ${minScore} e excelência nos critérios da Rubric. Reavalie o trade.`);
   }
 }
@@ -242,11 +258,14 @@ function validateMissionRisk(plan, missionState, equity) {
   const missionLimitPct = Number(m.riskPct) * 100;
   const declaredRiskPct = (Number(plan.riskPct) || 0) * 100;
   const executedQuantity = Number(plan.metadata?.executedQuantity ?? plan.executedQuantity);
+  const contractMultiplier = Number(plan.metadata?.contractMultiplier ?? plan.metadata?.contractMult) > 0
+    ? Number(plan.metadata?.contractMultiplier ?? plan.metadata?.contractMult)
+    : 1;
   const distance = Math.abs(Number(plan.entry) - Number(plan.stop));
   const accountEquity = Number(equity);
   let computedRiskPct = 0;
   if (accountEquity > 0 && executedQuantity > 0 && distance > 0) {
-    computedRiskPct = (distance * executedQuantity / accountEquity) * 100;
+    computedRiskPct = (distance * contractMultiplier * executedQuantity / accountEquity) * 100;
   }
   const executedRiskPct = Math.max(declaredRiskPct, computedRiskPct);
   if (executedRiskPct > (missionLimitPct + 0.0201)) {
@@ -256,14 +275,9 @@ function validateMissionRisk(plan, missionState, equity) {
 }
 
 async function createPlan(userId, payload = {}) {
-  const direction = payload.direction || 'long';
-  const rawStrategy = payload.strategyType || payload.strategy_type || payload.strategy;
-  const isTrend = !rawStrategy || String(rawStrategy).trim().toUpperCase().includes('TREND');
-  if (isTrend && direction !== 'short') {
-    const rawCycle = payload.rubricResponses?.marketCycle || payload.marketCycle || payload.marketCycleRegime;
-    if (rawCycle === 'defensive' || rawCycle === 'unavailable') {
-      throw invalid('ENTRADA BLOQUEADA — CICLO DE MERCADO DEFENSIVO');
-    }
+  const resolvedGrade = String(payload.grade || payload.rubricGrade || '').trim().toUpperCase();
+  if (resolvedGrade === 'D') {
+    throw invalid('ENTRADA BLOQUEADA — GRADE D NÃO É PERMITIDO (ORÇAMENTO DE RISCO ZERO)');
   }
   const plan = normalizePlan(payload);
   validateLiquidityGate(plan);
@@ -278,8 +292,8 @@ async function createPlan(userId, payload = {}) {
       throw invalid(`Você está em período de pausa fora do mercado até ${activePause.expectedReturnDate}. Encerre a pausa antes de registrar uma nova operação.`);
     }
 
-    // Validação mandatória do Liquidity Gate no servidor (Hard Gate global inegociável)
-    if (LiquidityGateModel && tickerChart) {
+    // Validação mandatória do Liquidity Gate no servidor (Hard Gate global inegociável — não aplicável a Futuros)
+    if (!plan.metadata?.isFutures && LiquidityGateModel && tickerChart) {
       const b3Histories = typeof tickerChart.loadB3History === 'function' ? tickerChart.loadB3History() : null;
       const nasdaqHistories = typeof tickerChart.loadNasdaqHistory === 'function' ? tickerChart.loadNasdaqHistory() : null;
       const candles = (b3Histories && b3Histories.get(plan.ticker)) || (nasdaqHistories && nasdaqHistories.get(plan.ticker)) || null;
@@ -329,7 +343,8 @@ async function createPlan(userId, payload = {}) {
       const savedPolicy = await client.query('SELECT policy FROM app.risk_policies WHERE user_id = $1', [userId]);
       validateRareTrade(plan, savedPolicy.rows[0]?.policy);
     }
-    const totalCapital = plan.entry * plan.metadata.executedQuantity;
+    const contractMult = Number(plan.metadata?.contractMultiplier) > 0 ? Number(plan.metadata.contractMultiplier) : 1;
+    const totalCapital = plan.entry * plan.metadata.executedQuantity * contractMult;
     const benchmarkId = marketRegime.resolveBenchmarkForAsset(plan.ticker, plan.metadata?.assetClass, plan.market);
     let entryRegimeInfo = null;
     try {
@@ -411,14 +426,9 @@ async function createPlan(userId, payload = {}) {
 }
 
 async function createPendingOrder(userId, payload = {}) {
-  const direction = payload.direction || 'long';
-  const rawPendingStrat = payload.strategyType || payload.strategy_type || payload.strategy;
-  const isTrend = !rawPendingStrat || String(rawPendingStrat).trim().toUpperCase().includes('TREND');
-  if (isTrend && direction !== 'short') {
-    const rawCycle = payload.marketCycle || payload.snapshotMarketData?.marketCycle || payload.snapshotMarketData?.rubricResponses?.marketCycle;
-    if (rawCycle === 'defensive' || rawCycle === 'unavailable') {
-      throw invalid('ENTRADA BLOQUEADA — CICLO DE MERCADO DEFENSIVO');
-    }
+  const resolvedGrade = String(payload.grade || payload.rubricGrade || payload.snapshotMarketData?.grade || '').trim().toUpperCase();
+  if (resolvedGrade === 'D') {
+    throw invalid('ENTRADA BLOQUEADA — GRADE D NÃO É PERMITIDO (ORÇAMENTO DE RISCO ZERO)');
   }
   const norm = paperPendingModel.normalizePendingOrderPayload(payload);
 

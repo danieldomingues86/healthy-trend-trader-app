@@ -30,6 +30,12 @@
     ]
   });
 
+  const FUTURES_CRITERIA = Object.freeze([
+    { key: 'trendQuality', label: 'Estrutura do Contrato', description: 'Alinhamento, tendência e fluidez do preço no contrato futuro', weight: 40 },
+    { key: 'volatility', label: 'Volatilidade (ATR)', description: 'ATR% controlado em relação ao preço do contrato', weight: 25 },
+    { key: 'setupQuality', label: 'Gatilho de Entrada', description: 'Clareza do gatilho técnico e relação risco-retorno', weight: 35 }
+  ]);
+
   const STRATEGY_RUBRIC_VERSIONS = Object.freeze({
     TREND_FOLLOWING: 'trend-v2',
     VOLATILITY_TRADING: 'volatility-v1'
@@ -889,7 +895,97 @@
     };
   }
 
+  function calculateFuturesRubric(input = {}, policy) {
+    const p = normalizePolicy(policy);
+    const ratings = { ...(input.ratings || {}) };
+    const profile = profileFor(p, input.profileKey);
+
+    if ((Number(input.entry) > 0 && Number(input.atr) > 0) && (!ratings.volatility || input.autoVolatility !== false)) {
+      const autoPct = (Number(input.atr) / Number(input.entry)) * 100;
+      const autoVol = classifyAtrVolatility(autoPct, p.atrVolatility);
+      if (autoVol) ratings.volatility = autoVol.rating;
+    }
+
+    const contributions = FUTURES_CRITERIA.map(c => {
+      const selectedRating = ratings[c.key] || input[c.key + 'Rating'];
+      const raw = selectedRating && p.ratingScale[selectedRating] ? p.ratingScale[selectedRating].score : input[c.key];
+      const value = Math.max(0, Math.min(1, finite(raw, 0)));
+      return {
+        key: c.key,
+        label: c.label,
+        selectedRating,
+        rating: selectedRating,
+        value,
+        weight: c.weight,
+        points: Number((value * c.weight).toFixed(2))
+      };
+    });
+
+    const complete = FUTURES_CRITERIA.every(c => Boolean(ratings[c.key] || input[c.key + 'Rating']));
+    const score = Number(contributions.reduce((sum, item) => sum + item.points, 0).toFixed(1));
+    const rawGrade = calculateGrade(score, p);
+    const gates = [];
+    let grade = rawGrade;
+
+    if (grade === 'A') {
+      if (score < 95) {
+        grade = 'B';
+        gates.push({ key: 'score', status: 'limited', message: 'Grade A exige pelo menos 95 pontos.' });
+      }
+      const failed = contributions.filter(item => item.value < 0.9);
+      if (failed.length) {
+        grade = 'B';
+        failed.forEach(item => gates.push({ key: item.key, status: 'limited', message: `${item.label} precisa atingir excelência para liberar Grade A.` }));
+      }
+    }
+
+    const gradeObj = p.grades.find(item => item.grade === grade) || p.grades[p.grades.length - 1];
+    const gradeRiskPct = grade === 'D' ? 0 : gradeObj.riskPct;
+    const riskBudgetPct = (complete && grade !== 'D') ? gradeRiskPct : 0;
+    const qualityAllowed = complete && grade === 'A';
+
+    return {
+      strategyType: 'FUTURES',
+      rubricVersion: 'futures-v1',
+      isFutures: true,
+      setupTrigger: input.setupTrigger || input.setup || null,
+      score,
+      maximumScore: 100,
+      rawGrade,
+      grade,
+      gradeRiskPct,
+      riskBudgetPct,
+      riskPct: riskBudgetPct,
+      marketCycle: 'futures_exempt',
+      liquidity: null,
+      isLiquidityApproved: true,
+      isBuyPermitted: true,
+      complete,
+      qualityAllowed,
+      weightsValid: true,
+      weightsTotal: 100,
+      contributions,
+      gates,
+      profile,
+      marketFactor: 1,
+      gradeRiskPercent: Number((gradeRiskPct * 100).toFixed(4)),
+      profileCapPct: profile.ongoingRiskPct,
+      profileCapPercent: Number((profile.ongoingRiskPct * 100).toFixed(4)),
+      riskBudgetPercent: Number((riskBudgetPct * 100).toFixed(4)),
+      riskPercent: Number((riskBudgetPct * 100).toFixed(4))
+    };
+  }
+
   function calculateRubric(input = {}, policy) {
+    const isFutures = Boolean(
+      input.isFutures ||
+      String(input.assetClass || '').trim().toUpperCase() === 'FUTURES' ||
+      String(input.market || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().includes('futur')
+    );
+    if (isFutures) {
+      return calculateFuturesRubric(input, policy);
+    }
+
     const rawStrat = String(
       input.strategyType ||
       input.strategy_type ||
@@ -924,35 +1020,40 @@
 
   function riskBaseOptions(policy={}){return normalizePolicy(policy).grades.map(item=>item.riskPct);}
 
-  function calculatePositionSizing({equity,entry,stop,atr,riskBudgetPct,riskPct,volatilityPct,capitalPct,portfolioCapacityPct,positionCapacityAvailable=true,lot=100}){
+  function calculatePositionSizing({equity,entry,stop,atr,riskBudgetPct,riskPct,volatilityPct,capitalPct,portfolioCapacityPct,positionCapacityAvailable=true,lot=100,contractMultiplier=1}){
     const account=Number(equity),entryPrice=Number(entry),stopPrice=Number(stop),atrValue=Number(atr),distance=Math.abs(entryPrice-stopPrice);
+    const mult=Number(contractMultiplier)>0?Number(contractMultiplier):1;
+    const riskPerUnit=distance*mult;
+    const entryPerUnit=entryPrice*mult;
+    const atrPerUnit=atrValue*mult;
     const budget=Math.max(0,finite(riskBudgetPct,finite(riskPct,0)));
     const lotSize=Math.max(1,Math.floor(finite(lot,100)));
-    const empty={quantity:0,theoreticalQuantity:0,layers:[],allLayers:[],budgetLayer:null,limitingLayer:null,limitingLayerName:null,initialRisk:0,riskBudgetPct:budget,executableRiskPct:0,executableRiskPercent:0};
+    const empty={quantity:0,theoreticalQuantity:0,layers:[],allLayers:[],budgetLayer:null,limitingLayer:null,limitingLayerName:null,initialRisk:0,riskBudgetPct:budget,executableRiskPct:0,executableRiskPercent:0,contractMultiplier:mult,riskPerContract:riskPerUnit,notionalPerContract:entryPerUnit,notionalCapital:0};
     if(!(account>0&&entryPrice>0&&distance>0))return empty;
     const round=q=>Math.max(0,Math.floor(q/lotSize)*lotSize);
-    const withRisk=(layer)=>({...layer,riskPct:account>0?layer.quantity*distance/account:0});
-    const budgetLayer=withRisk({key:'budget',name:'Orçamento de Risco pelo Grade',quantity:round(account*budget/distance),constraintPct:budget});
+    const withRisk=(layer)=>({...layer,riskPct:account>0?layer.quantity*riskPerUnit/account:0});
+    const budgetLayer=withRisk({key:'budget',name:'Orçamento de Risco pelo Grade',quantity:round(account*budget/riskPerUnit),constraintPct:budget});
     const layers=[];
-    if(volatilityPct!=null && Number.isFinite(Number(volatilityPct)) && Number(volatilityPct)>0 && atrValue>0){
+    if(volatilityPct!=null && Number.isFinite(Number(volatilityPct)) && Number(volatilityPct)>0 && atrPerUnit>0){
       const volatilityLimit=Number(volatilityPct);
-      layers.push(withRisk({key:'volatility',name:'Limite de volatilidade / ATR',quantity:round(account*volatilityLimit/atrValue),constraintPct:volatilityLimit}));
+      layers.push(withRisk({key:'volatility',name:'Limite de volatilidade / ATR',quantity:round(account*volatilityLimit/atrPerUnit),constraintPct:volatilityLimit}));
     }
     if(capitalPct!=null && Number.isFinite(Number(capitalPct)) && Number(capitalPct)>0){
       const capitalLimit=Number(capitalPct);
-      layers.push(withRisk({key:'capital',name:'Limite de capital',quantity:round(account*capitalLimit/entryPrice),constraintPct:capitalLimit}));
+      layers.push(withRisk({key:'capital',name:'Limite de capital',quantity:round(account*capitalLimit/entryPerUnit),constraintPct:capitalLimit}));
     }
     const allLayers=[budgetLayer,...layers];
     if(Number.isFinite(Number(portfolioCapacityPct))){
       const capacity=Math.max(0,Number(portfolioCapacityPct));
-      allLayers.push(withRisk({key:'portfolio',name:'Capacidade de Portfolio Heat',quantity:round(account*capacity/distance),constraintPct:capacity}));
+      allLayers.push(withRisk({key:'portfolio',name:'Capacidade de Portfolio Heat',quantity:round(account*capacity/riskPerUnit),constraintPct:capacity}));
     }
     if(positionCapacityAvailable===false)allLayers.push(withRisk({key:'positions',name:'Limite máximo de posições',quantity:0,constraintPct:0}));
     const limitingLayer=allLayers.reduce((a,b)=>b.quantity<a.quantity?b:a);
     const quantity=limitingLayer.quantity;
-    const initialRisk=quantity*distance;
+    const initialRisk=quantity*riskPerUnit;
+    const notionalCapital=quantity*entryPerUnit;
     const executableRiskPct=account?Number((initialRisk/account).toFixed(10)):0;
-    return{quantity,theoreticalQuantity:budgetLayer.quantity,layers,allLayers,budgetLayer,limitingLayer:limitingLayer.key,limitingLayerName:limitingLayer.name,initialRisk,riskBudgetPct:budget,executableRiskPct,executableRiskPercent:Number((executableRiskPct*100).toFixed(8))};
+    return{quantity,theoreticalQuantity:budgetLayer.quantity,layers,allLayers,budgetLayer,limitingLayer:limitingLayer.key,limitingLayerName:limitingLayer.name,initialRisk,riskBudgetPct:budget,executableRiskPct,executableRiskPercent:Number((executableRiskPct*100).toFixed(8)),contractMultiplier:mult,riskPerContract:riskPerUnit,notionalPerContract:entryPerUnit,notionalCapital};
   }
 
   function calculatePolicyPositionSizing({policy,profileKey,gradeRiskPct,riskBudgetPct,riskPct,currentHeatPct=0,openPositions=0,capitalPct,volatilityPct,enforceCapitalLimit=true,enforceVolatilityLimit=true,...trade}){
@@ -993,5 +1094,5 @@
     return{projectedHeatPct,projectedPositions,heatAllowed,positionsAllowed,allowed:heatAllowed&&positionsAllowed};
   }
 
-  return{DEFAULT_POLICY,DEFAULT_VOLATILITY_POLICY,STRATEGY_RUBRIC_VERSIONS,normalizePolicy,normalizeHistoricalGrade,profileFor,marketCycleKey,riskBaseOptions,calculateGrade,calculateVolatilityGrade,calculateRubric,calculateTrendFollowingRubric,calculateVolatilityRubric,evaluateIfr2Trigger,getRubricCriteriaForStrategy,getRubricVersion,calculatePositionSizing,calculatePolicyPositionSizing,calculateOngoingRisk,calculatePeelOff,validatePortfolio,classifyAtrVolatility,classifyRelativeStrength,getRubricGradeVisual,getRubricGradeColor};
+  return{DEFAULT_POLICY,DEFAULT_VOLATILITY_POLICY,FUTURES_CRITERIA,STRATEGY_RUBRIC_VERSIONS,normalizePolicy,normalizeHistoricalGrade,profileFor,marketCycleKey,riskBaseOptions,calculateGrade,calculateVolatilityGrade,calculateRubric,calculateTrendFollowingRubric,calculateVolatilityRubric,calculateFuturesRubric,evaluateIfr2Trigger,getRubricCriteriaForStrategy,getRubricVersion,calculatePositionSizing,calculatePolicyPositionSizing,calculateOngoingRisk,calculatePeelOff,validatePortfolio,classifyAtrVolatility,classifyRelativeStrength,getRubricGradeVisual,getRubricGradeColor};
 });

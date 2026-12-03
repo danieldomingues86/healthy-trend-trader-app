@@ -11,6 +11,7 @@
     INVALID_CREDENTIALS: 'INVALID_CREDENTIALS',
     SESSION_EXPIRED: 'SESSION_EXPIRED',
     RATE_LIMITED: 'RATE_LIMITED',
+    VALIDATION_ERROR: 'VALIDATION_ERROR',
     UNEXPECTED: 'UNEXPECTED'
   };
 
@@ -20,6 +21,7 @@
     INVALID_CREDENTIALS: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><circle cx="12" cy="16" r="1"/></svg>`,
     SESSION_EXPIRED: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
     RATE_LIMITED: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
+    VALIDATION_ERROR: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
     UNEXPECTED: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`
   };
 
@@ -69,7 +71,12 @@
       return KINDS.RATE_LIMITED;
     }
 
-    // 6. Erro inesperado
+    // 6. Erros de validação e regras de negócio explícitas (HTTP 400, 403, 404, 409, 422)
+    if (status >= 400 && status < 500 && status !== 401 && status !== 429 && rawMsg.trim() && !/^(bad request|forbidden|not found|conflict|unprocessable entity)$/i.test(rawMsg.trim())) {
+      return KINDS.VALIDATION_ERROR;
+    }
+
+    // 7. Erro inesperado
     return KINDS.UNEXPECTED;
   }
 
@@ -175,6 +182,26 @@
           status: context.status || 429
         };
 
+      case KINDS.VALIDATION_ERROR: {
+        const domainMessage = String(context.rawMessage || '').trim() || (isEn
+          ? 'This action could not be completed due to a validation rule.'
+          : 'Esta operação não pôde ser concluída devido a uma regra de validação.');
+        return {
+          kind: KINDS.VALIDATION_ERROR,
+          title: isEn ? 'Action not permitted' : 'Operação bloqueada',
+          message: domainMessage,
+          adviceHeading: isEn ? 'What can you do?' : 'O que você pode fazer?',
+          advice: isEn
+            ? 'Review the highlighted rule or parameters before trying again.'
+            : 'Revise os parâmetros ou critérios da operação antes de tentar novamente.',
+          primaryActionLabel: isEn ? 'Review' : 'Revisar',
+          secondaryNote: '',
+          canRetry: false,
+          iconKey: KINDS.VALIDATION_ERROR,
+          status: context.status || 400
+        };
+      }
+
       case KINDS.UNEXPECTED:
       default:
         return {
@@ -201,7 +228,8 @@
   class FriendlyError extends Error {
     constructor(rawError, context = {}) {
       const kind = classifyError(rawError, context);
-      const details = getFriendlyDetails(kind, context);
+      const rawMessage = String(rawError?.message || rawError?.error || (typeof rawError === 'string' ? rawError : '')).trim();
+      const details = getFriendlyDetails(kind, { ...context, rawMessage });
       super(details.message);
 
       this.name = 'FriendlyError';

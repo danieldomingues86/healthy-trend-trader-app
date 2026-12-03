@@ -77,6 +77,17 @@ test('ErrorHandlerModel: classifica HTTP 429 como RATE_LIMITED', () => {
   assert.strictEqual(details.canRetry, true);
 });
 
+test('ErrorHandlerModel: preserva mensagem real em erros de validação HTTP 400 (ex.: ciclo defensivo)', () => {
+  const err400 = { status: 400, message: 'ENTRADA BLOQUEADA — CICLO DE MERCADO DEFENSIVO' };
+  const classified = ErrorHandlerModel.classifyError(err400, { path: '/api/trades', status: 400 });
+  assert.strictEqual(classified, ErrorHandlerModel.KINDS.VALIDATION_ERROR);
+
+  const friendly = ErrorHandlerModel.createFriendlyError(err400, { path: '/api/trades', status: 400 });
+  assert.strictEqual(friendly.message, 'ENTRADA BLOQUEADA — CICLO DE MERCADO DEFENSIVO');
+  assert.strictEqual(friendly.kind, ErrorHandlerModel.KINDS.VALIDATION_ERROR);
+  assert.strictEqual(friendly.status, 400);
+});
+
 test('ErrorHandlerModel: classifica erros genéricos HTTP 500 como UNEXPECTED', () => {
   const err500 = { status: 500, message: 'Internal Server Error' };
   const classified = ErrorHandlerModel.classifyError(err500);

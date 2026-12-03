@@ -11608,3 +11608,468 @@ body[data-theme="pigeon"] .sim-rubric-intelligence-card {
   background: #ffffff;
   border-color: #e2e8f0;
 }
+
+
+/* ==========================================================================
+   ABA 5: PROJEÇÃO PATRIMONIAL (APORTES E SAQUES MENSAIS — CAMADA ISOLADA)
+   ========================================================================== */
+.sim-wp-section {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-bottom: 24px;
+}
+
+.sim-wp-hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 20px 24px;
+  border-radius: 18px;
+  background: var(--panel, #ffffff);
+  border: 1px solid var(--line, rgba(16, 42, 32, 0.1));
+  box-shadow: 0 8px 24px rgba(10, 32, 24, 0.05);
+}
+
+.sim-wp-hero-copy {
+  max-width: 780px;
+}
+
+.sim-wp-eyebrow {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #16935a;
+  margin-bottom: 6px;
+}
+
+.sim-wp-hero h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ink, #102a20);
+}
+
+.sim-wp-hero p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--muted, #51665d);
+}
+
+.sim-wp-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(22, 147, 90, 0.1);
+  border: 1px solid rgba(22, 147, 90, 0.24);
+  color: #116f44;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sim-wp-badge-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #16935a;
+}
+
+.sim-wp-config-card {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1.1fr;
+  gap: 16px;
+  align-items: end;
+  padding: 18px 22px;
+  border-radius: 16px;
+  background: var(--panel, #ffffff);
+  border: 1px solid var(--line, rgba(16, 42, 32, 0.1));
+  box-shadow: 0 6px 18px rgba(10, 32, 24, 0.04);
+}
+
+.sim-wp-config-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sim-wp-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted, #51665d);
+}
+
+.sim-wp-segmented {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--soft, #f3f6f4);
+  border: 1px solid var(--line, rgba(16, 42, 32, 0.1));
+}
+
+.sim-wp-seg-btn {
+  height: 36px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted, #51665d);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.sim-wp-seg-btn:hover {
+  color: var(--ink, #102a20);
+}
+
+.sim-wp-seg-btn.active {
+  background: #16935a;
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(22, 147, 90, 0.25);
+}
+
+.sim-wp-input {
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line, rgba(16, 42, 32, 0.16));
+  background: var(--panel, #ffffff);
+  color: var(--ink, #102a20);
+  font-size: 13.5px;
+  font-weight: 700;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.sim-wp-input:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+  background: var(--soft, #f3f6f4);
+}
+
+.sim-wp-alert-warn {
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: rgba(214, 170, 80, 0.14);
+  border: 1px solid rgba(214, 170, 80, 0.45);
+  color: var(--ink, #102a20);
+  font-size: 13px;
+}
+
+.sim-wp-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.sim-wp-kpi-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--panel, #ffffff);
+  border: 1px solid var(--line, rgba(16, 42, 32, 0.1));
+  box-shadow: 0 6px 16px rgba(10, 32, 24, 0.04);
+}
+
+.sim-wp-kpi-card--strategy {
+  border-color: rgba(22, 147, 90, 0.34);
+  background: linear-gradient(180deg, rgba(22, 147, 90, 0.06) 0%, var(--panel, #ffffff) 100%);
+}
+
+.sim-wp-kpi-card--projected {
+  border-color: rgba(214, 170, 80, 0.5);
+  background: linear-gradient(180deg, rgba(214, 170, 80, 0.1) 0%, var(--panel, #ffffff) 100%);
+}
+
+.sim-wp-kpi-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted, #51665d);
+}
+
+.sim-wp-kpi-value {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink, #102a20);
+  font-variant-numeric: tabular-nums;
+}
+
+.sim-wp-kpi-value.is-pos,
+.sim-wp-kpi-value.is-deposit {
+  color: #16935a;
+}
+
+.sim-wp-kpi-value.is-neg,
+.sim-wp-kpi-value.is-withdrawal {
+  color: #dc2626;
+}
+
+.sim-wp-kpi-sub {
+  font-size: 11.5px;
+  color: var(--muted, #51665d);
+  line-height: 1.35;
+}
+
+.sim-wp-chart-card,
+.sim-wp-movements-card {
+  padding: 20px 24px;
+  border-radius: 18px;
+  background: var(--panel, #ffffff);
+  border: 1px solid var(--line, rgba(16, 42, 32, 0.1));
+  box-shadow: 0 8px 22px rgba(10, 32, 24, 0.05);
+}
+
+.sim-wp-chart-head,
+.sim-wp-movements-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.sim-wp-chart-head h3,
+.sim-wp-movements-head h3 {
+  margin: 0 0 3px;
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--ink, #102a20);
+}
+
+.sim-wp-chart-head p,
+.sim-wp-movements-note {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted, #51665d);
+}
+
+.sim-wp-legend {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.sim-wp-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink, #102a20);
+}
+
+.sim-wp-swatch {
+  width: 14px;
+  height: 4px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+.sim-wp-swatch--orig {
+  background: #16935a;
+}
+
+.sim-wp-swatch--proj {
+  background: #d6aa50;
+}
+
+.sim-wp-svg-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.sim-wp-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.sim-wp-grid-line {
+  stroke: var(--line, rgba(16, 42, 32, 0.1));
+  stroke-dasharray: 3 4;
+  stroke-width: 1;
+}
+
+.sim-wp-axis-label {
+  fill: var(--muted, #51665d);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.sim-wp-dot-orig,
+.sim-wp-dot-proj {
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.sim-wp-dot-orig {
+  fill: #16935a;
+  stroke: #ffffff;
+  stroke-width: 1.5;
+}
+
+.sim-wp-dot-proj {
+  fill: #d6aa50;
+  stroke: #ffffff;
+  stroke-width: 1.5;
+}
+
+.sim-wp-hotspot:hover .sim-wp-dot-orig,
+.sim-wp-hotspot:hover .sim-wp-dot-proj {
+  opacity: 1;
+}
+
+.sim-wp-tooltip {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  min-width: 230px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(11, 28, 22, 0.94);
+  color: #f3f7f5;
+  border: 1px solid rgba(214, 170, 80, 0.4);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
+  font-size: 12px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.sim-wp-tt-date {
+  font-weight: 800;
+  color: #d6aa50;
+  margin-bottom: 6px;
+  font-size: 12.5px;
+}
+
+.sim-wp-tt-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 2px 0;
+}
+
+.sim-wp-chart-empty,
+.sim-wp-empty-card,
+.sim-wp-footnote {
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: var(--soft, #f3f6f4);
+  border: 1px dashed var(--line, rgba(16, 42, 32, 0.18));
+  color: var(--muted, #51665d);
+  font-size: 13px;
+  text-align: center;
+}
+
+.sim-wp-table-wrap {
+  max-height: 320px;
+  overflow-y: auto;
+  border-radius: 12px;
+  border: 1px solid var(--line, rgba(16, 42, 32, 0.1));
+}
+
+.sim-wp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.sim-wp-table th {
+  position: sticky;
+  top: 0;
+  background: var(--soft, #f3f6f4);
+  color: var(--muted, #51665d);
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-align: left;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line, rgba(16, 42, 32, 0.1));
+}
+
+.sim-wp-table td {
+  padding: 10px 14px;
+  color: var(--ink, #102a20);
+  border-bottom: 1px solid var(--line, rgba(16, 42, 32, 0.07));
+  font-variant-numeric: tabular-nums;
+}
+
+.sim-wp-table td.is-pos {
+  color: #16935a;
+  font-weight: 700;
+}
+
+.sim-wp-table td.is-neg {
+  color: #dc2626;
+  font-weight: 700;
+}
+
+.sim-wp-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.sim-wp-pill.is-deposit {
+  background: rgba(22, 147, 90, 0.12);
+  color: #116f44;
+}
+
+.sim-wp-pill.is-withdrawal {
+  background: rgba(220, 38, 38, 0.12);
+  color: #b91c1c;
+}
+
+.sim-wp-pill.is-warn {
+  background: rgba(214, 170, 80, 0.2);
+  color: #92600b;
+}
+
+.sim-wp-status-ok {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted, #51665d);
+}
+
+@media (max-width: 1380px) {
+  .sim-wp-kpi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1050px) {
+  .sim-wp-config-card {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .sim-wp-config-card,
+  .sim-wp-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}

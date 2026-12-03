@@ -68,12 +68,12 @@ describe('Visual Consistency Engine & Design Tokens', () => {
 });
 
 describe('Screen Inventory & Page Architecture', () => {
-  test('All 50 software modules are registered in NavigationSystemModel', () => {
-    assert.equal(navModel.MODULES.length, 50, 'Must contain exactly 50 modules in registry');
-    assert.equal(engine.SCREEN_REGISTRY.length, 50, 'Engine must track all 50 modules');
+  test('All 52 software modules are registered in NavigationSystemModel', () => {
+    assert.equal(navModel.MODULES.length, 52, 'Must contain exactly 52 modules in registry');
+    assert.equal(engine.SCREEN_REGISTRY.length, 52, 'Engine must track all 52 modules');
   });
 
-  test('Each of the 50 modules has a valid container, template or generator in application', () => {
+  test('Each of the 52 modules has a valid container, template or generator in application', () => {
     const indexPath = path.join(__dirname, '../index.html');
     const html = fs.readFileSync(indexPath, 'utf8');
 

@@ -84,6 +84,13 @@
           desc: 'Análise integrada de mercado de origem, empresa e câmbio.',
           icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>`,
           page: 'bdrintelligence'
+        },
+        {
+          id: 'futuresintelligence',
+          title: 'Inteligência de Futuros',
+          desc: 'Análise fundamentalista, notícias e histórico por contrato futuro.',
+          icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>`,
+          page: 'futuresintelligence'
         }
       ]
     },
@@ -113,8 +120,8 @@
         },
         {
           id: 'marketreading',
-          label: 'Minha Leitura de Mercado',
-          title: 'Minha Leitura de Mercado',
+          label: 'Leitura de Mercado',
+          title: 'Leitura de Mercado',
           desc: 'Carta pessoal de leitura do mercado e compromisso operacional.',
           icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>`,
           page: 'marketreading'
@@ -170,6 +177,13 @@
           desc: 'Falhas e aprendizados.',
           icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M10 10l4 4M14 10l-4 4"/></svg>`,
           page: 'mistakesbook'
+        },
+        {
+          id: 'commandments',
+          title: 'Os Mandamentos do Trader',
+          desc: 'Os 12 mandamentos do trader profissional.',
+          icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>`,
+          page: 'commandments'
         }
       ]
     },
@@ -1100,7 +1114,7 @@
               dailyroutine: 'Rotina Diária',
               watchlist: 'Watchlist',
               habits: 'Hábitos',
-              marketreading: 'Minha Leitura de Mercado',
+              marketreading: 'Leitura de Mercado',
               plans: 'Loja do Trader',
               materials: 'Loja do Trader',
               settings: 'Configurações Gerais',

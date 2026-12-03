@@ -16,7 +16,12 @@
     emergingleaders: 'relativestrength',
     couragechallenge: 'mission',
     rebuild: 'mission',
-    risk: 'newtrade'
+    risk: 'newtrade',
+    mandamentos: 'commandments',
+    osmandamentos: 'commandments',
+    futuros: 'futuresintelligence',
+    inteligenciafuturos: 'futuresintelligence',
+    futures: 'futuresintelligence'
   };
 
   /**
