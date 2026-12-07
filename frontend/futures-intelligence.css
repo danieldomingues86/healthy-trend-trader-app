@@ -1319,7 +1319,7 @@ body:has(#futuresintelligence.active) .content {
 
 /* ── THEME SUPPORT (Gold & Pigeon Light) ───────────────────────────────── */
 
-body[data-theme="gold"] .fi-card {
+body[data-theme="black"] .fi-card {
   background: #fbfaf6;
   border-color: rgba(200, 168, 78, 0.34);
 }

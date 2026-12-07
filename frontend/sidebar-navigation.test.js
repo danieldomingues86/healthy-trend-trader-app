@@ -168,15 +168,15 @@ test('Menu em Blocos (Tiles Hub): layout de viewport única (100vh), grid 3x6 co
   assert.ok(hubElement.classList.contains('open'), 'Elemento #navigationHub deve conter a classe .open');
 
   const html = hubElement.innerHTML;
-  // 1. Deve possuir cabeçalho com marca, pomba e citação
-  assert.ok(html.includes('THE HEALTHY TREND'), 'Cabeçalho deve ter a marca THE HEALTHY TREND');
-  assert.ok(html.includes('TRADER WORKSPACE'), 'Cabeçalho deve ter o subtítulo TRADER WORKSPACE');
+  // 1. Deve possuir cabeçalho com marca e citação
+  assert.ok(html.includes('NINJA SWING TRADE'), 'Cabeçalho deve ter a marca NINJA SWING TRADE');
+  assert.ok(html.includes('PROFESSIONAL SWING TRADING PLATFORM'), 'Cabeçalho deve ter o subtítulo institucional');
   assert.ok(html.includes('nav-hub-dove-watermark'), 'Cabeçalho deve ter o elemento de marca d água da pomba');
   assert.ok(html.includes('NAVEGAÇÃO'), 'Deve conter o eyebrow de navegação');
   assert.ok(html.includes('Para onde você quer ir'), 'Deve conter o título principal');
   assert.ok(html.includes('nav-hub-highlight'), 'Palavra hoje? deve estar destacada');
   assert.ok(html.includes('Consistência é a verdadeira vantagem'), 'Deve conter a citação aprovada');
-  assert.ok(html.includes('HEALTHY TREND TRADER'), 'Deve assinar a citação como HEALTHY TREND TRADER');
+  assert.ok(html.includes('— NINJA SWING TRADE'), 'Deve assinar a citação como NINJA SWING TRADE');
   assert.ok(html.includes('closeNavigationHub()'), 'Deve possuir botão de fechar');
 
   // 2. Deve possuir a grade unificada 3x6 com exatamente 18 atalhos
@@ -263,6 +263,7 @@ test('SidebarNavigation: todos os menus expansíveis são renderizados recolhido
   // 2. Todos os grupos de categoria aparecem com classe is-collapsed e seus containers de itens com classe collapsed
   const expectedCategoryIds = [
     'market-analysis',
+    'market-intelligence',
     'daily',
     'training-recovery',
     'simulators',

@@ -15,7 +15,7 @@
     ['zen', 'Trader Zen e Biblioteca Mental', 'Trader Zen and Mental Library'], ['habits', 'Hábitos', 'Habits'],
     ['wisdom', 'Sabedoria do Trader', 'Trader Wisdom'],
     ['traderprofile', 'Testes de Perfil', 'Profile Tests'], ['manual', 'Manual do Software', 'Software Manual'],
-    ['glossary', 'Glossário do método', 'Method Glossary'], ['materials', 'Healthy Trend Trader Materials · compras separadas', 'Healthy Trend Trader Materials · separate purchases'], ['settings', 'Configurações gerais', 'General settings'],
+    ['glossary', 'Glossário do método', 'Method Glossary'], ['materials', 'NINJA SWING TRADE — Materiais · compras separadas', 'NINJA SWING TRADE Materials · separate purchases'], ['settings', 'Configurações gerais', 'General settings'],
     ['profile', 'Meus Dados', 'My Details'], ['avatar', 'Avatar', 'Avatar']
   ];
   window.getPlanFeatureInventory = () => features.map(([id, pt, en]) => ({ id, label: t(pt, en), professional: professionalPages.has(id) }));
@@ -70,7 +70,7 @@
       <section class="plans-hero" aria-labelledby="plans-heading">
         <div class="plans-hero-copy"><p class="plans-eyebrow">${t('Disciplina hoje. Liberdade amanhã.', 'Discipline today. Freedom tomorrow.')}</p>
         <h1 id="plans-heading">${t('Trading não precisa de mais ruído.', 'Trading does not need more noise.')}<em>${t('Precisa de um processo conectado.', 'It needs a connected process.')}</em></h1>
-        <p class="plans-lead">${t('O Healthy Trend Trader reúne tudo que você precisa para operar com mais clareza, disciplina e performance em um único workspace.', 'Healthy Trend Trader brings together everything you need to trade with more clarity, discipline and performance in one workspace.')}</p>
+        <p class="plans-lead">${t('O Ninja Swing Trade é uma plataforma desenvolvida para auxiliar traders na identificação, análise e acompanhamento de oportunidades de Swing Trade em um único ambiente.', 'Ninja Swing Trade brings together technical analysis, relative strength, opportunity tracking, risk management, equity tracking, and trading log for Swing Trade in one workspace.')}</p>
         <button type="button" class="plans-action" data-plans-scroll="plans-comparison">${t('Conhecer o Professional', 'Discover Professional')}<span aria-hidden="true">→</span></button>
         <div class="plans-hero-benefits"><span>${icon('decision')}${t('Processo real,<br>no seu dia a dia', 'A real process,<br>every day')}</span><span>${icon('market')}${t('Mais foco<br>e disciplina', 'More focus<br>and discipline')}</span><span>${icon('growth')}${t('Evolução<br>contínua', 'Continuous<br>growth')}</span></div></div>
         <p class="plans-hero-quote">“${t('Consistência é<br>a verdadeira vantagem.', 'Consistency is<br>the true advantage.')}”</p>

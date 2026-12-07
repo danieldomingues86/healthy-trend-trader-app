@@ -39,7 +39,7 @@
 
 /* Gold Theme (Dark Workspace) */
 body.gold-theme .market-pause-banner,
-body[data-theme="gold"] .market-pause-banner {
+body[data-theme="black"] .market-pause-banner {
   background: linear-gradient(135deg, rgba(38, 30, 16, 0.95), rgba(22, 17, 9, 0.95));
   border-color: rgba(230, 198, 117, 0.4);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35), 0 0 15px rgba(230, 198, 117, 0.15);
@@ -84,19 +84,19 @@ body:has(#settings.active) .mp-banner-btn-details:hover {
 }
 
 /* Gold Theme in Settings Page */
-body[data-theme="gold"]:has(#settings.active) .market-pause-banner {
+body[data-theme="black"]:has(#settings.active) .market-pause-banner {
   background: rgba(241, 232, 205, 0.92);
   border-color: #cfb970;
   color: #46341b;
 }
 
-body[data-theme="gold"]:has(#settings.active) .mp-banner-title {
+body[data-theme="black"]:has(#settings.active) .mp-banner-title {
   background: rgba(177, 132, 44, 0.18);
   color: #7f5c18;
   border-color: rgba(177, 132, 44, 0.35);
 }
 
-body[data-theme="gold"]:has(#settings.active) .mp-banner-btn-details {
+body[data-theme="black"]:has(#settings.active) .mp-banner-btn-details {
   background: rgba(255, 253, 245, 0.9);
   border-color: #d8c8a0;
   color: #55401c;
@@ -125,7 +125,7 @@ body:has(#settings.active) .mp-banner-glow-dot {
 }
 
 body.gold-theme .mp-banner-glow-dot,
-body[data-theme="gold"] .mp-banner-glow-dot {
+body[data-theme="black"] .mp-banner-glow-dot {
   background: #e6c675;
   box-shadow: 0 0 8px #e6c675;
 }
@@ -151,7 +151,7 @@ body[data-theme="gold"] .mp-banner-glow-dot {
 }
 
 body.gold-theme .mp-banner-title,
-body[data-theme="gold"] .mp-banner-title {
+body[data-theme="black"] .mp-banner-title {
   color: #e6c675;
   background: rgba(230, 198, 117, 0.15);
   border-color: rgba(230, 198, 117, 0.3);
@@ -212,7 +212,7 @@ body[data-theme="gold"] .mp-banner-title {
   margin: 0;
 }
 
-body[data-theme="gold"] #settings .market-pause-settings-card {
+body[data-theme="black"] #settings .market-pause-settings-card {
   background: rgba(255, 250, 235, 0.9);
   border-color: rgba(193, 164, 99, 0.46);
   color: #3b2a12;
@@ -226,7 +226,7 @@ body[data-theme="gold"] #settings .market-pause-settings-card {
   max-width: 860px;
 }
 
-body[data-theme="gold"] #settings .mp-settings-intro {
+body[data-theme="black"] #settings .mp-settings-intro {
   color: #6d5830;
 }
 
@@ -257,7 +257,7 @@ body[data-theme="gold"] #settings .mp-settings-intro {
   margin: 0;
 }
 
-body[data-theme="gold"] #settings .mp-form-field label {
+body[data-theme="black"] #settings .mp-form-field label {
   color: #55401c;
 }
 
@@ -295,17 +295,17 @@ body[data-theme="gold"] #settings .mp-form-field label {
   box-shadow: 0 0 0 3px rgba(22, 147, 84, 0.15);
 }
 
-body[data-theme="gold"] #settings .mp-form-field input,
-body[data-theme="gold"] #settings .mp-form-field select,
-body[data-theme="gold"] #settings .mp-form-field textarea {
+body[data-theme="black"] #settings .mp-form-field input,
+body[data-theme="black"] #settings .mp-form-field select,
+body[data-theme="black"] #settings .mp-form-field textarea {
   background: rgba(255, 253, 245, 0.88);
   border-color: #d8c8a0;
   color: #55401c;
 }
 
-body[data-theme="gold"] #settings .mp-form-field input:focus,
-body[data-theme="gold"] #settings .mp-form-field select:focus,
-body[data-theme="gold"] #settings .mp-form-field textarea:focus {
+body[data-theme="black"] #settings .mp-form-field input:focus,
+body[data-theme="black"] #settings .mp-form-field select:focus,
+body[data-theme="black"] #settings .mp-form-field textarea:focus {
   background: #ffffff;
   border-color: #b78d37;
   box-shadow: 0 0 0 3px rgba(183, 141, 55, 0.15);
@@ -316,7 +316,7 @@ body[data-theme="gold"] #settings .mp-form-field textarea:focus {
   opacity: 1;
 }
 
-body[data-theme="gold"] #settings .mp-form-field ::placeholder {
+body[data-theme="black"] #settings .mp-form-field ::placeholder {
   color: #9c855a;
 }
 
@@ -342,12 +342,12 @@ body[data-theme="gold"] #settings .mp-form-field ::placeholder {
   box-shadow: 0 4px 12px rgba(21, 149, 93, 0.22);
 }
 
-body[data-theme="gold"] #settings .mp-btn-activate {
+body[data-theme="black"] #settings .mp-btn-activate {
   background: #b1842c;
   border-color: #8f6720;
 }
 
-body[data-theme="gold"] #settings .mp-btn-activate:hover {
+body[data-theme="black"] #settings .mp-btn-activate:hover {
   background: #9d7322;
   box-shadow: 0 4px 12px rgba(177, 132, 44, 0.25);
 }
@@ -361,7 +361,7 @@ body[data-theme="gold"] #settings .mp-btn-activate:hover {
   margin-bottom: 20px;
 }
 
-body[data-theme="gold"] #settings .mp-active-summary-card {
+body[data-theme="black"] #settings .mp-active-summary-card {
   background: rgba(246, 235, 205, 0.6);
   border-color: #dec886;
 }
@@ -382,7 +382,7 @@ body[data-theme="gold"] #settings .mp-active-summary-card {
   color: #12382a;
 }
 
-body[data-theme="gold"] #settings .mp-summary-status {
+body[data-theme="black"] #settings .mp-summary-status {
   color: #4b3614;
 }
 
@@ -400,7 +400,7 @@ body[data-theme="gold"] #settings .mp-summary-status {
   padding: 9px 12px;
 }
 
-body[data-theme="gold"] #settings .mp-summary-metric {
+body[data-theme="black"] #settings .mp-summary-metric {
   background: rgba(255, 253, 245, 0.9);
   border-color: #d8c8a0;
 }
@@ -415,7 +415,7 @@ body[data-theme="gold"] #settings .mp-summary-metric {
   margin-bottom: 3px;
 }
 
-body[data-theme="gold"] #settings .mp-summary-metric small {
+body[data-theme="black"] #settings .mp-summary-metric small {
   color: #7b6238;
 }
 
@@ -425,7 +425,7 @@ body[data-theme="gold"] #settings .mp-summary-metric small {
   font-weight: 600;
 }
 
-body[data-theme="gold"] #settings .mp-summary-metric strong {
+body[data-theme="black"] #settings .mp-summary-metric strong {
   color: #3b2a12;
 }
 
@@ -441,7 +441,7 @@ body[data-theme="gold"] #settings .mp-summary-metric strong {
   line-height: 1.5;
 }
 
-body[data-theme="gold"] #settings .mp-summary-notes {
+body[data-theme="black"] #settings .mp-summary-notes {
   border-left-color: #b1842c;
   color: #443217;
 }
@@ -476,12 +476,12 @@ body[data-theme="gold"] #settings .mp-summary-notes {
   cursor: pointer;
 }
 
-body[data-theme="gold"] #settings #mpSettingsEndBtn {
+body[data-theme="black"] #settings #mpSettingsEndBtn {
   background: #b1842c;
   border-color: #8f6720;
 }
 
-body[data-theme="gold"] #settings #mpSettingsEditBtn {
+body[data-theme="black"] #settings #mpSettingsEditBtn {
   background: rgba(255, 253, 245, 0.9);
   color: #55401c;
   border-color: #d8c8a0;
@@ -494,7 +494,7 @@ body[data-theme="gold"] #settings #mpSettingsEditBtn {
   padding-top: 18px;
 }
 
-body[data-theme="gold"] #settings .mp-history-section {
+body[data-theme="black"] #settings .mp-history-section {
   border-top-color: #ded1b8;
 }
 
@@ -507,7 +507,7 @@ body[data-theme="gold"] #settings .mp-history-section {
   color: #254537;
 }
 
-body[data-theme="gold"] #settings .mp-history-head h4 {
+body[data-theme="black"] #settings .mp-history-head h4 {
   color: #55401c;
 }
 
@@ -522,7 +522,7 @@ body[data-theme="gold"] #settings .mp-history-head h4 {
   font-style: italic;
 }
 
-body[data-theme="gold"] #settings .mp-history-empty {
+body[data-theme="black"] #settings .mp-history-empty {
   background: rgba(255, 253, 245, 0.7);
   border-color: #d8c8a0;
   color: #7b6238;
@@ -535,7 +535,7 @@ body[data-theme="gold"] #settings .mp-history-empty {
   background: rgba(255, 255, 255, 0.75);
 }
 
-body[data-theme="gold"] #settings .mp-history-table-wrap {
+body[data-theme="black"] #settings .mp-history-table-wrap {
   border-color: #d8c8a0;
   background: rgba(255, 253, 245, 0.85);
 }
@@ -558,7 +558,7 @@ body[data-theme="gold"] #settings .mp-history-table-wrap {
   border-bottom: 1px solid #cbdad0;
 }
 
-body[data-theme="gold"] #settings .mp-history-table th {
+body[data-theme="black"] #settings .mp-history-table th {
   background: #f5eed9;
   color: #55401c;
   border-bottom-color: #d8c8a0;
@@ -570,7 +570,7 @@ body[data-theme="gold"] #settings .mp-history-table th {
   border-bottom: 1px solid #e4ede6;
 }
 
-body[data-theme="gold"] #settings .mp-history-table td {
+body[data-theme="black"] #settings .mp-history-table td {
   color: #4b3614;
   border-bottom-color: #ece1cc;
 }
@@ -617,7 +617,7 @@ body[data-theme="gold"] #settings .mp-history-table td {
 }
 
 body.gold-theme .market-pause-modal,
-body[data-theme="gold"] .market-pause-modal {
+body[data-theme="black"] .market-pause-modal {
   background: #1a150c;
   border-color: rgba(230, 198, 117, 0.35);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 35px rgba(230, 198, 117, 0.12);
@@ -634,7 +634,7 @@ body[data-theme="gold"] .market-pause-modal {
 }
 
 body.gold-theme .mp-modal-kicker,
-body[data-theme="gold"] .mp-modal-kicker {
+body[data-theme="black"] .mp-modal-kicker {
   color: #e6c675;
 }
 
@@ -654,7 +654,7 @@ body[data-theme="gold"] .mp-modal-kicker {
 }
 
 body.gold-theme .mp-modal-subtitle,
-body[data-theme="gold"] .mp-modal-subtitle {
+body[data-theme="black"] .mp-modal-subtitle {
   color: #e6c675;
 }
 
@@ -707,7 +707,7 @@ body[data-theme="gold"] .mp-modal-subtitle {
 }
 
 body.gold-theme .mp-modal-quote,
-body[data-theme="gold"] .mp-modal-quote {
+body[data-theme="black"] .mp-modal-quote {
   border-left-color: #e6c675;
   background: rgba(230, 198, 117, 0.08);
 }
@@ -760,7 +760,7 @@ body[data-theme="gold"] .mp-modal-quote {
 }
 
 body.gold-theme .mp-modal-actions .primary,
-body[data-theme="gold"] .mp-modal-actions .primary {
+body[data-theme="black"] .mp-modal-actions .primary {
   background: #b1842c;
   border-color: #8f6720;
 }
@@ -831,7 +831,7 @@ body[data-theme="gold"] .mp-modal-actions .primary {
 }
 
 body.gold-theme .mp-option-item.selected,
-body[data-theme="gold"] .mp-option-item.selected {
+body[data-theme="black"] .mp-option-item.selected {
   background: rgba(230, 198, 117, 0.14);
   border-color: #e6c675;
 }
@@ -845,7 +845,7 @@ body[data-theme="gold"] .mp-option-item.selected {
 }
 
 body.gold-theme .mp-option-item input[type="radio"],
-body[data-theme="gold"] .mp-option-item input[type="radio"] {
+body[data-theme="black"] .mp-option-item input[type="radio"] {
   accent-color: #e6c675;
 }
 
@@ -862,7 +862,7 @@ body[data-theme="gold"] .mp-option-item input[type="radio"] {
 }
 
 body.gold-theme .mp-btn-back-pause,
-body[data-theme="gold"] .mp-btn-back-pause {
+body[data-theme="black"] .mp-btn-back-pause {
   background: #b1842c;
   border-color: #8f6720;
 }

@@ -1066,20 +1066,20 @@ body:has(#researchlab.active) .content {
 }
 
 /* Dark mode / Gold theme support */
-body[data-theme="gold"] .sim-cycle-pill.cycle-positive,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-cycle-pill.cycle-positive {
+body[data-theme="black"] .sim-cycle-pill.cycle-positive,
+body[data-theme="black"] .sim-cycle-pill.cycle-positive {
   background: rgba(34, 197, 94, 0.15);
   color: #4ade80;
   border-color: rgba(34, 197, 94, 0.35);
 }
-body[data-theme="gold"] .sim-cycle-pill.cycle-defensive,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-cycle-pill.cycle-defensive {
+body[data-theme="black"] .sim-cycle-pill.cycle-defensive,
+body[data-theme="black"] .sim-cycle-pill.cycle-defensive {
   background: rgba(239, 68, 68, 0.15);
   color: #f87171;
   border-color: rgba(239, 68, 68, 0.35);
 }
-body[data-theme="gold"] .sim-cycle-pill.cycle-neutral,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-cycle-pill.cycle-neutral {
+body[data-theme="black"] .sim-cycle-pill.cycle-neutral,
+body[data-theme="black"] .sim-cycle-pill.cycle-neutral {
   background: rgba(148, 163, 184, 0.15);
   color: #94a3b8;
   border-color: rgba(148, 163, 184, 0.3);
@@ -1307,92 +1307,92 @@ body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-cycle-pill.cycl
 }
 
 /* Dark theme / Gold theme support */
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #tradesimulator {
+body[data-theme="black"] #tradesimulator {
   color: #f1ede3;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-header-titles h1,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-kpi-val,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-chart-title,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-dist-count,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-trigger-name,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-ticker-code,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-table td,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-metric-box b,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-timeline-label {
+body[data-theme="black"] .sim-header-titles h1,
+body[data-theme="black"] .sim-kpi-val,
+body[data-theme="black"] .sim-chart-title,
+body[data-theme="black"] .sim-dist-count,
+body[data-theme="black"] .sim-trigger-name,
+body[data-theme="black"] .sim-ticker-code,
+body[data-theme="black"] .sim-table td,
+body[data-theme="black"] .sim-metric-box b,
+body[data-theme="black"] .sim-timeline-label {
   color: #f1ede3;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-kpi-card,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-chart-card,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-table-card,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-modal-box {
+body[data-theme="black"] .sim-kpi-card,
+body[data-theme="black"] .sim-chart-card,
+body[data-theme="black"] .sim-table-card,
+body[data-theme="black"] .sim-modal-box {
   background: #142820;
   border-color: rgba(255, 255, 255, 0.08);
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-filter-btn,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-more-btn,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-search-input,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-export-btn,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-tab-btn,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-result-pill,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-result-filter-bar {
+body[data-theme="black"] .sim-filter-btn,
+body[data-theme="black"] .sim-more-btn,
+body[data-theme="black"] .sim-search-input,
+body[data-theme="black"] .sim-export-btn,
+body[data-theme="black"] .sim-tab-btn,
+body[data-theme="black"] .sim-result-pill,
+body[data-theme="black"] .sim-result-filter-bar {
   background: rgba(20, 40, 32, 0.65);
   border-color: rgba(255, 255, 255, 0.08);
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-result-filter-label {
+body[data-theme="black"] .sim-result-filter-label {
   color: rgba(241, 237, 227, 0.6);
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-result-pill.active {
+body[data-theme="black"] .sim-result-pill.active {
   background: #10b981;
   border-color: #10b981;
   color: #ffffff;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-result-pill.pill-loss.active {
+body[data-theme="black"] .sim-result-pill.pill-loss.active {
   background: #ef4444;
   border-color: #ef4444;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-result-pill.pill-breakeven.active {
+body[data-theme="black"] .sim-result-pill.pill-breakeven.active {
   background: #475569;
   border-color: #475569;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-status-pill.pill-breakeven {
+body[data-theme="black"] .sim-status-pill.pill-breakeven {
   background: #1e3a2f;
   color: #cbd5e1;
   border-color: rgba(255, 255, 255, 0.15);
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-metric-box {
+body[data-theme="black"] .sim-metric-box {
   background: #193329;
   border-color: rgba(255, 255, 255, 0.12);
   color: #f1ede3;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-table tbody tr:hover {
+body[data-theme="black"] .sim-table tbody tr:hover {
   background: rgba(255, 255, 255, 0.03);
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-table tfoot tr.sim-table-summary-row {
+body[data-theme="black"] .sim-table tfoot tr.sim-table-summary-row {
   background: #142820;
   border-top-color: rgba(255, 255, 255, 0.12);
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-table tfoot td,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-tfoot-summary-title {
+body[data-theme="black"] .sim-table tfoot td,
+body[data-theme="black"] .sim-tfoot-summary-title {
   color: #f1ede3;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-tfoot-summary-title small {
+body[data-theme="black"] .sim-tfoot-summary-title small {
   color: #94a3b8;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-table td.td-duration {
+body[data-theme="black"] .sim-table td.td-duration {
   color: #cbd5e1;
 }
 
@@ -1633,7 +1633,7 @@ body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-table td.td-dur
   padding: 0 4px;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-snapshot-vision-fullwidth .summary-check-row {
+body[data-theme="black"] .sim-snapshot-vision-fullwidth .summary-check-row {
   border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
@@ -2228,80 +2228,80 @@ body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-snapshot-vision
   padding: 0 4px;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-snapshot-modal-box {
+body[data-theme="black"] .sim-snapshot-modal-box {
   background: #11231b;
   border-color: rgba(255, 255, 255, 0.12);
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-snapshot-params-bar {
+body[data-theme="black"] .sim-snapshot-params-bar {
   background: #172d23;
   border-color: rgba(255, 255, 255, 0.08);
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-snapshot-param-item b,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-snapshot-title-wrap h2 {
+body[data-theme="black"] .sim-snapshot-param-item b,
+body[data-theme="black"] .sim-snapshot-title-wrap h2 {
   color: #f1ede3;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-snapshot-nav-group {
+body[data-theme="black"] .sim-snapshot-nav-group {
   background: #0f1d16;
   border-color: rgba(255, 255, 255, 0.12);
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-snapshot-nav-btn {
+body[data-theme="black"] .sim-snapshot-nav-btn {
   background: #172d23;
   border-color: rgba(255, 255, 255, 0.16);
   color: #f1ede3;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-snapshot-nav-btn:hover:not(.disabled):not(:disabled) {
+body[data-theme="black"] .sim-snapshot-nav-btn:hover:not(.disabled):not(:disabled) {
   background: #1f3b2e;
   border-color: rgba(255, 255, 255, 0.3);
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-kbd-pill {
+body[data-theme="black"] .sim-kbd-pill {
   background: #11231b;
   color: #cbd5e1;
   border-color: rgba(255, 255, 255, 0.2);
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-snapshot-counter-badge {
+body[data-theme="black"] .sim-snapshot-counter-badge {
   color: #94a3b8;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-snapshot-counter-cur {
+body[data-theme="black"] .sim-snapshot-counter-cur {
   color: #f1ede3;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-snapshot-footer-nav-btn {
+body[data-theme="black"] .sim-snapshot-footer-nav-btn {
   background: #172d23;
   border-color: rgba(255, 255, 255, 0.16);
   color: #f1ede3;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-snapshot-footer-nav-btn:hover:not(.disabled):not(:disabled) {
+body[data-theme="black"] .sim-snapshot-footer-nav-btn:hover:not(.disabled):not(:disabled) {
   background: #1f3b2e;
   border-color: rgba(255, 255, 255, 0.3);
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-snapshot-keyboard-guide {
+body[data-theme="black"] .sim-snapshot-keyboard-guide {
   color: #38bdf8;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-snapshot-vision-card {
+body[data-theme="black"] .sim-snapshot-vision-card {
   background: #15291f;
   border-color: rgba(255, 255, 255, 0.1);
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-snapshot-vision-card .summary-title {
+body[data-theme="black"] .sim-snapshot-vision-card .summary-title {
   color: #f1ede3;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-snapshot-vision-card .summary-check-left {
+body[data-theme="black"] .sim-snapshot-vision-card .summary-check-left {
   color: #cbd5e1;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-snapshot-vision-card .summary-check-row {
+body[data-theme="black"] .sim-snapshot-vision-card .summary-check-row {
   border-bottom-color: rgba(255, 255, 255, 0.06);
 }
 
@@ -7962,15 +7962,15 @@ body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sim-snapshot-vision
 }
 
 /* Suporte aos temas Gold e Pigeon */
-body[data-theme="gold"] .sim-sqn-scale-col,
+body[data-theme="black"] .sim-sqn-scale-col,
 .gold-theme .sim-sqn-scale-col {
   border-left-color: rgba(217, 119, 6, 0.25);
 }
-body[data-theme="gold"] .sim-sqn-scale-eyebrow,
+body[data-theme="black"] .sim-sqn-scale-eyebrow,
 .gold-theme .sim-sqn-scale-eyebrow {
   color: #d97706;
 }
-body[data-theme="gold"] .sim-sqn-scale-pill,
+body[data-theme="black"] .sim-sqn-scale-pill,
 .gold-theme .sim-sqn-scale-pill {
   background: rgba(217, 119, 6, 0.15);
   color: #fde68a;
@@ -9889,7 +9889,7 @@ body.gold-theme .sim-extreme-cal-chip {
   pointer-events: auto;
 }
 
-body[data-theme="gold"] .sim-adv-config-overlay {
+body[data-theme="black"] .sim-adv-config-overlay {
   background: rgba(18, 15, 10, 0.78);
 }
 
@@ -9918,7 +9918,7 @@ body[data-theme="pigeon-light"] .sim-adv-config-overlay {
   transform: scale(1);
 }
 
-body[data-theme="gold"] .sim-adv-config-drawer {
+body[data-theme="black"] .sim-adv-config-drawer {
   border-top-color: #d97706;
 }
 
@@ -10439,7 +10439,7 @@ body[data-theme="gold"] .sim-adv-config-drawer {
   line-height: 1.45;
 }
 
-body[data-theme="gold"] .sim-adv-section-desc {
+body[data-theme="black"] .sim-adv-section-desc {
   color: #a8a29e;
 }
 
@@ -10477,13 +10477,13 @@ body[data-theme="gold"] .sim-adv-section-desc {
   box-shadow: 0 2px 6px rgba(13, 59, 38, 0.25);
 }
 
-body[data-theme="gold"] .sim-preset-btn {
+body[data-theme="black"] .sim-preset-btn {
   background: rgba(41, 37, 36, 0.6);
   border-color: rgba(217, 119, 6, 0.25);
   color: #e2e8f0;
 }
 
-body[data-theme="gold"] .sim-preset-btn.active {
+body[data-theme="black"] .sim-preset-btn.active {
   background: #d97706;
   border-color: #d97706;
   color: #0c0a09;
@@ -10509,7 +10509,7 @@ body[data-theme="gold"] .sim-preset-btn.active {
   box-sizing: border-box;
 }
 
-body[data-theme="gold"] .sim-date-input {
+body[data-theme="black"] .sim-date-input {
   background: #1c1917;
   border-color: rgba(217, 119, 6, 0.3);
   color: #f8fafc;
@@ -10560,13 +10560,13 @@ body[data-theme="gold"] .sim-date-input {
   color: #065f46;
 }
 
-body[data-theme="gold"] .sim-class-toggle-chip {
+body[data-theme="black"] .sim-class-toggle-chip {
   background: rgba(28, 25, 23, 0.8);
   border-color: rgba(148, 163, 184, 0.2);
   color: #cbd5e1;
 }
 
-body[data-theme="gold"] .sim-class-toggle-chip.selected {
+body[data-theme="black"] .sim-class-toggle-chip.selected {
   background: rgba(217, 119, 6, 0.15);
   border-color: #d97706;
   color: #fbbf24;
@@ -10597,7 +10597,7 @@ body[data-theme="gold"] .sim-class-toggle-chip.selected {
   box-sizing: border-box;
 }
 
-body[data-theme="gold"] .sim-search-input {
+body[data-theme="black"] .sim-search-input {
   background: #1c1917;
   border-color: rgba(217, 119, 6, 0.3);
   color: #f8fafc;
@@ -10618,7 +10618,7 @@ body[data-theme="gold"] .sim-search-input {
   margin-bottom: 10px;
 }
 
-body[data-theme="gold"] .sim-universe-assets-container {
+body[data-theme="black"] .sim-universe-assets-container {
   background: rgba(28, 25, 23, 0.5);
   border-color: rgba(217, 119, 6, 0.2);
 }
@@ -10654,12 +10654,12 @@ body[data-theme="gold"] .sim-universe-assets-container {
   color: #ffffff;
 }
 
-body[data-theme="gold"] .sim-asset-pill-card {
+body[data-theme="black"] .sim-asset-pill-card {
   background: #1c1917;
   color: #cbd5e1;
 }
 
-body[data-theme="gold"] .sim-asset-pill-card.selected {
+body[data-theme="black"] .sim-asset-pill-card.selected {
   background: #d97706;
   border-color: #d97706;
   color: #0c0a09;
@@ -10688,7 +10688,7 @@ body[data-theme="gold"] .sim-asset-pill-card.selected {
   text-align: right;
 }
 
-body[data-theme="gold"] .sim-universe-summary-footer {
+body[data-theme="black"] .sim-universe-summary-footer {
   color: #94a3b8;
 }
 
@@ -11576,25 +11576,25 @@ h1.sim-hero-system-title,
 }
 
 /* Suporte aos Temas Gold e Pigeon */
-body[data-theme="gold"] .sim-subcard-box.subcard-efficiency,
+body[data-theme="black"] .sim-subcard-box.subcard-efficiency,
 .gold-theme .sim-subcard-box.subcard-efficiency {
   background: rgba(217, 119, 6, 0.08);
   border-color: rgba(217, 119, 6, 0.3);
 }
 
-body[data-theme="gold"] .sim-rubric-intelligence-card,
+body[data-theme="black"] .sim-rubric-intelligence-card,
 .gold-theme .sim-rubric-intelligence-card {
   background: #18181b;
   border-color: #27272a;
 }
 
-body[data-theme="gold"] .sim-risk-allocation-lab-box,
+body[data-theme="black"] .sim-risk-allocation-lab-box,
 .gold-theme .sim-risk-allocation-lab-box {
   background: #27272a;
   border-color: #3f3f46;
 }
 
-body[data-theme="gold"] .sim-lab-title,
+body[data-theme="black"] .sim-lab-title,
 .gold-theme .sim-lab-title {
   color: #f4f4f5;
 }

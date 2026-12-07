@@ -1707,11 +1707,266 @@
     };
   }
 
+  // =========================================================================
+  // ÍNDICES — ACESSO RÁPIDO (Catálogo Canônico Compartilhado Frontend/Backend)
+  // =========================================================================
+  const QUICK_ACCESS_INDEX_GROUPS = [
+    {
+      id: 'brasil',
+      flag: '🇧🇷',
+      label: 'Brasil',
+      shortLabel: 'Brasil',
+      indices: [
+        {
+          symbol: 'IBOV',
+          buttonLabel: 'IBOV',
+          shortName: 'Ibovespa',
+          name: 'Ibovespa (Índice Bovespa)',
+          groupId: 'brasil',
+          regionLabel: 'Brasil',
+          exchange: 'B3',
+          provider: 'yahoo_or_b3',
+          yahooSymbol: '^BVSP',
+          b3Code: 'IBOV',
+          timezone: 'America/Sao_Paulo',
+          closeHour: 18,
+          unit: 'pts',
+          aliases: ['IBOV', '^BVSP', 'IBOVESPA']
+        },
+        {
+          symbol: 'IFIX',
+          buttonLabel: 'IFIX',
+          shortName: 'FIIs',
+          name: 'Índice de Fundos Imobiliários',
+          groupId: 'brasil',
+          regionLabel: 'Brasil',
+          exchange: 'B3',
+          provider: 'b3',
+          b3Code: 'IFIX',
+          timezone: 'America/Sao_Paulo',
+          closeHour: 18,
+          unit: 'pts',
+          aliases: ['IFIX']
+        },
+        {
+          symbol: 'BDRX',
+          buttonLabel: 'BDRX',
+          shortName: 'BDRs',
+          name: 'Índice de BDRs',
+          groupId: 'brasil',
+          regionLabel: 'Brasil',
+          exchange: 'B3',
+          provider: 'b3',
+          b3Code: 'BDRX',
+          timezone: 'America/Sao_Paulo',
+          closeHour: 18,
+          unit: 'pts',
+          aliases: ['BDRX']
+        },
+        {
+          symbol: 'SMLL',
+          buttonLabel: 'SMLL',
+          shortName: 'Small Caps',
+          name: 'Índice Small Caps',
+          groupId: 'brasil',
+          regionLabel: 'Brasil',
+          exchange: 'B3',
+          provider: 'b3',
+          b3Code: 'SMLL',
+          timezone: 'America/Sao_Paulo',
+          closeHour: 18,
+          unit: 'pts',
+          aliases: ['SMLL', 'SMALL CAPS', 'SMALLCAP']
+        }
+      ]
+    },
+    {
+      id: 'eua',
+      flag: '🇺🇸',
+      label: 'Estados Unidos',
+      shortLabel: 'EUA',
+      indices: [
+        {
+          symbol: 'NDX',
+          buttonLabel: 'NDX',
+          shortName: 'Nasdaq-100',
+          name: 'Nasdaq-100',
+          groupId: 'eua',
+          regionLabel: 'Estados Unidos',
+          exchange: 'NASDAQ',
+          provider: 'yahoo',
+          yahooSymbol: '^NDX',
+          timezone: 'America/New_York',
+          closeHour: 16,
+          unit: 'pts',
+          aliases: ['NDX', '^NDX', 'NASDAQ 100', 'NASDAQ-100']
+        },
+        {
+          symbol: 'SPX',
+          buttonLabel: 'SPX',
+          shortName: 'S&P 500',
+          name: 'S&P 500',
+          groupId: 'eua',
+          regionLabel: 'Estados Unidos',
+          exchange: 'NYSE / S&P',
+          provider: 'yahoo',
+          yahooSymbol: '^GSPC',
+          timezone: 'America/New_York',
+          closeHour: 16,
+          unit: 'pts',
+          aliases: ['SPX', '^GSPC', 'S&P 500', 'SP500']
+        },
+        {
+          symbol: 'DJI',
+          buttonLabel: 'DJI',
+          shortName: 'Dow Jones',
+          name: 'Dow Jones Industrial Average',
+          groupId: 'eua',
+          regionLabel: 'Estados Unidos',
+          exchange: 'NYSE',
+          provider: 'yahoo',
+          yahooSymbol: '^DJI',
+          timezone: 'America/New_York',
+          closeHour: 16,
+          unit: 'pts',
+          aliases: ['DJI', '^DJI', 'DOW JONES', 'DJIA']
+        },
+        {
+          symbol: 'RUT',
+          buttonLabel: 'RUT',
+          shortName: 'Russell 2000',
+          name: 'Russell 2000',
+          groupId: 'eua',
+          regionLabel: 'Estados Unidos',
+          exchange: 'FTSE Russell',
+          provider: 'yahoo',
+          yahooSymbol: '^RUT',
+          timezone: 'America/New_York',
+          closeHour: 16,
+          unit: 'pts',
+          aliases: ['RUT', '^RUT', 'RUSSELL 2000', 'RUSSELL']
+        }
+      ]
+    },
+    {
+      id: 'europa',
+      flag: '🇪🇺',
+      label: 'Europa',
+      shortLabel: 'Europa',
+      indices: [
+        {
+          symbol: 'DAX',
+          buttonLabel: 'DAX',
+          shortName: 'Alemanha',
+          name: 'DAX — Alemanha',
+          groupId: 'europa',
+          regionLabel: 'Europa',
+          exchange: 'XETRA',
+          provider: 'yahoo',
+          yahooSymbol: '^GDAXI',
+          timezone: 'Europe/Berlin',
+          closeHour: 18,
+          unit: 'pts',
+          aliases: ['DAX', '^GDAXI', 'GDAXI', 'ALEMANHA']
+        },
+        {
+          symbol: 'FTSE',
+          buttonLabel: 'FTSE 100',
+          shortName: 'Reino Unido',
+          name: 'FTSE 100 — Reino Unido',
+          groupId: 'europa',
+          regionLabel: 'Europa',
+          exchange: 'LSE',
+          provider: 'yahoo',
+          yahooSymbol: '^FTSE',
+          timezone: 'Europe/London',
+          closeHour: 17,
+          unit: 'pts',
+          aliases: ['FTSE', 'FTSE 100', 'FTSE100', '^FTSE', 'REINO UNIDO']
+        }
+      ]
+    },
+    {
+      id: 'asia',
+      flag: '🌏',
+      label: 'Ásia',
+      shortLabel: 'Ásia',
+      indices: [
+        {
+          symbol: 'N225',
+          buttonLabel: 'Nikkei 225',
+          shortName: 'Japão',
+          name: 'Nikkei 225 — Japão',
+          groupId: 'asia',
+          regionLabel: 'Ásia',
+          exchange: 'TSE',
+          provider: 'yahoo',
+          yahooSymbol: '^N225',
+          timezone: 'Asia/Tokyo',
+          closeHour: 15,
+          unit: 'pts',
+          aliases: ['N225', '^N225', 'NIKKEI', 'NIKKEI 225', 'NIKKEI225', 'JAPAO', 'JAPÃO']
+        },
+        {
+          symbol: 'HSI',
+          buttonLabel: 'HSI',
+          shortName: 'Hang Seng',
+          name: 'Hang Seng — Hong Kong',
+          groupId: 'asia',
+          regionLabel: 'Ásia',
+          exchange: 'HKEX',
+          provider: 'yahoo',
+          yahooSymbol: '^HSI',
+          timezone: 'Asia/Hong_Kong',
+          closeHour: 16,
+          unit: 'pts',
+          aliases: ['HSI', '^HSI', 'HANG SENG', 'HANGSENG']
+        }
+      ]
+    }
+  ];
+
+  const QUICK_ACCESS_INDICES = QUICK_ACCESS_INDEX_GROUPS.flatMap(group => group.indices);
+  const QUICK_ACCESS_INDEX_BY_ALIAS = new Map();
+  for (const idx of QUICK_ACCESS_INDICES) {
+    QUICK_ACCESS_INDEX_BY_ALIAS.set(idx.symbol.toUpperCase(), idx);
+    for (const alias of idx.aliases || []) {
+      QUICK_ACCESS_INDEX_BY_ALIAS.set(String(alias).trim().toUpperCase(), idx);
+    }
+  }
+
+  function resolveIndexSymbol(rawSymbol) {
+    const key = String(rawSymbol || '').trim().toUpperCase();
+    if (!key) return null;
+    const found = QUICK_ACCESS_INDEX_BY_ALIAS.get(key);
+    return found ? found.symbol : null;
+  }
+
+  function getQuickAccessIndex(rawSymbol) {
+    const key = String(rawSymbol || '').trim().toUpperCase();
+    if (!key) return null;
+    return QUICK_ACCESS_INDEX_BY_ALIAS.get(key) || null;
+  }
+
+  function isQuickAccessIndex(rawSymbol) {
+    return Boolean(getQuickAccessIndex(rawSymbol));
+  }
+
+  function getQuickAccessIndexGroups() {
+    return QUICK_ACCESS_INDEX_GROUPS;
+  }
+
   return {
     STORAGE_KEY,
     MAX_PLANNED_SESSIONS_PER_DAY,
     SESSION_INACTIVITY_TIMEOUT_MS,
     MOTIVE_OPTIONS,
+    QUICK_ACCESS_INDEX_GROUPS,
+    QUICK_ACCESS_INDICES,
+    resolveIndexSymbol,
+    getQuickAccessIndex,
+    isQuickAccessIndex,
+    getQuickAccessIndexGroups,
     getTodayIsoDate,
     getNowTimeFormatted,
     isWeekend,

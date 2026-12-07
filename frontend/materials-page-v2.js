@@ -461,7 +461,7 @@
                 <dl class="specs-list">
                   <div><dt>Título:</dt><dd>Força Verde — Swing Trade com Tendência</dd></div>
                   <div><dt>Autor:</dt><dd>Daniel Gonçalves</dd></div>
-                  <div><dt>Metodologia:</dt><dd>Healthy Trend Trader</dd></div>
+                  <div><dt>Metodologia:</dt><dd>NINJA SWING TRADE</dd></div>
                   <div><dt>Formato:</dt><dd>Livro Digital (PDF HD + Kindle / ePub)</dd></div>
                   <div><dt>Extensão:</dt><dd>248 páginas com estudos reais B3</dd></div>
                   <div><dt>Acesso:</dt><dd>Vitalício imediato na sua Biblioteca</dd></div>
@@ -577,7 +577,7 @@
             </div>
             <div class="highlight-card-body lead-card-info">
               <h3 class="highlight-title lead-title">${rubricItem.title}</h3>
-              <p class="highlight-desc lead-tagline">O guia completo do método Healthy Trend Trader. Estratégia, disciplina e prática para capturar grandes movimentos no mercado.</p>
+              <p class="highlight-desc lead-tagline">O guia completo do método NINJA SWING TRADE. Estratégia, disciplina e prática para capturar grandes movimentos no mercado.</p>
             </div>
           </article>
 
@@ -811,7 +811,7 @@
 
         <div class="footer-quote-wrap">
           <span class="footer-quote">“Um trader melhor a cada dia.”</span>
-          <span class="footer-brand">— Healthy Trend Trader</span>
+          <span class="footer-brand">— NINJA SWING TRADE</span>
         </div>
 
         <!-- Botão Flutuante do WhatsApp Conforme Referência -->

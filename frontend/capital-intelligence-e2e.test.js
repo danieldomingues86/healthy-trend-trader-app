@@ -14,10 +14,10 @@ test('E2E Frontend — 1. Registro e Shell da Aplicação no index.html e Sideba
   // 1.1 Registro no Menu do Sistema
   const navModel = new NavigationSystemModel();
   const tree = navModel.getNavigationTree();
-  const marketCategory = tree.categories.find(c => c.id === 'market-analysis');
-  assert.ok(marketCategory, 'Categoria Análise de Mercado deve existir');
+  const marketCategory = tree.categories.find(c => c.id === 'market-intelligence');
+  assert.ok(marketCategory, 'Categoria Inteligência de Mercado deve existir');
   const ciItem = marketCategory.items.find(i => i.id === 'capitalintelligence');
-  assert.ok(ciItem, 'Item capitalintelligence deve estar em Análise de Mercado');
+  assert.ok(ciItem, 'Item capitalintelligence deve estar em Inteligência de Mercado');
 
   // 1.2 Shell no index.html
   assert.ok(indexHtml.includes('id="capitalintelligence"'), 'Seção de página capitalintelligence no index.html');

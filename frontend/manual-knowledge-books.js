@@ -1,5 +1,5 @@
 /**
- * Central de Conhecimento — Acervo dos Livros Digitais do Healthy Trend Trader
+ * Central de Conhecimento — Acervo dos Livros Digitais do NINJA SWING TRADE
  * Estrutura editorial dos 6 Livros Oficiais, seus capítulos, seções e conteúdo educacional.
  */
 (function (root, factory) {
@@ -27,7 +27,7 @@
         "subtitle": "Seu centro de comando e a filosofia do Trend Following saudável",
         "cover": "assets/manual-knowledge/dashboard.jpg",
         "takeaways": [
-          "O que é o Healthy Trend Trader e sua missão central",
+          "O que é o NINJA SWING TRADE e sua missão central",
           "Como o software protege seu capital antes de buscar rentabilidade",
           "Os 6 pilares de navegação e organização da sua rotina",
           "A diferença entre operar por impulso e operar por processo sistemático"
@@ -35,8 +35,8 @@
         "sections": [
           {
             "id": "o-que-e",
-            "title": "1.1 O que é o Healthy Trend Trader",
-            "content": "O **Healthy Trend Trader** não é apenas uma plataforma de análise técnica ou de registro de ordens; ele é um **ambiente de governança operacional e emocional** desenhado especificamente para operadores de tendência (Trend Followers).\n\nA premissa fundamental do sistema é que **a consistência a longo prazo no mercado financeiro decorre da saúde do seu processo decisório, e não de tentar prever o futuro em cada pregão.**\n\nEnquanto a maioria dos traders se perde no estresse das oscilações de curto prazo, operando em excesso e assumindo riscos desproporcionais, o Healthy Trend Trader estrutura toda a sua jornada em torno de três princípios inegociáveis:\n1. **Proteção Rigorosa do Capital:** Nenhuma operação é permitida sem um stop técnico definido e um risco financeiro pré-estabelecido.\n2. **Confluência de Probabilidades:** Apenas oportunidades de alta qualidade técnica (Grades A e B) recebem autorização de risco da política.\n3. **Longevidade e Paz Mental:** O software monitora sua carga psicológica, seu tempo de tela e seus hábitos diários para evitar o esgotamento (burnout) e a espiral de perdas."
+            "title": "1.1 O que é o NINJA SWING TRADE",
+            "content": "O **NINJA SWING TRADE** não é apenas uma plataforma de análise técnica ou de registro de ordens; ele é um **ambiente de governança operacional e emocional** desenhado especificamente para operadores de tendência (Trend Followers).\n\nA premissa fundamental do sistema é que **a consistência a longo prazo no mercado financeiro decorre da saúde do seu processo decisório, e não de tentar prever o futuro em cada pregão.**\n\nEnquanto a maioria dos traders se perde no estresse das oscilações de curto prazo, operando em excesso e assumindo riscos desproporcionais, o NINJA SWING TRADE estrutura toda a sua jornada em torno de três princípios inegociáveis:\n1. **Proteção Rigorosa do Capital:** Nenhuma operação é permitida sem um stop técnico definido e um risco financeiro pré-estabelecido.\n2. **Confluência de Probabilidades:** Apenas oportunidades de alta qualidade técnica (Grades A e B) recebem autorização de risco da política.\n3. **Longevidade e Paz Mental:** O software monitora sua carga psicológica, seu tempo de tela e seus hábitos diários para evitar o esgotamento (burnout) e a espiral de perdas."
           },
           {
             "id": "pilares",
@@ -44,7 +44,7 @@
             "content": "A navegação do sistema reflete diretamente o ciclo de vida do operador profissional:\n- **Operação Diária:** Onde o dia acontece (Visão Geral, Planejamento de Novo Trade, Rotina Pré/Pós e Monitor de Hábitos).\n- **Análise de Mercado:** Inteligência antes do trade (Gráficos, Central Macro, Ciclo de Mercado, Líderes Emergentes e Força Relativa).\n- **Carteira & Risco:** Governança patrimonial (Posições abertas, Portfolio Heat, Política de Risco e Blindagem Comportamental).\n- **Desempenho & Simulações:** Auditoria e evolução (Painel da Verdade, Anatomia de Trades, Simuladores e Diário com IA).\n- **Mentalidade & Zen:** O cérebro do operador (Check-in emocional, Trader Zen, Regras inegociáveis e Sabedoria dos mestres).\n- **Recursos & Governança:** Ferramentas de apoio, Trader Store e configurações da plataforma."
           }
         ],
-        "tip": "No Healthy Trend Trader, menos é mais. O melhor trader não é aquele que faz mais operações, mas aquele que espera pacientemente pelas oportunidades com confluência máxima de probabilidades.",
+        "tip": "No NINJA SWING TRADE, menos é mais. O melhor trader não é aquele que faz mais operações, mas aquele que espera pacientemente pelas oportunidades com confluência máxima de probabilidades.",
         "toolRoute": "today",
         "toolLabel": "Abrir Visão Geral (Cockpit) →",
         "relatedLinks": [
@@ -67,11 +67,11 @@
             "pageIndex": 0,
             "number": 1,
             "id": "p-1",
-            "title": "1.1 O que é o Healthy Trend Trader?",
+            "title": "1.1 O que é o NINJA SWING TRADE?",
             "runningHeadRight": "CAP. 1 · PÁG. 1/2",
             "type": "intro",
             "takeaways": [
-              "O que é o Healthy Trend Trader e sua missão central",
+              "O que é o NINJA SWING TRADE e sua missão central",
               "Como o software protege seu capital antes de buscar rentabilidade",
               "Os 4 princípios fundamentais da filosofia do sistema",
               "A diferença entre operar por impulso e operar por processo sistemático"
@@ -79,8 +79,8 @@
             "sections": [
               {
                 "id": "o-que-e",
-                "title": "1.1 O que é o Healthy Trend Trader",
-                "content": "O **Healthy Trend Trader** é um ambiente completo que integra análise, processo, gestão de risco e disciplina, ajudando o trader a operar com método, clareza e equilíbrio emocional."
+                "title": "1.1 O que é o NINJA SWING TRADE",
+                "content": "O **NINJA SWING TRADE** é um ambiente completo que integra análise, processo, gestão de risco e disciplina, ajudando o trader a operar com método, clareza e equilíbrio emocional."
               }
             ],
             "blocks": [
@@ -88,11 +88,11 @@
                 "type": "hero",
                 "variant": "split-editorial",
                 "kicker": "CAPÍTULO 1.1",
-                "title": "O que é o Healthy Trend Trader?",
+                "title": "O que é o NINJA SWING TRADE?",
                 "titlePrefix": "O que é o",
-                "titleHighlight": "Healthy Trend Trader?",
+                "titleHighlight": "NINJA SWING TRADE?",
                 "subtitle": "Muito mais que um software. Um sistema para desenvolver consistência no Swing Trade.",
-                "lead": "O Healthy Trend Trader é um ambiente completo que integra análise, processo, gestão de risco e disciplina, ajudando o trader a operar com método, clareza e equilíbrio emocional.",
+                "lead": "O NINJA SWING TRADE é um ambiente completo que integra análise, processo, gestão de risco e disciplina, ajudando o trader a operar com método, clareza e equilíbrio emocional.",
                 "philosophyHeading": "A filosofia do sistema",
                 "philosophyText": "Operar a favor da tendência, com processos simples, gestão de risco rigorosa e foco na consistência de longo prazo.",
                 "image": "mlx-trader-3d-hero"
@@ -131,7 +131,7 @@
                 "variant": "mountain-banner",
                 "image": "mlx-mountain-hiker-banner",
                 "quote": "Você não precisa prever o mercado. Precisa aprender a reagir corretamente a ele.",
-                "author": "Filosofia Healthy Trend Trader"
+                "author": "Filosofia NINJA SWING TRADE"
               },
               {
                 "type": "quiz",
@@ -147,7 +147,7 @@
                   {
                     "text": "Operar sem planejamento.",
                     "isCorrect": true,
-                    "explanation": "Exato! Operar sem planejamento — assim como aumentar a mão após uma perda ou não respeitar o stop — substitui o método pela emoção. No Healthy Trend Trader, toda operação exige plano, stop técnico e risco autorizado."
+                    "explanation": "Exato! Operar sem planejamento — assim como aumentar a mão após uma perda ou não respeitar o stop — substitui o método pela emoção. No NINJA SWING TRADE, toda operação exige plano, stop técnico e risco autorizado."
                   },
                   {
                     "text": "Aumentar a mão depois de uma perda.",
@@ -174,7 +174,7 @@
               {
                 "id": "pilares",
                 "title": "1.2 Os Seis Pilares do Sistema",
-                "content": "Os fundamentos que sustentam o Healthy Trend Trader e guiam todas as suas operações."
+                "content": "Os fundamentos que sustentam o NINJA SWING TRADE e guiam todas as suas operações."
               }
             ],
             "blocks": [
@@ -182,7 +182,7 @@
                 "type": "hero",
                 "kicker": "CAPÍTULO 1.2",
                 "title": "Os Seis Pilares do Sistema",
-                "subtitle": "Os fundamentos que sustentam o Healthy Trend Trader e guiam todas as suas operações."
+                "subtitle": "Os fundamentos que sustentam o NINJA SWING TRADE e guiam todas as suas operações."
               },
               {
                 "type": "pillar-wheel",
@@ -273,7 +273,7 @@
                 "description": "Acesse o menu principal e explore cada pilar diretamente na plataforma.",
                 "image": "mlx-platform-cockpit",
                 "route": "today",
-                "buttonLabel": "Abrir o Healthy Trend Trader"
+                "buttonLabel": "Abrir o NINJA SWING TRADE"
               }
             ]
           },
@@ -337,7 +337,7 @@
             "title": "Fluxo Operacional, Desafio Prático & Síntese",
             "runningHeadRight": "CAP. 1 · APROFUNDAMENTO 2/2",
             "type": "practice",
-            "tip": "No Healthy Trend Trader, menos é mais. O melhor trader não é aquele que faz mais operações, mas aquele que espera pacientemente pelas oportunidades com confluência máxima de probabilidades.",
+            "tip": "No NINJA SWING TRADE, menos é mais. O melhor trader não é aquele que faz mais operações, mas aquele que espera pacientemente pelas oportunidades com confluência máxima de probabilidades.",
             "toolRoute": "today",
             "toolLabel": "Abrir Visão Geral (Cockpit) →",
             "blocks": [
@@ -432,7 +432,7 @@
                 "achievementId": "piloto_completo",
                 "icon": "👑",
                 "title": "Fundamentos de Ouro",
-                "description": "Você concluiu a introdução visual e os Seis Pilares do Healthy Trend Trader!"
+                "description": "Você concluiu a introdução visual e os Seis Pilares do NINJA SWING TRADE!"
               }
             ]
           }
@@ -493,7 +493,7 @@
           {
             "id": "hierarquia",
             "title": "3.1 A Precedência de Decisão",
-            "content": "A ordem de validação do Healthy Trend Trader é estrita e inegociável:\n1. **Permissão de Mercado:** O regime do mercado (Up, Down ou Transição) autoriza novas compras?\n2. **Qualidade do Setup:** A oportunidade possui pontuação suficiente na Trading Rubric (Grade A ou B)?\n3. **Dimensionamento de Posição:** Qual é a quantidade exata calculada pelo menor limite entre Stop, ATR e Capital?\n4. **Portfolio Heat:** A carteira comporta o novo risco sem violar o teto total de exposição?\n5. **Execução:** Ordem programada com stop técnico no gatilho confirmado.\n6. **Diário & Auditoria:** Registro do processo técnico e psicológico."
+            "content": "A ordem de validação do NINJA SWING TRADE é estrita e inegociável:\n1. **Permissão de Mercado:** O regime do mercado (Up, Down ou Transição) autoriza novas compras?\n2. **Qualidade do Setup:** A oportunidade possui pontuação suficiente na Trading Rubric (Grade A ou B)?\n3. **Dimensionamento de Posição:** Qual é a quantidade exata calculada pelo menor limite entre Stop, ATR e Capital?\n4. **Portfolio Heat:** A carteira comporta o novo risco sem violar o teto total de exposição?\n5. **Execução:** Ordem programada com stop técnico no gatilho confirmado.\n6. **Diário & Auditoria:** Registro do processo técnico e psicológico."
           }
         ],
         "tip": "Nunca inverta a ordem do processo. Um gráfico bonito em um mercado em queda (Regime Down) possui probabilidade estatisticamente desfavorável.",
@@ -589,7 +589,7 @@
     "title": "Explorando o Software",
     "subtitle": "Conheça todas as ferramentas da plataforma organizadas por categoria",
     "cover": "assets/manual-knowledge/charts.jpg",
-    "description": "Um guia completo e visual para dominar cada tela do Healthy Trend Trader, entender a finalidade de cada métrica e saber exatamente onde clicar em cada momento do pregão.",
+    "description": "Um guia completo e visual para dominar cada tela do NINJA SWING TRADE, entender a finalidade de cada métrica e saber exatamente onde clicar em cada momento do pregão.",
     "chapters": [
       {
         "id": "livro-2-cap-1",
@@ -1288,7 +1288,7 @@
         "subtitle": "Regimes Up, Down e Transição em múltiplos mercados",
         "cover": "assets/manual-knowledge/marketcycle.jpg",
         "takeaways": [
-          "Os três regimes de mercado do Healthy Trend Trader",
+          "Os três regimes de mercado do NINJA SWING TRADE",
           "Regime Down: capital protegido e bloqueio de novas compras",
           "Regime de Transição: cautela, lotes menores e foco em líderes",
           "Regime Up: autorização plena com risco calibrado",
@@ -1372,7 +1372,7 @@
           {
             "id": "como-utilizar",
             "title": "5.2 Como utilizar",
-            "content": "A Força Relativa no Healthy Trend Trader é apresentada com base no desempenho dos últimos 3 meses (3M), permitindo identificar rapidamente os ativos que estão liderando o mercado.\n\n### Passo a passo operacional:\n1. **Acesse a ferramenta:** Abra a tela Força Relativa no menu Análise de Mercado.\n2. **Analise o ranking:** Utilize os filtros disponíveis para encontrar os ativos com maior RS (percentil 80+).\n3. **Confirme com o gráfico Diário:** Verifique se o ativo também apresenta tendência de alta no gráfico Diário (preço > EMA 10 > EMA 72).\n4. **Procure o gatilho de entrada:** Aguarde um dos cinco gatilhos de entrada para executar a operação."
+            "content": "A Força Relativa no NINJA SWING TRADE é apresentada com base no desempenho dos últimos 3 meses (3M), permitindo identificar rapidamente os ativos que estão liderando o mercado.\n\n### Passo a passo operacional:\n1. **Acesse a ferramenta:** Abra a tela Força Relativa no menu Análise de Mercado.\n2. **Analise o ranking:** Utilize os filtros disponíveis para encontrar os ativos com maior RS (percentil 80+).\n3. **Confirme com o gráfico Diário:** Verifique se o ativo também apresenta tendência de alta no gráfico Diário (preço > EMA 10 > EMA 72).\n4. **Procure o gatilho de entrada:** Aguarde um dos cinco gatilhos de entrada para executar a operação."
           },
           {
             "id": "leitura-interpretacao",
@@ -1430,7 +1430,7 @@
           {
             "id": "score-fundamentalista",
             "title": "6.1 O Score Fundamentalista",
-            "content": "O Score Fundamentalista do Healthy Trend Trader (0 a 10) segue uma metodologia estrita em 6 dimensões:\n- **Rentabilidade (28%):** ROE, ROIC e Margem Líquida.\n- **Consistência de Lucros (22%):** Histórico de lucro operacional sem prejuízos recorrentes.\n- **Crescimento (16%):** Expansão de receitas e lucros nos últimos 5 anos.\n- **Endividamento (18%):** Dívida Líquida / EBITDA e Liquidez Corrente.\n- **Valuation (10%):** P/L e EV/EBITDA em relação ao histórico.\n- **Dividendos (6%):** Dividend Yield e regularidade de proventos.\n\n**Princípio inegociável: dado ausente não é zero.** Quando um dado não está disponível para empresas recentes ou BDRs, o sistema repondera matematicamente as dimensões existentes e exibe a Cobertura dos Dados (ex: 85%)."
+            "content": "O Score Fundamentalista do NINJA SWING TRADE (0 a 10) segue uma metodologia estrita em 6 dimensões:\n- **Rentabilidade (28%):** ROE, ROIC e Margem Líquida.\n- **Consistência de Lucros (22%):** Histórico de lucro operacional sem prejuízos recorrentes.\n- **Crescimento (16%):** Expansão de receitas e lucros nos últimos 5 anos.\n- **Endividamento (18%):** Dívida Líquida / EBITDA e Liquidez Corrente.\n- **Valuation (10%):** P/L e EV/EBITDA em relação ao histórico.\n- **Dividendos (6%):** Dividend Yield e regularidade de proventos.\n\n**Princípio inegociável: dado ausente não é zero.** Quando um dado não está disponível para empresas recentes ou BDRs, o sistema repondera matematicamente as dimensões existentes e exibe a Cobertura dos Dados (ex: 85%)."
           }
         ],
         "tip": "Empresas lucrativas e pouco endividadas têm menor probabilidade de gap de baixa violento contra a sua posição. Use os fundamentos como proteção.",
@@ -1459,7 +1459,7 @@
           {
             "id": "atr-explicado",
             "title": "7.1 Compreendendo o ATR",
-            "content": "O **Average True Range (ATR)** mede a amplitude média diária de negociação de um ativo, considerando inclusive os gaps de abertura.\nUm ativo que oscila R$ 5,00 por dia exige um distanciamento e um dimensionamento completamente diferente de um ativo estável que oscila R$ 0,50 por dia.\n\nNo Healthy Trend Trader, o ATR atua como um dos **três limitadores obrigatórios de posição:** se a volatilidade do papel for excessiva para o tamanho da sua conta, o sistema reduz automaticamente a quantidade autorizada de ações."
+            "content": "O **Average True Range (ATR)** mede a amplitude média diária de negociação de um ativo, considerando inclusive os gaps de abertura.\nUm ativo que oscila R$ 5,00 por dia exige um distanciamento e um dimensionamento completamente diferente de um ativo estável que oscila R$ 0,50 por dia.\n\nNo NINJA SWING TRADE, o ATR atua como um dos **três limitadores obrigatórios de posição:** se a volatilidade do papel for excessiva para o tamanho da sua conta, o sistema reduz automaticamente a quantidade autorizada de ações."
           }
         ],
         "tip": "Nunca coloque o stop técnico em uma distância menor do que 0,8x ATR do ativo. Isso garante que o ruído normal do pregão não violinhe você precocemente.",
@@ -1519,7 +1519,7 @@
         "cover": "assets/manual-knowledge/newtrade.jpg",
         "takeaways": [
           "Por que um setup precisa de um gatilho de execução claro e objetivo",
-          "Os 4 gatilhos oficiais rastreados pelo Healthy Trend Trader",
+          "Os 4 gatilhos oficiais rastreados pelo NINJA SWING TRADE",
           "Onde posicionar a ordem start de compra e o stop técnico de perda",
           "A regra da barra de confirmação e a tolerância de rompimento"
         ],
@@ -1661,7 +1661,7 @@
           {
             "id": "scale-in-regra",
             "title": "13.1 Como Funciona o Scale-In Saudável",
-            "content": "A maioria dos operadores perdedores adiciona lotes a posições perdedoras na tentativa vã de abaixar o preço médio (preço médio contra a tendência). No Healthy Trend Trader, isso é terminantemente proibido.\n\nO **Scale-In** é o oposto: **é a arte de adicionar a posições altamente lucrativas.**\nRequisitos obrigatórios do sistema:\n1. O trade inicial deve estar apresentando lucro de pelo menos **+1R**.\n2. O stop da posição inicial deve estar no **Breakeven** ou acima (risco financeiro inicial zerado).\n3. O novo lote adicionado deve ter seu próprio stop técnico definido.\n4. O risco somado de toda a posição após a adição não pode violar a política."
+            "content": "A maioria dos operadores perdedores adiciona lotes a posições perdedoras na tentativa vã de abaixar o preço médio (preço médio contra a tendência). No NINJA SWING TRADE, isso é terminantemente proibido.\n\nO **Scale-In** é o oposto: **é a arte de adicionar a posições altamente lucrativas.**\nRequisitos obrigatórios do sistema:\n1. O trade inicial deve estar apresentando lucro de pelo menos **+1R**.\n2. O stop da posição inicial deve estar no **Breakeven** ou acima (risco financeiro inicial zerado).\n3. O novo lote adicionado deve ter seu próprio stop técnico definido.\n4. O risco somado de toda a posição após a adição não pode violar a política."
           }
         ],
         "tip": "Nunca adicione a uma posição perdedora. Se o trade está perdendo, o mercado está provando que você está errado; preserve seu capital.",
@@ -1764,7 +1764,7 @@
           {
             "id": "as-7-regras",
             "title": "16.1 O Código de Honra do Trader",
-            "content": "As **7 Regras de Ouro** são a constituição do Healthy Trend Trader. Cada regra foi forjada após décadas de observação empírica dos erros que destroem carteiras:\n1. **O mercado é soberano:** Não discuta com as cotações nem tente provar que o mercado está errado.\n2. **Stop inegociável:** Ordem de stop é definida antes da compra e nunca é afastada para baixo.\n3. **Respeito ao Risk Budget:** O Grade define o risco; a política estabelece o teto.\n4. **Sem preço médio perdedor:** Lotes só aumentam quando o trade já provou que está certo (+1R).\n5. **Defesa precede ataque:** Quem protege o capital sobrevive para colher o próximo ciclo de alta.\n6. **Mente probabilística:** Um stop não faz de você um mau operador, assim como um ganho não faz de você um gênio.\n7. **Processo acima do resultado financeiro:** Avalie seu dia pela fidelidade às regras, e os lucros serão uma consequência natural."
+            "content": "As **7 Regras de Ouro** são a constituição do NINJA SWING TRADE. Cada regra foi forjada após décadas de observação empírica dos erros que destroem carteiras:\n1. **O mercado é soberano:** Não discuta com as cotações nem tente provar que o mercado está errado.\n2. **Stop inegociável:** Ordem de stop é definida antes da compra e nunca é afastada para baixo.\n3. **Respeito ao Risk Budget:** O Grade define o risco; a política estabelece o teto.\n4. **Sem preço médio perdedor:** Lotes só aumentam quando o trade já provou que está certo (+1R).\n5. **Defesa precede ataque:** Quem protege o capital sobrevive para colher o próximo ciclo de alta.\n6. **Mente probabilística:** Um stop não faz de você um mau operador, assim como um ganho não faz de você um gênio.\n7. **Processo acima do resultado financeiro:** Avalie seu dia pela fidelidade às regras, e os lucros serão uma consequência natural."
           }
         ],
         "tip": "Imprima as 7 Regras de Ouro e cole ao lado do seu monitor de operações. Releia antes de cada abertura de mercado.",
@@ -1799,7 +1799,7 @@
         "cover": "assets/manual-knowledge/couragechallenge.jpg",
         "takeaways": [
           "Fundamento matemático e conceitual de A Filosofia da Assimetria Positiva",
-          "Aplicação prática no motor de dimensionamento do Healthy Trend Trader",
+          "Aplicação prática no motor de dimensionamento do NINJA SWING TRADE",
           "Como a política de risco protege o patrimônio contra drawdowns severos",
           "Exemplos de cálculo e regras inegociáveis de governança"
         ],
@@ -1807,7 +1807,7 @@
           {
             "id": "sec-1",
             "title": "1.1 Princípio e Aplicação",
-            "content": "O dimensionamento de posições no Healthy Trend Trader não é aleatório nem baseado em convicção subjetiva:\n- **Base Técnica:** O cálculo une o valor do stop gráfico ao ATR da volatilidade e ao teto de capital da carteira.\n- **Risco Nominal por Grade:** Cada oportunidade é avaliada pela Trading Rubric de 100 pontos, determinando se a mão será cheia (Grade A), reduzida (Grade B/C) ou nula (Grade D).\n- **Execução:** O sistema seleciona a **menor quantidade** entre as três camadas, eliminando qualquer risco de ruína financeira."
+            "content": "O dimensionamento de posições no NINJA SWING TRADE não é aleatório nem baseado em convicção subjetiva:\n- **Base Técnica:** O cálculo une o valor do stop gráfico ao ATR da volatilidade e ao teto de capital da carteira.\n- **Risco Nominal por Grade:** Cada oportunidade é avaliada pela Trading Rubric de 100 pontos, determinando se a mão será cheia (Grade A), reduzida (Grade B/C) ou nula (Grade D).\n- **Execução:** O sistema seleciona a **menor quantidade** entre as três camadas, eliminando qualquer risco de ruína financeira."
           }
         ],
         "tip": "Nunca altere o lote para tentar recuperar uma perda anterior. O tamanho da mão deve refletir exclusivamente a qualidade da oportunidade atual e as regras da sua política.",
@@ -1832,7 +1832,7 @@
         "cover": "assets/manual-knowledge/couragechallenge.jpg",
         "takeaways": [
           "Fundamento matemático e conceitual de A Trading Rubric de 100 Pontos",
-          "Aplicação prática no motor de dimensionamento do Healthy Trend Trader",
+          "Aplicação prática no motor de dimensionamento do NINJA SWING TRADE",
           "Como a política de risco protege o patrimônio contra drawdowns severos",
           "Exemplos de cálculo e regras inegociáveis de governança"
         ],
@@ -1840,7 +1840,7 @@
           {
             "id": "sec-2",
             "title": "2.1 Princípio e Aplicação",
-            "content": "O dimensionamento de posições no Healthy Trend Trader não é aleatório nem baseado em convicção subjetiva:\n- **Base Técnica:** O cálculo une o valor do stop gráfico ao ATR da volatilidade e ao teto de capital da carteira.\n- **Risco Nominal por Grade:** Cada oportunidade é avaliada pela Trading Rubric de 100 pontos, determinando se a mão será cheia (Grade A), reduzida (Grade B/C) ou nula (Grade D).\n- **Execução:** O sistema seleciona a **menor quantidade** entre as três camadas, eliminando qualquer risco de ruína financeira."
+            "content": "O dimensionamento de posições no NINJA SWING TRADE não é aleatório nem baseado em convicção subjetiva:\n- **Base Técnica:** O cálculo une o valor do stop gráfico ao ATR da volatilidade e ao teto de capital da carteira.\n- **Risco Nominal por Grade:** Cada oportunidade é avaliada pela Trading Rubric de 100 pontos, determinando se a mão será cheia (Grade A), reduzida (Grade B/C) ou nula (Grade D).\n- **Execução:** O sistema seleciona a **menor quantidade** entre as três camadas, eliminando qualquer risco de ruína financeira."
           }
         ],
         "tip": "Nunca altere o lote para tentar recuperar uma perda anterior. O tamanho da mão deve refletir exclusivamente a qualidade da oportunidade atual e as regras da sua política.",
@@ -1865,7 +1865,7 @@
         "cover": "assets/manual-knowledge/couragechallenge.jpg",
         "takeaways": [
           "Fundamento matemático e conceitual de Critérios Críticos & Quality Gates",
-          "Aplicação prática no motor de dimensionamento do Healthy Trend Trader",
+          "Aplicação prática no motor de dimensionamento do NINJA SWING TRADE",
           "Como a política de risco protege o patrimônio contra drawdowns severos",
           "Exemplos de cálculo e regras inegociáveis de governança"
         ],
@@ -1873,7 +1873,7 @@
           {
             "id": "sec-3",
             "title": "3.1 Princípio e Aplicação",
-            "content": "O dimensionamento de posições no Healthy Trend Trader não é aleatório nem baseado em convicção subjetiva:\n- **Base Técnica:** O cálculo une o valor do stop gráfico ao ATR da volatilidade e ao teto de capital da carteira.\n- **Risco Nominal por Grade:** Cada oportunidade é avaliada pela Trading Rubric de 100 pontos, determinando se a mão será cheia (Grade A), reduzida (Grade B/C) ou nula (Grade D).\n- **Execução:** O sistema seleciona a **menor quantidade** entre as três camadas, eliminando qualquer risco de ruína financeira."
+            "content": "O dimensionamento de posições no NINJA SWING TRADE não é aleatório nem baseado em convicção subjetiva:\n- **Base Técnica:** O cálculo une o valor do stop gráfico ao ATR da volatilidade e ao teto de capital da carteira.\n- **Risco Nominal por Grade:** Cada oportunidade é avaliada pela Trading Rubric de 100 pontos, determinando se a mão será cheia (Grade A), reduzida (Grade B/C) ou nula (Grade D).\n- **Execução:** O sistema seleciona a **menor quantidade** entre as três camadas, eliminando qualquer risco de ruína financeira."
           }
         ],
         "tip": "Nunca altere o lote para tentar recuperar uma perda anterior. O tamanho da mão deve refletir exclusivamente a qualidade da oportunidade atual e as regras da sua política.",
@@ -1898,7 +1898,7 @@
         "cover": "assets/manual-knowledge/couragechallenge.jpg",
         "takeaways": [
           "Fundamento matemático e conceitual de Grade A+ (Rare Trade com Confluência Máxima)",
-          "Aplicação prática no motor de dimensionamento do Healthy Trend Trader",
+          "Aplicação prática no motor de dimensionamento do NINJA SWING TRADE",
           "Como a política de risco protege o patrimônio contra drawdowns severos",
           "Exemplos de cálculo e regras inegociáveis de governança"
         ],
@@ -1906,7 +1906,7 @@
           {
             "id": "sec-4",
             "title": "4.1 Princípio e Aplicação",
-            "content": "O dimensionamento de posições no Healthy Trend Trader não é aleatório nem baseado em convicção subjetiva:\n- **Base Técnica:** O cálculo une o valor do stop gráfico ao ATR da volatilidade e ao teto de capital da carteira.\n- **Risco Nominal por Grade:** Cada oportunidade é avaliada pela Trading Rubric de 100 pontos, determinando se a mão será cheia (Grade A), reduzida (Grade B/C) ou nula (Grade D).\n- **Execução:** O sistema seleciona a **menor quantidade** entre as três camadas, eliminando qualquer risco de ruína financeira."
+            "content": "O dimensionamento de posições no NINJA SWING TRADE não é aleatório nem baseado em convicção subjetiva:\n- **Base Técnica:** O cálculo une o valor do stop gráfico ao ATR da volatilidade e ao teto de capital da carteira.\n- **Risco Nominal por Grade:** Cada oportunidade é avaliada pela Trading Rubric de 100 pontos, determinando se a mão será cheia (Grade A), reduzida (Grade B/C) ou nula (Grade D).\n- **Execução:** O sistema seleciona a **menor quantidade** entre as três camadas, eliminando qualquer risco de ruína financeira."
           }
         ],
         "tip": "Nunca altere o lote para tentar recuperar uma perda anterior. O tamanho da mão deve refletir exclusivamente a qualidade da oportunidade atual e as regras da sua política.",
@@ -1931,7 +1931,7 @@
         "cover": "assets/manual-knowledge/couragechallenge.jpg",
         "takeaways": [
           "Fundamento matemático e conceitual de Grade A (Alta Qualidade Técnica)",
-          "Aplicação prática no motor de dimensionamento do Healthy Trend Trader",
+          "Aplicação prática no motor de dimensionamento do NINJA SWING TRADE",
           "Como a política de risco protege o patrimônio contra drawdowns severos",
           "Exemplos de cálculo e regras inegociáveis de governança"
         ],
@@ -1939,7 +1939,7 @@
           {
             "id": "sec-5",
             "title": "5.1 Princípio e Aplicação",
-            "content": "O dimensionamento de posições no Healthy Trend Trader não é aleatório nem baseado em convicção subjetiva:\n- **Base Técnica:** O cálculo une o valor do stop gráfico ao ATR da volatilidade e ao teto de capital da carteira.\n- **Risco Nominal por Grade:** Cada oportunidade é avaliada pela Trading Rubric de 100 pontos, determinando se a mão será cheia (Grade A), reduzida (Grade B/C) ou nula (Grade D).\n- **Execução:** O sistema seleciona a **menor quantidade** entre as três camadas, eliminando qualquer risco de ruína financeira."
+            "content": "O dimensionamento de posições no NINJA SWING TRADE não é aleatório nem baseado em convicção subjetiva:\n- **Base Técnica:** O cálculo une o valor do stop gráfico ao ATR da volatilidade e ao teto de capital da carteira.\n- **Risco Nominal por Grade:** Cada oportunidade é avaliada pela Trading Rubric de 100 pontos, determinando se a mão será cheia (Grade A), reduzida (Grade B/C) ou nula (Grade D).\n- **Execução:** O sistema seleciona a **menor quantidade** entre as três camadas, eliminando qualquer risco de ruína financeira."
           }
         ],
         "tip": "Nunca altere o lote para tentar recuperar uma perda anterior. O tamanho da mão deve refletir exclusivamente a qualidade da oportunidade atual e as regras da sua política.",
@@ -1964,7 +1964,7 @@
         "cover": "assets/manual-knowledge/couragechallenge.jpg",
         "takeaways": [
           "Fundamento matemático e conceitual de Grade B (Good Edge / Risco Nominal)",
-          "Aplicação prática no motor de dimensionamento do Healthy Trend Trader",
+          "Aplicação prática no motor de dimensionamento do NINJA SWING TRADE",
           "Como a política de risco protege o patrimônio contra drawdowns severos",
           "Exemplos de cálculo e regras inegociáveis de governança"
         ],
@@ -1972,7 +1972,7 @@
           {
             "id": "sec-6",
             "title": "6.1 Princípio e Aplicação",
-            "content": "O dimensionamento de posições no Healthy Trend Trader não é aleatório nem baseado em convicção subjetiva:\n- **Base Técnica:** O cálculo une o valor do stop gráfico ao ATR da volatilidade e ao teto de capital da carteira.\n- **Risco Nominal por Grade:** Cada oportunidade é avaliada pela Trading Rubric de 100 pontos, determinando se a mão será cheia (Grade A), reduzida (Grade B/C) ou nula (Grade D).\n- **Execução:** O sistema seleciona a **menor quantidade** entre as três camadas, eliminando qualquer risco de ruína financeira."
+            "content": "O dimensionamento de posições no NINJA SWING TRADE não é aleatório nem baseado em convicção subjetiva:\n- **Base Técnica:** O cálculo une o valor do stop gráfico ao ATR da volatilidade e ao teto de capital da carteira.\n- **Risco Nominal por Grade:** Cada oportunidade é avaliada pela Trading Rubric de 100 pontos, determinando se a mão será cheia (Grade A), reduzida (Grade B/C) ou nula (Grade D).\n- **Execução:** O sistema seleciona a **menor quantidade** entre as três camadas, eliminando qualquer risco de ruína financeira."
           }
         ],
         "tip": "Nunca altere o lote para tentar recuperar uma perda anterior. O tamanho da mão deve refletir exclusivamente a qualidade da oportunidade atual e as regras da sua política.",
@@ -1997,7 +1997,7 @@
         "cover": "assets/manual-knowledge/couragechallenge.jpg",
         "takeaways": [
           "Fundamento matemático e conceitual de Grade C (Small Edge / Risco Reduzido)",
-          "Aplicação prática no motor de dimensionamento do Healthy Trend Trader",
+          "Aplicação prática no motor de dimensionamento do NINJA SWING TRADE",
           "Como a política de risco protege o patrimônio contra drawdowns severos",
           "Exemplos de cálculo e regras inegociáveis de governança"
         ],
@@ -2005,7 +2005,7 @@
           {
             "id": "sec-7",
             "title": "7.1 Princípio e Aplicação",
-            "content": "O dimensionamento de posições no Healthy Trend Trader não é aleatório nem baseado em convicção subjetiva:\n- **Base Técnica:** O cálculo une o valor do stop gráfico ao ATR da volatilidade e ao teto de capital da carteira.\n- **Risco Nominal por Grade:** Cada oportunidade é avaliada pela Trading Rubric de 100 pontos, determinando se a mão será cheia (Grade A), reduzida (Grade B/C) ou nula (Grade D).\n- **Execução:** O sistema seleciona a **menor quantidade** entre as três camadas, eliminando qualquer risco de ruína financeira."
+            "content": "O dimensionamento de posições no NINJA SWING TRADE não é aleatório nem baseado em convicção subjetiva:\n- **Base Técnica:** O cálculo une o valor do stop gráfico ao ATR da volatilidade e ao teto de capital da carteira.\n- **Risco Nominal por Grade:** Cada oportunidade é avaliada pela Trading Rubric de 100 pontos, determinando se a mão será cheia (Grade A), reduzida (Grade B/C) ou nula (Grade D).\n- **Execução:** O sistema seleciona a **menor quantidade** entre as três camadas, eliminando qualquer risco de ruína financeira."
           }
         ],
         "tip": "Nunca altere o lote para tentar recuperar uma perda anterior. O tamanho da mão deve refletir exclusivamente a qualidade da oportunidade atual e as regras da sua política.",
@@ -2030,7 +2030,7 @@
         "cover": "assets/manual-knowledge/couragechallenge.jpg",
         "takeaways": [
           "Fundamento matemático e conceitual de Grade D (No Edge / Bloqueio Nominal Zero)",
-          "Aplicação prática no motor de dimensionamento do Healthy Trend Trader",
+          "Aplicação prática no motor de dimensionamento do NINJA SWING TRADE",
           "Como a política de risco protege o patrimônio contra drawdowns severos",
           "Exemplos de cálculo e regras inegociáveis de governança"
         ],
@@ -2038,7 +2038,7 @@
           {
             "id": "sec-8",
             "title": "8.1 Princípio e Aplicação",
-            "content": "O dimensionamento de posições no Healthy Trend Trader não é aleatório nem baseado em convicção subjetiva:\n- **Base Técnica:** O cálculo une o valor do stop gráfico ao ATR da volatilidade e ao teto de capital da carteira.\n- **Risco Nominal por Grade:** Cada oportunidade é avaliada pela Trading Rubric de 100 pontos, determinando se a mão será cheia (Grade A), reduzida (Grade B/C) ou nula (Grade D).\n- **Execução:** O sistema seleciona a **menor quantidade** entre as três camadas, eliminando qualquer risco de ruína financeira."
+            "content": "O dimensionamento de posições no NINJA SWING TRADE não é aleatório nem baseado em convicção subjetiva:\n- **Base Técnica:** O cálculo une o valor do stop gráfico ao ATR da volatilidade e ao teto de capital da carteira.\n- **Risco Nominal por Grade:** Cada oportunidade é avaliada pela Trading Rubric de 100 pontos, determinando se a mão será cheia (Grade A), reduzida (Grade B/C) ou nula (Grade D).\n- **Execução:** O sistema seleciona a **menor quantidade** entre as três camadas, eliminando qualquer risco de ruína financeira."
           }
         ],
         "tip": "Nunca altere o lote para tentar recuperar uma perda anterior. O tamanho da mão deve refletir exclusivamente a qualidade da oportunidade atual e as regras da sua política.",
@@ -2063,7 +2063,7 @@
         "cover": "assets/manual-knowledge/couragechallenge.jpg",
         "takeaways": [
           "Fundamento matemático e conceitual de O Conceito de Risk Budget",
-          "Aplicação prática no motor de dimensionamento do Healthy Trend Trader",
+          "Aplicação prática no motor de dimensionamento do NINJA SWING TRADE",
           "Como a política de risco protege o patrimônio contra drawdowns severos",
           "Exemplos de cálculo e regras inegociáveis de governança"
         ],
@@ -2071,7 +2071,7 @@
           {
             "id": "sec-9",
             "title": "9.1 Princípio e Aplicação",
-            "content": "O dimensionamento de posições no Healthy Trend Trader não é aleatório nem baseado em convicção subjetiva:\n- **Base Técnica:** O cálculo une o valor do stop gráfico ao ATR da volatilidade e ao teto de capital da carteira.\n- **Risco Nominal por Grade:** Cada oportunidade é avaliada pela Trading Rubric de 100 pontos, determinando se a mão será cheia (Grade A), reduzida (Grade B/C) ou nula (Grade D).\n- **Execução:** O sistema seleciona a **menor quantidade** entre as três camadas, eliminando qualquer risco de ruína financeira."
+            "content": "O dimensionamento de posições no NINJA SWING TRADE não é aleatório nem baseado em convicção subjetiva:\n- **Base Técnica:** O cálculo une o valor do stop gráfico ao ATR da volatilidade e ao teto de capital da carteira.\n- **Risco Nominal por Grade:** Cada oportunidade é avaliada pela Trading Rubric de 100 pontos, determinando se a mão será cheia (Grade A), reduzida (Grade B/C) ou nula (Grade D).\n- **Execução:** O sistema seleciona a **menor quantidade** entre as três camadas, eliminando qualquer risco de ruína financeira."
           }
         ],
         "tip": "Nunca altere o lote para tentar recuperar uma perda anterior. O tamanho da mão deve refletir exclusivamente a qualidade da oportunidade atual e as regras da sua política.",
@@ -2096,7 +2096,7 @@
         "cover": "assets/manual-knowledge/couragechallenge.jpg",
         "takeaways": [
           "Fundamento matemático e conceitual de O Método de Três Camadas",
-          "Aplicação prática no motor de dimensionamento do Healthy Trend Trader",
+          "Aplicação prática no motor de dimensionamento do NINJA SWING TRADE",
           "Como a política de risco protege o patrimônio contra drawdowns severos",
           "Exemplos de cálculo e regras inegociáveis de governança"
         ],
@@ -2104,7 +2104,7 @@
           {
             "id": "sec-10",
             "title": "10.1 Princípio e Aplicação",
-            "content": "O dimensionamento de posições no Healthy Trend Trader não é aleatório nem baseado em convicção subjetiva:\n- **Base Técnica:** O cálculo une o valor do stop gráfico ao ATR da volatilidade e ao teto de capital da carteira.\n- **Risco Nominal por Grade:** Cada oportunidade é avaliada pela Trading Rubric de 100 pontos, determinando se a mão será cheia (Grade A), reduzida (Grade B/C) ou nula (Grade D).\n- **Execução:** O sistema seleciona a **menor quantidade** entre as três camadas, eliminando qualquer risco de ruína financeira."
+            "content": "O dimensionamento de posições no NINJA SWING TRADE não é aleatório nem baseado em convicção subjetiva:\n- **Base Técnica:** O cálculo une o valor do stop gráfico ao ATR da volatilidade e ao teto de capital da carteira.\n- **Risco Nominal por Grade:** Cada oportunidade é avaliada pela Trading Rubric de 100 pontos, determinando se a mão será cheia (Grade A), reduzida (Grade B/C) ou nula (Grade D).\n- **Execução:** O sistema seleciona a **menor quantidade** entre as três camadas, eliminando qualquer risco de ruína financeira."
           }
         ],
         "tip": "Nunca altere o lote para tentar recuperar uma perda anterior. O tamanho da mão deve refletir exclusivamente a qualidade da oportunidade atual e as regras da sua política.",
@@ -2129,7 +2129,7 @@
         "cover": "assets/manual-knowledge/couragechallenge.jpg",
         "takeaways": [
           "Fundamento matemático e conceitual de Camada 1: Risco pelo Stop Técnico",
-          "Aplicação prática no motor de dimensionamento do Healthy Trend Trader",
+          "Aplicação prática no motor de dimensionamento do NINJA SWING TRADE",
           "Como a política de risco protege o patrimônio contra drawdowns severos",
           "Exemplos de cálculo e regras inegociáveis de governança"
         ],
@@ -2137,7 +2137,7 @@
           {
             "id": "sec-11",
             "title": "11.1 Princípio e Aplicação",
-            "content": "O dimensionamento de posições no Healthy Trend Trader não é aleatório nem baseado em convicção subjetiva:\n- **Base Técnica:** O cálculo une o valor do stop gráfico ao ATR da volatilidade e ao teto de capital da carteira.\n- **Risco Nominal por Grade:** Cada oportunidade é avaliada pela Trading Rubric de 100 pontos, determinando se a mão será cheia (Grade A), reduzida (Grade B/C) ou nula (Grade D).\n- **Execução:** O sistema seleciona a **menor quantidade** entre as três camadas, eliminando qualquer risco de ruína financeira."
+            "content": "O dimensionamento de posições no NINJA SWING TRADE não é aleatório nem baseado em convicção subjetiva:\n- **Base Técnica:** O cálculo une o valor do stop gráfico ao ATR da volatilidade e ao teto de capital da carteira.\n- **Risco Nominal por Grade:** Cada oportunidade é avaliada pela Trading Rubric de 100 pontos, determinando se a mão será cheia (Grade A), reduzida (Grade B/C) ou nula (Grade D).\n- **Execução:** O sistema seleciona a **menor quantidade** entre as três camadas, eliminando qualquer risco de ruína financeira."
           }
         ],
         "tip": "Nunca altere o lote para tentar recuperar uma perda anterior. O tamanho da mão deve refletir exclusivamente a qualidade da oportunidade atual e as regras da sua política.",
@@ -2162,7 +2162,7 @@
         "cover": "assets/manual-knowledge/couragechallenge.jpg",
         "takeaways": [
           "Fundamento matemático e conceitual de Camada 2: Volatilidade por ATR",
-          "Aplicação prática no motor de dimensionamento do Healthy Trend Trader",
+          "Aplicação prática no motor de dimensionamento do NINJA SWING TRADE",
           "Como a política de risco protege o patrimônio contra drawdowns severos",
           "Exemplos de cálculo e regras inegociáveis de governança"
         ],
@@ -2170,7 +2170,7 @@
           {
             "id": "sec-12",
             "title": "12.1 Princípio e Aplicação",
-            "content": "O dimensionamento de posições no Healthy Trend Trader não é aleatório nem baseado em convicção subjetiva:\n- **Base Técnica:** O cálculo une o valor do stop gráfico ao ATR da volatilidade e ao teto de capital da carteira.\n- **Risco Nominal por Grade:** Cada oportunidade é avaliada pela Trading Rubric de 100 pontos, determinando se a mão será cheia (Grade A), reduzida (Grade B/C) ou nula (Grade D).\n- **Execução:** O sistema seleciona a **menor quantidade** entre as três camadas, eliminando qualquer risco de ruína financeira."
+            "content": "O dimensionamento de posições no NINJA SWING TRADE não é aleatório nem baseado em convicção subjetiva:\n- **Base Técnica:** O cálculo une o valor do stop gráfico ao ATR da volatilidade e ao teto de capital da carteira.\n- **Risco Nominal por Grade:** Cada oportunidade é avaliada pela Trading Rubric de 100 pontos, determinando se a mão será cheia (Grade A), reduzida (Grade B/C) ou nula (Grade D).\n- **Execução:** O sistema seleciona a **menor quantidade** entre as três camadas, eliminando qualquer risco de ruína financeira."
           }
         ],
         "tip": "Nunca altere o lote para tentar recuperar uma perda anterior. O tamanho da mão deve refletir exclusivamente a qualidade da oportunidade atual e as regras da sua política.",
@@ -2195,7 +2195,7 @@
         "cover": "assets/manual-knowledge/couragechallenge.jpg",
         "takeaways": [
           "Fundamento matemático e conceitual de Camada 3: Limite de Capital por Posição",
-          "Aplicação prática no motor de dimensionamento do Healthy Trend Trader",
+          "Aplicação prática no motor de dimensionamento do NINJA SWING TRADE",
           "Como a política de risco protege o patrimônio contra drawdowns severos",
           "Exemplos de cálculo e regras inegociáveis de governança"
         ],
@@ -2203,7 +2203,7 @@
           {
             "id": "sec-13",
             "title": "13.1 Princípio e Aplicação",
-            "content": "O dimensionamento de posições no Healthy Trend Trader não é aleatório nem baseado em convicção subjetiva:\n- **Base Técnica:** O cálculo une o valor do stop gráfico ao ATR da volatilidade e ao teto de capital da carteira.\n- **Risco Nominal por Grade:** Cada oportunidade é avaliada pela Trading Rubric de 100 pontos, determinando se a mão será cheia (Grade A), reduzida (Grade B/C) ou nula (Grade D).\n- **Execução:** O sistema seleciona a **menor quantidade** entre as três camadas, eliminando qualquer risco de ruína financeira."
+            "content": "O dimensionamento de posições no NINJA SWING TRADE não é aleatório nem baseado em convicção subjetiva:\n- **Base Técnica:** O cálculo une o valor do stop gráfico ao ATR da volatilidade e ao teto de capital da carteira.\n- **Risco Nominal por Grade:** Cada oportunidade é avaliada pela Trading Rubric de 100 pontos, determinando se a mão será cheia (Grade A), reduzida (Grade B/C) ou nula (Grade D).\n- **Execução:** O sistema seleciona a **menor quantidade** entre as três camadas, eliminando qualquer risco de ruína financeira."
           }
         ],
         "tip": "Nunca altere o lote para tentar recuperar uma perda anterior. O tamanho da mão deve refletir exclusivamente a qualidade da oportunidade atual e as regras da sua política.",
@@ -2228,7 +2228,7 @@
         "cover": "assets/manual-knowledge/couragechallenge.jpg",
         "takeaways": [
           "Fundamento matemático e conceitual de A Menor Quantidade Sempre Vence",
-          "Aplicação prática no motor de dimensionamento do Healthy Trend Trader",
+          "Aplicação prática no motor de dimensionamento do NINJA SWING TRADE",
           "Como a política de risco protege o patrimônio contra drawdowns severos",
           "Exemplos de cálculo e regras inegociáveis de governança"
         ],
@@ -2236,7 +2236,7 @@
           {
             "id": "sec-14",
             "title": "14.1 Princípio e Aplicação",
-            "content": "O dimensionamento de posições no Healthy Trend Trader não é aleatório nem baseado em convicção subjetiva:\n- **Base Técnica:** O cálculo une o valor do stop gráfico ao ATR da volatilidade e ao teto de capital da carteira.\n- **Risco Nominal por Grade:** Cada oportunidade é avaliada pela Trading Rubric de 100 pontos, determinando se a mão será cheia (Grade A), reduzida (Grade B/C) ou nula (Grade D).\n- **Execução:** O sistema seleciona a **menor quantidade** entre as três camadas, eliminando qualquer risco de ruína financeira."
+            "content": "O dimensionamento de posições no NINJA SWING TRADE não é aleatório nem baseado em convicção subjetiva:\n- **Base Técnica:** O cálculo une o valor do stop gráfico ao ATR da volatilidade e ao teto de capital da carteira.\n- **Risco Nominal por Grade:** Cada oportunidade é avaliada pela Trading Rubric de 100 pontos, determinando se a mão será cheia (Grade A), reduzida (Grade B/C) ou nula (Grade D).\n- **Execução:** O sistema seleciona a **menor quantidade** entre as três camadas, eliminando qualquer risco de ruína financeira."
           }
         ],
         "tip": "Nunca altere o lote para tentar recuperar uma perda anterior. O tamanho da mão deve refletir exclusivamente a qualidade da oportunidade atual e as regras da sua política.",
@@ -2261,7 +2261,7 @@
         "cover": "assets/manual-knowledge/couragechallenge.jpg",
         "takeaways": [
           "Fundamento matemático e conceitual de Os 4 Gatilhos Oficiais de Entrada",
-          "Aplicação prática no motor de dimensionamento do Healthy Trend Trader",
+          "Aplicação prática no motor de dimensionamento do NINJA SWING TRADE",
           "Como a política de risco protege o patrimônio contra drawdowns severos",
           "Exemplos de cálculo e regras inegociáveis de governança"
         ],
@@ -2269,7 +2269,7 @@
           {
             "id": "sec-15",
             "title": "15.1 Princípio e Aplicação",
-            "content": "O dimensionamento de posições no Healthy Trend Trader não é aleatório nem baseado em convicção subjetiva:\n- **Base Técnica:** O cálculo une o valor do stop gráfico ao ATR da volatilidade e ao teto de capital da carteira.\n- **Risco Nominal por Grade:** Cada oportunidade é avaliada pela Trading Rubric de 100 pontos, determinando se a mão será cheia (Grade A), reduzida (Grade B/C) ou nula (Grade D).\n- **Execução:** O sistema seleciona a **menor quantidade** entre as três camadas, eliminando qualquer risco de ruína financeira."
+            "content": "O dimensionamento de posições no NINJA SWING TRADE não é aleatório nem baseado em convicção subjetiva:\n- **Base Técnica:** O cálculo une o valor do stop gráfico ao ATR da volatilidade e ao teto de capital da carteira.\n- **Risco Nominal por Grade:** Cada oportunidade é avaliada pela Trading Rubric de 100 pontos, determinando se a mão será cheia (Grade A), reduzida (Grade B/C) ou nula (Grade D).\n- **Execução:** O sistema seleciona a **menor quantidade** entre as três camadas, eliminando qualquer risco de ruína financeira."
           }
         ],
         "tip": "Nunca altere o lote para tentar recuperar uma perda anterior. O tamanho da mão deve refletir exclusivamente a qualidade da oportunidade atual e as regras da sua política.",
@@ -2294,7 +2294,7 @@
         "cover": "assets/manual-knowledge/couragechallenge.jpg",
         "takeaways": [
           "Fundamento matemático e conceitual de Validação Pré-Execução e Risco Executável",
-          "Aplicação prática no motor de dimensionamento do Healthy Trend Trader",
+          "Aplicação prática no motor de dimensionamento do NINJA SWING TRADE",
           "Como a política de risco protege o patrimônio contra drawdowns severos",
           "Exemplos de cálculo e regras inegociáveis de governança"
         ],
@@ -2302,7 +2302,7 @@
           {
             "id": "sec-16",
             "title": "16.1 Princípio e Aplicação",
-            "content": "O dimensionamento de posições no Healthy Trend Trader não é aleatório nem baseado em convicção subjetiva:\n- **Base Técnica:** O cálculo une o valor do stop gráfico ao ATR da volatilidade e ao teto de capital da carteira.\n- **Risco Nominal por Grade:** Cada oportunidade é avaliada pela Trading Rubric de 100 pontos, determinando se a mão será cheia (Grade A), reduzida (Grade B/C) ou nula (Grade D).\n- **Execução:** O sistema seleciona a **menor quantidade** entre as três camadas, eliminando qualquer risco de ruína financeira."
+            "content": "O dimensionamento de posições no NINJA SWING TRADE não é aleatório nem baseado em convicção subjetiva:\n- **Base Técnica:** O cálculo une o valor do stop gráfico ao ATR da volatilidade e ao teto de capital da carteira.\n- **Risco Nominal por Grade:** Cada oportunidade é avaliada pela Trading Rubric de 100 pontos, determinando se a mão será cheia (Grade A), reduzida (Grade B/C) ou nula (Grade D).\n- **Execução:** O sistema seleciona a **menor quantidade** entre as três camadas, eliminando qualquer risco de ruína financeira."
           }
         ],
         "tip": "Nunca altere o lote para tentar recuperar uma perda anterior. O tamanho da mão deve refletir exclusivamente a qualidade da oportunidade atual e as regras da sua política.",
@@ -2345,7 +2345,7 @@
           {
             "id": "sec-1",
             "title": "1.1 Diretrizes de Gestão",
-            "content": "A condução de posições no Healthy Trend Trader baseia-se em regras estritas:\n- **Respeito ao Stop:** O stop inicial nunca é movido para trás. Ele apenas avança a favor da tendência conforme novas estruturas se formam.\n- **Stop Técnico por Gatilho (Regra Inegociável para Inside Bar):** Para o gatilho Inside Bar, NUNCA posicionar o stop no mesmo candle que dispara o trade. O stop inicial sempre deve ficar 0,01 centavo abaixo da mínima do CANDLE ANTERIOR ao gatilho (barra-mãe). Isso protege a operação contra falsos rompimentos e ruídos intradiários normais dentro da contração.\n- **Proteção do Lucro:** Ao atingir +2R, o stop é obrigatoriamente elevado para o Breakeven, eliminando o risco da conta.\n- **Risco Contínuo:** O Ongoing Risk acompanha a distância até o stop atual para a quantidade em aberto, alertando sobre qualquer exposição anômala."
+            "content": "A condução de posições no NINJA SWING TRADE baseia-se em regras estritas:\n- **Respeito ao Stop:** O stop inicial nunca é movido para trás. Ele apenas avança a favor da tendência conforme novas estruturas se formam.\n- **Stop Técnico por Gatilho (Regra Inegociável para Inside Bar):** Para o gatilho Inside Bar, NUNCA posicionar o stop no mesmo candle que dispara o trade. O stop inicial sempre deve ficar 0,01 centavo abaixo da mínima do CANDLE ANTERIOR ao gatilho (barra-mãe). Isso protege a operação contra falsos rompimentos e ruídos intradiários normais dentro da contração.\n- **Proteção do Lucro:** Ao atingir +2R, o stop é obrigatoriamente elevado para o Breakeven, eliminando o risco da conta.\n- **Risco Contínuo:** O Ongoing Risk acompanha a distância até o stop atual para a quantidade em aberto, alertando sobre qualquer exposição anômala."
           }
         ],
         "tip": "Deixe o mercado tirar você da posição. Nunca encerre um trade vencedor por ansiedade antes que o stop técnico ou a média de condução seja rompida.",
@@ -2378,7 +2378,7 @@
           {
             "id": "sec-2",
             "title": "2.1 Diretrizes de Gestão",
-            "content": "A condução de posições no Healthy Trend Trader baseia-se em regras estritas:\n- **Respeito ao Stop:** O stop inicial nunca é movido para trás. Ele apenas avança a favor da tendência conforme novas estruturas se formam.\n- **Stop Técnico por Gatilho (Regra Inegociável para Inside Bar):** Para o gatilho Inside Bar, NUNCA posicionar o stop no mesmo candle que dispara o trade. O stop inicial sempre deve ficar 0,01 centavo abaixo da mínima do CANDLE ANTERIOR ao gatilho (barra-mãe). Isso protege a operação contra falsos rompimentos e ruídos intradiários normais dentro da contração.\n- **Proteção do Lucro:** Ao atingir +2R, o stop é obrigatoriamente elevado para o Breakeven, eliminando o risco da conta.\n- **Risco Contínuo:** O Ongoing Risk acompanha a distância até o stop atual para a quantidade em aberto, alertando sobre qualquer exposição anômala."
+            "content": "A condução de posições no NINJA SWING TRADE baseia-se em regras estritas:\n- **Respeito ao Stop:** O stop inicial nunca é movido para trás. Ele apenas avança a favor da tendência conforme novas estruturas se formam.\n- **Stop Técnico por Gatilho (Regra Inegociável para Inside Bar):** Para o gatilho Inside Bar, NUNCA posicionar o stop no mesmo candle que dispara o trade. O stop inicial sempre deve ficar 0,01 centavo abaixo da mínima do CANDLE ANTERIOR ao gatilho (barra-mãe). Isso protege a operação contra falsos rompimentos e ruídos intradiários normais dentro da contração.\n- **Proteção do Lucro:** Ao atingir +2R, o stop é obrigatoriamente elevado para o Breakeven, eliminando o risco da conta.\n- **Risco Contínuo:** O Ongoing Risk acompanha a distância até o stop atual para a quantidade em aberto, alertando sobre qualquer exposição anômala."
           }
         ],
         "tip": "Deixe o mercado tirar você da posição. Nunca encerre um trade vencedor por ansiedade antes que o stop técnico ou a média de condução seja rompida.",
@@ -2411,7 +2411,7 @@
           {
             "id": "sec-3",
             "title": "3.1 Diretrizes de Gestão",
-            "content": "A condução de posições no Healthy Trend Trader baseia-se em regras estritas:\n- **Respeito ao Stop:** O stop inicial nunca é movido para trás. Ele apenas avança a favor da tendência conforme novas estruturas se formam.\n- **Stop Técnico por Gatilho (Regra Inegociável para Inside Bar):** Para o gatilho Inside Bar, NUNCA posicionar o stop no mesmo candle que dispara o trade. O stop inicial sempre deve ficar 0,01 centavo abaixo da mínima do CANDLE ANTERIOR ao gatilho (barra-mãe). Isso protege a operação contra falsos rompimentos e ruídos intradiários normais dentro da contração.\n- **Proteção do Lucro:** Ao atingir +2R, o stop é obrigatoriamente elevado para o Breakeven, eliminando o risco da conta.\n- **Risco Contínuo:** O Ongoing Risk acompanha a distância até o stop atual para a quantidade em aberto, alertando sobre qualquer exposição anômala."
+            "content": "A condução de posições no NINJA SWING TRADE baseia-se em regras estritas:\n- **Respeito ao Stop:** O stop inicial nunca é movido para trás. Ele apenas avança a favor da tendência conforme novas estruturas se formam.\n- **Stop Técnico por Gatilho (Regra Inegociável para Inside Bar):** Para o gatilho Inside Bar, NUNCA posicionar o stop no mesmo candle que dispara o trade. O stop inicial sempre deve ficar 0,01 centavo abaixo da mínima do CANDLE ANTERIOR ao gatilho (barra-mãe). Isso protege a operação contra falsos rompimentos e ruídos intradiários normais dentro da contração.\n- **Proteção do Lucro:** Ao atingir +2R, o stop é obrigatoriamente elevado para o Breakeven, eliminando o risco da conta.\n- **Risco Contínuo:** O Ongoing Risk acompanha a distância até o stop atual para a quantidade em aberto, alertando sobre qualquer exposição anômala."
           }
         ],
         "tip": "Deixe o mercado tirar você da posição. Nunca encerre um trade vencedor por ansiedade antes que o stop técnico ou a média de condução seja rompida.",
@@ -2444,7 +2444,7 @@
           {
             "id": "sec-4",
             "title": "4.1 Diretrizes de Gestão",
-            "content": "A condução de posições no Healthy Trend Trader baseia-se em regras estritas:\n- **Respeito ao Stop:** O stop inicial nunca é movido para trás. Ele apenas avança a favor da tendência conforme novas estruturas se formam.\n- **Stop Técnico por Gatilho (Regra Inegociável para Inside Bar):** Para o gatilho Inside Bar, NUNCA posicionar o stop no mesmo candle que dispara o trade. O stop inicial sempre deve ficar 0,01 centavo abaixo da mínima do CANDLE ANTERIOR ao gatilho (barra-mãe). Isso protege a operação contra falsos rompimentos e ruídos intradiários normais dentro da contração.\n- **Proteção do Lucro:** Ao atingir +2R, o stop é obrigatoriamente elevado para o Breakeven, eliminando o risco da conta.\n- **Risco Contínuo:** O Ongoing Risk acompanha a distância até o stop atual para a quantidade em aberto, alertando sobre qualquer exposição anômala."
+            "content": "A condução de posições no NINJA SWING TRADE baseia-se em regras estritas:\n- **Respeito ao Stop:** O stop inicial nunca é movido para trás. Ele apenas avança a favor da tendência conforme novas estruturas se formam.\n- **Stop Técnico por Gatilho (Regra Inegociável para Inside Bar):** Para o gatilho Inside Bar, NUNCA posicionar o stop no mesmo candle que dispara o trade. O stop inicial sempre deve ficar 0,01 centavo abaixo da mínima do CANDLE ANTERIOR ao gatilho (barra-mãe). Isso protege a operação contra falsos rompimentos e ruídos intradiários normais dentro da contração.\n- **Proteção do Lucro:** Ao atingir +2R, o stop é obrigatoriamente elevado para o Breakeven, eliminando o risco da conta.\n- **Risco Contínuo:** O Ongoing Risk acompanha a distância até o stop atual para a quantidade em aberto, alertando sobre qualquer exposição anômala."
           }
         ],
         "tip": "Deixe o mercado tirar você da posição. Nunca encerre um trade vencedor por ansiedade antes que o stop técnico ou a média de condução seja rompida.",
@@ -2477,7 +2477,7 @@
           {
             "id": "sec-5",
             "title": "5.1 Diretrizes de Gestão",
-            "content": "A condução de posições no Healthy Trend Trader baseia-se em regras estritas:\n- **Respeito ao Stop:** O stop inicial nunca é movido para trás. Ele apenas avança a favor da tendência conforme novas estruturas se formam.\n- **Stop Técnico por Gatilho (Regra Inegociável para Inside Bar):** Para o gatilho Inside Bar, NUNCA posicionar o stop no mesmo candle que dispara o trade. O stop inicial sempre deve ficar 0,01 centavo abaixo da mínima do CANDLE ANTERIOR ao gatilho (barra-mãe). Isso protege a operação contra falsos rompimentos e ruídos intradiários normais dentro da contração.\n- **Proteção do Lucro:** Ao atingir +2R, o stop é obrigatoriamente elevado para o Breakeven, eliminando o risco da conta.\n- **Risco Contínuo:** O Ongoing Risk acompanha a distância até o stop atual para a quantidade em aberto, alertando sobre qualquer exposição anômala."
+            "content": "A condução de posições no NINJA SWING TRADE baseia-se em regras estritas:\n- **Respeito ao Stop:** O stop inicial nunca é movido para trás. Ele apenas avança a favor da tendência conforme novas estruturas se formam.\n- **Stop Técnico por Gatilho (Regra Inegociável para Inside Bar):** Para o gatilho Inside Bar, NUNCA posicionar o stop no mesmo candle que dispara o trade. O stop inicial sempre deve ficar 0,01 centavo abaixo da mínima do CANDLE ANTERIOR ao gatilho (barra-mãe). Isso protege a operação contra falsos rompimentos e ruídos intradiários normais dentro da contração.\n- **Proteção do Lucro:** Ao atingir +2R, o stop é obrigatoriamente elevado para o Breakeven, eliminando o risco da conta.\n- **Risco Contínuo:** O Ongoing Risk acompanha a distância até o stop atual para a quantidade em aberto, alertando sobre qualquer exposição anômala."
           }
         ],
         "tip": "Deixe o mercado tirar você da posição. Nunca encerre um trade vencedor por ansiedade antes que o stop técnico ou a média de condução seja rompida.",
@@ -2510,7 +2510,7 @@
           {
             "id": "sec-6",
             "title": "6.1 Diretrizes de Gestão",
-            "content": "A condução de posições no Healthy Trend Trader baseia-se em regras estritas:\n- **Respeito ao Stop:** O stop inicial nunca é movido para trás. Ele apenas avança a favor da tendência conforme novas estruturas se formam.\n- **Stop Técnico por Gatilho (Regra Inegociável para Inside Bar):** Para o gatilho Inside Bar, NUNCA posicionar o stop no mesmo candle que dispara o trade. O stop inicial sempre deve ficar 0,01 centavo abaixo da mínima do CANDLE ANTERIOR ao gatilho (barra-mãe). Isso protege a operação contra falsos rompimentos e ruídos intradiários normais dentro da contração.\n- **Proteção do Lucro:** Ao atingir +2R, o stop é obrigatoriamente elevado para o Breakeven, eliminando o risco da conta.\n- **Risco Contínuo:** O Ongoing Risk acompanha a distância até o stop atual para a quantidade em aberto, alertando sobre qualquer exposição anômala."
+            "content": "A condução de posições no NINJA SWING TRADE baseia-se em regras estritas:\n- **Respeito ao Stop:** O stop inicial nunca é movido para trás. Ele apenas avança a favor da tendência conforme novas estruturas se formam.\n- **Stop Técnico por Gatilho (Regra Inegociável para Inside Bar):** Para o gatilho Inside Bar, NUNCA posicionar o stop no mesmo candle que dispara o trade. O stop inicial sempre deve ficar 0,01 centavo abaixo da mínima do CANDLE ANTERIOR ao gatilho (barra-mãe). Isso protege a operação contra falsos rompimentos e ruídos intradiários normais dentro da contração.\n- **Proteção do Lucro:** Ao atingir +2R, o stop é obrigatoriamente elevado para o Breakeven, eliminando o risco da conta.\n- **Risco Contínuo:** O Ongoing Risk acompanha a distância até o stop atual para a quantidade em aberto, alertando sobre qualquer exposição anômala."
           }
         ],
         "tip": "Deixe o mercado tirar você da posição. Nunca encerre um trade vencedor por ansiedade antes que o stop técnico ou a média de condução seja rompida.",
@@ -2543,7 +2543,7 @@
           {
             "id": "sec-7",
             "title": "7.1 Diretrizes de Gestão",
-            "content": "A condução de posições no Healthy Trend Trader baseia-se em regras estritas:\n- **Respeito ao Stop:** O stop inicial nunca é movido para trás. Ele apenas avança a favor da tendência conforme novas estruturas se formam.\n- **Stop Técnico por Gatilho (Regra Inegociável para Inside Bar):** Para o gatilho Inside Bar, NUNCA posicionar o stop no mesmo candle que dispara o trade. O stop inicial sempre deve ficar 0,01 centavo abaixo da mínima do CANDLE ANTERIOR ao gatilho (barra-mãe). Isso protege a operação contra falsos rompimentos e ruídos intradiários normais dentro da contração.\n- **Proteção do Lucro:** Ao atingir +2R, o stop é obrigatoriamente elevado para o Breakeven, eliminando o risco da conta.\n- **Risco Contínuo:** O Ongoing Risk acompanha a distância até o stop atual para a quantidade em aberto, alertando sobre qualquer exposição anômala."
+            "content": "A condução de posições no NINJA SWING TRADE baseia-se em regras estritas:\n- **Respeito ao Stop:** O stop inicial nunca é movido para trás. Ele apenas avança a favor da tendência conforme novas estruturas se formam.\n- **Stop Técnico por Gatilho (Regra Inegociável para Inside Bar):** Para o gatilho Inside Bar, NUNCA posicionar o stop no mesmo candle que dispara o trade. O stop inicial sempre deve ficar 0,01 centavo abaixo da mínima do CANDLE ANTERIOR ao gatilho (barra-mãe). Isso protege a operação contra falsos rompimentos e ruídos intradiários normais dentro da contração.\n- **Proteção do Lucro:** Ao atingir +2R, o stop é obrigatoriamente elevado para o Breakeven, eliminando o risco da conta.\n- **Risco Contínuo:** O Ongoing Risk acompanha a distância até o stop atual para a quantidade em aberto, alertando sobre qualquer exposição anômala."
           }
         ],
         "tip": "Deixe o mercado tirar você da posição. Nunca encerre um trade vencedor por ansiedade antes que o stop técnico ou a média de condução seja rompida.",
@@ -2576,7 +2576,7 @@
           {
             "id": "sec-8",
             "title": "8.1 Diretrizes de Gestão",
-            "content": "A condução de posições no Healthy Trend Trader baseia-se em regras estritas:\n- **Respeito ao Stop:** O stop inicial nunca é movido para trás. Ele apenas avança a favor da tendência conforme novas estruturas se formam.\n- **Stop Técnico por Gatilho (Regra Inegociável para Inside Bar):** Para o gatilho Inside Bar, NUNCA posicionar o stop no mesmo candle que dispara o trade. O stop inicial sempre deve ficar 0,01 centavo abaixo da mínima do CANDLE ANTERIOR ao gatilho (barra-mãe). Isso protege a operação contra falsos rompimentos e ruídos intradiários normais dentro da contração.\n- **Proteção do Lucro:** Ao atingir +2R, o stop é obrigatoriamente elevado para o Breakeven, eliminando o risco da conta.\n- **Risco Contínuo:** O Ongoing Risk acompanha a distância até o stop atual para a quantidade em aberto, alertando sobre qualquer exposição anômala."
+            "content": "A condução de posições no NINJA SWING TRADE baseia-se em regras estritas:\n- **Respeito ao Stop:** O stop inicial nunca é movido para trás. Ele apenas avança a favor da tendência conforme novas estruturas se formam.\n- **Stop Técnico por Gatilho (Regra Inegociável para Inside Bar):** Para o gatilho Inside Bar, NUNCA posicionar o stop no mesmo candle que dispara o trade. O stop inicial sempre deve ficar 0,01 centavo abaixo da mínima do CANDLE ANTERIOR ao gatilho (barra-mãe). Isso protege a operação contra falsos rompimentos e ruídos intradiários normais dentro da contração.\n- **Proteção do Lucro:** Ao atingir +2R, o stop é obrigatoriamente elevado para o Breakeven, eliminando o risco da conta.\n- **Risco Contínuo:** O Ongoing Risk acompanha a distância até o stop atual para a quantidade em aberto, alertando sobre qualquer exposição anômala."
           }
         ],
         "tip": "Deixe o mercado tirar você da posição. Nunca encerre um trade vencedor por ansiedade antes que o stop técnico ou a média de condução seja rompida.",
@@ -2609,7 +2609,7 @@
           {
             "id": "sec-9",
             "title": "9.1 Diretrizes de Gestão",
-            "content": "A condução de posições no Healthy Trend Trader baseia-se em regras estritas:\n- **Respeito ao Stop:** O stop inicial nunca é movido para trás. Ele apenas avança a favor da tendência conforme novas estruturas se formam.\n- **Stop Técnico por Gatilho (Regra Inegociável para Inside Bar):** Para o gatilho Inside Bar, NUNCA posicionar o stop no mesmo candle que dispara o trade. O stop inicial sempre deve ficar 0,01 centavo abaixo da mínima do CANDLE ANTERIOR ao gatilho (barra-mãe). Isso protege a operação contra falsos rompimentos e ruídos intradiários normais dentro da contração.\n- **Proteção do Lucro:** Ao atingir +2R, o stop é obrigatoriamente elevado para o Breakeven, eliminando o risco da conta.\n- **Risco Contínuo:** O Ongoing Risk acompanha a distância até o stop atual para a quantidade em aberto, alertando sobre qualquer exposição anômala."
+            "content": "A condução de posições no NINJA SWING TRADE baseia-se em regras estritas:\n- **Respeito ao Stop:** O stop inicial nunca é movido para trás. Ele apenas avança a favor da tendência conforme novas estruturas se formam.\n- **Stop Técnico por Gatilho (Regra Inegociável para Inside Bar):** Para o gatilho Inside Bar, NUNCA posicionar o stop no mesmo candle que dispara o trade. O stop inicial sempre deve ficar 0,01 centavo abaixo da mínima do CANDLE ANTERIOR ao gatilho (barra-mãe). Isso protege a operação contra falsos rompimentos e ruídos intradiários normais dentro da contração.\n- **Proteção do Lucro:** Ao atingir +2R, o stop é obrigatoriamente elevado para o Breakeven, eliminando o risco da conta.\n- **Risco Contínuo:** O Ongoing Risk acompanha a distância até o stop atual para a quantidade em aberto, alertando sobre qualquer exposição anômala."
           }
         ],
         "tip": "Deixe o mercado tirar você da posição. Nunca encerre um trade vencedor por ansiedade antes que o stop técnico ou a média de condução seja rompida.",
@@ -2642,7 +2642,7 @@
           {
             "id": "sec-10",
             "title": "10.1 Diretrizes de Gestão",
-            "content": "A condução de posições no Healthy Trend Trader baseia-se em regras estritas:\n- **Respeito ao Stop:** O stop inicial nunca é movido para trás. Ele apenas avança a favor da tendência conforme novas estruturas se formam.\n- **Stop Técnico por Gatilho (Regra Inegociável para Inside Bar):** Para o gatilho Inside Bar, NUNCA posicionar o stop no mesmo candle que dispara o trade. O stop inicial sempre deve ficar 0,01 centavo abaixo da mínima do CANDLE ANTERIOR ao gatilho (barra-mãe). Isso protege a operação contra falsos rompimentos e ruídos intradiários normais dentro da contração.\n- **Proteção do Lucro:** Ao atingir +2R, o stop é obrigatoriamente elevado para o Breakeven, eliminando o risco da conta.\n- **Risco Contínuo:** O Ongoing Risk acompanha a distância até o stop atual para a quantidade em aberto, alertando sobre qualquer exposição anômala."
+            "content": "A condução de posições no NINJA SWING TRADE baseia-se em regras estritas:\n- **Respeito ao Stop:** O stop inicial nunca é movido para trás. Ele apenas avança a favor da tendência conforme novas estruturas se formam.\n- **Stop Técnico por Gatilho (Regra Inegociável para Inside Bar):** Para o gatilho Inside Bar, NUNCA posicionar o stop no mesmo candle que dispara o trade. O stop inicial sempre deve ficar 0,01 centavo abaixo da mínima do CANDLE ANTERIOR ao gatilho (barra-mãe). Isso protege a operação contra falsos rompimentos e ruídos intradiários normais dentro da contração.\n- **Proteção do Lucro:** Ao atingir +2R, o stop é obrigatoriamente elevado para o Breakeven, eliminando o risco da conta.\n- **Risco Contínuo:** O Ongoing Risk acompanha a distância até o stop atual para a quantidade em aberto, alertando sobre qualquer exposição anômala."
           }
         ],
         "tip": "Deixe o mercado tirar você da posição. Nunca encerre um trade vencedor por ansiedade antes que o stop técnico ou a média de condução seja rompida.",
@@ -2675,7 +2675,7 @@
           {
             "id": "sec-11",
             "title": "11.1 Diretrizes de Gestão",
-            "content": "A condução de posições no Healthy Trend Trader baseia-se em regras estritas:\n- **Respeito ao Stop:** O stop inicial nunca é movido para trás. Ele apenas avança a favor da tendência conforme novas estruturas se formam.\n- **Stop Técnico por Gatilho (Regra Inegociável para Inside Bar):** Para o gatilho Inside Bar, NUNCA posicionar o stop no mesmo candle que dispara o trade. O stop inicial sempre deve ficar 0,01 centavo abaixo da mínima do CANDLE ANTERIOR ao gatilho (barra-mãe). Isso protege a operação contra falsos rompimentos e ruídos intradiários normais dentro da contração.\n- **Proteção do Lucro:** Ao atingir +2R, o stop é obrigatoriamente elevado para o Breakeven, eliminando o risco da conta.\n- **Risco Contínuo:** O Ongoing Risk acompanha a distância até o stop atual para a quantidade em aberto, alertando sobre qualquer exposição anômala."
+            "content": "A condução de posições no NINJA SWING TRADE baseia-se em regras estritas:\n- **Respeito ao Stop:** O stop inicial nunca é movido para trás. Ele apenas avança a favor da tendência conforme novas estruturas se formam.\n- **Stop Técnico por Gatilho (Regra Inegociável para Inside Bar):** Para o gatilho Inside Bar, NUNCA posicionar o stop no mesmo candle que dispara o trade. O stop inicial sempre deve ficar 0,01 centavo abaixo da mínima do CANDLE ANTERIOR ao gatilho (barra-mãe). Isso protege a operação contra falsos rompimentos e ruídos intradiários normais dentro da contração.\n- **Proteção do Lucro:** Ao atingir +2R, o stop é obrigatoriamente elevado para o Breakeven, eliminando o risco da conta.\n- **Risco Contínuo:** O Ongoing Risk acompanha a distância até o stop atual para a quantidade em aberto, alertando sobre qualquer exposição anômala."
           }
         ],
         "tip": "Deixe o mercado tirar você da posição. Nunca encerre um trade vencedor por ansiedade antes que o stop técnico ou a média de condução seja rompida.",
@@ -2708,7 +2708,7 @@
           {
             "id": "sec-12",
             "title": "12.1 Diretrizes de Gestão",
-            "content": "A condução de posições no Healthy Trend Trader baseia-se em regras estritas:\n- **Respeito ao Stop:** O stop inicial nunca é movido para trás. Ele apenas avança a favor da tendência conforme novas estruturas se formam.\n- **Stop Técnico por Gatilho (Regra Inegociável para Inside Bar):** Para o gatilho Inside Bar, NUNCA posicionar o stop no mesmo candle que dispara o trade. O stop inicial sempre deve ficar 0,01 centavo abaixo da mínima do CANDLE ANTERIOR ao gatilho (barra-mãe). Isso protege a operação contra falsos rompimentos e ruídos intradiários normais dentro da contração.\n- **Proteção do Lucro:** Ao atingir +2R, o stop é obrigatoriamente elevado para o Breakeven, eliminando o risco da conta.\n- **Risco Contínuo:** O Ongoing Risk acompanha a distância até o stop atual para a quantidade em aberto, alertando sobre qualquer exposição anômala."
+            "content": "A condução de posições no NINJA SWING TRADE baseia-se em regras estritas:\n- **Respeito ao Stop:** O stop inicial nunca é movido para trás. Ele apenas avança a favor da tendência conforme novas estruturas se formam.\n- **Stop Técnico por Gatilho (Regra Inegociável para Inside Bar):** Para o gatilho Inside Bar, NUNCA posicionar o stop no mesmo candle que dispara o trade. O stop inicial sempre deve ficar 0,01 centavo abaixo da mínima do CANDLE ANTERIOR ao gatilho (barra-mãe). Isso protege a operação contra falsos rompimentos e ruídos intradiários normais dentro da contração.\n- **Proteção do Lucro:** Ao atingir +2R, o stop é obrigatoriamente elevado para o Breakeven, eliminando o risco da conta.\n- **Risco Contínuo:** O Ongoing Risk acompanha a distância até o stop atual para a quantidade em aberto, alertando sobre qualquer exposição anômala."
           }
         ],
         "tip": "Deixe o mercado tirar você da posição. Nunca encerre um trade vencedor por ansiedade antes que o stop técnico ou a média de condução seja rompida.",
@@ -2741,7 +2741,7 @@
           {
             "id": "sec-13",
             "title": "13.1 Diretrizes de Gestão",
-            "content": "A condução de posições no Healthy Trend Trader baseia-se em regras estritas:\n- **Respeito ao Stop:** O stop inicial nunca é movido para trás. Ele apenas avança a favor da tendência conforme novas estruturas se formam.\n- **Stop Técnico por Gatilho (Regra Inegociável para Inside Bar):** Para o gatilho Inside Bar, NUNCA posicionar o stop no mesmo candle que dispara o trade. O stop inicial sempre deve ficar 0,01 centavo abaixo da mínima do CANDLE ANTERIOR ao gatilho (barra-mãe). Isso protege a operação contra falsos rompimentos e ruídos intradiários normais dentro da contração.\n- **Proteção do Lucro:** Ao atingir +2R, o stop é obrigatoriamente elevado para o Breakeven, eliminando o risco da conta.\n- **Risco Contínuo:** O Ongoing Risk acompanha a distância até o stop atual para a quantidade em aberto, alertando sobre qualquer exposição anômala."
+            "content": "A condução de posições no NINJA SWING TRADE baseia-se em regras estritas:\n- **Respeito ao Stop:** O stop inicial nunca é movido para trás. Ele apenas avança a favor da tendência conforme novas estruturas se formam.\n- **Stop Técnico por Gatilho (Regra Inegociável para Inside Bar):** Para o gatilho Inside Bar, NUNCA posicionar o stop no mesmo candle que dispara o trade. O stop inicial sempre deve ficar 0,01 centavo abaixo da mínima do CANDLE ANTERIOR ao gatilho (barra-mãe). Isso protege a operação contra falsos rompimentos e ruídos intradiários normais dentro da contração.\n- **Proteção do Lucro:** Ao atingir +2R, o stop é obrigatoriamente elevado para o Breakeven, eliminando o risco da conta.\n- **Risco Contínuo:** O Ongoing Risk acompanha a distância até o stop atual para a quantidade em aberto, alertando sobre qualquer exposição anômala."
           }
         ],
         "tip": "Deixe o mercado tirar você da posição. Nunca encerre um trade vencedor por ansiedade antes que o stop técnico ou a média de condução seja rompida.",
@@ -3179,7 +3179,7 @@
         "id": "livro-6-cap-12",
         "number": 12,
         "title": "As Sete Regras Inegociáveis do Operador",
-        "subtitle": "O manifesto moral que guia todas as ações do Healthy Trend Trader",
+        "subtitle": "O manifesto moral que guia todas as ações do NINJA SWING TRADE",
         "cover": "assets/manual-knowledge/zen.jpg",
         "takeaways": [
           "Compreensão dos gatilhos emocionais em As Sete Regras Inegociáveis do Operador",

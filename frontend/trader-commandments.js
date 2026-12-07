@@ -1,5 +1,5 @@
 /**
- * HEALTHY TREND TRADER — OS 12 MANDAMENTOS DO TRADER PROFISSIONAL
+ * NINJA SWING TRADE — OS 12 MANDAMENTOS DO TRADER PROFISSIONAL
  *
  * Painel institucional permanente de consulta rápida e lembrete diário
  * dos princípios inegociáveis da metodologia.
@@ -228,7 +228,7 @@
       <div class="cmd-shell" data-testid="trader-commandments-panel">
         <section class="cmd-hero" aria-label="Os 12 Mandamentos do Trader Profissional">
           <div class="cmd-hero-inner">
-            <div class="cmd-hero-kicker">The Healthy Trend Trader · Código de Conduta</div>
+            <div class="cmd-hero-kicker">NINJA SWING TRADE · Código de Conduta</div>
             <h1 class="cmd-hero-title">
               OS 12 MANDAMENTOS DO
               <span class="cmd-hero-title-gold">TRADER PROFISSIONAL</span>

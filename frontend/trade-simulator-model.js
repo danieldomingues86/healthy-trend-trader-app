@@ -1,8 +1,8 @@
 /**
- * Healthy Trend Trader — Trade Simulator Model
+ * NINJA SWING TRADE — Trade Simulator Model
  *
  * Motor de Simulação de Trades:
- * - Acompanhamento virtual e autônomo de gatilhos do método Healthy Trend Trader
+ * - Acompanhamento virtual e autônomo de gatilhos do método NINJA SWING TRADE
  * - Totalmente independente de ordens reais e do Diário de Trades
  * - Sem look-ahead bias: decisões baseadas estritamente em candles diários disponíveis
  * - Tratamento explícito de ambiguidade intradiária (Conservative Execution)
@@ -3859,7 +3859,7 @@
 
   /**
    * Resolve a 'Visão do Ativo' (Trading Rubric congelada no momento do sinal/entrada do trade).
-   * Retorna os 8 critérios reais do método Healthy Trend Trader sem valores fictícios.
+   * Retorna os 8 critérios reais do método NINJA SWING TRADE sem valores fictícios.
    */
   function getTradeVisionAtivo(sim) {
     if (!sim) return null;
@@ -12244,7 +12244,7 @@ if (marketPermission && !marketPermission.isPermitted && !allowDefensiveCycle) {
       mode: SIMULATION_MODES.OFFICIAL,
       modeBadge: 'MODO OFICIAL',
       panelTitle: 'REGRAS OFICIAIS EM TESTE',
-      explanatoryText: 'Esta simulação aplica as regras oficiais do Healthy Trend Trader. Só são contabilizadas operações que atendem aos filtros abaixo. Os resultados representam a aplicação histórica dessas regras no período selecionado.',
+      explanatoryText: 'Esta simulação aplica as regras oficiais do NINJA SWING TRADE. Só são contabilizadas operações que atendem aos filtros abaixo. Os resultados representam a aplicação histórica dessas regras no período selecionado.',
       ruleVersion,
       engineVersion: SIMULATOR_ENGINE_VERSION,
       minRsRequired: OFFICIAL_MIN_RS,
@@ -12411,7 +12411,7 @@ if (marketPermission && !marketPermission.isPermitted && !allowDefensiveCycle) {
       hasRelaxedOfficialRules,
       isRelaxedFromOfficial: hasRelaxedOfficialRules,
       warningBannerText: hasRelaxedOfficialRules
-        ? '⚠️ ATENÇÃO: Esta execução experimental flexibiliza ou desativa filtros oficiais do Healthy Trend Trader. Os resultados abaixo servem exclusivamente para pesquisa quantitativa e não devem ser misturados ao histórico oficial.'
+        ? '⚠️ ATENÇÃO: Esta execução experimental flexibiliza ou desativa filtros oficiais do NINJA SWING TRADE. Os resultados abaixo servem exclusivamente para pesquisa quantitativa e não devem ser misturados ao histórico oficial.'
         : 'Execução de pesquisa alinhada aos filtros-base oficiais para comparação de subconjunto.',
       alteredRules,
       parameters: {

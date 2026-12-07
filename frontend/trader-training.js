@@ -1296,7 +1296,7 @@
           title: active.title,
           category: active.category || 'execution',
           focus: active.focus || 'Foco comportamental em treinamento.',
-          description: 'Este comportamento foi selecionado como seu foco prioritário de desenvolvimento no método Healthy Trend Trader. O objetivo é manter a repetição deliberada até automatizar a disciplina.',
+          description: 'Este comportamento foi selecionado como seu foco prioritário de desenvolvimento no método NINJA SWING TRADE. O objetivo é manter a repetição deliberada até automatizar a disciplina.',
           criteria: 'Avalie no Diário após cada operação se o comportamento foi rigorosamente respeitado do início ao encerramento do trade.'
         };
       }

@@ -1397,140 +1397,140 @@ body:has(#eventplaybook.active) .content {
    ========================================================================== */
 
 /* GOLD THEME */
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .ep-hero-header,
-body[data-theme="gold"] .ep-hero-header {
+body[data-theme="black"] .ep-hero-header,
+body[data-theme="black"] .ep-hero-header {
   border-color: rgba(214, 170, 80, 0.2);
   background-color: #120e08;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .ep-hero-overlay,
-body[data-theme="gold"] .ep-hero-overlay {
+body[data-theme="black"] .ep-hero-overlay,
+body[data-theme="black"] .ep-hero-overlay {
   background: linear-gradient(90deg, rgba(16, 13, 8, 0.96) 0%, rgba(16, 13, 8, 0.92) 36%, rgba(16, 13, 8, 0.45) 70%, rgba(16, 13, 8, 0) 100%);
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .ep-hero-title,
-body[data-theme="gold"] .ep-hero-title {
+body[data-theme="black"] .ep-hero-title,
+body[data-theme="black"] .ep-hero-title {
   color: #fffaf0;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .ep-hero-subtitle,
-body[data-theme="gold"] .ep-hero-subtitle {
+body[data-theme="black"] .ep-hero-subtitle,
+body[data-theme="black"] .ep-hero-subtitle {
   color: #d1b87d;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .ep-hero-accent-bar,
-body[data-theme="gold"] .ep-hero-accent-bar {
+body[data-theme="black"] .ep-hero-accent-bar,
+body[data-theme="black"] .ep-hero-accent-bar {
   background: #d4af37;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .ep-category-pill,
-body[data-theme="gold"] .ep-category-pill {
+body[data-theme="black"] .ep-category-pill,
+body[data-theme="black"] .ep-category-pill {
   background: rgba(214, 170, 80, 0.08);
   border-color: rgba(214, 170, 80, 0.25);
   color: #fffaf0;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .ep-category-pill.active,
-body[data-theme="gold"] .ep-category-pill.active {
+body[data-theme="black"] .ep-category-pill.active,
+body[data-theme="black"] .ep-category-pill.active {
   background: #d4af37;
   color: #120e08;
   border-color: #d4af37;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .ep-category-pill.active .ep-pill-count,
-body[data-theme="gold"] .ep-category-pill.active .ep-pill-count {
+body[data-theme="black"] .ep-category-pill.active .ep-pill-count,
+body[data-theme="black"] .ep-category-pill.active .ep-pill-count {
   background: #120e08;
   color: #d4af37;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .ep-timeline-col,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .ep-detail-card,
-body[data-theme="gold"] .ep-timeline-col,
-body[data-theme="gold"] .ep-detail-card {
+body[data-theme="black"] .ep-timeline-col,
+body[data-theme="black"] .ep-detail-card,
+body[data-theme="black"] .ep-timeline-col,
+body[data-theme="black"] .ep-detail-card {
   background: linear-gradient(165deg, #15110a 0%, #0b0906 100%);
   border-color: rgba(214, 170, 80, 0.18);
   color: #fffaf0;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .ep-timeline-title,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .ep-protagonist-title,
-body[data-theme="gold"] .ep-timeline-title,
-body[data-theme="gold"] .ep-protagonist-title {
+body[data-theme="black"] .ep-timeline-title,
+body[data-theme="black"] .ep-protagonist-title,
+body[data-theme="black"] .ep-timeline-title,
+body[data-theme="black"] .ep-protagonist-title {
   color: #fffaf0;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .ep-timeline-card,
-body[data-theme="gold"] .ep-timeline-card {
+body[data-theme="black"] .ep-timeline-card,
+body[data-theme="black"] .ep-timeline-card {
   background: rgba(255, 255, 255, 0.03);
   border-color: rgba(214, 170, 80, 0.14);
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .ep-timeline-card.active,
-body[data-theme="gold"] .ep-timeline-card.active {
+body[data-theme="black"] .ep-timeline-card.active,
+body[data-theme="black"] .ep-timeline-card.active {
   background: rgba(214, 170, 80, 0.1);
   border-color: #d4af37;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .ep-date-badge,
-body[data-theme="gold"] .ep-date-badge {
+body[data-theme="black"] .ep-date-badge,
+body[data-theme="black"] .ep-date-badge {
   background: rgba(214, 170, 80, 0.08);
   border-color: rgba(214, 170, 80, 0.2);
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .ep-date-day,
-body[data-theme="gold"] .ep-date-day {
+body[data-theme="black"] .ep-date-day,
+body[data-theme="black"] .ep-date-day {
   color: #fffaf0;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .ep-date-month,
-body[data-theme="gold"] .ep-date-month {
+body[data-theme="black"] .ep-date-month,
+body[data-theme="black"] .ep-date-month {
   color: #d1b87d;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .ep-timeline-event-name,
-body[data-theme="gold"] .ep-timeline-event-name {
+body[data-theme="black"] .ep-timeline-event-name,
+body[data-theme="black"] .ep-timeline-event-name {
   color: #fffaf0;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .ep-narrative-card,
-body[data-theme="gold"] .ep-narrative-card {
+body[data-theme="black"] .ep-narrative-card,
+body[data-theme="black"] .ep-narrative-card {
   background: rgba(214, 170, 80, 0.06);
   border-color: rgba(214, 170, 80, 0.16);
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .ep-narrative-block-title,
-body[data-theme="gold"] .ep-narrative-block-title {
+body[data-theme="black"] .ep-narrative-block-title,
+body[data-theme="black"] .ep-narrative-block-title {
   color: #fffaf0;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .ep-narrative-block-body,
-body[data-theme="gold"] .ep-narrative-block-body {
+body[data-theme="black"] .ep-narrative-block-body,
+body[data-theme="black"] .ep-narrative-block-body {
   color: #d1b87d;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .ep-metric-card,
-body[data-theme="gold"] .ep-metric-card {
+body[data-theme="black"] .ep-metric-card,
+body[data-theme="black"] .ep-metric-card {
   background: rgba(214, 170, 80, 0.06);
   border-color: rgba(214, 170, 80, 0.16);
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .ep-metric-card-val,
-body[data-theme="gold"] .ep-metric-card-val {
+body[data-theme="black"] .ep-metric-card-val,
+body[data-theme="black"] .ep-metric-card-val {
   color: #fffaf0;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .ep-lesson-box,
-body[data-theme="gold"] .ep-lesson-box {
+body[data-theme="black"] .ep-lesson-box,
+body[data-theme="black"] .ep-lesson-box {
   background: rgba(214, 170, 80, 0.1);
   border-color: rgba(214, 170, 80, 0.28);
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .ep-lesson-title,
-body[data-theme="gold"] .ep-lesson-title {
+body[data-theme="black"] .ep-lesson-title,
+body[data-theme="black"] .ep-lesson-title {
   color: #fffaf0;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .ep-lesson-quote,
-body[data-theme="gold"] .ep-lesson-quote {
+body[data-theme="black"] .ep-lesson-quote,
+body[data-theme="black"] .ep-lesson-quote {
   color: #e5c370;
 }

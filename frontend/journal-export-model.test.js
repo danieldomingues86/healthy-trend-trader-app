@@ -152,7 +152,7 @@ test('toMarkdown gera estrutura semântica correta com instruções para IA', ()
     content: 'all'
   });
 
-  assert.match(md, /HEALTHY TREND TRADER/);
+  assert.match(md, /NINJA SWING TRADE/);
   assert.match(md, /DIÁRIO DO TRADER/);
   assert.match(md, /Período: Setembro de 2026/);
   assert.match(md, /24\/09\/2026/);
@@ -191,7 +191,7 @@ test('toJson exporta payload estruturado válido com metadados e registros', () 
   });
 
   const parsed = JSON.parse(jsonStr);
-  assert.equal(parsed.app, 'Healthy Trend Trader');
+  assert.equal(parsed.app, 'NINJA SWING TRADE');
   assert.equal(parsed.period, 'Setembro de 2026');
   assert.equal(parsed.recordsCount, 2);
   assert.equal(parsed.records.length, 2);

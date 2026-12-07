@@ -89,8 +89,8 @@
           kind: KINDS.CONNECTION_FAILURE,
           title: isEn ? 'Unable to connect' : 'Não foi possível conectar',
           message: isEn
-            ? 'The Healthy Trend Trader server is not responding at the moment. This might be temporary instability.'
-            : 'O servidor do Healthy Trend Trader não está respondendo neste momento. Isso pode ser uma instabilidade temporária.',
+            ? 'NINJA SWING TRADE server is not responding at the moment. This might be temporary instability.'
+            : 'O servidor do NINJA SWING TRADE não está respondendo neste momento. Isso pode ser uma instabilidade temporária.',
           adviceHeading: isEn ? 'What can you do?' : 'O que você pode fazer?',
           advice: isEn
             ? 'Check your internet connection and try again in a few moments.'

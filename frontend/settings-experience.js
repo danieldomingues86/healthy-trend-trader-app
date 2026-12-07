@@ -31,20 +31,17 @@
     });
     heading(page.querySelector('.theme-settings-card'), 'theme');
     page.querySelectorAll('[data-theme-choice]').forEach(button => {
-      const choice = button.dataset.themeChoice;
-      let img = 'assets/manual-knowledge/hero.png';
-      let title = 'Premium Gold';
-      let desc = t('Sofisticação, foco<br>e performance.','Sophistication, focus<br>and performance.');
-      if (choice === 'healthy') {
-        img = 'assets/manual-knowledge/forest-landscape.png';
-        title = 'Healthy Green';
-        desc = t('Clareza, equilíbrio<br>e processo.','Clarity, balance<br>and process.');
-      } else if (choice === 'pigeon') {
-        img = 'assets/theme-pigeon-preview.png';
-        title = 'Pigeon Light';
-        desc = t('Leveza, clareza e<br>tranquilidade para operar.','Lightness, clarity and<br>peace of mind to trade.');
-      }
-      button.innerHTML = `<img src="${img}" alt=""><span class="settings-theme-copy"><b>${title}</b><small>${desc}</small><span class="settings-swatches"><i></i><i></i><i></i></span></span>`;
+      const choice = button.dataset.themeChoice === 'white' ? 'white' : 'black';
+      const isWhite = choice === 'white';
+      const title = isWhite ? 'White Mode' : 'Black Mode';
+      const desc = isWhite
+        ? t('Limpo, minimalista<br>e moderno.','Clean, minimalist<br>and modern.')
+        : t('Fosco, profundo<br>e sofisticado.','Matte, deep<br>and sophisticated.');
+      const previewSvg = isWhite ? 'assets/brand/ninja-symbol-light.svg' : 'assets/brand/ninja-symbol-dark.svg';
+      const swatches = isWhite
+        ? '<i class="swatch-white-1"></i><i class="swatch-white-2"></i><i class="swatch-white-3"></i>'
+        : '<i class="swatch-black-1"></i><i class="swatch-black-2"></i><i class="swatch-black-3"></i>';
+      button.innerHTML = `<div class="settings-theme-preview ${isWhite ? 'is-white' : 'is-black'}" aria-hidden="true"><img src="${previewSvg}" alt="" style="width:38px;height:38px;object-fit:contain;"></div><span class="settings-theme-copy"><b>${title}</b><small>${desc}</small><span class="settings-swatches">${swatches}</span></span>`;
     });
     heading(page.querySelector('.language-settings-card'), 'globe');
     page.querySelectorAll('[data-language-choice]').forEach(button => {
@@ -79,7 +76,7 @@
     if (focus && !focus.querySelector('.settings-focus-note')) focus.querySelector('.form-grid').insertAdjacentHTML('beforeend', `<div class="settings-focus-note">${icon('leaf')}<div><b>${t('Foco no que importa.','Focus on what matters.')}</b><small>${t('O mercado sempre estará lá.','The market will still be there.')}</small></div></div>`);
     let footer = page.querySelector('.settings-footer');
     if (!footer) { footer = document.createElement('footer'); footer.className = 'settings-footer'; page.append(footer); }
-    footer.textContent = t('Healthy Trend Trader · Um trader melhor, uma vida melhor.','Healthy Trend Trader · A better trader, a better life.');
+    footer.textContent = t('NINJA SWING TRADE · Um trader melhor, uma vida melhor.','NINJA SWING TRADE · A better trader, a better life.');
   }
   // The existing renderers replace their cards after a setting changes.
   // Decorate the new nodes without replacing inputs or their event listeners.

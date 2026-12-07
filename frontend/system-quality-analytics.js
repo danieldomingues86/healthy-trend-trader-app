@@ -1,5 +1,5 @@
 /**
- * Healthy Trend Trader — System Quality Analytics (SQN) View & Controller
+ * NINJA SWING TRADE — System Quality Analytics (SQN) View & Controller
  * Renderizador de Inteligência Estatística de Sistemas de Trading (Metodologia Van K. Tharp).
  *
  * Módulos integrados:
@@ -251,7 +251,7 @@
             </div>
             <h1 class="sqn-page-title">Qualidade Estatística<br>do Sistema</h1>
             <p class="sqn-page-subtitle">
-              Avaliação matemática profunda da consistência, expectativa matemática e dispersão dos resultados reais do método Healthy Trend Trader segundo a metodologia de Van K. Tharp.
+              Avaliação matemática profunda da consistência, expectativa matemática e dispersão dos resultados reais do método NINJA SWING TRADE segundo a metodologia de Van K. Tharp.
             </p>
           </div>
           <div class="sqn-hero-actions">

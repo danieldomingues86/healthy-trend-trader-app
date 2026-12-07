@@ -1318,39 +1318,39 @@ body:has(#marketcycle.active) {
 /* ==========================================================================
    6. PRESERVAÇÃO DE COMPATIBILIDADE DE TEMAS (GOLD & PIGEON LIGHT)
    ========================================================================== */
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #marketcycle .mcv2-page {
+body[data-theme="black"] #marketcycle .mcv2-page {
   background: #0d0a06;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #marketcycle .mcv2-market-pill.active {
+body[data-theme="black"] #marketcycle .mcv2-market-pill.active {
   background: #e0b750;
   color: #0d0a06;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #marketcycle .mre-benchmark-card {
+body[data-theme="black"] #marketcycle .mre-benchmark-card {
   background: #14110a;
   border-color: #2e2617;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #marketcycle .mre-pill-btn {
+body[data-theme="black"] #marketcycle .mre-pill-btn {
   color: #a39274;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #marketcycle .mre-pill-btn:hover {
+body[data-theme="black"] #marketcycle .mre-pill-btn:hover {
   background: #2a2211;
   color: #f5eedb;
   border-color: #4a3c1e;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #marketcycle .mre-pill-btn.active {
+body[data-theme="black"] #marketcycle .mre-pill-btn.active {
   background: #e0b750 !important;
   color: #0d0a06 !important;
   border-color: #e0b750 !important;
   box-shadow: 0 3px 12px rgba(224, 183, 80, 0.3);
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #marketcycle .mre-badge-market-origin {
+body[data-theme="black"] #marketcycle .mre-badge-market-origin {
   background: #14110a;
   border-color: #2e2617;
   color: #a39274;

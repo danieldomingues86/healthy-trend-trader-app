@@ -40,26 +40,26 @@ body:has(#tradelibrary.active) #tradelibrary.page.active{width:100%;max-width:no
 #tradelibrary .trade-library-lightbox figcaption small{display:block;margin-top:6px;color:#96c9a8;font-size:12px;white-space:normal}
 body:has(#tradelibrary.active){overflow-x:hidden}
 /* A biblioteca acompanha a identidade dourada quando esse tema estiver ativo. */
-body[data-theme="gold"] #tradelibrary{background:radial-gradient(ellipse at 14% 0,rgba(184,134,43,.18),transparent 42%),linear-gradient(145deg,#181006,#38250c);color:#f8efd9}
-body[data-theme="gold"] #tradelibrary .trade-library-head{border-color:rgba(225,187,100,.32)}
-body[data-theme="gold"] #tradelibrary .trade-library-head p{color:#e6bd63}
-body[data-theme="gold"] #tradelibrary .trade-library-head span{color:#ded0ae}
-body[data-theme="gold"] #tradelibrary .trade-library-head>b{border-color:rgba(232,192,100,.55);color:#f2cc78}
-body[data-theme="gold"] #tradelibrary .trade-library-filter label{color:#dec996}
-body[data-theme="gold"] #tradelibrary .trade-library-filter select,body[data-theme="gold"] #tradelibrary .trade-library-filter button,body[data-theme="gold"] #tradelibrary .trade-library-card button,body[data-theme="gold"] #tradelibrary .trade-library-empty button{border-color:rgba(229,191,101,.38);background:#3b280f;color:#fff4d9}
-body[data-theme="gold"] #tradelibrary .trade-library-filter select{background:#281a09}
-body[data-theme="gold"] #tradelibrary .trade-library-filter button{background:transparent;color:#ecd39b}
-body[data-theme="gold"] #tradelibrary .trade-library-card{border-color:rgba(223,184,94,.3);background:rgba(30,19,6,.75);box-shadow:0 15px 32px rgba(0,0,0,.3)}
-body[data-theme="gold"] #tradelibrary .trade-library-image{background:radial-gradient(circle at 50% 38%,#795116,#1b1004)!important}
-body[data-theme="gold"] #tradelibrary .trade-library-image span,body[data-theme="gold"] #tradelibrary .trade-library-card h2{color:#f0c86f}
-body[data-theme="gold"] #tradelibrary .trade-library-card small{color:#f1d8a0}
-body[data-theme="gold"] #tradelibrary .trade-library-card p{color:#dccda9}
-body[data-theme="gold"] #tradelibrary .trade-library-card>div>button,body[data-theme="gold"] #tradelibrary .trade-library-empty button{background:#76511a;border-color:#d9ad54}
-body[data-theme="gold"] #tradelibrary .trade-library-empty{border-color:rgba(229,191,101,.45);background:rgba(35,22,6,.64)}
-body[data-theme="gold"] #tradelibrary .trade-library-empty p{color:#decfae}
-body[data-theme="gold"] #tradelibrary .trade-library-lightbox{background:rgba(20,12,3,.9)}
-body[data-theme="gold"] #tradelibrary .trade-library-lightbox img{border-color:rgba(230,190,97,.5)}
-body[data-theme="gold"] #tradelibrary .trade-library-lightbox figcaption{color:#f0dfb8}
-body[data-theme="gold"] #tradelibrary .trade-library-lightbox button{border-color:rgba(244,216,157,.45);background:rgba(48,30,7,.86);color:#fff4da}
-body[data-theme="gold"] #tradelibrary .trade-library-lightbox figcaption small{color:#e8ca85}
+body[data-theme="black"] #tradelibrary{background:radial-gradient(ellipse at 14% 0,rgba(184,134,43,.18),transparent 42%),linear-gradient(145deg,#181006,#38250c);color:#f8efd9}
+body[data-theme="black"] #tradelibrary .trade-library-head{border-color:rgba(225,187,100,.32)}
+body[data-theme="black"] #tradelibrary .trade-library-head p{color:#e6bd63}
+body[data-theme="black"] #tradelibrary .trade-library-head span{color:#ded0ae}
+body[data-theme="black"] #tradelibrary .trade-library-head>b{border-color:rgba(232,192,100,.55);color:#f2cc78}
+body[data-theme="black"] #tradelibrary .trade-library-filter label{color:#dec996}
+body[data-theme="black"] #tradelibrary .trade-library-filter select,body[data-theme="black"] #tradelibrary .trade-library-filter button,body[data-theme="black"] #tradelibrary .trade-library-card button,body[data-theme="black"] #tradelibrary .trade-library-empty button{border-color:rgba(229,191,101,.38);background:#3b280f;color:#fff4d9}
+body[data-theme="black"] #tradelibrary .trade-library-filter select{background:#281a09}
+body[data-theme="black"] #tradelibrary .trade-library-filter button{background:transparent;color:#ecd39b}
+body[data-theme="black"] #tradelibrary .trade-library-card{border-color:rgba(223,184,94,.3);background:rgba(30,19,6,.75);box-shadow:0 15px 32px rgba(0,0,0,.3)}
+body[data-theme="black"] #tradelibrary .trade-library-image{background:radial-gradient(circle at 50% 38%,#795116,#1b1004)!important}
+body[data-theme="black"] #tradelibrary .trade-library-image span,body[data-theme="black"] #tradelibrary .trade-library-card h2{color:#f0c86f}
+body[data-theme="black"] #tradelibrary .trade-library-card small{color:#f1d8a0}
+body[data-theme="black"] #tradelibrary .trade-library-card p{color:#dccda9}
+body[data-theme="black"] #tradelibrary .trade-library-card>div>button,body[data-theme="black"] #tradelibrary .trade-library-empty button{background:#76511a;border-color:#d9ad54}
+body[data-theme="black"] #tradelibrary .trade-library-empty{border-color:rgba(229,191,101,.45);background:rgba(35,22,6,.64)}
+body[data-theme="black"] #tradelibrary .trade-library-empty p{color:#decfae}
+body[data-theme="black"] #tradelibrary .trade-library-lightbox{background:rgba(20,12,3,.9)}
+body[data-theme="black"] #tradelibrary .trade-library-lightbox img{border-color:rgba(230,190,97,.5)}
+body[data-theme="black"] #tradelibrary .trade-library-lightbox figcaption{color:#f0dfb8}
+body[data-theme="black"] #tradelibrary .trade-library-lightbox button{border-color:rgba(244,216,157,.45);background:rgba(48,30,7,.86);color:#fff4da}
+body[data-theme="black"] #tradelibrary .trade-library-lightbox figcaption small{color:#e8ca85}
 @media(max-width:700px){#tradelibrary .trade-library{padding:28px 18px 48px}#tradelibrary .trade-library-head{align-items:start;flex-direction:column}#tradelibrary .trade-library-filter{align-items:stretch;flex-direction:column}#tradelibrary .trade-library-filter select{width:100%}}

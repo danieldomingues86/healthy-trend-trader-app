@@ -1,5 +1,5 @@
 /**
- * HEALTHY TREND TRADER — STRATEGY CONFIGURATION MODEL (PASSO 3)
+ * NINJA SWING TRADE — STRATEGY CONFIGURATION MODEL (PASSO 3)
  * 
  * Central de Configurações, Parâmetros, Perfis e Versionamento por Estratégia.
  * Suporta separação estrita entre:
@@ -281,8 +281,8 @@
     if (norm === STRATEGY_TYPES.TREND_FOLLOWING) {
       return [
         {
-          name: 'Trend Following — Oficial Healthy Trend',
-          description: 'Configuração oficial do Healthy Trend Trader: condução direcional sistemática com Rubric de 100 pontos e trailing stop.',
+          name: 'Trend Following — Oficial NINJA SWING TRADE',
+          description: 'Configuração oficial do NINJA SWING TRADE: condução direcional sistemática com Rubric de 100 pontos e trailing stop.',
           isActive: true,
           parameters: { ...TREND_FOLLOWING_DEFAULTS }
         }

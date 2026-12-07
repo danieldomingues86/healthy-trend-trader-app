@@ -105,7 +105,7 @@
           <div class="avatar-hero-copy">
             <div class="avatar-hero-eyebrow">${t('Área da Conta', 'Account Area')}</div>
             <h1 class="avatar-hero-title">${t('Sua identidade', 'Your identity')} <span class="avatar-hero-title-highlight">${t('no mercado.', 'in the market.')}</span></h1>
-            <p class="avatar-hero-subtitle">${t('Escolha um avatar que represente o seu estilo de trader. Ele será a sua identidade dentro do Healthy Trend Trader.', 'Choose an avatar that represents your trading style. It will be your identity within Healthy Trend Trader.')}</p>
+            <p class="avatar-hero-subtitle">${t('Escolha um avatar que represente o seu estilo de trader. Ele será a sua identidade dentro do NINJA SWING TRADE.', 'Choose an avatar that represents your trading style. It will be your identity within NINJA SWING TRADE.')}</p>
           </div>
           <div class="avatar-hero-graphic">
             <img src="assets/avatars/hero-bull-banner.png" alt="Touro de Ouro 3D" />

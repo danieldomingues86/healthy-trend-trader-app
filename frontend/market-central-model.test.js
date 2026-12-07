@@ -188,3 +188,82 @@ test('MarketCentral: renderMarketCentral renderiza interface sem erros de refer�
   delete global.healthyTrendApi;
 });
 
+test('MarketCentralModel: cores dinâmicas cobrem setores positivos, negativos, mistos e zero (neutro)', () => {
+  const allPositive = [1.25, 0.4, 2.8].map(v => MarketCentralModel.resolveMosaicClass(v));
+  assert.deepEqual(allPositive, ['pos', 'pos', 'pos']);
+
+  const allNegative = [-0.5, -1.9, -3.2].map(v => MarketCentralModel.resolveMosaicClass(v));
+  assert.deepEqual(allNegative, ['neg', 'neg', 'neg']);
+
+  const mixed = [1.1, -0.8, 0, 2.4, -1.5].map(v => MarketCentralModel.resolveMosaicClass(v));
+  assert.deepEqual(mixed, ['pos', 'neg', 'neutral', 'pos', 'neg']);
+
+  assert.equal(MarketCentralModel.resolveTone(0), 'neutral');
+  assert.equal(MarketCentralModel.resolveTone(NaN), 'neutral');
+  assert.deepEqual(MarketCentralModel.resolveGlobalMarketVisual(0.75), {
+    tone: 'positive',
+    changeClass: 'up',
+    strokeColor: '#10b981'
+  });
+  assert.deepEqual(MarketCentralModel.resolveGlobalMarketVisual(-2.1), {
+    tone: 'negative',
+    changeClass: 'down',
+    strokeColor: '#ef4444'
+  });
+  assert.deepEqual(MarketCentralModel.resolveGlobalMarketVisual(0), {
+    tone: 'neutral',
+    changeClass: 'neutral',
+    strokeColor: '#94a3b8'
+  });
+});
+
+test('MarketCentralModel: Market Breadth preserva 0%, avanço > queda e queda > avanço', () => {
+  const advWins = MarketCentralModel.resolveBreadthState({
+    aboveEma20Pct: 72,
+    aboveEma50Pct: 64,
+    aboveEma200Pct: 58,
+    positiveTrendPct: 69,
+    advancingPct: 65,
+    decliningPct: 35
+  });
+  assert.equal(advWins.advSideClass, 'pos');
+  assert.equal(advWins.decSideClass, 'neg');
+  assert.ok(advWins.advFlex > advWins.decFlex);
+  assert.equal(advWins.ema200Class, 'pos');
+
+  const decWins = MarketCentralModel.resolveBreadthState({
+    aboveEma20Pct: 24,
+    aboveEma50Pct: 31,
+    aboveEma200Pct: 40,
+    positiveTrendPct: 28,
+    advancingPct: 32,
+    decliningPct: 68
+  });
+  assert.equal(decWins.advSideClass, 'pos');
+  assert.equal(decWins.decSideClass, 'neg');
+  assert.ok(decWins.decFlex > decWins.advFlex);
+
+  const zeroState = MarketCentralModel.resolveBreadthState({
+    aboveEma20Pct: 0,
+    aboveEma50Pct: 0,
+    aboveEma200Pct: 0,
+    positiveTrendPct: 0,
+    advancingPct: 0,
+    decliningPct: 0
+  });
+  assert.equal(zeroState.aboveEma20Pct, 0);
+  assert.equal(zeroState.ema20Class, 'neutral');
+  assert.equal(zeroState.ema200Class, 'neutral');
+  assert.equal(zeroState.advSideClass, 'neutral');
+  assert.equal(zeroState.decSideClass, 'neutral');
+});
+
+test('CSS: ninja-theme-complete.css não sobrescreve cores semânticas da Central de Mercado', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const css = fs.readFileSync(path.join(__dirname, 'ninja-theme-complete.css'), 'utf8');
+  assert.equal(/\.mc-mosaic-block\.pos\s*\{[^}]*background:\s*#ffffff/i.test(css), false);
+  assert.equal(/\.mc-progress-fill\s*\{[^}]*background:\s*#ffffff/i.test(css), false);
+  assert.equal(/\.mc-adv-side\s*\{[^}]*background:\s*#ffffff/i.test(css), false);
+});
+

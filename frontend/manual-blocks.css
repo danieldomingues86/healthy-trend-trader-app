@@ -1387,23 +1387,23 @@
    THEME OVERRIDES (Healthy Green, Premium Gold, Pigeon Light)
    ========================================================================== */
 
-body[data-theme="gold"] .ht-hero-kicker {
+body[data-theme="black"] .ht-hero-kicker {
   background: rgba(212, 160, 23, 0.16);
   border-color: rgba(212, 160, 23, 0.35);
   color: #926508;
 }
 
-body[data-theme="gold"] .ht-hero-title-highlight {
+body[data-theme="black"] .ht-hero-title-highlight {
   color: #b47d09;
 }
 
-body[data-theme="gold"] .ht-quiz-submit-btn,
-body[data-theme="gold"] .ht-practice-btn {
+body[data-theme="black"] .ht-quiz-submit-btn,
+body[data-theme="black"] .ht-practice-btn {
   background: linear-gradient(135deg, #d4a017 0%, #b47d09 100%);
   color: #ffffff;
 }
 
-body[data-theme="gold"] .ht-principle-card:hover {
+body[data-theme="black"] .ht-principle-card:hover {
   border-color: #f5c542;
 }
 

@@ -527,7 +527,7 @@ A força relativa (RS) das big techs continua em patamar elevado, confirmando a 
       impact: 'Contexto',
       image: story.image || null,
       thumbnail: story.image || null,
-      content: 'Esta notícia é apresentada com título, fonte e horário pelo Healthy Trend Trader. Abra a matéria original para a leitura completa.'
+      content: 'Esta notícia é apresentada com título, fonte e horário pelo NINJA SWING TRADE. Abra a matéria original para a leitura completa.'
     };
   }
   function setLiveStories(stories) { liveStories = Array.isArray(stories) ? stories.map(liveStory) : null; }
@@ -660,7 +660,7 @@ A força relativa (RS) das big techs continua em patamar elevado, confirmando a 
         summary: inWl.details,
         category: inWl.category,
         market: inWl.market,
-        source: inWl.source || 'Healthy Trend Market Intelligence',
+        source: inWl.source || 'NINJA SWING TRADE Market Intelligence',
         time: inWl.time,
         date: inWl.date,
         tickers: [inWl.ticker],

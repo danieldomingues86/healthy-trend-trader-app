@@ -113,11 +113,11 @@ body:has(#emotionalintelligence.active) #emotionalintelligence.page.active{width
 .ei-evidence-dialog .ei-event a,.ei-evidence-dialog .ei-event button{border:0;background:none;padding:0;color:#23744e;font-size:11px;text-decoration:underline}
 .ei-evidence-dialog details{font-size:12px}
 .ei-evidence-dialog .ei-evidence-footer{padding:14px 28px;border-top:1px solid #d4d1b9;font-size:13px;color:#617052}
-body[data-theme="gold"] #emotionalintelligence{--ei-green:#946c24;--ei-ink:#362710;--ei-muted:#776a50;background-color:#251a0a}
-body[data-theme="gold"] #emotionalintelligence .ei-period{background:#32230aeb;border-color:#d1ae6d88}
-body[data-theme="gold"] #emotionalintelligence .ei-quote{background:linear-gradient(135deg,#34260be8,#1c150ce8);border-color:#ceae6c}
-body[data-theme="gold"] #emotionalintelligence .ei-seal{background:radial-gradient(circle,#a98b4c,#69501a);border-color:#cfbd85}
-body[data-theme="gold"] #emotionalintelligence .ei-badge{background:#eee2bd;color:#775923}
+body[data-theme="black"] #emotionalintelligence{--ei-green:#946c24;--ei-ink:#362710;--ei-muted:#776a50;background-color:#251a0a}
+body[data-theme="black"] #emotionalintelligence .ei-period{background:#32230aeb;border-color:#d1ae6d88}
+body[data-theme="black"] #emotionalintelligence .ei-quote{background:linear-gradient(135deg,#34260be8,#1c150ce8);border-color:#ceae6c}
+body[data-theme="black"] #emotionalintelligence .ei-seal{background:radial-gradient(circle,#a98b4c,#69501a);border-color:#cfbd85}
+body[data-theme="black"] #emotionalintelligence .ei-badge{background:#eee2bd;color:#775923}
 @media(min-width:2200px){#emotionalintelligence .ei-hero{min-height:245px}#emotionalintelligence .ei-paper{padding:24px}#emotionalintelligence .ei-pattern{padding:16px}#emotionalintelligence .ei-pattern p{font-size:13px}#emotionalintelligence .ei-pattern b{font-size:18px}#emotionalintelligence .ei-pattern small{font-size:12px}}
 @media(max-width:1400px){#emotionalintelligence .ei-overview{grid-template-columns:1fr 200px}#emotionalintelligence .ei-state-grid{gap:7px;grid-template-columns:1.35fr repeat(4,1fr)}#emotionalintelligence .ei-stat{padding:12px 9px}#emotionalintelligence .ei-dominant{gap:12px;padding:7px 0}#emotionalintelligence .ei-seal{width:53px;height:53px;flex-basis:53px}#emotionalintelligence .ei-main-grid{grid-template-columns:1.06fr 1fr .7fr}#emotionalintelligence .ei-paper{padding:16px 14px}#emotionalintelligence .ei-hero blockquote{font-size:17px;max-width:205px}#emotionalintelligence .ei-hero-copy{max-width:520px}#emotionalintelligence .ei-pattern{padding:10px 8px;gap:9px}#emotionalintelligence .ei-pattern-icon{width:36px;height:36px;flex-basis:36px}#emotionalintelligence .ei-context ul{padding-left:0}#emotionalintelligence .ei-context h2{font-size:15px!important}}
 @media(max-width:1150px){#emotionalintelligence{background-size:auto 900px}#emotionalintelligence .ei-hero blockquote{display:none}#emotionalintelligence .ei-overview{grid-template-columns:1fr}#emotionalintelligence .ei-quote{display:none}#emotionalintelligence .ei-main-grid{grid-template-columns:1fr 1fr}#emotionalintelligence .ei-contexts{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:14px}#emotionalintelligence .ei-context.attention{margin-top:0}#emotionalintelligence .ei-bottom-grid{grid-template-columns:1fr 1fr}#emotionalintelligence .ei-relations{grid-column:1/-1}}
@@ -263,16 +263,16 @@ body[data-theme="gold"] #emotionalintelligence .ei-badge{background:#eee2bd;colo
   .habits-sections-grid,.mindset-pillars-grid{grid-template-columns:1fr}
 }
 
-body[data-theme="gold"] .ei-accent-text{color:#b08c39}
-body[data-theme="gold"] .psychology-tab.active{border-color:#b08c39;box-shadow:0 4px 14px rgba(176,140,57,.2),0 0 0 1px #b08c39}
-body[data-theme="gold"] .antidote-card-inner{background:#fbf7ee;border-color:#e4d7b5}
-body[data-theme="gold"] .antidote-eyebrow{color:#8c6a21}
-body[data-theme="gold"] .antidote-checklist .check-icon{color:#b08c39}
-body[data-theme="gold"] .ei-quote-box{background:linear-gradient(135deg,#fcf9f2,#f5ede0);border-color:#dfceaa;border-left-color:#b08c39}
-body[data-theme="gold"] .ei-quote-author{color:#b08c39}
-body[data-theme="gold"] .bias-title-secondary{color:#6b531f}
-body[data-theme="gold"] .bias-trap-eyebrow{color:#836724}
-body[data-theme="gold"] .bias-defense-panel{background:linear-gradient(135deg,#faf6eb,#f3eedd);border-color:#dfd4b7;box-shadow:inset 0 1px 2px rgba(255,255,255,.6),0 1px 3px rgba(176,140,57,.06)}
-body[data-theme="gold"] .bias-defense-head{color:#7a5f20}
-body[data-theme="gold"] .bias-defense-item{color:#3d3319}
-body[data-theme="gold"] .bias-check-icon{color:#937225}
+body[data-theme="black"] .ei-accent-text{color:#b08c39}
+body[data-theme="black"] .psychology-tab.active{border-color:#b08c39;box-shadow:0 4px 14px rgba(176,140,57,.2),0 0 0 1px #b08c39}
+body[data-theme="black"] .antidote-card-inner{background:#fbf7ee;border-color:#e4d7b5}
+body[data-theme="black"] .antidote-eyebrow{color:#8c6a21}
+body[data-theme="black"] .antidote-checklist .check-icon{color:#b08c39}
+body[data-theme="black"] .ei-quote-box{background:linear-gradient(135deg,#fcf9f2,#f5ede0);border-color:#dfceaa;border-left-color:#b08c39}
+body[data-theme="black"] .ei-quote-author{color:#b08c39}
+body[data-theme="black"] .bias-title-secondary{color:#6b531f}
+body[data-theme="black"] .bias-trap-eyebrow{color:#836724}
+body[data-theme="black"] .bias-defense-panel{background:linear-gradient(135deg,#faf6eb,#f3eedd);border-color:#dfd4b7;box-shadow:inset 0 1px 2px rgba(255,255,255,.6),0 1px 3px rgba(176,140,57,.06)}
+body[data-theme="black"] .bias-defense-head{color:#7a5f20}
+body[data-theme="black"] .bias-defense-item{color:#3d3319}
+body[data-theme="black"] .bias-check-icon{color:#937225}

@@ -295,7 +295,7 @@
         <section class="trader-rules-dont-section trader-rules-dont" data-rules-section="dont">
           <div class="trader-rules-dont-head">
             <span class="rules-kicker rules-kicker-dont">LINHA VERMELHA · ANTI-PADRÕES FATAIS</span>
-            <h2>O que NÃO fazer no Healthy Trend Trader</h2>
+            <h2>O que NÃO fazer no NINJA SWING TRADE</h2>
             <p>Comportamentos destrutivos que anulam qualquer vantagem matemática do método.</p>
           </div>
 

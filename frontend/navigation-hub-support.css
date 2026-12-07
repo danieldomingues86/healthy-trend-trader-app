@@ -148,48 +148,48 @@ body[data-navigation-layout="tiles"] .navigation-hub-support .navigation-hub-til
 }
 
 /* Premium Gold: paleta dourada pura */
-body[data-theme="gold"][data-navigation-layout="tiles"] .navigation-hub-layout .navigation-hub-grid {
+body[data-theme="black"][data-navigation-layout="tiles"] .navigation-hub-layout .navigation-hub-grid {
   border-color: rgba(205, 198, 181, 0.3);
   background: rgba(28, 18, 6, 0.17);
 }
 
-body[data-theme="gold"][data-navigation-layout="tiles"] .navigation-hub-layout .navigation-hub-grid::before {
+body[data-theme="black"][data-navigation-layout="tiles"] .navigation-hub-layout .navigation-hub-grid::before {
   color: #ddbd78;
 }
 
-body[data-theme="gold"][data-navigation-layout="tiles"] .navigation-hub-support {
+body[data-theme="black"][data-navigation-layout="tiles"] .navigation-hub-support {
   border-color: rgba(205, 198, 181, 0.25);
   background: rgba(28, 18, 6, 0.25);
 }
 
-body[data-theme="gold"][data-navigation-layout="tiles"] .navigation-hub-support > small {
+body[data-theme="black"][data-navigation-layout="tiles"] .navigation-hub-support > small {
   color: #ddbd78;
 }
 
-body[data-theme="gold"][data-navigation-layout="tiles"] .navigation-hub-support .navigation-hub-tile {
+body[data-theme="black"][data-navigation-layout="tiles"] .navigation-hub-support .navigation-hub-tile {
   border-color: rgba(225, 177, 73, 0.32) !important;
   background-color: rgba(29, 19, 7, 0.68) !important;
 }
 
-body[data-theme="gold"][data-navigation-layout="tiles"] .navigation-hub-support .navigation-hub-tile i {
+body[data-theme="black"][data-navigation-layout="tiles"] .navigation-hub-support .navigation-hub-tile i {
   background: rgba(193, 142, 42, 0.25) !important;
   color: #f1d58e;
 }
 
-body[data-theme="gold"][data-navigation-layout="tiles"] .navigation-hub-support .navigation-hub-tile b {
+body[data-theme="black"][data-navigation-layout="tiles"] .navigation-hub-support .navigation-hub-tile b {
   color: #fef8eb;
 }
 
-body[data-theme="gold"][data-navigation-layout="tiles"] .navigation-hub-support .navigation-hub-tile span {
+body[data-theme="black"][data-navigation-layout="tiles"] .navigation-hub-support .navigation-hub-tile span {
   color: #dfceaa;
 }
 
-body[data-theme="gold"][data-navigation-layout="tiles"] .navigation-hub-support .navigation-hub-tile:hover {
+body[data-theme="black"][data-navigation-layout="tiles"] .navigation-hub-support .navigation-hub-tile:hover {
   border-color: rgba(240, 206, 121, 0.65) !important;
   background-color: rgba(38, 25, 10, 0.8) !important;
 }
 
-body[data-theme="gold"][data-navigation-layout="tiles"] .navigation-hub-support .navigation-hub-tile:hover i {
+body[data-theme="black"][data-navigation-layout="tiles"] .navigation-hub-support .navigation-hub-tile:hover i {
   background: rgba(193, 142, 42, 0.4) !important;
   color: #ffffff;
 }

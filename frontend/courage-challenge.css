@@ -24,7 +24,7 @@ body:has(#couragechallenge.active) #marketFocusGuard {
   display: none !important;
 }
 
-body[data-theme="healthy"]:has(#couragechallenge.active) .topbar {
+body[data-theme="white"]:has(#couragechallenge.active) .topbar {
   background: rgba(6, 18, 13, 0.92) !important;
   border-bottom: 1px solid rgba(37, 211, 102, 0.12) !important;
   backdrop-filter: blur(14px);
@@ -972,7 +972,7 @@ body:has(#couragechallenge.active) .sidebar::after {
   color: #ffffff;
 }
 
-body[data-theme="gold"] .courage-hero {
+body[data-theme="black"] .courage-hero {
   border-color: rgba(235, 195, 105, 0.4);
   background-image: 
     linear-gradient(135deg, rgba(22, 16, 8, 0.90) 0%, rgba(38, 26, 12, 0.75) 50%, rgba(12, 8, 4, 0.94) 100%),
@@ -1169,7 +1169,7 @@ body[data-theme="gold"] .courage-hero {
   letter-spacing: -0.02em;
 }
 
-body[data-theme="gold"] .courage-progress-big-number {
+body[data-theme="black"] .courage-progress-big-number {
   color: #d4af37;
 }
 
@@ -1339,7 +1339,7 @@ body[data-theme="gold"] .courage-progress-big-number {
   gap: 24px;
 }
 
-body[data-theme="gold"] .courage-compliance-hero-card {
+body[data-theme="black"] .courage-compliance-hero-card {
   background: radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.15) 0%, rgba(28, 22, 12, 0.95) 75%), #151008;
   border-color: rgba(212, 175, 55, 0.5);
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5), 0 0 24px rgba(212, 175, 55, 0.15);
@@ -1372,7 +1372,7 @@ body[data-theme="gold"] .courage-compliance-hero-card {
   border: 1px solid rgba(37, 211, 102, 0.35);
 }
 
-body[data-theme="gold"] .courage-compliance-top-badge {
+body[data-theme="black"] .courage-compliance-top-badge {
   color: #f7d674;
   background: rgba(212, 175, 55, 0.14);
   border-color: rgba(212, 175, 55, 0.35);
@@ -1605,7 +1605,7 @@ input:checked + .courage-slider {
   background-color: #25d366;
 }
 
-body[data-theme="gold"] input:checked + .courage-slider {
+body[data-theme="black"] input:checked + .courage-slider {
   background-color: #d4af37;
 }
 
@@ -1663,7 +1663,7 @@ input:checked + .courage-slider:before {
   color: var(--ink, #ffffff);
 }
 
-body[data-theme="gold"] .courage-edit-btn:hover {
+body[data-theme="black"] .courage-edit-btn:hover {
   border-color: #d4af37;
 }
 
@@ -1764,7 +1764,7 @@ body[data-theme="gold"] .courage-edit-btn:hover {
   transition: opacity 0.2s;
 }
 
-body[data-theme="gold"] .courage-view-all-link {
+body[data-theme="black"] .courage-view-all-link {
   color: #d4af37;
 }
 

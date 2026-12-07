@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" width="360" height="240" fill="none">
+  <g transform="translate(132, 22) scale(1.5)">
+    <path d="M32 8L52 17V34C52 45 43.5 53.5 32 57C20.5 53.5 12 45 12 34V17L32 8Z" stroke="#FFFFFF" stroke-width="3.6" stroke-linejoin="round"/>
+    <path d="M22 43V21L42 43V21" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M22 39L31 31L36 35L45 25" stroke="#A1A1AA" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="180" y="152" text-anchor="middle" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="28" font-weight="800" letter-spacing="6">NINJA</text>
+  <text x="180" y="178" text-anchor="middle" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="600" letter-spacing="5.5">SWING TRADE</text>
+  <line x1="115" y1="194" x2="245" y2="194" stroke="#A1A1AA" stroke-opacity="0.35" stroke-width="1"/>
+  <text x="180" y="214" text-anchor="middle" fill="#A1A1AA" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="9.5" font-weight="600" letter-spacing="2.8">PRECISION. DISCIPLINE. STRATEGY.</text>
+</svg>

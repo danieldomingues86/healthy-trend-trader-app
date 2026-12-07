@@ -279,7 +279,7 @@
           <aside class="mindset-hero-quote" aria-label="Citação inspiradora">
             <blockquote>“Uma mente calma toma melhores decisões.”</blockquote>
             <div class="mindset-hero-quote-line"></div>
-            <cite>HEALTHY TREND TRADER</cite>
+            <cite>NINJA SWING TRADE</cite>
           </aside>
         </header>
 

@@ -11,9 +11,9 @@ body:has(#traderrules.active) .content {
   background: #071710;
 }
 
-body[data-theme="gold"]:has(#traderrules.active) .content,
+body[data-theme="black"]:has(#traderrules.active) .content,
 body.gold-theme:has(#traderrules.active) .content,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]):has(#traderrules.active) .content {
+body[data-theme="black"]:has(#traderrules.active) .content {
   background: #0d0f12 !important;
 }
 
@@ -57,9 +57,9 @@ body[data-theme="pigeon"]:has(#traderrules.active) .content {
 }
 
 /* Tema Gold */
-body[data-theme="gold"] #traderrules,
+body[data-theme="black"] #traderrules,
 body.gold-theme #traderrules,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #traderrules {
+body[data-theme="black"] #traderrules {
   color: #f3f4f6;
   background:
     radial-gradient(circle at 15% 0%, rgba(212, 175, 55, 0.12), transparent 40%),

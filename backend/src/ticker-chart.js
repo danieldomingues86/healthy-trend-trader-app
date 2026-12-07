@@ -14,15 +14,21 @@ const VolatilityTradingEngineModel = require('../../frontend/volatility-trading-
 const TechnicalAnalysisConfig = require('../../frontend/technical-analysis-config');
 const bdrInternational = require('./bdr-international');
 const marketRegime = require('./market-regime');
+const b3IndexHistory = require('./b3-index-history');
 
 const B3_HISTORY_CACHE = process.env.B3_HISTORY_CACHE_DIRECTORY || path.join(__dirname, '..', 'data', 'b3-history-cache');
+const B3_INDEX_HISTORY_CACHE = process.env.B3_INDEX_HISTORY_CACHE_DIRECTORY || path.join(__dirname, '..', 'data', 'b3-index-history-cache');
+const GLOBAL_INDICES_CACHE_FILE = path.join(__dirname, '..', 'data', 'global-indices-cache.json');
 const NASDAQ_PRICES_FILE = path.join(__dirname, '..', 'data', 'nasdaq-daily-prices.json');
 const SPOT_CANDLES_CACHE_FILE = path.join(__dirname, '..', 'data', 'b3-spot-candles-cache.json');
+const INDEX_CACHE_TTL_MS = 30 * 60 * 1000; // 30 minutos para evitar chamadas redundantes à API
 
 // In-memory cache de velas históricas indexadas por ticker
 let b3StocksCache = null;
 let b3StocksLoadedAt = 0;
 let nasdaqStocksCache = null;
+let globalIndicesDiskCache = null;
+const inFlightIndexFetches = new Map();
 
 function invalidateB3HistoryCache() {
   b3StocksCache = null;
@@ -285,9 +291,9 @@ async function getSearchUniverse() {
         name: name || sym,
         sector: sector || 'Não classificado',
         assetClass: normalizeAssetClassLabel(assetClass),
-        score: Number.isFinite(Number(score)) ? Number(score) : null,
-        price: Number.isFinite(Number(price)) ? Number(price) : null,
-        dayChangePct: Number.isFinite(Number(dayChangePct)) ? Number(dayChangePct) : null
+        score: score !== null && score !== undefined && Number.isFinite(Number(score)) ? Number(score) : null,
+        price: price !== null && price !== undefined && Number.isFinite(Number(price)) ? Number(price) : null,
+        dayChangePct: dayChangePct !== null && dayChangePct !== undefined && Number.isFinite(Number(dayChangePct)) ? Number(dayChangePct) : null
       });
     }
   }
@@ -307,11 +313,20 @@ async function getSearchUniverse() {
     addAsset(item.symbol, item.name, item.sector, 'fii', item.score, item.scan?.price, item.scan?.dayChangePct);
   }
 
-  // 4. Índices
-  addAsset('IBOV', 'Índice Bovespa', 'Índice de Mercado', 'index', 100, cache.cycle?.price, cache.cycle?.roc10);
-  addAsset('SMLL', 'Índice Small Cap', 'Índice de Mercado', 'index', 75, null, null);
-  addAsset('IFIX', 'Índice de Fundos Imobiliários', 'Índice Imobiliário', 'index', 80, null, null);
-  addAsset('BDRX', 'Índice de BDRs Não Patrocinados', 'Índice Internacional', 'index', 85, null, null);
+  // 4. Índices (catálogo canônico Brasil, EUA, Europa e Ásia)
+  const quickIndices = TickerChartModel.QUICK_ACCESS_INDICES || [];
+  for (const idx of quickIndices) {
+    const isIbov = idx.symbol === 'IBOV';
+    addAsset(
+      idx.symbol,
+      idx.name,
+      `Índice · ${idx.regionLabel}`,
+      'index',
+      null,
+      isIbov ? cache.cycle?.price : null,
+      isIbov ? cache.cycle?.roc10 : null
+    );
+  }
 
   // 5. Nasdaq
   const nasdaqMap = loadNasdaqHistory();
@@ -333,32 +348,272 @@ async function getSearchUniverse() {
   return searchUniverseCache;
 }
 
+function formatEpochToMarketDate(epochSeconds, timeZone = 'UTC') {
+  const date = new Date(Number(epochSeconds) * 1000);
+  if (Number.isNaN(date.getTime())) return null;
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).formatToParts(date).reduce((acc, p) => ({ ...acc, [p.type]: p.value }), {});
+    if (parts.year && parts.month && parts.day) {
+      return `${parts.year}-${parts.month}-${parts.day}`;
+    }
+  } catch {}
+  return date.toISOString().slice(0, 10);
+}
+
+function isIndexEodPending(candleDateIso, indexMeta) {
+  if (!candleDateIso || !indexMeta) return false;
+  try {
+    const now = new Date();
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: indexMeta.timezone || 'America/Sao_Paulo',
+      hour: 'numeric',
+      weekday: 'short',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour12: false
+    }).formatToParts(now).reduce((acc, p) => ({ ...acc, [p.type]: p.value }), {});
+    if (['Sat', 'Sun'].includes(parts.weekday)) return false;
+    const closeHour = Number(indexMeta.closeHour || 18);
+    if (Number(parts.hour) < closeHour + 1) return false;
+    const todayIso = `${parts.year}-${parts.month}-${parts.day}`;
+    return candleDateIso < todayIso;
+  } catch {
+    return false;
+  }
+}
+
+function loadGlobalIndicesDiskCache() {
+  if (globalIndicesDiskCache) return globalIndicesDiskCache;
+  try {
+    if (fs.existsSync(GLOBAL_INDICES_CACHE_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(GLOBAL_INDICES_CACHE_FILE, 'utf8'));
+      if (parsed && typeof parsed === 'object') {
+        globalIndicesDiskCache = parsed;
+        return globalIndicesDiskCache;
+      }
+    }
+  } catch (err) {
+    console.warn('[ticker-chart] Falha ao ler global-indices-cache.json:', err.message);
+  }
+  globalIndicesDiskCache = {};
+  return globalIndicesDiskCache;
+}
+
+function saveGlobalIndicesDiskCache(cacheObj) {
+  globalIndicesDiskCache = cacheObj;
+  try {
+    fs.mkdirSync(path.dirname(GLOBAL_INDICES_CACHE_FILE), { recursive: true });
+    fs.writeFileSync(GLOBAL_INDICES_CACHE_FILE, JSON.stringify(cacheObj));
+  } catch (err) {
+    console.warn('[ticker-chart] Falha ao salvar global-indices-cache.json:', err.message);
+  }
+}
+
+async function fetchYahooIndexCandles(indexMeta, { fetchImpl = fetch } = {}) {
+  const yahooSym = indexMeta.yahooSymbol;
+  if (!yahooSym) throw new Error(`Símbolo Yahoo ausente para ${indexMeta.symbol}.`);
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yahooSym)}?range=2y&interval=1d`;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
+  try {
+    const response = await fetchImpl(url, {
+      headers: { 'User-Agent': 'Mozilla/5.0 (Healthy Trend Trader)' },
+      signal: controller.signal
+    });
+    if (!response.ok) {
+      throw new Error(`Yahoo Finance HTTP ${response.status} para ${yahooSym}`);
+    }
+    const json = await response.json();
+    const result = json?.chart?.result?.[0];
+    const timestamps = Array.isArray(result?.timestamp) ? result.timestamp : [];
+    const quote = result?.indicators?.quote?.[0] || {};
+    const opens = quote.open || [];
+    const highs = quote.high || [];
+    const lows = quote.low || [];
+    const closes = quote.close || [];
+    const volumes = quote.volume || [];
+    const tz = result?.meta?.exchangeTimezoneName || indexMeta.timezone || 'UTC';
+
+    const byDate = new Map();
+    for (let i = 0; i < timestamps.length; i += 1) {
+      const close = Number(closes[i]);
+      if (!Number.isFinite(close) || close <= 0) continue;
+      const openRaw = Number(opens[i]);
+      const highRaw = Number(highs[i]);
+      const lowRaw = Number(lows[i]);
+      const open = Number.isFinite(openRaw) && openRaw > 0 ? openRaw : close;
+      const high = Number.isFinite(highRaw) && highRaw > 0 ? Math.max(highRaw, open, close) : Math.max(open, close);
+      const low = Number.isFinite(lowRaw) && lowRaw > 0 ? Math.min(lowRaw, open, close) : Math.min(open, close);
+      const volume = Number.isFinite(Number(volumes[i])) && Number(volumes[i]) >= 0 ? Number(volumes[i]) : 0;
+      const time = formatEpochToMarketDate(timestamps[i], tz);
+      if (!time) continue;
+      byDate.set(time, {
+        time,
+        open: Number(open.toFixed(2)),
+        high: Number(high.toFixed(2)),
+        low: Number(low.toFixed(2)),
+        close: Number(close.toFixed(2)),
+        volume
+      });
+    }
+
+    const candles = Array.from(byDate.values()).sort((a, b) => a.time.localeCompare(b.time));
+    if (!candles.length) {
+      throw new Error(`Yahoo Finance retornou série vazia para ${yahooSym}`);
+    }
+    return {
+      candles,
+      sourceLabel: `Yahoo Finance (${yahooSym})`,
+      updatedAt: new Date().toISOString(),
+      isCloseOnly: false
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function fetchB3IndexCandles(indexMeta) {
+  const currentYear = new Date().getFullYear();
+  const years = [currentYear - 2, currentYear - 1, currentYear];
+  const rows = await b3IndexHistory.fetchIndexHistory(indexMeta.b3Code || indexMeta.symbol, {
+    years,
+    cacheDirectory: B3_INDEX_HISTORY_CACHE
+  });
+  const candles = [];
+  let prevClose = null;
+  for (const row of rows) {
+    const close = Number(row.close);
+    if (!Number.isFinite(close) || close <= 0) continue;
+    const rawDate = String(row.date || '').replace(/[^0-9]/g, '');
+    if (rawDate.length !== 8) continue;
+    const time = `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}`;
+    const open = prevClose != null ? prevClose : close;
+    const high = Math.max(open, close);
+    const low = Math.min(open, close);
+    candles.push({
+      time,
+      open: Number(open.toFixed(2)),
+      high: Number(high.toFixed(2)),
+      low: Number(low.toFixed(2)),
+      close: Number(close.toFixed(2)),
+      volume: 0
+    });
+    prevClose = close;
+  }
+  if (!candles.length) {
+    throw new Error(`Sem histórico B3 para o índice ${indexMeta.symbol}.`);
+  }
+  return {
+    candles,
+    sourceLabel: 'B3 (Índices Oficiais)',
+    updatedAt: new Date().toISOString(),
+    isCloseOnly: true
+  };
+}
+
+async function fetchIndexCandles(indexMeta, options = {}) {
+  const sym = indexMeta.symbol;
+  if (inFlightIndexFetches.has(sym)) {
+    return inFlightIndexFetches.get(sym);
+  }
+
+  const run = (async () => {
+    // 1. Índices exclusivos da B3 (IFIX, BDRX, SMLL): fonte oficial B3 com cache anual em disco
+    if (indexMeta.provider === 'b3') {
+      return fetchB3IndexCandles(indexMeta);
+    }
+
+    // 2. Índices com histórico OHLC via Yahoo Finance (IBOV, EUA, Europa, Ásia) com cache em disco
+    const diskCache = loadGlobalIndicesDiskCache();
+    const cached = diskCache[sym];
+    const cachedAge = cached?.updatedAt ? (Date.now() - new Date(cached.updatedAt).getTime()) : Infinity;
+    if (cached && Array.isArray(cached.candles) && cached.candles.length > 0 && cachedAge < INDEX_CACHE_TTL_MS && !options.force) {
+      return {
+        candles: cached.candles,
+        sourceLabel: cached.sourceLabel || `Yahoo Finance (${indexMeta.yahooSymbol})`,
+        updatedAt: cached.updatedAt,
+        isCloseOnly: Boolean(cached.isCloseOnly)
+      };
+    }
+
+    try {
+      const fresh = await fetchYahooIndexCandles(indexMeta, options);
+      diskCache[sym] = fresh;
+      saveGlobalIndicesDiskCache(diskCache);
+      return fresh;
+    } catch (err) {
+      console.warn(`[ticker-chart] Falha ao atualizar índice ${sym} via Yahoo: ${err.message}`);
+      if (cached && Array.isArray(cached.candles) && cached.candles.length > 0) {
+        return {
+          candles: cached.candles,
+          sourceLabel: `${cached.sourceLabel || 'Yahoo Finance'} (Cache)`,
+          updatedAt: cached.updatedAt,
+          isCloseOnly: Boolean(cached.isCloseOnly)
+        };
+      }
+      if (indexMeta.provider === 'yahoo_or_b3' && indexMeta.b3Code) {
+        return fetchB3IndexCandles(indexMeta);
+      }
+      throw err;
+    }
+  })();
+
+  inFlightIndexFetches.set(sym, run);
+  try {
+    return await run;
+  } finally {
+    inFlightIndexFetches.delete(sym);
+  }
+}
+
 /**
  * Monta o payload completo de análise e gráfico diário para o ativo solicitado
  */
 async function getTickerChartData(rawSymbol) {
-  const symbol = String(rawSymbol || '').trim().toUpperCase();
-  if (!symbol) throw new Error('Símbolo do ticker não fornecido.');
+  const normalizedRaw = String(rawSymbol || '').trim().toUpperCase();
+  if (!normalizedRaw) throw new Error('Símbolo do ticker não fornecido.');
 
-  const b3Histories = loadB3History();
-  const nasdaqHistories = loadNasdaqHistory();
+  const indexMeta = typeof TickerChartModel.getQuickAccessIndex === 'function'
+    ? TickerChartModel.getQuickAccessIndex(normalizedRaw)
+    : null;
+  const isIndex = Boolean(indexMeta);
+  const symbol = isIndex ? indexMeta.symbol : normalizedRaw;
+
   const cache = await marketData.readCache().catch(() => ({}));
   const rsItems = cache.relativeStrength || [];
 
-  // 1. Obtém velas diárias do ativo (já ajustadas para eventos corporativos via loadB3History)
-  let candles = b3Histories.get(symbol) || nasdaqHistories.get(symbol) || [];
+  // 1. Obtém velas diárias do ativo ou índice
+  let candles = [];
+  let indexFetchMeta = null;
+  let b3Histories = null;
+  let nasdaqHistories = null;
 
-  // Se não houver velas no arquivo COTAHIST ou NASDAQ, gera histórico com base nos preços de fechamento conhecidos
-  if (!candles.length) {
-    const rsItem = rsItems.find(x => x.symbol === symbol);
-    if (rsItem && rsItem.scan && rsItem.scan.price) {
-      const p = rsItem.scan.price;
-      const todayIso = new Date().toISOString().slice(0, 10);
-      candles = [
-        { time: '2026-08-01', open: p * 0.95, high: p * 0.96, low: p * 0.94, close: p * 0.95, volume: 1000000 },
-        { time: '2026-09-01', open: p * 0.96, high: p * 0.98, low: p * 0.95, close: p * 0.97, volume: 1200000 },
-        { time: todayIso, open: p * 0.99, high: p * 1.01, low: p * 0.98, close: p, volume: 1500000 }
-      ];
+  if (isIndex) {
+    indexFetchMeta = await fetchIndexCandles(indexMeta);
+    candles = indexFetchMeta.candles || [];
+  } else {
+    b3Histories = loadB3History();
+    nasdaqHistories = loadNasdaqHistory();
+    candles = b3Histories.get(symbol) || nasdaqHistories.get(symbol) || [];
+
+    // Se não houver velas no arquivo COTAHIST ou NASDAQ, gera histórico com base nos preços de fechamento conhecidos
+    if (!candles.length) {
+      const rsItem = rsItems.find(x => x.symbol === symbol);
+      if (rsItem && rsItem.scan && rsItem.scan.price) {
+        const p = rsItem.scan.price;
+        const todayIso = new Date().toISOString().slice(0, 10);
+        candles = [
+          { time: '2026-08-01', open: p * 0.95, high: p * 0.96, low: p * 0.94, close: p * 0.95, volume: 1000000 },
+          { time: '2026-09-01', open: p * 0.96, high: p * 0.98, low: p * 0.95, close: p * 0.97, volume: 1200000 },
+          { time: todayIso, open: p * 0.99, high: p * 1.01, low: p * 0.98, close: p, volume: 1500000 }
+        ];
+      }
     }
   }
 
@@ -536,11 +791,12 @@ async function getTickerChartData(rawSymbol) {
     ? 'Média 7 > Média 200'
     : 'Média 7 ≤ Média 200';
 
-  // 3. Força Relativa do market-cache.json ou nasdaq-market-cache.json
-  const nasdaqRanking = getNasdaqRanking();
-  const nasdaqItem = nasdaqRanking.find(x => x.symbol === symbol);
+  // 3. Força Relativa do market-cache.json ou nasdaq-market-cache.json (não aplicável a índices)
+  const nasdaqRanking = isIndex ? [] : getNasdaqRanking();
+  const nasdaqItem = isIndex ? null : nasdaqRanking.find(x => x.symbol === symbol);
 
-  const rsData = rsItems.find(x => x.symbol === symbol)
+  const rsData = isIndex ? null : (
+    rsItems.find(x => x.symbol === symbol)
     || (cache.relativeStrengthByClass?.bdr?.items || []).find(x => x.symbol === symbol || x.originalSymbol === symbol)
     || (cache.relativeStrengthByClass?.fii?.items || []).find(x => x.symbol === symbol)
     || (nasdaqItem ? {
@@ -550,77 +806,120 @@ async function getTickerChartData(rawSymbol) {
         score: nasdaqItem.score ?? nasdaqItem.rsScore,
         rank: nasdaqItem.rank ?? nasdaqItem.rsRank,
         m3: nasdaqItem.m3 ?? nasdaqItem.relativeStrength3M
-      } : null);
+      } : null)
+  );
 
-  const rsScore = rsData ? Math.round(rsData.score || 0) : 85;
-  const rsRank = rsData ? rsData.rank : 24;
-  const totalUniverse = rsItems.length || 277;
-  const rsPercentile = rsRank ? `Top ${Math.max(1, Math.round((rsRank / totalUniverse) * 100))}% do universo` : 'Top 15% do universo';
-  const rsInfo = TradingRubrics.classifyRelativeStrength(rsScore, rsData?.classification || rsData?.trendTemplate);
+  // Retorno real de 3 meses (~63 pregões) para índices
+  const lookback63Idx = Math.max(0, candles.length - 64);
+  const indexReturn3m = (isIndex && candles.length >= 20 && candles[lookback63Idx]?.close > 0)
+    ? Number((((currentPrice - candles[lookback63Idx].close) / candles[lookback63Idx].close) * 100).toFixed(1))
+    : null;
+
+  const rsScore = isIndex ? null : (rsData ? Math.round(rsData.score || 0) : 85);
+  const rsRank = isIndex ? null : (rsData ? rsData.rank : 24);
+  const totalUniverse = isIndex ? null : (rsItems.length || 277);
+  const rsPercentile = isIndex
+    ? `Índice · ${indexMeta.regionLabel}`
+    : (rsRank ? `Top ${Math.max(1, Math.round((rsRank / totalUniverse) * 100))}% do universo` : 'Top 15% do universo');
+  const rsInfo = isIndex
+    ? { label: 'Índice de Mercado', status: 'neutral', statusClass: 'neutral' }
+    : TradingRubrics.classifyRelativeStrength(rsScore, rsData?.classification || rsData?.trendTemplate);
   const rsClassification = rsInfo.label;
-  const rs3m = rsData?.m3 ? Number(rsData.m3.toFixed(1)) : 28.4;
+  const rs3m = isIndex ? indexReturn3m : (rsData?.m3 ? Number(rsData.m3.toFixed(1)) : 28.4);
 
   // 4. Ciclo de Mercado e Classe do Ativo
-  const isNasdaq = nasdaqHistories.has(symbol);
-  let rawClass = marketData.assetClassForSymbol(symbol);
+  const isNasdaq = !isIndex && Boolean(nasdaqHistories?.has(symbol));
+  let rawClass = isIndex ? 'index' : marketData.assetClassForSymbol(symbol);
   if (isNasdaq) {
     rawClass = 'nasdaq';
   }
   const assetClass = rawClass;
 
-  // Mercado de ciclo correspondente (BDRX para BDR e Nasdaq, IFIX para FII, IBOV para Ações B3)
-  const cycleMarket = (assetClass === 'nasdaq' || assetClass === 'bdr')
-    ? 'bdr'
-    : (assetClass === 'fii' ? 'fii' : 'stock_b3');
+  let cycleInfo = {};
+  let benchmarkSymbol = symbol;
+  let isHealthyCycle = false;
+  let cycleState = 'Dados insuficientes';
+  let cycleDesc = '';
+  let cycleStatus = 'neutral';
 
-  const resolvedCycle = await marketData.resolveMarketCycle(cache, cycleMarket);
-  const cycleInfo = resolvedCycle?.cycle || {};
-  const benchmarkInfo = resolvedCycle?.benchmark || {};
-  const benchmarkSymbol = benchmarkInfo?.symbol || (cycleMarket === 'bdr' ? 'BDRX' : (cycleMarket === 'fii' ? 'IFIX' : 'IBOV'));
-
-  // Leitura oficial do Ciclo de Mercado (SMA 7 e SMA 200 no Diário do índice de referência):
-  // Quando o ciclo estiver positivo/verde: exibir explicitamente "Média 7 > Média 200" (ou Média 10 > Média 30 para compatibilidade).
-  // Quando não estiver positivo: exibir a condição real correspondente, ex: "Média 7 ≤ Média 200".
-  const isHealthyCycle = cycleInfo.state === 'healthy' || (cycleInfo.score != null && cycleInfo.score >= 70);
-  const bmkFast = cycleInfo.sma7 ?? cycleInfo.ema10;
-  const bmkSlow = cycleInfo.sma200 ?? cycleInfo.ema30;
-
-  let cycleState = 'Média 7 > Média 200';
-  let cycleDesc = `Mercado saudável no índice (${benchmarkSymbol}). Média 7 acima da Média 200 no Diário com sustentação do preço.`;
-  let cycleStatus = 'good';
-
-  if (isHealthyCycle) {
-    cycleState = 'Média 7 > Média 200';
-    cycleDesc = `Mercado saudável no índice (${benchmarkSymbol}). Média 7 acima da Média 200 no Diário com sustentação do preço.`;
-    cycleStatus = 'good';
-  } else if (bmkFast != null && bmkSlow != null) {
-    if (bmkFast > bmkSlow) {
-      cycleState = 'Média 7 > Média 200';
-      cycleDesc = `Índice de referência (${benchmarkSymbol}) em transição ou correção com Média 7 acima da Média 200 no Diário, mas preço sob pressão.`;
-      cycleStatus = 'alert';
+  if (isIndex) {
+    // Ciclo próprio do índice calculado diretamente sobre suas médias SMA 7 e SMA 200 no Diário
+    benchmarkSymbol = symbol;
+    if (latestSma7 != null && latestSma200 != null) {
+      if (currentPrice > latestSma7 && latestSma7 > latestSma200) {
+        isHealthyCycle = true;
+        cycleState = 'Média 7 > Média 200';
+        cycleDesc = `Ciclo saudável em ${indexMeta.name} (${symbol}). Preço sustentado acima das médias SMA 7 e SMA 200 no gráfico Diário.`;
+        cycleStatus = 'good';
+        cycleInfo = { state: 'healthy', score: 85, sma7: latestSma7, sma200: latestSma200, ema10: latestSma7, ema30: latestSma200 };
+      } else if (latestSma7 > latestSma200) {
+        isHealthyCycle = false;
+        cycleState = 'Média 7 > Média 200';
+        cycleDesc = `${indexMeta.name} (${symbol}) em transição ou correção: SMA 7 acima da SMA 200 no Diário, com preço abaixo da média curta.`;
+        cycleStatus = 'alert';
+        cycleInfo = { state: 'transition', score: 55, sma7: latestSma7, sma200: latestSma200, ema10: latestSma7, ema30: latestSma200 };
+      } else {
+        isHealthyCycle = false;
+        cycleState = 'Média 7 ≤ Média 200';
+        cycleDesc = `Contexto defensivo em ${indexMeta.name} (${symbol}). Média 7 abaixo ou igual à Média 200 no gráfico Diário.`;
+        cycleStatus = 'bad';
+        cycleInfo = { state: 'defensive', score: 30, sma7: latestSma7, sma200: latestSma200, ema10: latestSma7, ema30: latestSma200 };
+      }
     } else {
-      cycleState = 'Média 7 ≤ Média 200';
-      cycleDesc = `Contexto defensivo no índice (${benchmarkSymbol}). Média 7 abaixo ou igual à Média 200 no Diário. Avalie a estrutura própria do ativo (SMA 7 e SMA 200).`;
-      cycleStatus = 'bad';
+      cycleState = 'Dados insuficientes';
+      cycleDesc = `Histórico inferior a 200 pregões em ${symbol} para apurar a SMA 200.`;
+      cycleStatus = 'neutral';
     }
-  } else if (cycleInfo.state === 'defensive') {
-    cycleState = 'Média 7 ≤ Média 200';
-    cycleDesc = `Contexto cauteloso no índice (${benchmarkSymbol}). Médias em transição defensiva no Diário.`;
-    cycleStatus = 'bad';
   } else {
-    cycleState = 'Dados insuficientes';
-    cycleDesc = `Histórico insuficiente do índice de referência (${benchmarkSymbol}) para apurar o ciclo de mercado.`;
-    cycleStatus = 'neutral';
+    // Mercado de ciclo correspondente (BDRX para BDR e Nasdaq, IFIX para FII, IBOV para Ações B3)
+    const cycleMarket = (assetClass === 'nasdaq' || assetClass === 'bdr')
+      ? 'bdr'
+      : (assetClass === 'fii' ? 'fii' : 'stock_b3');
+
+    const resolvedCycle = await marketData.resolveMarketCycle(cache, cycleMarket);
+    cycleInfo = resolvedCycle?.cycle || {};
+    const benchmarkInfo = resolvedCycle?.benchmark || {};
+    benchmarkSymbol = benchmarkInfo?.symbol || (cycleMarket === 'bdr' ? 'BDRX' : (cycleMarket === 'fii' ? 'IFIX' : 'IBOV'));
+
+    isHealthyCycle = cycleInfo.state === 'healthy' || (cycleInfo.score != null && cycleInfo.score >= 70);
+    const bmkFast = cycleInfo.sma7 ?? cycleInfo.ema10;
+    const bmkSlow = cycleInfo.sma200 ?? cycleInfo.ema30;
+
+    if (isHealthyCycle) {
+      cycleState = 'Média 7 > Média 200';
+      cycleDesc = `Mercado saudável no índice (${benchmarkSymbol}). Média 7 acima da Média 200 no Diário com sustentação do preço.`;
+      cycleStatus = 'good';
+    } else if (bmkFast != null && bmkSlow != null) {
+      if (bmkFast > bmkSlow) {
+        cycleState = 'Média 7 > Média 200';
+        cycleDesc = `Índice de referência (${benchmarkSymbol}) em transição ou correção com Média 7 acima da Média 200 no Diário, mas preço sob pressão.`;
+        cycleStatus = 'alert';
+      } else {
+        cycleState = 'Média 7 ≤ Média 200';
+        cycleDesc = `Contexto defensivo no índice (${benchmarkSymbol}). Média 7 abaixo ou igual à Média 200 no Diário. Avalie a estrutura própria do ativo (SMA 7 e SMA 200).`;
+        cycleStatus = 'bad';
+      }
+    } else if (cycleInfo.state === 'defensive') {
+      cycleState = 'Média 7 ≤ Média 200';
+      cycleDesc = `Contexto cauteloso no índice (${benchmarkSymbol}). Médias em transição defensiva no Diário.`;
+      cycleStatus = 'bad';
+    } else {
+      cycleState = 'Dados insuficientes';
+      cycleDesc = `Histórico insuficiente do índice de referência (${benchmarkSymbol}) para apurar o ciclo de mercado.`;
+      cycleStatus = 'neutral';
+    }
   }
 
   const isMarketFavorable = isHealthyCycle;
 
-  // 5. Fundamentos da CVM / Fundamentus / BDR
+  // 5. Fundamentos da CVM / Fundamentus / BDR (não aplicável a índices)
   let fundData = null;
-  try {
-    fundData = await fetchFundamentals(symbol);
-  } catch {
-    // Sem dados fundamentais disponíveis
+  if (!isIndex) {
+    try {
+      fundData = await fetchFundamentals(symbol);
+    } catch {
+      // Sem dados fundamentais disponíveis
+    }
   }
 
   const metrics = fundData?.metrics || {};
@@ -628,13 +927,13 @@ async function getTickerChartData(rawSymbol) {
   const market = fundData?.market || {};
 
   // Avaliação fundamentalista oficial via FundamentalScore
-  const hasFundMetrics = Boolean(fundData && fundData.metrics && Object.keys(fundData.metrics).length > 0);
+  const hasFundMetrics = !isIndex && Boolean(fundData && fundData.metrics && Object.keys(fundData.metrics).length > 0);
   const fundAnalysis = hasFundMetrics ? FundamentalScore.analyze(fundData) : null;
   const hasRealFunds = Boolean(fundAnalysis && fundAnalysis.dataCoveragePct > 0);
   const fundScore = hasRealFunds ? fundAnalysis.score : null;
-  const fundClassification = hasRealFunds ? fundAnalysis.classification : 'Indisponível';
+  const fundClassification = isIndex ? 'Não aplicável' : (hasRealFunds ? fundAnalysis.classification : 'Indisponível');
 
-  let fundEvaluation = 'Neutro';
+  let fundEvaluation = isIndex ? 'Não aplicável (Índice)' : 'Neutro';
   let fundStatus = 'neutral';
   let fundCriteriaStatus = false;
   let rubricFundRating = 'medium';
@@ -786,68 +1085,120 @@ async function getTickerChartData(rawSymbol) {
     }
   });
 
-  const liquidity = (LiquidityGateModel && typeof LiquidityGateModel.evaluateLiquidity === 'function')
-    ? LiquidityGateModel.evaluateLiquidity({ candles, symbol })
-    : {
-        isEligible: false,
-        status: 'DADOS_INDISPONIVEIS',
-        code: 'DATA_UNAVAILABLE',
-        reason: 'LiquidityGateModel não disponível para avaliação de liquidez.',
+  const liquidity = isIndex
+    ? {
+        notApplicable: true,
+        isEligible: null,
+        status: 'NOT_APPLICABLE',
+        code: 'INDEX_BENCHMARK',
+        reason: 'Índices de mercado são benchmarks de referência e não possuem liquidez negociável direta.',
         metrics: null,
-        badge: { text: 'BLOQUEADO POR LIQUIDEZ', shortText: 'Sem dados', class: 'badge-liquidity-blocked', color: '#b91c1c' }
-      };
+        badge: { text: 'Não aplicável (Índice)', shortText: 'Índice', class: 'badge-liquidity-neutral', color: '#64748b' }
+      }
+    : ((LiquidityGateModel && typeof LiquidityGateModel.evaluateLiquidity === 'function')
+      ? LiquidityGateModel.evaluateLiquidity({ candles, symbol })
+      : {
+          isEligible: false,
+          status: 'DADOS_INDISPONIVEIS',
+          code: 'DATA_UNAVAILABLE',
+          reason: 'LiquidityGateModel não disponível para avaliação de liquidez.',
+          metrics: null,
+          badge: { text: 'BLOQUEADO POR LIQUIDEZ', shortText: 'Sem dados', class: 'badge-liquidity-blocked', color: '#b91c1c' }
+        });
 
-  const observedTrades = Number(liquidity?.metrics?.dailyTrades ?? liquidity?.metrics?.lastDayTrades ?? liquidity?.metrics?.averageDailyTrades ?? latestCandle?.trades ?? latestCandle?.negocios);
-  const hasTradesData = Number.isFinite(observedTrades) && observedTrades > 0;
-  const isTradesApproved = hasTradesData && observedTrades >= 500 && liquidity.isEligible;
-  let tradesObs = 'Dados indisponíveis';
+  const observedTrades = isIndex
+    ? null
+    : Number(liquidity?.metrics?.dailyTrades ?? liquidity?.metrics?.lastDayTrades ?? liquidity?.metrics?.averageDailyTrades ?? latestCandle?.trades ?? latestCandle?.negocios);
+  const hasTradesData = !isIndex && Number.isFinite(observedTrades) && observedTrades > 0;
+  const isTradesApproved = !isIndex && hasTradesData && observedTrades >= 500 && liquidity.isEligible;
+  let tradesObs = isIndex ? 'Não aplicável (Índice)' : 'Dados indisponíveis';
   if (hasTradesData) {
     tradesObs = `${observedTrades.toLocaleString('pt-BR')} / 500 mín.`;
   }
 
-  let finalGrade = chartRubricEval.finalGrade || 'B';
-  if (!isTradesApproved || !liquidity.isEligible) {
+  let finalGrade = isIndex ? 'IDX' : (chartRubricEval.finalGrade || 'B');
+  if (!isIndex && (!isTradesApproved || !liquidity.isEligible)) {
     finalGrade = 'D';
   }
-  const gradeVisual = TradingRubrics.getRubricGradeVisual(finalGrade);
+  const gradeVisual = isIndex
+    ? { statusClass: 'neutral', summaryText: 'Índice de referência — análise técnica e de ciclo no gráfico Diário.' }
+    : TradingRubrics.getRubricGradeVisual(finalGrade);
 
   const triggerHasTrigger = trigger.hasTrigger === true;
 
-  const criteriaTable = [
-    { name: 'Força Relativa', status: rsInfo.status === 'good', obs: `${rsClassification} (${rsScore})` },
-    { name: 'Ciclo de Mercado', status: isMarketFavorable, obs: cycleState },
-    { name: 'Preço > SMA 7', status: priceAboveSma7, obs: priceAboveSma7 ? 'Sim' : 'Não' },
-    { name: 'SMA 7 > SMA 200', status: sma7AboveSma200, obs: sma7AboveSma200 ? 'Sim' : 'Não' },
-    { name: 'Volatilidade (ATR)', status: atrPctVal < 5.0, obs: `${atrRegime} (${atrPctVal.toFixed(1)}%)` },
-    { name: 'Estrutura', status: structureStatus === 'good' || structureStatus === 'alert', obs: structureLabel },
-    { name: 'Gatilho', status: triggerHasTrigger, obs: triggerHasTrigger ? `${trigger.name} (${finalGrade})` : 'Nenhum' },
-    { name: 'Fundamentos', status: fundCriteriaStatus, obs: fundEvaluation },
-    { name: 'Negócios por dia', status: isTradesApproved, obs: tradesObs, isHardGate: true }
-  ];
+  const criteriaTable = isIndex
+    ? [
+        { name: 'Ciclo do Índice', status: isMarketFavorable, obs: cycleState },
+        { name: 'Preço > SMA 7', status: priceAboveSma7, obs: priceAboveSma7 ? 'Sim' : 'Não' },
+        { name: 'SMA 7 > SMA 200', status: sma7AboveSma200, obs: sma7AboveSma200 ? 'Sim' : 'Não' },
+        { name: 'Volatilidade (ATR)', status: atrPctVal < 5.0, obs: `${atrRegime} (${atrPctVal.toFixed(1)}%)` },
+        { name: 'Estrutura', status: structureStatus === 'good' || structureStatus === 'alert', obs: structureLabel },
+        { name: 'Fundamentos', status: null, obs: 'Não aplicável (Índice)', notApplicable: true },
+        { name: 'Liquidez / Negócios', status: null, obs: 'Não aplicável (Índice)', notApplicable: true }
+      ]
+    : [
+        { name: 'Força Relativa', status: rsInfo.status === 'good', obs: `${rsClassification} (${rsScore})` },
+        { name: 'Ciclo de Mercado', status: isMarketFavorable, obs: cycleState },
+        { name: 'Preço > SMA 7', status: priceAboveSma7, obs: priceAboveSma7 ? 'Sim' : 'Não' },
+        { name: 'SMA 7 > SMA 200', status: sma7AboveSma200, obs: sma7AboveSma200 ? 'Sim' : 'Não' },
+        { name: 'Volatilidade (ATR)', status: atrPctVal < 5.0, obs: `${atrRegime} (${atrPctVal.toFixed(1)}%)` },
+        { name: 'Estrutura', status: structureStatus === 'good' || structureStatus === 'alert', obs: structureLabel },
+        { name: 'Gatilho', status: triggerHasTrigger, obs: triggerHasTrigger ? `${trigger.name} (${finalGrade})` : 'Nenhum' },
+        { name: 'Fundamentos', status: fundCriteriaStatus, obs: fundEvaluation },
+        { name: 'Negócios por dia', status: isTradesApproved, obs: tradesObs, isHardGate: true }
+      ];
 
-  const bdrInfo = await bdrInternational.getBdrIntegrationData(symbol, {
-    referenceDate: latestCandle?.time || new Date().toISOString().slice(0, 10)
-  });
+  const bdrInfo = isIndex
+    ? null
+    : await bdrInternational.getBdrIntegrationData(symbol, {
+        referenceDate: latestCandle?.time || new Date().toISOString().slice(0, 10)
+      });
+
+  const indexContextTitle = isIndex
+    ? (isMarketFavorable ? 'Tendência Favorável' : (cycleStatus === 'alert' ? 'Transição / Correção' : 'Contexto Defensivo'))
+    : 'Super Contexto';
+  const indexContextDesc = isIndex
+    ? cycleDesc
+    : 'Ativo em tendência, próximo das máximas históricas.';
 
   return {
     tickerInfo: {
       symbol,
-      name: company.name || (rsData?.name ? `${rsData.name}` : (isNasdaq ? `${symbol} - Nasdaq` : `${symbol} - B3`)),
-      sector: company.sector || (rsData?.sector || (isNasdaq ? 'Tecnologia / EUA' : 'Petróleo, Gás e Biocombustíveis')),
-      subSector: company.industry || company.sector || (rsData?.sector || (isNasdaq ? 'Ações Internacionais' : 'Exploração e Produção')),
+      name: isIndex
+        ? indexMeta.name
+        : (company.name || (rsData?.name ? `${rsData.name}` : (isNasdaq ? `${symbol} - Nasdaq` : `${symbol} - B3`))),
+      sector: isIndex
+        ? `Índice · ${indexMeta.regionLabel}`
+        : (company.sector || (rsData?.sector || (isNasdaq ? 'Tecnologia / EUA' : 'Petróleo, Gás e Biocombustíveis'))),
+      subSector: isIndex
+        ? indexMeta.exchange
+        : (company.industry || company.sector || (rsData?.sector || (isNasdaq ? 'Ações Internacionais' : 'Exploração e Produção'))),
       price: currentPrice,
       dayChange,
       dayChangePct,
       date: latestCandle.time,
       sessionDate: latestCandle.time,
-      syncSource: isNasdaq ? 'Twelve Data' : 'B3 (COTAHIST)',
-      syncTime: cache.historyUpdatedAt || cache.updatedAt || new Date().toISOString(),
-      isEodPending: !isNasdaq && isAfterMarketCloseAndPending(latestCandle.time),
-      marketCap: marketCapNum,
-      marketCapFormatted,
-      volumeAvg21,
-      volumeAvg21Formatted,
+      syncSource: isIndex
+        ? (indexFetchMeta?.sourceLabel || 'Índices de Mercado')
+        : (isNasdaq ? 'Twelve Data' : 'B3 (COTAHIST)'),
+      syncTime: isIndex
+        ? (indexFetchMeta?.updatedAt || new Date().toISOString())
+        : (cache.historyUpdatedAt || cache.updatedAt || new Date().toISOString()),
+      isEodPending: isIndex
+        ? isIndexEodPending(latestCandle.time, indexMeta)
+        : (!isNasdaq && isAfterMarketCloseAndPending(latestCandle.time)),
+      marketCap: isIndex ? null : marketCapNum,
+      marketCapFormatted: isIndex ? '—' : marketCapFormatted,
+      volumeAvg21: isIndex ? (volumeAvg21 > 0 ? volumeAvg21 : null) : volumeAvg21,
+      volumeAvg21Formatted: isIndex ? '—' : volumeAvg21Formatted,
       assetClass: normalizeAssetClassLabel(assetClass),
+      isIndex,
+      unit: isIndex ? (indexMeta.unit || 'pts') : 'BRL',
+      marketGroup: isIndex ? indexMeta.groupId : null,
+      region: isIndex ? indexMeta.regionLabel : null,
+      exchange: isIndex ? indexMeta.exchange : null,
+      timezone: isIndex ? indexMeta.timezone : 'America/Sao_Paulo',
+      isCloseOnly: Boolean(indexFetchMeta?.isCloseOnly),
       isBdr: Boolean(bdrInfo && bdrInfo.isBdr),
       originalSymbol: bdrInfo?.underlyingSymbol || null,
       bdrInfo: bdrInfo || null
@@ -878,6 +1229,7 @@ async function getTickerChartData(rawSymbol) {
       currentIfr2: stochData.currentK
     },
     relativeStrength: {
+      notApplicable: isIndex,
       score: rsScore,
       rank: rsRank,
       totalUniverse,
@@ -925,7 +1277,7 @@ async function getTickerChartData(rawSymbol) {
     trigger: {
       id: trigger.id,
       name: trigger.name,
-      grade: trigger.grade,
+      grade: isIndex ? null : trigger.grade,
       hasTrigger: Boolean(trigger.hasTrigger),
       description: trigger.description,
       detail: trigger.detail,
@@ -935,19 +1287,21 @@ async function getTickerChartData(rawSymbol) {
       stopLabel: trigger.stopLabel
     },
     rubric: {
+      notApplicable: isIndex,
       finalGrade,
-      score: Number.isFinite(Number(chartRubricEval.score)) ? Number(chartRubricEval.score) : 92,
+      score: isIndex ? null : (Number.isFinite(Number(chartRubricEval.score)) ? Number(chartRubricEval.score) : 92),
       summaryText: gradeVisual.summaryText,
       criteria: criteriaTable
     },
     fundamentals: {
+      notApplicable: isIndex,
       score: fundScore,
       classification: fundClassification,
       evaluation: fundEvaluation,
       status: fundStatus,
       dataCoveragePct: fundAnalysis?.dataCoveragePct || 0,
       isPartial: fundAnalysis?.isPartial || false,
-      takeaway: fundAnalysis?.takeaway || null,
+      takeaway: isIndex ? 'Índices de mercado não possuem demonstrações contábeis individuais.' : (fundAnalysis?.takeaway || null),
       roe: { value: roeVal, tag: roeTag, status: roeStatus, positive: roeStatus === 'good' },
       netMargin: { value: netMarginVal, tag: netMarginTag, status: netMarginStatus, positive: netMarginStatus === 'good' },
       netDebtToEbitda: { value: netDebtVal, tag: netDebtTag, status: netDebtStatus, positive: netDebtStatus === 'good' },
@@ -957,10 +1311,11 @@ async function getTickerChartData(rawSymbol) {
       available: hasRealFunds
     },
     liquidity: {
-      volumeAvg21Formatted: `${(volumeAvg21 / 1e6).toFixed(1)} milhões`,
-      financialLiquidity: volumeAvg21Formatted,
-      spread: '0,03%',
-      spreadRating: 'Excelente',
+      notApplicable: isIndex,
+      volumeAvg21Formatted: isIndex ? 'Não aplicável' : `${(volumeAvg21 / 1e6).toFixed(1)} milhões`,
+      financialLiquidity: isIndex ? 'Não aplicável' : volumeAvg21Formatted,
+      spread: isIndex ? '—' : '0,03%',
+      spreadRating: isIndex ? 'Não aplicável' : 'Excelente',
       isEligible: liquidity.isEligible,
       status: liquidity.status,
       badge: liquidity.badge,
@@ -969,12 +1324,12 @@ async function getTickerChartData(rawSymbol) {
       gate: liquidity
     },
     context: {
-      title: 'Super Contexto',
-      description: 'Ativo em tendência, próximo das máximas históricas.',
+      title: indexContextTitle,
+      description: indexContextDesc,
       priceAboveEma10,
       emasAligned: ema10AboveEma72,
-      nearAllTimeHigh: true,
-      isSectorLeader: rsScore >= 85
+      nearAllTimeHigh: !isIndex,
+      isSectorLeader: !isIndex && rsScore >= 85
     },
     bdrInfo: bdrInfo || null
   };
@@ -1023,6 +1378,7 @@ async function warmup() {
 module.exports = {
   getTickerChartData,
   getSearchUniverse,
+  fetchIndexCandles,
   formatLargeNumber,
   refreshB3HistoryIfDue,
   warmup,

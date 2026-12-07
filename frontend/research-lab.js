@@ -140,7 +140,7 @@
           <h2 class="rl-tab-intro-title">Análise de Grade por Gatilho Operacional (A+, A, B, C)</h2>
         </div>
         <p class="rl-tab-intro-desc">
-          No Healthy Trend Trader, o gatilho gráfico (ex: Inside Bar, 1-2-3 de Compra, PFR ou Barra Vermelha Ignorada) é apenas o evento mecânico de acionamento do setup. A qualidade, expectativa matemática e autorização de risco decorrem da confluência de edges avaliados pelo Rubric (Força Relativa RS, ciclo de mercado, estrutura e volatilidade ATR). As matrizes abaixo avaliam empiricamente a distribuição de desempenho de cada um dos 4 gatilhos ativos no gráfico Diário.
+          No NINJA SWING TRADE, o gatilho gráfico (ex: Inside Bar, 1-2-3 de Compra, PFR ou Barra Vermelha Ignorada) é apenas o evento mecânico de acionamento do setup. A qualidade, expectativa matemática e autorização de risco decorrem da confluência de edges avaliados pelo Rubric (Força Relativa RS, ciclo de mercado, estrutura e volatilidade ATR). As matrizes abaixo avaliam empiricamente a distribuição de desempenho de cada um dos 4 gatilhos ativos no gráfico Diário.
         </p>
       </div>
 

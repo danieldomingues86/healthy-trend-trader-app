@@ -14,7 +14,7 @@
     'Salvar Avatar': 'Save Avatar',
     'Área da Conta': 'Account Area',
     'Sua identidade no mercado.': 'Your identity in the market.',
-    'Escolha um avatar que represente o seu estilo de trader. Ele será a sua identidade dentro do Healthy Trend Trader.': 'Choose an avatar that represents your trading style. It will be your identity within Healthy Trend Trader.',
+    'Escolha um avatar que represente o seu estilo de trader. Ele será a sua identidade dentro do NINJA SWING TRADE.': 'Choose an avatar that represents your trading style. It will be your identity within NINJA SWING TRADE.',
     'Avatar salvo com sucesso! Sua identidade foi atualizada.': 'Avatar saved successfully! Your identity has been updated.',
     'Categorias de avatares': 'Avatar categories',
     'Força e comportamento de mercado': 'Strength and market behavior',

@@ -30,6 +30,7 @@ const bdrIntelligence = require('./bdr-intelligence');
 const futuresIntelligence = require('./futures-intelligence');
 const correlationIntelligence = require('./correlation-intelligence');
 const priceAction = require('./price-action');
+const assetSetupStats = require('./asset-setup-stats');
 const PriceActionRubricModel = require('../../frontend/price-action-rubric-model');
 const traderTraining = require('./trader-training');
 const tradeSimulator = require('./trade-simulator');
@@ -1069,6 +1070,88 @@ const server = http.createServer(async (request, response) => {
       const result = await nasdaqRelativeStrengthEngine.runEodJob(payload);
       return send(response, result.success ? 200 : 429, result);
     }
+    if (url.pathname === '/api/asset-setup-stats' && request.method === 'GET') {
+      const payload = await assetSetupStats.listStatistics({
+        symbol: url.searchParams.get('symbol') || undefined,
+        market: url.searchParams.get('market') || 'ALL',
+        setupKey: url.searchParams.get('setupKey') || 'ALL',
+        marketRegime: url.searchParams.get('marketRegime') || 'POSITIVE',
+        status: url.searchParams.get('status') || 'ALL',
+        minTrades: url.searchParams.get('minTrades') ? Number(url.searchParams.get('minTrades')) : 15,
+        search: url.searchParams.get('search') || '',
+        sortBy: url.searchParams.get('sortBy') || 'WIN_RATE_DESC',
+        page: url.searchParams.get('page') ? Number(url.searchParams.get('page')) : 1,
+        pageSize: url.searchParams.get('pageSize') ? Number(url.searchParams.get('pageSize')) : 25
+      });
+      return send(response, 200, payload);
+    }
+
+    if (url.pathname === '/api/asset-setup-stats/asset' && request.method === 'GET') {
+      const symbolParam = url.searchParams.get('symbol') || url.searchParams.get('ticker');
+      if (!symbolParam) return send(response, 400, { error: 'Parâmetro symbol é obrigatório.' });
+      const detail = await assetSetupStats.getAssetStatisticsDetail(symbolParam);
+      return send(response, 200, detail);
+    }
+
+    if (url.pathname === '/api/asset-setup-stats/job-status' && request.method === 'GET') {
+      return send(response, 200, assetSetupStats.getJobStatus());
+    }
+
+    if (url.pathname === '/api/asset-setup-stats/refresh' && request.method === 'POST') {
+      const user = await auth.session(bearer(request));
+      if (!user) return send(response, 401, { error: 'Sessão inválida ou expirada.' });
+      const payload = await body(request).catch(() => ({}));
+      const receipt = assetSetupStats.triggerRefresh({
+        mode: payload?.mode || 'INCREMENTAL',
+        batchSize: payload?.batchSize || 20,
+        resume: payload?.resume === true,
+        symbols: Array.isArray(payload?.symbols) ? payload.symbols : undefined
+      });
+      return send(response, 202, receipt);
+    }
+
+    if (url.pathname === '/api/futures-intelligence' && request.method === 'GET') {
+      const contractParam = url.searchParams.get('contract') || url.searchParams.get('ticker');
+      if (contractParam) {
+        const payload = await futuresIntelligence.getContractAnalysis(contractParam);
+        return send(response, 200, payload);
+      }
+      const payload = await futuresIntelligence.listContractsSummary();
+      return send(response, 200, payload);
+    }
+
+    if (url.pathname === '/api/futures-intelligence/evaluate' && request.method === 'POST') {
+      const user = await auth.session(bearer(request));
+      if (!user) return send(response, 401, { error: 'Sessão inválida ou expirada.' });
+      const reqBody = await body(request);
+      const contractParam = reqBody?.contractPrefix || reqBody?.ticker || url.searchParams.get('contract');
+      const payload = await futuresIntelligence.recordContractUpdate(contractParam, reqBody || {});
+      return send(response, 200, payload);
+    }
+
+    if (url.pathname === '/api/futures-intelligence/policy' && request.method === 'PUT') {
+      const user = await auth.session(bearer(request));
+      if (!user) return send(response, 401, { error: 'Sessão inválida ou expirada.' });
+      const reqBody = await body(request);
+      const policy = await futuresIntelligence.savePolicy(reqBody?.policy || reqBody);
+      return send(response, 200, { policy });
+    }
+
+    if (url.pathname === '/api/correlation/evaluate' && (request.method === 'GET' || request.method === 'POST')) {
+      const user = await auth.session(bearer(request));
+      if (!user) return send(response, 401, { error: 'Sessão inválida ou expirada.' });
+      const reqBody = request.method === 'POST' ? (await body(request)) : {};
+      const payload = {
+        symbol: reqBody?.symbol || url.searchParams.get('symbol') || url.searchParams.get('ticker'),
+        market: reqBody?.market || url.searchParams.get('market') || '',
+        windowDays: reqBody?.windowDays ?? (url.searchParams.get('window') ? Number(url.searchParams.get('window')) : undefined),
+        thresholds: reqBody?.thresholds,
+        openPositions: Array.isArray(reqBody?.openPositions) ? reqBody.openPositions : undefined
+      };
+      const result = await correlationIntelligence.evaluateForUser(user.id, payload);
+      return send(response, 200, result);
+    }
+
     if (request.method !== 'GET') return send(response, 405, { error: 'Method not allowed' });
     if (url.pathname === '/api/market-news') {
       try {
@@ -1238,47 +1321,7 @@ const server = http.createServer(async (request, response) => {
       return send(response, 200, payload);
     }
 
-    if (url.pathname === '/api/futures-intelligence' && request.method === 'GET') {
-      const contractParam = url.searchParams.get('contract') || url.searchParams.get('ticker');
-      if (contractParam) {
-        const payload = await futuresIntelligence.getContractAnalysis(contractParam);
-        return send(response, 200, payload);
-      }
-      const payload = await futuresIntelligence.listContractsSummary();
-      return send(response, 200, payload);
-    }
 
-    if (url.pathname === '/api/futures-intelligence/evaluate' && request.method === 'POST') {
-      const user = await auth.session(bearer(request));
-      if (!user) return send(response, 401, { error: 'Sessão inválida ou expirada.' });
-      const body = await readBody(request);
-      const contractParam = body?.contractPrefix || body?.ticker || url.searchParams.get('contract');
-      const payload = await futuresIntelligence.recordContractUpdate(contractParam, body || {});
-      return send(response, 200, payload);
-    }
-
-    if (url.pathname === '/api/futures-intelligence/policy' && request.method === 'PUT') {
-      const user = await auth.session(bearer(request));
-      if (!user) return send(response, 401, { error: 'Sessão inválida ou expirada.' });
-      const body = await readBody(request);
-      const policy = await futuresIntelligence.savePolicy(body?.policy || body);
-      return send(response, 200, { policy });
-    }
-
-    if (url.pathname === '/api/correlation/evaluate' && (request.method === 'GET' || request.method === 'POST')) {
-      const user = await auth.session(bearer(request));
-      if (!user) return send(response, 401, { error: 'Sessão inválida ou expirada.' });
-      const body = request.method === 'POST' ? (await readBody(request)) : {};
-      const payload = {
-        symbol: body?.symbol || url.searchParams.get('symbol') || url.searchParams.get('ticker'),
-        market: body?.market || url.searchParams.get('market') || '',
-        windowDays: body?.windowDays ?? (url.searchParams.get('window') ? Number(url.searchParams.get('window')) : undefined),
-        thresholds: body?.thresholds,
-        openPositions: Array.isArray(body?.openPositions) ? body.openPositions : undefined
-      };
-      const result = await correlationIntelligence.evaluateForUser(user.id, payload);
-      return send(response, 200, result);
-    }
 
     if (url.pathname === '/api/price-action/diagnose' && request.method === 'GET') {
       const symbolParam = url.searchParams.get('symbol') || url.searchParams.get('ticker');
@@ -1316,6 +1359,8 @@ const server = http.createServer(async (request, response) => {
       const stats = PriceActionRubricModel.computePriceActionTradeStats(userTrades);
       return send(response, 200, stats);
     }
+
+
 
     if (!['/api/opportunity-radar','/api/market-central','/api/market-cycle','/api/market-scans','/api/relative-strength/classes','/api/relative-strength/classify','/api/relative-strength','/api/trading-analytics/performance-by-regime','/api/market-regime/current','/api/market-regime/history','/api/market-regime/periods','/api/market-regime/configuration'].includes(url.pathname)) return send(response, 404, { error: 'Not found' });
     let cache = await refreshIfDue();

@@ -8,6 +8,8 @@ const LiquidityGateModel = require('../../frontend/liquidity-gate-model');
 const VolatilityEngineModel = require('../../frontend/volatility-trading-engine-model');
 const bdrInternational = require('./bdr-international');
 const PriceActionEngineModel = require('../../frontend/price-action-engine-model');
+const assetSetupStats = require('./asset-setup-stats');
+const AssetSetupStatsModel = require('../../frontend/asset-setup-stats-model');
 
 async function getOpportunityRadarData(cache, options = {}) {
   const strategy = options.strategy ? String(options.strategy).toUpperCase() : 'TREND_FOLLOWING';
@@ -222,6 +224,29 @@ async function getOpportunityRadarData(cache, options = {}) {
   );
 
   const filteredReadyItems = readyItems.filter((i) => !i.__excludedByCycle && !i.__excludedByLiquidity);
+  // Etapa 4/4 — Consulta em lote exclusivamente à base pré-calculada (ZERO backtests na abertura do Radar)
+  // Falhas no serviço estatístico nunca impedem a exibição das oportunidades.
+  try {
+    const statsMap = await assetSetupStats.lookupForRadarItems(filteredReadyItems);
+    for (const item of filteredReadyItems) {
+      const sym = AssetSetupStatsModel.normalizeSymbol(item.symbol);
+      const setupKey = AssetSetupStatsModel.normalizeSetupKey(item.triggerId || item.triggerName);
+      const resolved = statsMap.get(`${sym}|${setupKey}`) || null;
+      item.historicalStats = resolved || {
+        symbol: sym,
+        setupKey,
+        setupLabel: AssetSetupStatsModel.getSetupLabel(setupKey),
+        preferredRegime: 'POSITIVE',
+        preferredRegimeLabel: 'Ciclo de Mercado Positivo',
+        displayState: 'NO_DATA',
+        primary: null,
+        general: null,
+        ruleVersion: AssetSetupStatsModel.RULE_VERSION
+      };
+    }
+  } catch (err) {
+    console.warn('[opportunity-radar] Falha isolada ao consultar estatísticas históricas:', err.message);
+  }
   filteredReadyItems.forEach(item => { item.strategyType = 'TREND_FOLLOWING'; });
 
   const volatilityItems = [];

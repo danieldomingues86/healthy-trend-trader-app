@@ -797,7 +797,7 @@
             <article class="goal-card">
               <span class="goal-kicker">PRÓXIMO OBJETIVO</span>
               <h3>Expansão de Escala</h3>
-              <p>Manter a execução estrita do método Healthy Trend para consolidar a faixa de 1,2 a 1,5 milhão em patrimônio.</p>
+              <p>Manter a execução estrita do método NINJA SWING TRADE para consolidar a faixa de 1,2 a 1,5 milhão em patrimônio.</p>
               <div class="goal-progress">
                 <span>R$ 1.200.000</span>
                 <span class="goal-pct">86% concluído</span>

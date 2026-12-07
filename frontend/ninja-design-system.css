@@ -1,0 +1,3446 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   NINJA SWING TRADE — CENTRALIZED DESIGN SYSTEM (BLACK MODE & WHITE MODE)
+   Single Source of Truth for semantic tokens, accessibility states, and shared
+   component surfaces. Functional/semantic data colors (profit/loss, candles,
+   indicators, market permission, risk alerts) are strictly preserved.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. BLACK MODE (Default) ──────────────────────────────────────────────── */
+:root,
+html[data-theme="black"],
+body[data-theme="black"] {
+  /* Core Semantic Tokens */
+  --bg: #111111;
+  --bg-elevated: #161618;
+  --surface: #18181b;
+  --surface-2: #1f1f23;
+  --surface-3: #27272b;
+  --surface-alt: #141416;
+  --text: #ffffff;
+  --text-secondary: #e4e4e7;
+  --muted: #a1a1aa;
+  --border: #2a2a2e;
+  --border-strong: #3f3f46;
+  --hover-surface: #222226;
+  --active-surface: #2c2c31;
+  --focus-ring: 0 0 0 3px rgba(255, 255, 255, 0.28);
+  --disabled-bg: #1c1c1f;
+  --disabled-text: #63636b;
+  --accent: #ffffff;
+  --accent-hover: #e4e4e7;
+  --accent-text: #111111;
+
+  /* Functional / Semantic Data Colors (NEVER monochrome) */
+  --good: #22c55e;
+  --good-text: #4ade80;
+  --good-soft: rgba(34, 197, 94, 0.14);
+  --good-border: rgba(34, 197, 94, 0.34);
+  --warn: #f59e0b;
+  --warn-text: #fbbf24;
+  --warn-soft: rgba(245, 158, 11, 0.14);
+  --warn-border: rgba(245, 158, 11, 0.34);
+  --bad: #ef4444;
+  --bad-text: #f87171;
+  --bad-soft: rgba(239, 68, 68, 0.14);
+  --bad-border: rgba(239, 68, 68, 0.34);
+
+  /* Legacy Token Aliases (mapped cleanly to monochrome B&W) */
+  --paper: var(--bg);
+  --paper-2: var(--bg-elevated);
+  --ink: var(--text);
+  --ink-2: var(--text-secondary);
+  --ink-3: #d4d4d8;
+  --line: var(--border);
+  --line-light: #222226;
+  --mint: #ffffff;
+  --lime: #d4d4d8;
+  --white: #ffffff;
+  --gold: #ffffff;
+  --gold-light: #f4f4f5;
+  --gold-deep: #a1a1aa;
+  --primary: #ffffff;
+  --primary-hover: #e4e4e7;
+  --primary-soft: rgba(255, 255, 255, 0.1);
+  --primary-text: #111111;
+  --shadow: 0 22px 55px rgba(0, 0, 0, 0.52);
+  --soft: 0 10px 28px rgba(0, 0, 0, 0.32);
+
+  color-scheme: dark;
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+/* ── 2. WHITE MODE ────────────────────────────────────────────────────────── */
+html[data-theme="white"],
+body[data-theme="white"] {
+  /* Core Semantic Tokens */
+  --bg: #ffffff;
+  --bg-elevated: #fafafa;
+  --surface: #ffffff;
+  --surface-2: #f4f4f5;
+  --surface-3: #e4e4e7;
+  --surface-alt: #f8f8fa;
+  --text: #111111;
+  --text-secondary: #27272a;
+  --muted: #71717a;
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
+  --hover-surface: #f4f4f5;
+  --active-surface: #e4e4e7;
+  --focus-ring: 0 0 0 3px rgba(17, 17, 17, 0.18);
+  --disabled-bg: #f4f4f5;
+  --disabled-text: #a1a1aa;
+  --accent: #111111;
+  --accent-hover: #27272a;
+  --accent-text: #ffffff;
+
+  /* Functional / Semantic Data Colors (preserved & high-contrast on white) */
+  --good: #16a34a;
+  --good-text: #15803d;
+  --good-soft: rgba(22, 163, 74, 0.1);
+  --good-border: rgba(22, 163, 74, 0.28);
+  --warn: #d97706;
+  --warn-text: #b45309;
+  --warn-soft: rgba(217, 119, 6, 0.1);
+  --warn-border: rgba(217, 119, 6, 0.28);
+  --bad: #dc2626;
+  --bad-text: #b91c1c;
+  --bad-soft: rgba(220, 38, 38, 0.1);
+  --bad-border: rgba(220, 38, 38, 0.28);
+
+  /* Legacy Token Aliases (mapped cleanly to monochrome B&W) */
+  --paper: var(--bg);
+  --paper-2: var(--bg-elevated);
+  --ink: var(--text);
+  --ink-2: var(--text-secondary);
+  --ink-3: #52525b;
+  --line: var(--border);
+  --line-light: #f4f4f5;
+  --mint: #111111;
+  --lime: #3f3f46;
+  --white: #ffffff;
+  --gold: #111111;
+  --gold-light: #27272a;
+  --gold-deep: #52525b;
+  --primary: #111111;
+  --primary-hover: #27272a;
+  --primary-soft: rgba(17, 17, 17, 0.08);
+  --primary-text: #ffffff;
+  --shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
+  --soft: 0 8px 24px rgba(0, 0, 0, 0.05);
+
+  color-scheme: light;
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+/* ── 3. GLOBAL ACCESSIBILITY & INTERACTION STATES ─────────────────────────── */
+body[data-theme="black"] *:focus-visible,
+body[data-theme="white"] *:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+body[data-theme="black"] button:disabled,
+body[data-theme="white"] button:disabled,
+body[data-theme="black"] [aria-disabled="true"],
+body[data-theme="white"] [aria-disabled="true"] {
+  background: var(--disabled-bg) !important;
+  color: var(--disabled-text) !important;
+  border-color: var(--border) !important;
+  cursor: not-allowed !important;
+  opacity: 0.72;
+  box-shadow: none !important;
+}
+
+/* ── 4. SHARED SHELL & COMPONENT OVERRIDES (BLACK + WHITE) ────────────────── */
+body[data-theme="black"],
+body[data-theme="white"] {
+  background: var(--bg);
+  color: var(--text);
+}
+
+body[data-theme="black"] .app,
+body[data-theme="white"] .app {
+  background: var(--bg);
+  color: var(--text);
+}
+
+body[data-theme="black"] .sidebar {
+  background: #0b0b0c;
+  border-right: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+
+body[data-theme="white"] .sidebar {
+  background: #fafafa;
+  border-right: 1px solid var(--border);
+  color: var(--text-secondary);
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.03);
+}
+
+body[data-theme="black"] .brand,
+body[data-theme="white"] .brand {
+  border-bottom: 1px solid var(--border);
+}
+
+body[data-theme="black"] .brand strong,
+body[data-theme="white"] .brand strong {
+  color: var(--text);
+}
+
+body[data-theme="black"] .brand small,
+body[data-theme="white"] .brand small {
+  color: var(--muted);
+}
+
+body[data-theme="black"] .nav-label,
+body[data-theme="white"] .nav-label {
+  color: var(--muted);
+}
+
+body[data-theme="black"] .nav button,
+body[data-theme="white"] .nav button {
+  color: var(--muted);
+}
+
+body[data-theme="black"] .nav button:hover,
+body[data-theme="white"] .nav button:hover {
+  background: var(--hover-surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+body[data-theme="black"] .nav button.active,
+body[data-theme="white"] .nav button.active {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+  box-shadow: none;
+}
+
+body[data-theme="black"] .side-card,
+body[data-theme="white"] .side-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+
+body[data-theme="black"] .topbar {
+  background: rgba(17, 17, 17, 0.88);
+  border-bottom: 1px solid var(--border);
+}
+
+body[data-theme="white"] .topbar {
+  background: rgba(255, 255, 255, 0.9);
+  border-bottom: 1px solid var(--border);
+}
+
+body[data-theme="black"] .crumb,
+body[data-theme="white"] .crumb {
+  color: var(--muted);
+}
+
+body[data-theme="black"] .crumb b,
+body[data-theme="white"] .crumb b {
+  color: var(--text);
+}
+
+body[data-theme="black"] .pill,
+body[data-theme="white"] .pill {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text-secondary);
+}
+
+body[data-theme="black"] .avatar,
+body[data-theme="white"] .avatar {
+  background: var(--accent);
+  color: var(--accent-text);
+  border: 1px solid var(--border-strong);
+}
+
+body[data-theme="black"] .eyebrow,
+body[data-theme="white"] .eyebrow {
+  color: var(--muted);
+}
+
+body[data-theme="black"] .eyebrow:before,
+body[data-theme="white"] .eyebrow:before {
+  background: var(--border-strong);
+}
+
+body[data-theme="black"] .hero h1,
+body[data-theme="white"] .hero h1,
+body[data-theme="black"] .section-title h2,
+body[data-theme="white"] .section-title h2 {
+  color: var(--text);
+}
+
+body[data-theme="black"] .hero p,
+body[data-theme="white"] .hero p,
+body[data-theme="black"] .section-title p,
+body[data-theme="white"] .section-title p {
+  color: var(--muted);
+}
+
+body[data-theme="black"] .primary,
+body[data-theme="white"] .primary {
+  background: var(--accent);
+  color: var(--accent-text);
+  border: 1px solid var(--accent);
+  box-shadow: none;
+}
+
+body[data-theme="black"] .primary:hover,
+body[data-theme="white"] .primary:hover {
+  background: var(--accent-hover);
+}
+
+body[data-theme="black"] .secondary,
+body[data-theme="white"] .secondary {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+}
+
+body[data-theme="black"] .secondary:hover,
+body[data-theme="white"] .secondary:hover {
+  background: var(--hover-surface);
+}
+
+body[data-theme="black"] .card,
+body[data-theme="white"] .card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  box-shadow: var(--soft);
+}
+
+body[data-theme="black"] .card.dark,
+body[data-theme="black"] .calc,
+body[data-theme="black"] .result-panel,
+body[data-theme="black"] .three-layer-hero,
+body[data-theme="black"] .health-score,
+body[data-theme="black"] .position-top,
+body[data-theme="black"] .flow-box.final {
+  background: #141416;
+  border: 1px solid var(--border-strong);
+  color: #ffffff;
+}
+
+body[data-theme="white"] .card.dark,
+body[data-theme="white"] .calc,
+body[data-theme="white"] .result-panel,
+body[data-theme="white"] .three-layer-hero,
+body[data-theme="white"] .health-score,
+body[data-theme="white"] .position-top,
+body[data-theme="white"] .flow-box.final {
+  background: #111111;
+  border: 1px solid #27272a;
+  color: #ffffff;
+}
+
+body[data-theme="black"] .tabs,
+body[data-theme="white"] .tabs {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+body[data-theme="black"] .tabs button,
+body[data-theme="white"] .tabs button {
+  color: var(--muted);
+}
+
+body[data-theme="black"] .tabs button.active,
+body[data-theme="white"] .tabs button.active {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+body[data-theme="black"] .filterbar button,
+body[data-theme="white"] .filterbar button {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--muted);
+}
+
+body[data-theme="black"] .filterbar button.active,
+body[data-theme="white"] .filterbar button.active {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+
+body[data-theme="black"] .field input,
+body[data-theme="black"] .field select,
+body[data-theme="black"] .field textarea,
+body[data-theme="white"] .field input,
+body[data-theme="white"] .field select,
+body[data-theme="white"] .field textarea {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+body[data-theme="black"] .field input:focus,
+body[data-theme="black"] .field select:focus,
+body[data-theme="black"] .field textarea:focus,
+body[data-theme="white"] .field input:focus,
+body[data-theme="white"] .field select:focus,
+body[data-theme="white"] .field textarea:focus {
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+
+body[data-theme="black"] .modal-box,
+body[data-theme="white"] .modal-box {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+}
+
+body[data-theme="black"] .toast,
+body[data-theme="white"] .toast {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+body[data-theme="black"] .toggle,
+body[data-theme="white"] .toggle {
+  background: var(--surface-3);
+}
+
+body[data-theme="black"] .toggle.on,
+body[data-theme="white"] .toggle.on {
+  background: var(--accent);
+}
+
+body[data-theme="black"] .toggle.on span,
+body[data-theme="white"] .toggle.on span {
+  background: var(--accent-text);
+}
+
+/* Functional semantic badges remain color-coded in BOTH modes */
+body[data-theme="black"] .badge.good,
+body[data-theme="white"] .badge.good {
+  background: var(--good-soft);
+  color: var(--good-text);
+  border: 1px solid var(--good-border);
+}
+
+body[data-theme="black"] .badge.warn,
+body[data-theme="white"] .badge.warn {
+  background: var(--warn-soft);
+  color: var(--warn-text);
+  border: 1px solid var(--warn-border);
+}
+
+body[data-theme="black"] .badge.bad,
+body[data-theme="white"] .badge.bad {
+  background: var(--bad-soft);
+  color: var(--bad-text);
+  border: 1px solid var(--bad-border);
+}
+
+/* ── 5. THEME PICKER (EXCLUSIVE BLACK MODE & WHITE MODE) ──────────────────── */
+body[data-theme="black"] .theme-picker,
+body[data-theme="white"] .theme-picker {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+body[data-theme="black"] .theme-choice,
+body[data-theme="white"] .theme-choice {
+  color: var(--muted);
+  border-color: transparent;
+}
+
+body[data-theme="black"] .theme-choice.active,
+body[data-theme="white"] .theme-choice.active {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+
+.theme-choice[data-theme-choice="black"] .theme-swatch {
+  background: #111111;
+  border: 1px solid #52525b;
+  box-shadow: none;
+}
+
+.theme-choice[data-theme-choice="white"] .theme-swatch {
+  background: #ffffff;
+  border: 1px solid #d4d4d8;
+  box-shadow: none;
+}
+
+/* ── 6. SETTINGS PAGE MONOCHROME OVERRIDES ────────────────────────────────── */
+body[data-theme="black"]:has(#settings.active) .main,
+body[data-theme="white"]:has(#settings.active) .main {
+  background: var(--bg) !important;
+}
+
+body[data-theme="black"] #settings.active,
+body[data-theme="white"] #settings.active {
+  color: var(--text) !important;
+  --ink: var(--text);
+  --muted: var(--muted);
+  --line: var(--border);
+}
+
+body[data-theme="black"] #settings .settings-hero h1,
+body[data-theme="white"] #settings .settings-hero h1,
+body[data-theme="black"] #settings h3,
+body[data-theme="white"] #settings h3,
+body[data-theme="black"] #settings .navigation-layout-option b,
+body[data-theme="white"] #settings .navigation-layout-option b {
+  color: var(--text) !important;
+}
+
+body[data-theme="black"] #settings .settings-hero p,
+body[data-theme="white"] #settings .settings-hero p,
+body[data-theme="black"] #settings .card-head span:not(.badge),
+body[data-theme="white"] #settings .card-head span:not(.badge),
+body[data-theme="black"] #settings .navigation-layout-option > span,
+body[data-theme="white"] #settings .navigation-layout-option > span {
+  color: var(--muted) !important;
+}
+
+body[data-theme="black"] #settings .settings-hero aside,
+body[data-theme="white"] #settings .settings-hero aside {
+  color: var(--muted) !important;
+  text-shadow: none !important;
+}
+
+body[data-theme="black"] #settings .settings-grid > .card,
+body[data-theme="white"] #settings .settings-grid > .card {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+  box-shadow: var(--soft) !important;
+}
+
+body[data-theme="black"] #settings .settings-icon,
+body[data-theme="white"] #settings .settings-icon {
+  color: var(--text) !important;
+}
+
+body[data-theme="black"] #settings .navigation-layout-option,
+body[data-theme="white"] #settings .navigation-layout-option,
+body[data-theme="black"] #settings .theme-choice,
+body[data-theme="white"] #settings .theme-choice {
+  background: var(--bg-elevated) !important;
+  border-color: var(--border) !important;
+  color: var(--text) !important;
+}
+
+body[data-theme="black"] #settings .navigation-layout-option.active,
+body[data-theme="white"] #settings .navigation-layout-option.active,
+body[data-theme="black"] #settings .theme-choice.active,
+body[data-theme="white"] #settings .theme-choice.active {
+  background: var(--active-surface) !important;
+  border-color: var(--accent) !important;
+  color: var(--text) !important;
+}
+
+body[data-theme="black"] #settings .navigation-layout-option.active:after,
+body[data-theme="white"] #settings .navigation-layout-option.active:after,
+body[data-theme="black"] #settings .theme-choice.active:after,
+body[data-theme="white"] #settings .theme-choice.active:after,
+body[data-theme="black"] #settings .language-choice.active:after,
+body[data-theme="white"] #settings .language-choice.active:after {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: var(--accent-text) !important;
+}
+
+body[data-theme="black"] #settings .settings-theme-preview,
+body[data-theme="white"] #settings .settings-theme-preview {
+  width: 44%;
+  height: 74px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.settings-theme-preview.is-black {
+  background: #111111;
+  color: #ffffff;
+}
+
+.settings-theme-preview.is-white {
+  background: #ffffff;
+  color: #111111;
+}
+
+.settings-swatches .swatch-black-1 { background: #111111 !important; }
+.settings-swatches .swatch-black-2 { background: #27272a !important; }
+.settings-swatches .swatch-black-3 { background: #ffffff !important; }
+.settings-swatches .swatch-white-1 { background: #ffffff !important; }
+.settings-swatches .swatch-white-2 { background: #e4e4e7 !important; }
+.settings-swatches .swatch-white-3 { background: #111111 !important; }
+
+/* ── 7. LOGIN SHELL MONOCHROME (BLACK MODE & WHITE MODE) ──────────────────── */
+html[data-theme="black"] body[data-theme="black"] #loginShell {
+  background: #111111 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #loginShell {
+  background: #ffffff !important;
+  color: #111111 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #loginShell .login-scene,
+html[data-theme="white"] body[data-theme="white"] #loginShell .login-scene,
+html[data-theme="black"] body[data-theme="black"] #loginShell .login-art-col,
+html[data-theme="white"] body[data-theme="white"] #loginShell .login-art-col {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+html[data-theme="black"] body[data-theme="black"] #loginShell .login-scene-overlay {
+  background: radial-gradient(circle at 22% 20%, rgba(255, 255, 255, 0.045), transparent 45%), #111111 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #loginShell .login-scene-overlay {
+  background: radial-gradient(circle at 22% 20%, rgba(17, 17, 17, 0.03), transparent 45%), #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #loginShell .login-brand-mark,
+html[data-theme="white"] body[data-theme="white"] #loginShell .login-brand-mark {
+  background: var(--accent) !important;
+  color: var(--accent-text) !important;
+  border-color: var(--border-strong) !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #loginShell .login-brand-text strong,
+html[data-theme="black"] body[data-theme="black"] #loginShell .login-headline-area h1,
+html[data-theme="black"] body[data-theme="black"] #loginShell .login-headline-area h1 em,
+html[data-theme="black"] body[data-theme="black"] #loginShell .login-foot b,
+html[data-theme="black"] body[data-theme="black"] #loginShell .login-card h2 {
+  color: #ffffff !important;
+  font-style: normal;
+}
+
+html[data-theme="white"] body[data-theme="white"] #loginShell .login-brand-text strong,
+html[data-theme="white"] body[data-theme="white"] #loginShell .login-headline-area h1,
+html[data-theme="white"] body[data-theme="white"] #loginShell .login-headline-area h1 em,
+html[data-theme="white"] body[data-theme="white"] #loginShell .login-foot b,
+html[data-theme="white"] body[data-theme="white"] #loginShell .login-card h2 {
+  color: #111111 !important;
+  font-style: normal;
+}
+
+html[data-theme="black"] body[data-theme="black"] #loginShell .login-brand-text small,
+html[data-theme="black"] body[data-theme="black"] #loginShell .login-editorial p,
+html[data-theme="black"] body[data-theme="black"] #loginShell .login-foot small,
+html[data-theme="black"] body[data-theme="black"] #loginShell .login-kicker,
+html[data-theme="black"] body[data-theme="black"] #loginShell .login-card > p,
+html[data-theme="black"] body[data-theme="black"] #loginShell .login-field label,
+html[data-theme="black"] body[data-theme="black"] #loginShell .login-meta,
+html[data-theme="black"] body[data-theme="black"] #loginShell .login-signup-prompt,
+html[data-theme="black"] body[data-theme="black"] #loginShell .login-footer-copy {
+  color: #a1a1aa !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #loginShell .login-brand-text small,
+html[data-theme="white"] body[data-theme="white"] #loginShell .login-editorial p,
+html[data-theme="white"] body[data-theme="white"] #loginShell .login-foot small,
+html[data-theme="white"] body[data-theme="white"] #loginShell .login-kicker,
+html[data-theme="white"] body[data-theme="white"] #loginShell .login-card > p,
+html[data-theme="white"] body[data-theme="white"] #loginShell .login-field label,
+html[data-theme="white"] body[data-theme="white"] #loginShell .login-meta,
+html[data-theme="white"] body[data-theme="white"] #loginShell .login-signup-prompt,
+html[data-theme="white"] body[data-theme="white"] #loginShell .login-footer-copy {
+  color: #71717a !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #loginShell .login-accent-line {
+  background: #ffffff !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #loginShell .login-accent-line {
+  background: #111111 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #loginShell .login-foot span,
+html[data-theme="white"] body[data-theme="white"] #loginShell .login-foot span {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #loginShell .login-card {
+  background: #18181b !important;
+  border: 1px solid #2a2a2e !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6) !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #loginShell .login-card {
+  background: #ffffff !important;
+  border: 1px solid #e4e4e7 !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #loginShell #loginEmail,
+html[data-theme="black"] body[data-theme="black"] #loginShell #loginPassword,
+html[data-theme="white"] body[data-theme="white"] #loginShell #loginEmail,
+html[data-theme="white"] body[data-theme="white"] #loginShell #loginPassword {
+  background: var(--bg-elevated) !important;
+  border-color: var(--border-strong) !important;
+  color: var(--text) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #loginShell .login-input-icon,
+html[data-theme="white"] body[data-theme="white"] #loginShell .login-input-icon,
+html[data-theme="black"] body[data-theme="black"] #loginShell .password-visibility,
+html[data-theme="white"] body[data-theme="white"] #loginShell .password-visibility {
+  color: var(--muted) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #loginShell .login-submit,
+html[data-theme="white"] body[data-theme="white"] #loginShell .login-submit {
+  background: var(--accent) !important;
+  color: var(--accent-text) !important;
+  border: 1px solid var(--accent) !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #loginShell .login-forgot-btn,
+html[data-theme="black"] body[data-theme="black"] #loginShell #openSignup,
+html[data-theme="white"] body[data-theme="white"] #loginShell .login-forgot-btn,
+html[data-theme="white"] body[data-theme="white"] #loginShell #openSignup {
+  color: var(--text) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #loginShell .login-theme-picker,
+html[data-theme="white"] body[data-theme="white"] #loginShell .login-theme-picker,
+html[data-theme="black"] body[data-theme="black"] #loginShell .login-language-picker,
+html[data-theme="white"] body[data-theme="white"] #loginShell .login-language-picker {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #loginShell .login-theme-picker .theme-choice,
+html[data-theme="white"] body[data-theme="white"] #loginShell .login-theme-picker .theme-choice {
+  color: var(--muted) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #loginShell .login-theme-picker .theme-choice.active,
+html[data-theme="white"] body[data-theme="white"] #loginShell .login-theme-picker .theme-choice.active {
+  background: var(--accent) !important;
+  color: var(--accent-text) !important;
+  border-color: var(--accent) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #loginShell .language-choice.active,
+html[data-theme="white"] body[data-theme="white"] #loginShell .language-choice.active {
+  background: var(--accent) !important;
+  color: var(--accent-text) !important;
+}
+
+/* ── 8. UNIFIED NAVIGATION, SIDEBAR, HUB & MODULE MONOCHROME LAYER ─────────── */
+/* Neutralize legacy leaf mark & gold/emerald sidebar overrides */
+.mark:before,
+.sidebar-brand-mark:before {
+  display: none !important;
+  content: none !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .sidebar,
+html[data-theme="black"] body[data-theme="black"] .sidebar-flyout,
+html[data-theme="black"] body[data-theme="black"] .top-nav-dropdown {
+  background: #0b0b0c !important;
+  border-color: #27272a !important;
+  color: #e4e4e7 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] .sidebar,
+html[data-theme="white"] body[data-theme="white"] .sidebar-flyout,
+html[data-theme="white"] body[data-theme="white"] .top-nav-dropdown {
+  background: #fafafa !important;
+  border-color: #e4e4e7 !important;
+  color: #18181b !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .sidebar-brand-mark,
+html[data-theme="black"] body[data-theme="black"] .mark,
+html[data-theme="white"] body[data-theme="white"] .sidebar-brand-mark,
+html[data-theme="white"] body[data-theme="white"] .mark {
+  background: transparent !important;
+  border: 1px solid var(--border-strong) !important;
+  color: var(--text) !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .sidebar-brand-titles strong,
+html[data-theme="white"] body[data-theme="white"] .sidebar-brand-titles strong {
+  color: var(--text) !important;
+  letter-spacing: 0.14em;
+}
+
+html[data-theme="black"] body[data-theme="black"] .sidebar-brand-titles small,
+html[data-theme="white"] body[data-theme="white"] .sidebar-brand-titles small {
+  color: var(--muted) !important;
+  letter-spacing: 0.2em;
+}
+
+html[data-theme="black"] body[data-theme="black"] .sidebar-btn,
+html[data-theme="black"] body[data-theme="black"] .sidebar-group-toggle,
+html[data-theme="black"] body[data-theme="black"] .top-nav-pill,
+html[data-theme="white"] body[data-theme="white"] .sidebar-btn,
+html[data-theme="white"] body[data-theme="white"] .sidebar-group-toggle,
+html[data-theme="white"] body[data-theme="white"] .top-nav-pill {
+  color: var(--muted) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .sidebar-btn:hover,
+html[data-theme="black"] body[data-theme="black"] .sidebar-group-toggle:hover,
+html[data-theme="black"] body[data-theme="black"] .top-nav-pill:hover,
+html[data-theme="white"] body[data-theme="white"] .sidebar-btn:hover,
+html[data-theme="white"] body[data-theme="white"] .sidebar-group-toggle:hover,
+html[data-theme="white"] body[data-theme="white"] .top-nav-pill:hover {
+  background: var(--hover-surface) !important;
+  color: var(--text) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .sidebar-btn.active,
+html[data-theme="black"] body[data-theme="black"] .sidebar-btn.active:hover,
+html[data-theme="black"] body[data-theme="black"] .sidebar-btn.active:focus-visible,
+html[data-theme="black"] body[data-theme="black"] .top-nav-pill.active,
+html[data-theme="white"] body[data-theme="white"] .sidebar-btn.active,
+html[data-theme="white"] body[data-theme="white"] .sidebar-btn.active:hover,
+html[data-theme="white"] body[data-theme="white"] .sidebar-btn.active:focus-visible,
+html[data-theme="white"] body[data-theme="white"] .top-nav-pill.active {
+  background: var(--accent) !important;
+  color: var(--accent-text) !important;
+  border-color: var(--accent) !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .sidebar-quote-card,
+html[data-theme="white"] body[data-theme="white"] .sidebar-quote-card {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--muted) !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .sidebar-quote-card:before,
+html[data-theme="white"] body[data-theme="white"] .sidebar-quote-card:before {
+  background: var(--accent) !important;
+}
+
+/* Navigation Hub (Tiles) */
+html[data-theme="black"] body[data-theme="black"] .navigation-hub {
+  background: #111111 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] .navigation-hub {
+  background: #ffffff !important;
+  color: #111111 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .navigation-hub::before,
+html[data-theme="white"] body[data-theme="white"] .navigation-hub::before {
+  background: none !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .navigation-hub-tile,
+html[data-theme="black"] body[data-theme="black"] .nav-hub-category-card,
+html[data-theme="black"] body[data-theme="black"] .nav-hub-quote-card,
+html[data-theme="white"] body[data-theme="white"] .navigation-hub-tile,
+html[data-theme="white"] body[data-theme="white"] .nav-hub-category-card,
+html[data-theme="white"] body[data-theme="white"] .nav-hub-quote-card {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+  color: var(--text) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .nav-hub-highlight,
+html[data-theme="white"] body[data-theme="white"] .nav-hub-highlight {
+  color: var(--text) !important;
+}
+
+/* Global Page Surfaces (Dashboard, Watchlist, Radar, RS, Charts, Journal, Wealth, Risk, Playbooks, Training, Rebuild) */
+html[data-theme="black"] body[data-theme="black"] .main,
+html[data-theme="black"] body[data-theme="black"] .content,
+html[data-theme="black"] body[data-theme="black"] #today,
+html[data-theme="black"] body[data-theme="black"] #watchlist,
+html[data-theme="black"] body[data-theme="black"] #opportunityradar,
+html[data-theme="black"] body[data-theme="black"] #relativestrength,
+html[data-theme="black"] body[data-theme="black"] #emergingleaders,
+html[data-theme="black"] body[data-theme="black"] #charts,
+html[data-theme="black"] body[data-theme="black"] #journal,
+html[data-theme="black"] body[data-theme="black"] #tradelibrary,
+html[data-theme="black"] body[data-theme="black"] #dashboard,
+html[data-theme="black"] body[data-theme="black"] #analytics,
+html[data-theme="black"] body[data-theme="black"] #riskpolicy,
+html[data-theme="black"] body[data-theme="black"] #portfolioheat,
+html[data-theme="black"] body[data-theme="black"] #eventplaybook,
+html[data-theme="black"] body[data-theme="black"] #tradertraining,
+html[data-theme="black"] body[data-theme="black"] #rebuild,
+html[data-theme="black"] body[data-theme="black"] #marketcycle .mcv2-page,
+html[data-theme="black"] body[data-theme="black"] #dailyupdate .daily-update-page {
+  background-color: var(--bg) !important;
+  color: var(--text);
+}
+
+html[data-theme="white"] body[data-theme="white"] .main,
+html[data-theme="white"] body[data-theme="white"] .content,
+html[data-theme="white"] body[data-theme="white"] #today,
+html[data-theme="white"] body[data-theme="white"] #watchlist,
+html[data-theme="white"] body[data-theme="white"] #opportunityradar,
+html[data-theme="white"] body[data-theme="white"] #relativestrength,
+html[data-theme="white"] body[data-theme="white"] #emergingleaders,
+html[data-theme="white"] body[data-theme="white"] #charts,
+html[data-theme="white"] body[data-theme="white"] #journal,
+html[data-theme="white"] body[data-theme="white"] #tradelibrary,
+html[data-theme="white"] body[data-theme="white"] #dashboard,
+html[data-theme="white"] body[data-theme="white"] #analytics,
+html[data-theme="white"] body[data-theme="white"] #riskpolicy,
+html[data-theme="white"] body[data-theme="white"] #portfolioheat,
+html[data-theme="white"] body[data-theme="white"] #eventplaybook,
+html[data-theme="white"] body[data-theme="white"] #tradertraining,
+html[data-theme="white"] body[data-theme="white"] #rebuild,
+html[data-theme="white"] body[data-theme="white"] #marketcycle .mcv2-page,
+html[data-theme="white"] body[data-theme="white"] #dailyupdate .daily-update-page {
+  background-color: var(--bg) !important;
+  color: var(--text);
+}
+
+/* White Mode overrides for modules that used body:not([data-theme="healthy"]) */
+html[data-theme="white"] body[data-theme="white"] .today-cockpit-card,
+html[data-theme="white"] body[data-theme="white"] .today-cockpit-hero,
+html[data-theme="white"] body[data-theme="white"] .today-metric,
+html[data-theme="white"] body[data-theme="white"] .operational-row,
+html[data-theme="white"] body[data-theme="white"] .operation-form,
+html[data-theme="white"] body[data-theme="white"] .journal-page,
+html[data-theme="white"] body[data-theme="white"] .journal-entry,
+html[data-theme="white"] body[data-theme="white"] .journal-state,
+html[data-theme="white"] body[data-theme="white"] .journal-signal,
+html[data-theme="white"] body[data-theme="white"] .journal-pattern,
+html[data-theme="white"] body[data-theme="white"] .manual-card,
+html[data-theme="white"] body[data-theme="white"] .manual-callout,
+html[data-theme="white"] body[data-theme="white"] .manual-section,
+html[data-theme="white"] body[data-theme="white"] .manual-sidebar,
+html[data-theme="white"] body[data-theme="white"] .workbench-card,
+html[data-theme="white"] body[data-theme="white"] .trade-workbench-grid,
+html[data-theme="white"] body[data-theme="white"] .market-focus-guard,
+html[data-theme="white"] body[data-theme="white"] .editor-section,
+html[data-theme="white"] body[data-theme="white"] .dropzone,
+html[data-theme="white"] body[data-theme="white"] .permission-option,
+html[data-theme="white"] body[data-theme="white"] .permission-card {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+  color: var(--text) !important;
+  box-shadow: var(--soft) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .today-cockpit-card,
+html[data-theme="black"] body[data-theme="black"] .today-cockpit-hero,
+html[data-theme="black"] body[data-theme="black"] .today-metric,
+html[data-theme="black"] body[data-theme="black"] .operational-row,
+html[data-theme="black"] body[data-theme="black"] .operation-form,
+html[data-theme="black"] body[data-theme="black"] .journal-page,
+html[data-theme="black"] body[data-theme="black"] .journal-entry,
+html[data-theme="black"] body[data-theme="black"] .journal-state,
+html[data-theme="black"] body[data-theme="black"] .journal-signal,
+html[data-theme="black"] body[data-theme="black"] .journal-pattern,
+html[data-theme="black"] body[data-theme="black"] .manual-card,
+html[data-theme="black"] body[data-theme="black"] .manual-callout,
+html[data-theme="black"] body[data-theme="black"] .manual-section,
+html[data-theme="black"] body[data-theme="black"] .manual-sidebar,
+html[data-theme="black"] body[data-theme="black"] .workbench-card,
+html[data-theme="black"] body[data-theme="black"] .trade-workbench-grid,
+html[data-theme="black"] body[data-theme="black"] .market-focus-guard,
+html[data-theme="black"] body[data-theme="black"] .editor-section,
+html[data-theme="black"] body[data-theme="black"] .dropzone,
+html[data-theme="black"] body[data-theme="black"] .permission-option,
+html[data-theme="black"] body[data-theme="black"] .permission-card {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+  color: var(--text) !important;
+  box-shadow: var(--soft) !important;
+}
+
+/* Ensure tables, empty states, modals, and tooltips obey B&W tokens */
+html[data-theme="black"] body[data-theme="black"] table th,
+html[data-theme="white"] body[data-theme="white"] table th {
+  color: var(--muted);
+  border-bottom-color: var(--border);
+}
+
+html[data-theme="black"] body[data-theme="black"] table td,
+html[data-theme="white"] body[data-theme="white"] table td {
+  color: var(--text);
+  border-bottom-color: var(--border);
+}
+
+html[data-theme="black"] body[data-theme="black"] .journal-empty,
+html[data-theme="black"] body[data-theme="black"] .manual-empty,
+html[data-theme="white"] body[data-theme="white"] .journal-empty,
+html[data-theme="white"] body[data-theme="white"] .manual-empty {
+  background: var(--surface-2);
+  border-color: var(--border-strong);
+  color: var(--muted);
+}
+
+/* Preserve functional money/delta/chart colors explicitly */
+html[data-theme="black"] body[data-theme="black"] .money.good,
+html[data-theme="black"] body[data-theme="black"] .delta.good,
+html[data-theme="white"] body[data-theme="white"] .money.good,
+html[data-theme="white"] body[data-theme="white"] .delta.good {
+  color: var(--good-text) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .money.bad,
+html[data-theme="black"] body[data-theme="black"] .delta.bad,
+html[data-theme="white"] body[data-theme="white"] .money.bad,
+html[data-theme="white"] body[data-theme="white"] .delta.bad {
+  color: var(--bad-text) !important;
+}
+
+/* ── 9. QA VISUAL FIXES: TOPBAR, SIDEBAR ACTIVE TEXT & #TODAY COCKPIT ──────── */
+html[data-theme="black"] body[data-theme="black"] .topbar {
+  background: rgba(17, 17, 17, 0.92) !important;
+  border-bottom: 1px solid #2a2a2e !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] .topbar {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border-bottom: 1px solid #e4e4e7 !important;
+  color: #111111 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .sidebar-btn:not(.active),
+html[data-theme="black"] body[data-theme="black"] .sidebar-btn:not(.active) *:not(.sidebar-pro-badge):not(.sidebar-badge-pro) {
+  color: #a1a1aa !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] .sidebar-btn:not(.active),
+html[data-theme="white"] body[data-theme="white"] .sidebar-btn:not(.active) *:not(.sidebar-pro-badge):not(.sidebar-badge-pro) {
+  color: #52525b !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .sidebar-btn:not(.active):hover,
+html[data-theme="black"] body[data-theme="black"] .sidebar-btn:not(.active):hover *:not(.sidebar-pro-badge):not(.sidebar-badge-pro),
+html[data-theme="white"] body[data-theme="white"] .sidebar-btn:not(.active):hover,
+html[data-theme="white"] body[data-theme="white"] .sidebar-btn:not(.active):hover *:not(.sidebar-pro-badge):not(.sidebar-badge-pro) {
+  color: var(--text) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .sidebar-btn.active,
+html[data-theme="black"] body[data-theme="black"] .sidebar-btn.active:hover,
+html[data-theme="black"] body[data-theme="black"] .sidebar-btn.active:focus,
+html[data-theme="black"] body[data-theme="black"] .sidebar-btn.active:focus-visible {
+  background: #ffffff !important;
+  color: #111111 !important;
+  border-color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .sidebar-btn.active *:not(.sidebar-pro-badge):not(.sidebar-badge-pro),
+html[data-theme="black"] body[data-theme="black"] .sidebar-btn.active:hover *:not(.sidebar-pro-badge):not(.sidebar-badge-pro) {
+  background: transparent !important;
+  color: #111111 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] .sidebar-btn.active,
+html[data-theme="white"] body[data-theme="white"] .sidebar-btn.active:hover,
+html[data-theme="white"] body[data-theme="white"] .sidebar-btn.active:focus,
+html[data-theme="white"] body[data-theme="white"] .sidebar-btn.active:focus-visible {
+  background: #111111 !important;
+  color: #ffffff !important;
+  border-color: #111111 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] .sidebar-btn.active *:not(.sidebar-pro-badge):not(.sidebar-badge-pro),
+html[data-theme="white"] body[data-theme="white"] .sidebar-btn.active:hover *:not(.sidebar-pro-badge):not(.sidebar-badge-pro) {
+  background: transparent !important;
+  color: #ffffff !important;
+}
+
+/* #today Cockpit Surfaces (override legacy today-cockpit.css gold/dark gradients) */
+html[data-theme="black"] body[data-theme="black"] #today .desktop-cockpit-shell,
+html[data-theme="black"] body[data-theme="black"] #today .desktop-hero-card,
+html[data-theme="black"] body[data-theme="black"] #today .desktop-stat-card,
+html[data-theme="black"] body[data-theme="black"] #today .dashboard-widget,
+html[data-theme="black"] body[data-theme="black"] #today .desktop-telemetry-bar {
+  background: #18181b !important;
+  border-color: #2a2a2e !important;
+  color: #ffffff !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35) !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #today .desktop-cockpit-shell,
+html[data-theme="white"] body[data-theme="white"] #today .desktop-hero-card,
+html[data-theme="white"] body[data-theme="white"] #today .desktop-stat-card,
+html[data-theme="white"] body[data-theme="white"] #today .dashboard-widget,
+html[data-theme="white"] body[data-theme="white"] #today .desktop-telemetry-bar {
+  background: #ffffff !important;
+  border-color: #e4e4e7 !important;
+  color: #111111 !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05) !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #today .desktop-stat-value,
+html[data-theme="white"] body[data-theme="white"] #today .dashboard-widget h3,
+html[data-theme="white"] body[data-theme="white"] #today .desktop-hero-card h1,
+html[data-theme="white"] body[data-theme="white"] #today .desktop-hero-card h2,
+html[data-theme="white"] body[data-theme="white"] #today .mcv2-index-val {
+  color: #111111 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #today .desktop-stat-label,
+html[data-theme="white"] body[data-theme="white"] #today .dashboard-widget p,
+html[data-theme="white"] body[data-theme="white"] #today .desktop-widget-kicker {
+  color: #71717a !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #today .desktop-stat-value:not(.gold),
+html[data-theme="black"] body[data-theme="black"] #today .dashboard-widget h3,
+html[data-theme="black"] body[data-theme="black"] #today .desktop-hero-card h1,
+html[data-theme="black"] body[data-theme="black"] #today .desktop-hero-card h2 {
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #today .desktop-stat-value.gold,
+html[data-theme="white"] body[data-theme="white"] #today .desktop-stat-value.gold {
+  color: var(--text) !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] .strategy-workspace-selector,
+html[data-theme="white"] body[data-theme="white"] .strat-pill-btn {
+  background: #f4f4f5 !important;
+  border-color: #e4e4e7 !important;
+  color: #111111 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] .strat-pill-btn.active {
+  background: #111111 !important;
+  color: #ffffff !important;
+  border-color: #111111 !important;
+}
+
+/* #today .today-dashboard unified Black Mode & White Mode */
+html[data-theme="black"] body[data-theme="black"] #today .today-dashboard {
+  --desktop-accent: #ffffff;
+  --desktop-accent-rgb: 255, 255, 255;
+  --desktop-border: #2a2a2e;
+  background: #111111 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #today .today-dashboard {
+  --desktop-accent: #111111;
+  --desktop-accent-rgb: 17, 17, 17;
+  --desktop-border: #e4e4e7;
+  background: #ffffff !important;
+  color: #111111 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #today .today-dashboard .desktop-stat-card,
+html[data-theme="black"] body[data-theme="black"] #today .today-dashboard .desktop-market-pulse,
+html[data-theme="black"] body[data-theme="black"] #today .today-dashboard .desktop-hero-banner,
+html[data-theme="black"] body[data-theme="black"] #today .today-dashboard .desktop-widget {
+  background: #18181b !important;
+  border-color: #2a2a2e !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #today .today-dashboard .desktop-stat-card,
+html[data-theme="white"] body[data-theme="white"] #today .today-dashboard .desktop-market-pulse,
+html[data-theme="white"] body[data-theme="white"] #today .today-dashboard .desktop-hero-banner,
+html[data-theme="white"] body[data-theme="white"] #today .today-dashboard .desktop-widget {
+  background: #ffffff !important;
+  border-color: #e4e4e7 !important;
+  color: #111111 !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04) !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #today .today-dashboard .desktop-stat-card *,
+html[data-theme="white"] body[data-theme="white"] #today .today-dashboard .desktop-widget h2,
+html[data-theme="white"] body[data-theme="white"] #today .today-dashboard .desktop-widget h3,
+html[data-theme="white"] body[data-theme="white"] #today .today-dashboard .desktop-widget strong,
+html[data-theme="white"] body[data-theme="white"] #today .today-dashboard .desktop-widget b,
+html[data-theme="white"] body[data-theme="white"] #today .today-dashboard .desktop-hero-banner h1,
+html[data-theme="white"] body[data-theme="white"] #today .today-dashboard .desktop-market-pulse b {
+  color: #111111 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #today .today-dashboard .desktop-stat-card small,
+html[data-theme="white"] body[data-theme="white"] #today .today-dashboard .desktop-widget small,
+html[data-theme="white"] body[data-theme="white"] #today .today-dashboard .desktop-widget p,
+html[data-theme="white"] body[data-theme="white"] #today .today-dashboard .desktop-hero-banner p {
+  color: #71717a !important;
+}
+
+/* Preserve functional colors inside #today widgets */
+html[data-theme="white"] body[data-theme="white"] #today .today-dashboard .money.good,
+html[data-theme="white"] body[data-theme="white"] #today .today-dashboard .delta.good,
+html[data-theme="black"] body[data-theme="black"] #today .today-dashboard .money.good,
+html[data-theme="black"] body[data-theme="black"] #today .today-dashboard .delta.good {
+  color: var(--good-text) !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #today .today-dashboard .money.bad,
+html[data-theme="white"] body[data-theme="white"] #today .today-dashboard .delta.bad,
+html[data-theme="black"] body[data-theme="black"] #today .today-dashboard .money.bad,
+html[data-theme="black"] body[data-theme="black"] #today .today-dashboard .delta.bad {
+  color: var(--bad-text) !important;
+}
+
+/* ── 10. REBRANDING 07: LOGIN CINEMATIC NINJA ARTWORK & RESPONSIVE LAYOUT ─── */
+html[data-theme="black"] body[data-theme="black"] #loginShell .login-scene-black {
+  background-image: url('../assets/login/ninja-login-black.jpg?v=20261205-1') !important;
+  background-position: left center !important;
+  background-size: cover !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #loginShell .login-scene-white {
+  background-image: url('../assets/login/ninja-login-white.jpg?v=20261205-1') !important;
+  background-position: left center !important;
+  background-size: cover !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #loginShell .login-scene-overlay {
+  background: linear-gradient(90deg, rgba(17, 17, 17, 0.08) 0%, rgba(17, 17, 17, 0.12) 28%, rgba(17, 17, 17, 0.58) 54%, rgba(17, 17, 17, 0.78) 100%) !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #loginShell .login-scene-overlay {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.14) 28%, rgba(255, 255, 255, 0.68) 54%, rgba(255, 255, 255, 0.86) 100%) !important;
+}
+
+#loginShell .login-brand-tagline {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+  color: var(--muted);
+}
+
+/* Desktop / Widescreen / Ultrawide: Ninja left, Manifesto center-left, Login Card right (zero overlap) */
+@media (min-width: 1081px) {
+  #loginShell .login-manifesto-col {
+    position: absolute;
+    left: clamp(320px, 31vw, 560px);
+    right: auto;
+    top: 50%;
+    transform: translateY(-50%);
+    width: clamp(300px, 26vw, 440px);
+    max-width: 440px;
+    z-index: 12;
+  }
+
+  #loginShell .login-card-col {
+    position: absolute;
+    left: auto !important;
+    right: clamp(36px, 5vw, 96px) !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    width: clamp(340px, 25vw, 400px);
+    max-width: 400px;
+    z-index: 15;
+  }
+}
+
+/* Tablet & Mobile: stack cleanly with full readability */
+@media (max-width: 1080px) {
+  #loginShell {
+    overflow-y: auto !important;
+  }
+  #loginShell .login-viewport {
+    min-height: 100dvh;
+    height: auto !important;
+    padding: 20px 20px 28px !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  #loginShell .login-container {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 24px !important;
+    padding: 0 !important;
+    height: auto !important;
+  }
+  #loginShell .login-manifesto-col,
+  #loginShell .login-card-col {
+    position: static !important;
+    transform: none !important;
+    width: 100% !important;
+    max-width: 460px !important;
+    margin: 0 auto !important;
+  }
+  #loginShell .login-foot {
+    position: static !important;
+    margin-top: 20px !important;
+    flex-wrap: wrap;
+    gap: 14px !important;
+  }
+  html[data-theme="black"] body[data-theme="black"] #loginShell .login-scene-overlay {
+    background: rgba(17, 17, 17, 0.82) !important;
+  }
+  html[data-theme="white"] body[data-theme="white"] #loginShell .login-scene-overlay {
+    background: rgba(255, 255, 255, 0.86) !important;
+  }
+}
+
+/* Polish: Crisp legibility for .login-brand over ninja hood & strict 390px mobile fit */
+html[data-theme="black"] body[data-theme="black"] #loginShell .login-brand {
+  background: rgba(17, 17, 17, 0.72);
+  backdrop-filter: blur(8px);
+  padding: 8px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+html[data-theme="white"] body[data-theme="white"] #loginShell .login-brand {
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(8px);
+  padding: 8px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(17, 17, 17, 0.08);
+}
+
+@media (max-width: 1080px) {
+  #loginShell,
+  #loginShell .login-viewport,
+  #loginShell .login-header,
+  #loginShell .login-container,
+  #loginShell .login-manifesto-col,
+  #loginShell .login-card-col,
+  #loginShell .login-card {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  #loginShell .login-header {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+  }
+  #loginShell .login-top-bar {
+    width: 100% !important;
+    justify-content: space-between !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+  #loginShell .login-brand-text strong {
+    font-size: 13px !important;
+  }
+  #loginShell .login-brand-text small {
+    font-size: 8.5px !important;
+    letter-spacing: 0.1em !important;
+    white-space: normal !important;
+  }
+  #loginShell .login-card {
+    padding: 22px 18px !important;
+  }
+  #loginShell .login-foot {
+    justify-content: center !important;
+    gap: 16px !important;
+  }
+}
+
+@media (max-width: 1080px) {
+  #loginShell {
+    overflow-x: hidden !important;
+  }
+  #loginShell .login-viewport {
+    width: 100% !important;
+    padding: 16px 14px 24px !important;
+  }
+  #loginShell .login-foot {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  #loginShell .login-foot > div {
+    min-width: 0 !important;
+  }
+  #loginShell .login-foot b,
+  #loginShell .login-foot small {
+    white-space: normal !important;
+    text-align: center;
+  }
+}
+
+@media (max-width: 1080px) {
+  #loginShell .login-footer-copy,
+  #loginShell .login-brand,
+  #loginShell .login-brand-text,
+  #loginShell .login-brand-text strong,
+  #loginShell .login-brand-text small {
+    white-space: normal !important;
+    max-width: 100% !important;
+  }
+  #loginShell .login-footer-copy {
+    text-align: center !important;
+    font-size: 10px !important;
+    line-height: 1.5 !important;
+  }
+}
+
+/* ── 11. MODULE MONOCHROME OVERRIDES (#newtrade, #habits, #dailyupdate, #marketFocusGuard) ── */
+
+/* #newtrade (Trade Workbench V2) — replace hardcoded emerald green with Black/White */
+html[data-theme="black"] body[data-theme="black"] #newtrade .trade-workbench,
+html[data-theme="black"] body[data-theme="black"] #newtrade .trade-workbench-grid {
+  background: #111111 !important;
+  border-color: #2a2a2e !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .trade-workbench-head,
+html[data-theme="black"] body[data-theme="black"] #newtrade .workbench-card,
+html[data-theme="black"] body[data-theme="black"] #newtrade .tw-card,
+html[data-theme="black"] body[data-theme="black"] #newtrade .tw-panel,
+html[data-theme="black"] body[data-theme="black"] #newtrade .tw-summary-panel,
+html[data-theme="black"] body[data-theme="black"] #newtrade .tw-layer-box,
+html[data-theme="black"] body[data-theme="black"] #newtrade .tw-rubric-row,
+html[data-theme="black"] body[data-theme="black"] #newtrade .tw-pa-card {
+  background: #18181b !important;
+  border-color: #2a2a2e !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .trade-workbench,
+html[data-theme="white"] body[data-theme="white"] #newtrade .trade-workbench-grid {
+  background: #ffffff !important;
+  border-color: #e4e4e7 !important;
+  color: #111111 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .trade-workbench-head,
+html[data-theme="white"] body[data-theme="white"] #newtrade .workbench-card,
+html[data-theme="white"] body[data-theme="white"] #newtrade .tw-card,
+html[data-theme="white"] body[data-theme="white"] #newtrade .tw-panel,
+html[data-theme="white"] body[data-theme="white"] #newtrade .tw-summary-panel,
+html[data-theme="white"] body[data-theme="white"] #newtrade .tw-layer-box,
+html[data-theme="white"] body[data-theme="white"] #newtrade .tw-rubric-row,
+html[data-theme="white"] body[data-theme="white"] #newtrade .tw-pa-card {
+  background: #ffffff !important;
+  border-color: #e4e4e7 !important;
+  color: #111111 !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04) !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .workbench-card h3,
+html[data-theme="white"] body[data-theme="white"] #newtrade .trade-workbench-head h1,
+html[data-theme="white"] body[data-theme="white"] #newtrade .trade-workbench-head h2,
+html[data-theme="white"] body[data-theme="white"] #newtrade .workbench-card label,
+html[data-theme="white"] body[data-theme="white"] #newtrade .workbench-card strong,
+html[data-theme="white"] body[data-theme="white"] #newtrade .workbench-card b {
+  color: #111111 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .workbench-card p,
+html[data-theme="white"] body[data-theme="white"] #newtrade .trade-workbench-head p,
+html[data-theme="white"] body[data-theme="white"] #newtrade .workbench-card small,
+html[data-theme="white"] body[data-theme="white"] #newtrade .workbench-card .eyebrow {
+  color: #71717a !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade input,
+html[data-theme="white"] body[data-theme="white"] #newtrade select,
+html[data-theme="white"] body[data-theme="white"] #newtrade textarea {
+  background: #fafafa !important;
+  border-color: #d4d4d8 !important;
+  color: #111111 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade input,
+html[data-theme="black"] body[data-theme="black"] #newtrade select,
+html[data-theme="black"] body[data-theme="black"] #newtrade textarea {
+  background: #111111 !important;
+  border-color: #3f3f46 !important;
+  color: #ffffff !important;
+}
+
+/* #habits — replace legacy gold/cream with monochrome Black/White */
+html[data-theme="black"] body[data-theme="black"] #habits .habit-workspace,
+html[data-theme="black"] body[data-theme="black"] #habits .habit-summary-card,
+html[data-theme="black"] body[data-theme="black"] #habits .habit-hero,
+html[data-theme="black"] body[data-theme="black"] #habits .habit-card,
+html[data-theme="black"] body[data-theme="black"] #habits .habit-routine,
+html[data-theme="black"] body[data-theme="black"] #habits .habit-name {
+  background: #18181b !important;
+  border-color: #2a2a2e !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #habits .habit-grid-head {
+  background: #141416 !important;
+  color: #a1a1aa !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #habits .habit-day {
+  background: #27272a !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #habits .habit-day.done,
+html[data-theme="black"] body[data-theme="black"] #habits .habit-grid-legend i.done {
+  background: #ffffff !important;
+  color: #111111 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #habits .habit-workspace,
+html[data-theme="white"] body[data-theme="white"] #habits .habit-summary-card,
+html[data-theme="white"] body[data-theme="white"] #habits .habit-hero,
+html[data-theme="white"] body[data-theme="white"] #habits .habit-card,
+html[data-theme="white"] body[data-theme="white"] #habits .habit-routine,
+html[data-theme="white"] body[data-theme="white"] #habits .habit-name {
+  background: #ffffff !important;
+  border-color: #e4e4e7 !important;
+  color: #111111 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #habits .habit-grid-head {
+  background: #f4f4f5 !important;
+  color: #52525b !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #habits .habit-category,
+html[data-theme="white"] body[data-theme="white"] #habits .habit-summary-card:before {
+  background: #f4f4f5 !important;
+  color: #111111 !important;
+  border-color: #e4e4e7 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #habits .habit-day {
+  background: #f4f4f5 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #habits .habit-day.done,
+html[data-theme="white"] body[data-theme="white"] #habits .habit-grid-legend i.done {
+  background: #111111 !important;
+  color: #ffffff !important;
+}
+
+/* #dailyupdate & #marketFocusGuard — remove residual gold tints */
+html[data-theme="black"] body[data-theme="black"] #dailyupdate .du-card,
+html[data-theme="black"] body[data-theme="black"] #dailyupdate .du-panel,
+html[data-theme="black"] body[data-theme="black"] #dailyupdate .du-summary-card,
+html[data-theme="black"] body[data-theme="black"] #dailyupdate .du-footer-bar,
+html[data-theme="black"] body[data-theme="black"] #marketFocusGuard .market-focus-guard {
+  background: #18181b !important;
+  border-color: #2a2a2e !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #dailyupdate .du-card,
+html[data-theme="white"] body[data-theme="white"] #dailyupdate .du-panel,
+html[data-theme="white"] body[data-theme="white"] #dailyupdate .du-summary-card,
+html[data-theme="white"] body[data-theme="white"] #dailyupdate .du-footer-bar,
+html[data-theme="white"] body[data-theme="white"] #marketFocusGuard .market-focus-guard {
+  background: #ffffff !important;
+  border-color: #e4e4e7 !important;
+  color: #111111 !important;
+}
+
+/* #newtrade full viewport & inner panels monochrome (Black Mode & White Mode) */
+html[data-theme="black"] body[data-theme="black"]:has(#newtrade.active),
+html[data-theme="black"] body[data-theme="black"]:has(#newtrade.active) .main,
+html[data-theme="black"] body[data-theme="black"]:has(#newtrade.active) .content {
+  background: #111111 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="white"] body[data-theme="white"]:has(#newtrade.active),
+html[data-theme="white"] body[data-theme="white"]:has(#newtrade.active) .main,
+html[data-theme="white"] body[data-theme="white"]:has(#newtrade.active) .content {
+  background: #ffffff !important;
+  color: #111111 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .workbench-col,
+html[data-theme="black"] body[data-theme="black"] #newtrade .workbench-card,
+html[data-theme="black"] body[data-theme="black"] #newtrade .rubric-section,
+html[data-theme="black"] body[data-theme="black"] #newtrade .rubric-criteria-list,
+html[data-theme="black"] body[data-theme="black"] #newtrade .rubric-criterion,
+html[data-theme="black"] body[data-theme="black"] #newtrade .sizing-summary-card,
+html[data-theme="black"] body[data-theme="black"] #newtrade .sizing-layer-card,
+html[data-theme="black"] body[data-theme="black"] #newtrade .price-action-panel,
+html[data-theme="black"] body[data-theme="black"] #newtrade .trade-strategy-btn {
+  background: #18181b !important;
+  border-color: #2a2a2e !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .workbench-col,
+html[data-theme="white"] body[data-theme="white"] #newtrade .workbench-card,
+html[data-theme="white"] body[data-theme="white"] #newtrade .rubric-section,
+html[data-theme="white"] body[data-theme="white"] #newtrade .rubric-criteria-list,
+html[data-theme="white"] body[data-theme="white"] #newtrade .rubric-criterion,
+html[data-theme="white"] body[data-theme="white"] #newtrade .sizing-summary-card,
+html[data-theme="white"] body[data-theme="white"] #newtrade .sizing-layer-card,
+html[data-theme="white"] body[data-theme="white"] #newtrade .price-action-panel,
+html[data-theme="white"] body[data-theme="white"] #newtrade .trade-strategy-btn {
+  background: #ffffff !important;
+  border-color: #e4e4e7 !important;
+  color: #111111 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .trade-strategy-btn.active {
+  background: #111111 !important;
+  color: #ffffff !important;
+  border-color: #111111 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .trade-strategy-btn.active {
+  background: #ffffff !important;
+  color: #111111 !important;
+  border-color: #ffffff !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .workbench-card h3,
+html[data-theme="white"] body[data-theme="white"] #newtrade .workbench-card h4,
+html[data-theme="white"] body[data-theme="white"] #newtrade .rubric-criterion-title,
+html[data-theme="white"] body[data-theme="white"] #newtrade .rubric-score-val {
+  color: #111111 !important;
+}
+
+/* #newtrade Column 2 (#tradeRubricStage / #tradingRubric) & Column 3 (.summary-box) */
+html[data-theme="black"] body[data-theme="black"] #newtrade #tradeRubricStage,
+html[data-theme="black"] body[data-theme="black"] #newtrade #tradingRubric,
+html[data-theme="black"] body[data-theme="black"] #newtrade .rubric-stage,
+html[data-theme="black"] body[data-theme="black"] #newtrade .trading-rubric,
+html[data-theme="black"] body[data-theme="black"] #newtrade .rubric-card,
+html[data-theme="black"] body[data-theme="black"] #newtrade .summary-box .calc {
+  background: #18181b !important;
+  border-color: #2a2a2e !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade #tradeRubricStage,
+html[data-theme="white"] body[data-theme="white"] #newtrade #tradingRubric,
+html[data-theme="white"] body[data-theme="white"] #newtrade .rubric-stage,
+html[data-theme="white"] body[data-theme="white"] #newtrade .trading-rubric,
+html[data-theme="white"] body[data-theme="white"] #newtrade .rubric-card,
+html[data-theme="white"] body[data-theme="white"] #newtrade .summary-box .calc {
+  background: #ffffff !important;
+  border-color: #e4e4e7 !important;
+  color: #111111 !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04) !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade #tradeRubricStage h2,
+html[data-theme="white"] body[data-theme="white"] #newtrade #tradeRubricStage h3,
+html[data-theme="white"] body[data-theme="white"] #newtrade #tradeRubricStage strong,
+html[data-theme="white"] body[data-theme="white"] #newtrade #tradingRubric h3,
+html[data-theme="white"] body[data-theme="white"] #newtrade #tradingRubric strong,
+html[data-theme="white"] body[data-theme="white"] #newtrade #tradingRubric b,
+html[data-theme="white"] body[data-theme="white"] #newtrade .summary-box .calc .big,
+html[data-theme="white"] body[data-theme="white"] #newtrade .summary-box .calc b,
+html[data-theme="white"] body[data-theme="white"] #newtrade .summary-box .calc strong {
+  color: #111111 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade #tradeRubricStage p,
+html[data-theme="white"] body[data-theme="white"] #newtrade #tradeRubricStage small,
+html[data-theme="white"] body[data-theme="white"] #newtrade #tradingRubric small,
+html[data-theme="white"] body[data-theme="white"] #newtrade .summary-box .calc small {
+  color: #71717a !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade #tradingRubric button,
+html[data-theme="white"] body[data-theme="white"] #newtrade #tradeRubricStage button {
+  background: #f4f4f5 !important;
+  border-color: #d4d4d8 !important;
+  color: #111111 !important;
+}
+
+/* #newtrade .workbench-rubric-stage (Grade D/C/B/A/Pending) monochrome surface */
+html[data-theme="black"] body[data-theme="black"] #newtrade .workbench-rubric-stage,
+html[data-theme="black"] body[data-theme="black"] #newtrade .workbench-rubric-stage.grade-pending,
+html[data-theme="black"] body[data-theme="black"] #newtrade .workbench-rubric-stage.grade-d,
+html[data-theme="black"] body[data-theme="black"] #newtrade .workbench-rubric-stage.grade-no-trade,
+html[data-theme="black"] body[data-theme="black"] #newtrade .workbench-rubric-stage.grade-c,
+html[data-theme="black"] body[data-theme="black"] #newtrade .workbench-rubric-stage.grade-b,
+html[data-theme="black"] body[data-theme="black"] #newtrade .workbench-rubric-stage.grade-a {
+  background: #18181b !important;
+  border-color: #2a2a2e !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .workbench-rubric-stage,
+html[data-theme="white"] body[data-theme="white"] #newtrade .workbench-rubric-stage.grade-pending,
+html[data-theme="white"] body[data-theme="white"] #newtrade .workbench-rubric-stage.grade-d,
+html[data-theme="white"] body[data-theme="white"] #newtrade .workbench-rubric-stage.grade-no-trade,
+html[data-theme="white"] body[data-theme="white"] #newtrade .workbench-rubric-stage.grade-c,
+html[data-theme="white"] body[data-theme="white"] #newtrade .workbench-rubric-stage.grade-b,
+html[data-theme="white"] body[data-theme="white"] #newtrade .workbench-rubric-stage.grade-a {
+  background: #ffffff !important;
+  border-color: #e4e4e7 !important;
+  color: #111111 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .workbench-rubric-stage h2,
+html[data-theme="white"] body[data-theme="white"] #newtrade .workbench-rubric-stage h3,
+html[data-theme="white"] body[data-theme="white"] #newtrade .workbench-rubric-stage strong,
+html[data-theme="white"] body[data-theme="white"] #newtrade .workbench-rubric-stage .experience-status {
+  color: #111111 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .workbench-rubric-stage p,
+html[data-theme="white"] body[data-theme="white"] #newtrade .workbench-rubric-stage small {
+  color: #71717a !important;
+}
+
+/* ── 12. GLOBAL MONOCHROME SCROLLBARS, FLYOUTS & ICON GLOW CLEANUP ─────────── */
+html[data-theme="black"] body[data-theme="black"] * {
+  scrollbar-color: #3f3f46 transparent !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] * {
+  scrollbar-color: #d4d4d8 transparent !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] ::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] ::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] ::-webkit-scrollbar-thumb {
+  background: #3f3f46 !important;
+  border-radius: 999px;
+}
+
+html[data-theme="black"] body[data-theme="black"] ::-webkit-scrollbar-thumb:hover {
+  background: #52525b !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] ::-webkit-scrollbar-thumb {
+  background: #d4d4d8 !important;
+  border-radius: 999px;
+}
+
+html[data-theme="white"] body[data-theme="white"] ::-webkit-scrollbar-thumb:hover {
+  background: #a1a1aa !important;
+}
+
+/* Flyout menu, icons, and hover cards: zero green/gold glow or icon tint */
+html[data-theme="black"] body[data-theme="black"] .sidebar-flyout,
+html[data-theme="black"] body[data-theme="black"] .sidebar-flyout-item {
+  background: #18181b !important;
+  border-color: #2a2a2e !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] .sidebar-flyout,
+html[data-theme="white"] body[data-theme="white"] .sidebar-flyout-item {
+  background: #ffffff !important;
+  border-color: #e4e4e7 !important;
+  color: #111111 !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .sidebar-flyout-item:hover {
+  background: #222226 !important;
+  border-color: #52525b !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35) !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] .sidebar-flyout-item:hover {
+  background: #f4f4f5 !important;
+  border-color: #111111 !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .sidebar-flyout-icon {
+  background: #27272a !important;
+  border-color: #3f3f46 !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] .sidebar-flyout-icon {
+  background: #f4f4f5 !important;
+  border-color: #e4e4e7 !important;
+  color: #111111 !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+/* ── 13. SIDEBAR PRO BADGE & OPPORTUNITY RADAR MONOCHROME POLISH ───────────── */
+html[data-theme="black"] body[data-theme="black"] .sidebar-pro-badge {
+  background: #27272a !important;
+  color: #e4e4e7 !important;
+  border-color: #3f3f46 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] .sidebar-pro-badge {
+  background: #f4f4f5 !important;
+  color: #52525b !important;
+  border-color: #e4e4e7 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #opportunityradar .or-methodology-pill,
+html[data-theme="black"] body[data-theme="black"] #opportunityradar .or-selection-bar,
+html[data-theme="black"] body[data-theme="black"] #opportunityradar .or-defense-banner,
+html[data-theme="black"] body[data-theme="black"] #opportunityradar .or-empty-state,
+html[data-theme="black"] body[data-theme="black"] #opportunityradar .or-defense-card,
+html[data-theme="black"] body[data-theme="black"] #opportunityradar .or-info-card {
+  background: #18181b !important;
+  border-color: #2a2a2e !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #opportunityradar .or-defense-banner *,
+html[data-theme="black"] body[data-theme="black"] #opportunityradar .or-defense-card *,
+html[data-theme="black"] body[data-theme="black"] #opportunityradar .or-empty-state * {
+  color: #ffffff;
+}
+
+html[data-theme="white"] body[data-theme="white"] #opportunityradar .or-methodology-pill {
+  background: #f4f4f5 !important;
+  border-color: #e4e4e7 !important;
+  color: #111111 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #opportunityradar .or-methodology-pill * {
+  color: #111111 !important;
+}
+
+/* ── 14. GLOBAL TEXT-SHADOW REMOVAL & CRISP NAVIGATION HUB ─────────────────── */
+html[data-theme="black"] body[data-theme="black"] *,
+html[data-theme="white"] body[data-theme="white"] * {
+  text-shadow: none !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] .navigation-hub-tile,
+html[data-theme="white"] body[data-theme="white"] .nav-hub-category-card,
+html[data-theme="white"] body[data-theme="white"] .nav-hub-quote-card {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04) !important;
+  border-color: #e4e4e7 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .navigation-hub-tile,
+html[data-theme="black"] body[data-theme="black"] .nav-hub-category-card,
+html[data-theme="black"] body[data-theme="black"] .nav-hub-quote-card {
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28) !important;
+  border-color: #2a2a2e !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] .navigation-hub-tile:hover {
+  border-color: #111111 !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.07) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .navigation-hub-tile:hover {
+  border-color: #ffffff !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* Remove any blurry filter: drop-shadow on headings, labels, and Navigation Hub */
+html[data-theme="black"] body[data-theme="black"] h1,
+html[data-theme="black"] body[data-theme="black"] h2,
+html[data-theme="black"] body[data-theme="black"] h3,
+html[data-theme="black"] body[data-theme="black"] h4,
+html[data-theme="black"] body[data-theme="black"] #navigationHub *,
+html[data-theme="white"] body[data-theme="white"] h1,
+html[data-theme="white"] body[data-theme="white"] h2,
+html[data-theme="white"] body[data-theme="white"] h3,
+html[data-theme="white"] body[data-theme="white"] h4,
+html[data-theme="white"] body[data-theme="white"] #navigationHub * {
+  text-shadow: none !important;
+  filter: none !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .nav-hub-brand-logo-svg,
+html[data-theme="white"] body[data-theme="white"] .nav-hub-brand-logo-svg {
+  color: var(--text) !important;
+  stroke: currentColor !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] .nav-hub-card {
+  background: #ffffff !important;
+  border-color: #e4e4e7 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .nav-hub-card {
+  background: #18181b !important;
+  border-color: #2a2a2e !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28) !important;
+}
+
+/* ── 15. TILE BRAND BAR (MENU EM BLOCOS HEADER) MONOCHROME ─────────────────── */
+.tile-brand-mark:before,
+.tile-brand-mark:after {
+  display: none !important;
+  content: none !important;
+}
+
+html[data-theme="black"] body[data-theme="black"][data-navigation-layout="tiles"] .tile-brand-bar,
+html[data-theme="black"] body[data-theme="black"] #tileBrandBar {
+  background: rgba(17, 17, 17, 0.94) !important;
+  border-bottom: 1px solid #2a2a2e !important;
+  color: #ffffff !important;
+  backdrop-filter: blur(14px);
+}
+
+html[data-theme="white"] body[data-theme="white"][data-navigation-layout="tiles"] .tile-brand-bar,
+html[data-theme="white"] body[data-theme="white"] #tileBrandBar {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border-bottom: 1px solid #e4e4e7 !important;
+  color: #111111 !important;
+  backdrop-filter: blur(14px);
+}
+
+html[data-theme="black"] body[data-theme="black"] .tile-brand-mark,
+html[data-theme="white"] body[data-theme="white"] .tile-brand-mark {
+  background: var(--surface-2) !important;
+  border: 1px solid var(--border-strong) !important;
+  color: var(--text) !important;
+  display: grid !important;
+  place-items: center !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .tile-brand strong,
+html[data-theme="white"] body[data-theme="white"] .tile-brand strong {
+  color: var(--text) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .tile-brand small,
+html[data-theme="white"] body[data-theme="white"] .tile-brand small {
+  color: var(--muted) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .navigation-hub-trigger {
+  background: #18181b !important;
+  border-color: #3f3f46 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] .navigation-hub-trigger {
+  background: #111111 !important;
+  border-color: #111111 !important;
+  color: #ffffff !important;
+}
+
+/* ── 16. WIDGET GALLERY, PA-RUBRIC-BOX, GRADE-C STAGE, RISK POLICY & POSITIONS ─ */
+
+/* 1. Widget Gallery ("Personalizar Painel") monochrome decorative previews */
+html[data-theme="white"] body[data-theme="white"] .widget-gallery-card:not([data-widget-id="storm-alert"]) svg,
+html[data-theme="black"] body[data-theme="black"] .widget-gallery-card:not([data-widget-id="storm-alert"]) svg {
+  filter: grayscale(1) contrast(1.1) !important;
+}
+
+/* 2. #newtrade .pa-rubric-box (override inline dark green styles) & .workbench-rubric-stage[class*="grade-"] */
+html[data-theme="white"] body[data-theme="white"] #newtrade .pa-rubric-box {
+  background: #ffffff !important;
+  border-color: #e4e4e7 !important;
+  color: #111111 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .pa-rubric-box {
+  background: #18181b !important;
+  border-color: #2a2a2e !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .workbench-rubric-stage[class*="grade-"] {
+  background: #ffffff !important;
+  border-color: #e4e4e7 !important;
+  color: #111111 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .workbench-rubric-stage[class*="grade-"] {
+  background: #18181b !important;
+  border-color: #2a2a2e !important;
+  color: #ffffff !important;
+}
+
+/* 3. #riskpolicy inputs, selects, and step badges (fix dark inputs in White Mode Bloco 5 IFR2) */
+html[data-theme="white"] body[data-theme="white"] #riskpolicy input,
+html[data-theme="white"] body[data-theme="white"] #riskpolicy select,
+html[data-theme="white"] body[data-theme="white"] #riskpolicy textarea {
+  background: #fafafa !important;
+  border-color: #d4d4d8 !important;
+  color: #111111 !important;
+  color-scheme: light !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy input,
+html[data-theme="black"] body[data-theme="black"] #riskpolicy select,
+html[data-theme="black"] body[data-theme="black"] #riskpolicy textarea {
+  background: #111111 !important;
+  border-color: #3f3f46 !important;
+  color: #ffffff !important;
+  color-scheme: dark !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #riskpolicy .risk-block-num,
+html[data-theme="white"] body[data-theme="white"] #riskpolicy .risk-step-badge {
+  background: #111111 !important;
+  color: #ffffff !important;
+  border-color: #111111 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-block-num,
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-step-badge {
+  background: #ffffff !important;
+  color: #111111 !important;
+  border-color: #ffffff !important;
+}
+
+/* 4. #positions monochrome progress bar */
+html[data-theme="white"] body[data-theme="white"] .progress span,
+html[data-theme="white"] body[data-theme="white"] .heatline span,
+html[data-theme="white"] body[data-theme="white"] .bar span {
+  background: #111111 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .progress span,
+html[data-theme="black"] body[data-theme="black"] .heatline span,
+html[data-theme="black"] body[data-theme="black"] .bar span {
+  background: #ffffff !important;
+}
+
+/* ── 17. #newtrade TRADING RUBRIC & STATUS PILL (NINJA SWING TRADE) ────────── */
+/* Status pill (#tradeGaugeMessage / #experienceStatus): clean, symmetric, no dark corners or neon glow */
+html[data-theme="white"] body[data-theme="white"] #newtrade #tradeGaugeMessage,
+html[data-theme="white"] body[data-theme="white"] #newtrade #experienceStatus,
+html[data-theme="white"] body[data-theme="white"] #newtrade .experience-status,
+html[data-theme="white"] body[data-theme="white"] #newtrade #tradeGaugeMessage.status-pending,
+html[data-theme="white"] body[data-theme="white"] #newtrade #experienceStatus.status-pending,
+html[data-theme="white"] body[data-theme="white"] #newtrade .rubric-experience-host #experienceStatus.status-pending {
+  background: #f4f4f5 !important;
+  border: 1px solid #d4d4d8 !important;
+  color: #111111 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  text-shadow: none !important;
+  border-radius: 999px !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade #tradeGaugeMessage,
+html[data-theme="black"] body[data-theme="black"] #newtrade #experienceStatus,
+html[data-theme="black"] body[data-theme="black"] #newtrade .experience-status,
+html[data-theme="black"] body[data-theme="black"] #newtrade #tradeGaugeMessage.status-pending,
+html[data-theme="black"] body[data-theme="black"] #newtrade #experienceStatus.status-pending,
+html[data-theme="black"] body[data-theme="black"] #newtrade .rubric-experience-host #experienceStatus.status-pending {
+  background: #222226 !important;
+  border: 1px solid #3f3f46 !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+  outline: none !important;
+  text-shadow: none !important;
+  border-radius: 999px !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade #tradeGaugeMessage.status-danger,
+html[data-theme="white"] body[data-theme="white"] #newtrade #experienceStatus.status-danger,
+html[data-theme="white"] body[data-theme="white"] #newtrade .experience-status.status-danger {
+  background: #fef2f2 !important;
+  border: 1px solid #fca5a5 !important;
+  color: #b91c1c !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade #tradeGaugeMessage.status-danger,
+html[data-theme="black"] body[data-theme="black"] #newtrade #experienceStatus.status-danger,
+html[data-theme="black"] body[data-theme="black"] #newtrade .experience-status.status-danger {
+  background: rgba(239, 68, 68, 0.14) !important;
+  border: 1px solid rgba(248, 113, 113, 0.45) !important;
+  color: #fca5a5 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade #tradeGaugeMessage.status-caution,
+html[data-theme="white"] body[data-theme="white"] #newtrade #experienceStatus.status-caution,
+html[data-theme="white"] body[data-theme="white"] #newtrade .experience-status.status-caution {
+  background: #fffbeb !important;
+  border: 1px solid #fcd34d !important;
+  color: #92400e !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade #tradeGaugeMessage.status-caution,
+html[data-theme="black"] body[data-theme="black"] #newtrade #experienceStatus.status-caution,
+html[data-theme="black"] body[data-theme="black"] #newtrade .experience-status.status-caution {
+  background: rgba(245, 158, 11, 0.14) !important;
+  border: 1px solid rgba(251, 191, 36, 0.45) !important;
+  color: #fde68a !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade #tradeGaugeMessage.status-good,
+html[data-theme="white"] body[data-theme="white"] #newtrade #experienceStatus.status-good,
+html[data-theme="white"] body[data-theme="white"] #newtrade .experience-status.status-good {
+  background: #ecfdf5 !important;
+  border: 1px solid #6ee7b7 !important;
+  color: #065f46 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade #tradeGaugeMessage.status-good,
+html[data-theme="black"] body[data-theme="black"] #newtrade #experienceStatus.status-good,
+html[data-theme="black"] body[data-theme="black"] #newtrade .experience-status.status-good {
+  background: rgba(16, 185, 129, 0.14) !important;
+  border: 1px solid rgba(52, 211, 153, 0.45) !important;
+  color: #a7f3d0 !important;
+  box-shadow: none !important;
+}
+
+/* Trading Rubric Card, Header, Rows & Configure Button */
+html[data-theme="white"] body[data-theme="white"] #newtrade .rubric-experience-inline,
+html[data-theme="white"] body[data-theme="white"] #newtrade .rubric-experience-card {
+  background: #ffffff !important;
+  border: 1px solid #e4e4e7 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .rubric-experience-inline,
+html[data-theme="black"] body[data-theme="black"] #newtrade .rubric-experience-card {
+  background: #18181b !important;
+  border: 1px solid #2a2a2e !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .rubric-experience-inline .rubric-experience-card > header,
+html[data-theme="white"] body[data-theme="white"] #newtrade .rubric-experience-host .rubric-experience-card > header {
+  background: #fafafa !important;
+  border-bottom: 1px solid #e4e4e7 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .rubric-experience-inline .rubric-experience-card > header,
+html[data-theme="black"] body[data-theme="black"] #newtrade .rubric-experience-host .rubric-experience-card > header {
+  background: #141417 !important;
+  border-bottom: 1px solid #2a2a2e !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .rubric-experience-inline .rubric-experience-card > header button,
+html[data-theme="white"] body[data-theme="white"] #newtrade .rubric-experience-host .rubric-experience-card > header button {
+  background: #ffffff !important;
+  border: 1px solid #d4d4d8 !important;
+  color: #111111 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .rubric-experience-inline .rubric-experience-card > header button:hover,
+html[data-theme="white"] body[data-theme="white"] #newtrade .rubric-experience-host .rubric-experience-card > header button:hover {
+  background: #f4f4f5 !important;
+  border-color: #111111 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .rubric-experience-inline .rubric-experience-card > header button,
+html[data-theme="black"] body[data-theme="black"] #newtrade .rubric-experience-host .rubric-experience-card > header button {
+  background: #18181b !important;
+  border: 1px solid #3f3f46 !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .rubric-experience-inline .rubric-experience-card > header button:hover,
+html[data-theme="black"] body[data-theme="black"] #newtrade .rubric-experience-host .rubric-experience-card > header button:hover {
+  background: #27272a !important;
+  border-color: #ffffff !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .rubric-experience-inline .rubric-criterion b,
+html[data-theme="white"] body[data-theme="white"] #newtrade .rubric-experience-host .rubric-criterion b {
+  color: #111111 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .rubric-experience-inline .rubric-criterion b,
+html[data-theme="black"] body[data-theme="black"] #newtrade .rubric-experience-host .rubric-criterion b {
+  color: #ffffff !important;
+}
+
+/* Manual Rubric Selection Buttons (Ruim / Médio / Bom): neutral unselected, high-contrast semantic fill when active */
+html[data-theme="white"] body[data-theme="white"] #newtrade #rubricCriteria .rubric-criterion .manual-rubric-controls button:not(.active),
+html[data-theme="white"] body[data-theme="white"] #newtrade .rubric-experience-host .rubric-criterion .manual-rubric-controls button:not(.active),
+html[data-theme="white"] body[data-theme="white"] #newtrade .rubric-experience-inline .rubric-criterion .manual-rubric-controls button:not(.active) {
+  background: #ffffff !important;
+  border: 1px solid #d4d4d8 !important;
+  color: #52525b !important;
+  box-shadow: none !important;
+  font-weight: 600 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade #rubricCriteria .rubric-criterion .manual-rubric-controls button:not(.active):hover,
+html[data-theme="white"] body[data-theme="white"] #newtrade .rubric-experience-host .rubric-criterion .manual-rubric-controls button:not(.active):hover,
+html[data-theme="white"] body[data-theme="white"] #newtrade .rubric-experience-inline .rubric-criterion .manual-rubric-controls button:not(.active):hover {
+  background: #f4f4f5 !important;
+  border-color: #a1a1aa !important;
+  color: #111111 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade #rubricCriteria .rubric-criterion .manual-rubric-controls button:not(.active),
+html[data-theme="black"] body[data-theme="black"] #newtrade .rubric-experience-host .rubric-criterion .manual-rubric-controls button:not(.active),
+html[data-theme="black"] body[data-theme="black"] #newtrade .rubric-experience-inline .rubric-criterion .manual-rubric-controls button:not(.active) {
+  background: #111111 !important;
+  border: 1px solid #3f3f46 !important;
+  color: #a1a1aa !important;
+  box-shadow: none !important;
+  font-weight: 600 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade #rubricCriteria .rubric-criterion .manual-rubric-controls button:not(.active):hover,
+html[data-theme="black"] body[data-theme="black"] #newtrade .rubric-experience-host .rubric-criterion .manual-rubric-controls button:not(.active):hover,
+html[data-theme="black"] body[data-theme="black"] #newtrade .rubric-experience-inline .rubric-criterion .manual-rubric-controls button:not(.active):hover {
+  background: #27272a !important;
+  border-color: #71717a !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+/* Bom (good) — semantic solid green fill + white text */
+html[data-theme="white"] body[data-theme="white"] #newtrade #rubricCriteria .rubric-criterion .manual-rubric-controls button[data-rating="good"].active,
+html[data-theme="white"] body[data-theme="white"] #newtrade #rubricCriteria .rubric-criterion .manual-rubric-controls button[data-rating="good"].active:hover,
+html[data-theme="white"] body[data-theme="white"] #newtrade .rubric-experience-host .rubric-criterion .manual-rubric-controls button[data-rating="good"].active,
+html[data-theme="white"] body[data-theme="white"] #newtrade .rubric-experience-inline .rubric-criterion .manual-rubric-controls button[data-rating="good"].active {
+  background: #16a34a !important;
+  border: 1px solid #15803d !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+  font-weight: 800 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade #rubricCriteria .rubric-criterion .manual-rubric-controls button[data-rating="good"].active,
+html[data-theme="black"] body[data-theme="black"] #newtrade #rubricCriteria .rubric-criterion .manual-rubric-controls button[data-rating="good"].active:hover,
+html[data-theme="black"] body[data-theme="black"] #newtrade .rubric-experience-host .rubric-criterion .manual-rubric-controls button[data-rating="good"].active,
+html[data-theme="black"] body[data-theme="black"] #newtrade .rubric-experience-inline .rubric-criterion .manual-rubric-controls button[data-rating="good"].active {
+  background: #15803d !important;
+  border: 1px solid #22c55e !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+  font-weight: 800 !important;
+}
+
+/* Médio (medium) — semantic solid yellow fill + dark text */
+html[data-theme="white"] body[data-theme="white"] #newtrade #rubricCriteria .rubric-criterion .manual-rubric-controls button[data-rating="medium"].active,
+html[data-theme="white"] body[data-theme="white"] #newtrade #rubricCriteria .rubric-criterion .manual-rubric-controls button[data-rating="medium"].active:hover,
+html[data-theme="white"] body[data-theme="white"] #newtrade .rubric-experience-host .rubric-criterion .manual-rubric-controls button[data-rating="medium"].active,
+html[data-theme="white"] body[data-theme="white"] #newtrade .rubric-experience-inline .rubric-criterion .manual-rubric-controls button[data-rating="medium"].active,
+html[data-theme="black"] body[data-theme="black"] #newtrade #rubricCriteria .rubric-criterion .manual-rubric-controls button[data-rating="medium"].active,
+html[data-theme="black"] body[data-theme="black"] #newtrade #rubricCriteria .rubric-criterion .manual-rubric-controls button[data-rating="medium"].active:hover,
+html[data-theme="black"] body[data-theme="black"] #newtrade .rubric-experience-host .rubric-criterion .manual-rubric-controls button[data-rating="medium"].active,
+html[data-theme="black"] body[data-theme="black"] #newtrade .rubric-experience-inline .rubric-criterion .manual-rubric-controls button[data-rating="medium"].active {
+  background: #facc15 !important;
+  border: 1px solid #eab308 !important;
+  color: #111111 !important;
+  box-shadow: none !important;
+  font-weight: 800 !important;
+}
+
+/* Ruim (bad) — semantic solid red fill + white text */
+html[data-theme="white"] body[data-theme="white"] #newtrade #rubricCriteria .rubric-criterion .manual-rubric-controls button[data-rating="bad"].active,
+html[data-theme="white"] body[data-theme="white"] #newtrade #rubricCriteria .rubric-criterion .manual-rubric-controls button[data-rating="bad"].active:hover,
+html[data-theme="white"] body[data-theme="white"] #newtrade .rubric-experience-host .rubric-criterion .manual-rubric-controls button[data-rating="bad"].active,
+html[data-theme="white"] body[data-theme="white"] #newtrade .rubric-experience-inline .rubric-criterion .manual-rubric-controls button[data-rating="bad"].active {
+  background: #dc2626 !important;
+  border: 1px solid #b91c1c !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+  font-weight: 800 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade #rubricCriteria .rubric-criterion .manual-rubric-controls button[data-rating="bad"].active,
+html[data-theme="black"] body[data-theme="black"] #newtrade #rubricCriteria .rubric-criterion .manual-rubric-controls button[data-rating="bad"].active:hover,
+html[data-theme="black"] body[data-theme="black"] #newtrade .rubric-experience-host .rubric-criterion .manual-rubric-controls button[data-rating="bad"].active,
+html[data-theme="black"] body[data-theme="black"] #newtrade .rubric-experience-inline .rubric-criterion .manual-rubric-controls button[data-rating="bad"].active {
+  background: #b91c1c !important;
+  border: 1px solid #ef4444 !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+  font-weight: 800 !important;
+}
+
+/* Trading Rubric Footer & Summary Pills (remove legacy green pills) */
+html[data-theme="white"] body[data-theme="white"] #newtrade #rubricExperienceFooter,
+html[data-theme="white"] body[data-theme="white"] #newtrade .rubric-experience-card footer {
+  background: #fafafa !important;
+  border-top: 1px solid #e4e4e7 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade #rubricExperienceFooter,
+html[data-theme="black"] body[data-theme="black"] #newtrade .rubric-experience-card footer {
+  background: #141417 !important;
+  border-top: 1px solid #2a2a2e !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade #rubricExperienceFooter .rubric-bridge-metric b,
+html[data-theme="white"] body[data-theme="white"] #newtrade #rubricExperienceFooter .grade-pill,
+html[data-theme="white"] body[data-theme="white"] #newtrade .rubric-experience-card footer b {
+  background: #f4f4f5 !important;
+  border: 1px solid #d4d4d8 !important;
+  color: #111111 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade #rubricExperienceFooter .rubric-bridge-metric b,
+html[data-theme="black"] body[data-theme="black"] #newtrade #rubricExperienceFooter .grade-pill,
+html[data-theme="black"] body[data-theme="black"] #newtrade .rubric-experience-card footer b {
+  background: #222226 !important;
+  border: 1px solid #3f3f46 !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade #rubricExperienceFooter .risk-highlight {
+  color: #111111 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade #rubricExperienceFooter .risk-highlight {
+  color: #ffffff !important;
+}
+
+/* ── 18. #newtrade PRICE ACTION CARD (.pa-rubric-box) HIGH-CONTRAST ─────────── */
+#newtrade .pa-rubric-box {
+  margin: 14px 16px 16px !important;
+  padding: 16px 18px !important;
+  border-radius: 14px !important;
+  border: 1px solid var(--border) !important;
+  border-left: 4px solid var(--pa-accent, #71717a) !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .pa-rubric-box {
+  background: #ffffff !important;
+  border-color: #e4e4e7 !important;
+  border-left-color: var(--pa-accent, #111111) !important;
+  color: #111111 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .pa-rubric-box {
+  background: #18181b !important;
+  border-color: #2a2a2e !important;
+  border-left-color: var(--pa-accent, #ffffff) !important;
+  color: #ffffff !important;
+}
+
+#newtrade .pa-rubric-box .pa-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+#newtrade .pa-rubric-box .pa-eyebrow {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .pa-rubric-box .pa-eyebrow {
+  color: #52525b !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .pa-rubric-box .pa-eyebrow {
+  color: #a1a1aa !important;
+}
+
+#newtrade .pa-rubric-box .pa-impact-pill {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .pa-rubric-box .pa-impact-pill {
+  background: #f4f4f5 !important;
+  border: 1px solid #d4d4d8 !important;
+  color: #3f3f46 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .pa-rubric-box .pa-impact-pill {
+  background: #222226 !important;
+  border: 1px solid #3f3f46 !important;
+  color: #d4d4d8 !important;
+}
+
+#newtrade .pa-rubric-box .pa-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+#newtrade .pa-rubric-box .pa-summary-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#newtrade .pa-rubric-box .pa-symbol {
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+
+#newtrade .pa-rubric-box .pa-score {
+  font-size: 22px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .pa-rubric-box .pa-symbol,
+html[data-theme="white"] body[data-theme="white"] #newtrade .pa-rubric-box .pa-score {
+  color: #111111 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .pa-rubric-box .pa-symbol,
+html[data-theme="black"] body[data-theme="black"] #newtrade .pa-rubric-box .pa-score {
+  color: #ffffff !important;
+}
+
+#newtrade .pa-rubric-box .pa-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .pa-rubric-box .pa-badge.tone-good {
+  background: #dcfce7 !important;
+  border: 1px solid #86efac !important;
+  color: #166534 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .pa-rubric-box .pa-badge.tone-good {
+  background: rgba(22, 163, 74, 0.2) !important;
+  border: 1px solid rgba(34, 197, 94, 0.45) !important;
+  color: #86efac !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .pa-rubric-box .pa-badge.tone-warn {
+  background: #fef3c7 !important;
+  border: 1px solid #fcd34d !important;
+  color: #92400e !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .pa-rubric-box .pa-badge.tone-warn {
+  background: rgba(245, 158, 11, 0.2) !important;
+  border: 1px solid rgba(251, 191, 36, 0.45) !important;
+  color: #fde68a !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .pa-rubric-box .pa-badge.tone-bad {
+  background: #fee2e2 !important;
+  border: 1px solid #fca5a5 !important;
+  color: #991b1b !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .pa-rubric-box .pa-badge.tone-bad {
+  background: rgba(239, 68, 68, 0.2) !important;
+  border: 1px solid rgba(248, 113, 113, 0.45) !important;
+  color: #fca5a5 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .pa-rubric-box .pa-badge.tone-neutral,
+html[data-theme="white"] body[data-theme="white"] #newtrade .pa-rubric-box .pa-badge.tone-insufficient {
+  background: #f4f4f5 !important;
+  border: 1px solid #d4d4d8 !important;
+  color: #27272a !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .pa-rubric-box .pa-badge.tone-neutral,
+html[data-theme="black"] body[data-theme="black"] #newtrade .pa-rubric-box .pa-badge.tone-insufficient {
+  background: #27272a !important;
+  border: 1px solid #3f3f46 !important;
+  color: #e4e4e7 !important;
+}
+
+#newtrade .pa-rubric-box .pa-phase {
+  font-size: 12px;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .pa-rubric-box .pa-phase {
+  color: #52525b !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .pa-rubric-box .pa-phase strong {
+  color: #111111 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .pa-rubric-box .pa-phase {
+  color: #a1a1aa !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .pa-rubric-box .pa-phase strong {
+  color: #ffffff !important;
+}
+
+#newtrade .pa-rubric-box .pa-progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .pa-rubric-box .pa-progress-track {
+  background: #e4e4e7 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .pa-rubric-box .pa-progress-track {
+  background: #27272a !important;
+}
+
+#newtrade .pa-rubric-box .pa-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+#newtrade .pa-rubric-box .pa-progress-fill.tone-good { background: #16a34a !important; }
+#newtrade .pa-rubric-box .pa-progress-fill.tone-warn { background: #eab308 !important; }
+#newtrade .pa-rubric-box .pa-progress-fill.tone-bad { background: #dc2626 !important; }
+html[data-theme="white"] body[data-theme="white"] #newtrade .pa-rubric-box .pa-progress-fill.tone-neutral,
+html[data-theme="white"] body[data-theme="white"] #newtrade .pa-rubric-box .pa-progress-fill.tone-insufficient { background: #52525b !important; }
+html[data-theme="black"] body[data-theme="black"] #newtrade .pa-rubric-box .pa-progress-fill.tone-neutral,
+html[data-theme="black"] body[data-theme="black"] #newtrade .pa-rubric-box .pa-progress-fill.tone-insufficient { background: #a1a1aa !important; }
+
+#newtrade .pa-rubric-box .pa-summary-text {
+  margin: 0 0 11px 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .pa-rubric-box .pa-summary-text {
+  color: #27272a !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .pa-rubric-box .pa-summary-text {
+  color: #e4e4e7 !important;
+}
+
+#newtrade .pa-rubric-box .pa-dims-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 11px;
+}
+
+#newtrade .pa-rubric-box .pa-dim-card {
+  padding: 7px 6px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .pa-rubric-box .pa-dim-card {
+  background: #fafafa !important;
+  border: 1px solid #e4e4e7 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .pa-rubric-box .pa-dim-card {
+  background: #111111 !important;
+  border: 1px solid #2a2a2e !important;
+}
+
+#newtrade .pa-rubric-box .pa-dim-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .pa-rubric-box .pa-dim-label {
+  color: #52525b !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .pa-rubric-box .pa-dim-label {
+  color: #a1a1aa !important;
+}
+
+#newtrade .pa-rubric-box .pa-dim-score {
+  font-size: 13.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .pa-rubric-box .pa-dim-score {
+  color: #111111 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .pa-rubric-box .pa-dim-score {
+  color: #ffffff !important;
+}
+
+#newtrade .pa-rubric-box .pa-evidences {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+  padding-top: 9px;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .pa-rubric-box .pa-evidences {
+  border-top: 1px dashed #e4e4e7 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .pa-rubric-box .pa-evidences {
+  border-top: 1px dashed #2a2a2e !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .pa-rubric-box .pa-evidence-pos {
+  color: #15803d !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .pa-rubric-box .pa-evidence-pos {
+  color: #4ade80 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .pa-rubric-box .pa-evidence-neg {
+  color: #b91c1c !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .pa-rubric-box .pa-evidence-neg {
+  color: #f87171 !important;
+}
+
+#newtrade .pa-rubric-box .pa-footnote {
+  margin-top: 9px;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .pa-rubric-box .pa-footnote {
+  color: #71717a !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .pa-rubric-box .pa-footnote {
+  color: #a1a1aa !important;
+}
+
+/* ── 19. #newtrade GRADE DISPLAYS (ETAPA 2 & 3) + SUMMARY CARDS (ETAPA 3) ────── */
+/* Remove orange/red/green blur/glow on Grade letters across Etapa 2 & Etapa 3 */
+#newtrade .quality-ruler-grade-display .grade-val,
+#newtrade .grade-val,
+#newtrade .layer-grade-val,
+#newtrade .layer-grade b {
+  text-shadow: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .quality-ruler-grade-display .grade-label {
+  color: #52525b !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .quality-ruler-grade-display .grade-label {
+  color: #a1a1aa !important;
+}
+
+/* Crisp, high-contrast solid Grade colors (no blur) */
+html[data-theme="white"] body[data-theme="white"] #newtrade .grade-val.grade-a,
+html[data-theme="white"] body[data-theme="white"] #newtrade .layer-grade-val.grade-A {
+  color: #15803d !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .grade-val.grade-a,
+html[data-theme="black"] body[data-theme="black"] #newtrade .layer-grade-val.grade-A {
+  color: #4ade80 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .grade-val.grade-b,
+html[data-theme="white"] body[data-theme="white"] #newtrade .layer-grade-val.grade-B {
+  color: #4d7c0f !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .grade-val.grade-b,
+html[data-theme="black"] body[data-theme="black"] #newtrade .layer-grade-val.grade-B {
+  color: #a3e635 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .grade-val.grade-c,
+html[data-theme="white"] body[data-theme="white"] #newtrade .layer-grade-val.grade-C {
+  color: #b45309 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .grade-val.grade-c,
+html[data-theme="black"] body[data-theme="black"] #newtrade .layer-grade-val.grade-C {
+  color: #facc15 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .grade-val.grade-d,
+html[data-theme="white"] body[data-theme="white"] #newtrade .grade-val.grade-no-trade,
+html[data-theme="white"] body[data-theme="white"] #newtrade .layer-grade-val.grade-D {
+  color: #b91c1c !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .grade-val.grade-d,
+html[data-theme="black"] body[data-theme="black"] #newtrade .grade-val.grade-no-trade,
+html[data-theme="black"] body[data-theme="black"] #newtrade .layer-grade-val.grade-D {
+  color: #f87171 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .grade-val.grade-pending {
+  color: #71717a !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .grade-val.grade-pending {
+  color: #a1a1aa !important;
+}
+
+/* Etapa 3 Summary Cards: high-contrast status pills & headers */
+html[data-theme="white"] body[data-theme="white"] #newtrade .workbench-subcol-system .subcol-tag,
+html[data-theme="white"] body[data-theme="white"] #newtrade .workbench-subcol-execution .subcol-tag {
+  color: #111111 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .workbench-subcol-system .subcol-tag,
+html[data-theme="black"] body[data-theme="black"] #newtrade .workbench-subcol-execution .subcol-tag {
+  color: #ffffff !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .workbench-sizer-head .workbench-stage-subtitle {
+  color: #52525b !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .workbench-sizer-head .workbench-stage-subtitle {
+  color: #a1a1aa !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .layer-status.status-good,
+html[data-theme="white"] body[data-theme="white"] #newtrade .layer-prism .layer-status.status-good {
+  background: #dcfce7 !important;
+  border: 1px solid #86efac !important;
+  color: #166534 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .layer-status.status-good,
+html[data-theme="black"] body[data-theme="black"] #newtrade .layer-prism .layer-status.status-good {
+  background: rgba(22, 163, 74, 0.18) !important;
+  border: 1px solid rgba(34, 197, 94, 0.45) !important;
+  color: #86efac !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .layer-status.status-caution,
+html[data-theme="white"] body[data-theme="white"] #newtrade .layer-prism .layer-status.status-caution {
+  background: #fef3c7 !important;
+  border: 1px solid #fcd34d !important;
+  color: #92400e !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .layer-status.status-caution,
+html[data-theme="black"] body[data-theme="black"] #newtrade .layer-prism .layer-status.status-caution {
+  background: rgba(245, 158, 11, 0.18) !important;
+  border: 1px solid rgba(251, 191, 36, 0.45) !important;
+  color: #fde68a !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #newtrade .layer-status.status-danger,
+html[data-theme="white"] body[data-theme="white"] #newtrade .layer-prism .layer-status.status-danger {
+  background: #fee2e2 !important;
+  border: 1px solid #fca5a5 !important;
+  color: #991b1b !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #newtrade .layer-status.status-danger,
+html[data-theme="black"] body[data-theme="black"] #newtrade .layer-prism .layer-status.status-danger {
+  background: rgba(239, 68, 68, 0.18) !important;
+  border: 1px solid rgba(248, 113, 113, 0.45) !important;
+  color: #fca5a5 !important;
+  box-shadow: none !important;
+}
+
+/* ── 20. #journal — DIÁRIO DO TRADER MODERN WORKSPACE (WHITE & BLACK + NINJA ART) */
+/* Single continuous fixed viewport background on body::before so it NEVER repeats or tiles on scroll */
+html[data-theme="white"] body[data-theme="white"]:has(#journal.active)::before {
+  content: "" !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  opacity: 1 !important;
+  background-color: #f8f9fa !important;
+  background-image:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 0%, rgba(255, 255, 255, 0.14) 52%, rgba(255, 255, 255, 0.28) 100%),
+    url('../assets/journal/ninja-journal-white.jpg') !important;
+  background-position: left bottom, left bottom !important;
+  background-size: cover, cover !important;
+  background-repeat: no-repeat, no-repeat !important;
+}
+
+html[data-theme="black"] body[data-theme="black"]:has(#journal.active)::before {
+  content: "" !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  opacity: 1 !important;
+  background-color: #111111 !important;
+  background-image:
+    linear-gradient(90deg, rgba(17, 17, 17, 0.05) 0%, rgba(17, 17, 17, 0.18) 52%, rgba(17, 17, 17, 0.34) 100%),
+    url('../assets/journal/ninja-journal-black.jpg') !important;
+  background-position: left bottom, left bottom !important;
+  background-size: cover, cover !important;
+  background-repeat: no-repeat, no-repeat !important;
+}
+
+html[data-theme="white"] body[data-theme="white"]:has(#journal.active) .app,
+html[data-theme="white"] body[data-theme="white"]:has(#journal.active) .main,
+html[data-theme="white"] body[data-theme="white"]:has(#journal.active) .content,
+html[data-theme="white"] body[data-theme="white"] #journal,
+html[data-theme="white"] body[data-theme="white"] #journal .jv-workspace {
+  background: transparent !important;
+  background-image: none !important;
+  color: #111111 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"]:has(#journal.active) .app,
+html[data-theme="black"] body[data-theme="black"]:has(#journal.active) .main,
+html[data-theme="black"] body[data-theme="black"]:has(#journal.active) .content,
+html[data-theme="black"] body[data-theme="black"] #journal,
+html[data-theme="black"] body[data-theme="black"] #journal .jv-workspace {
+  background: transparent !important;
+  background-image: none !important;
+  color: #ffffff !important;
+}
+
+#journal.active {
+  position: relative !important;
+  z-index: 1 !important;
+}
+
+#journal .jv-workspace {
+  padding: 22px clamp(16px, 2.2vw, 34px) 56px !important;
+  font-family: inherit !important;
+}
+
+#journal .jv-workspace::before,
+#journal .jv-heading,
+#journal .jv-history::before,
+#journal .jv-notebook::before,
+#journal .jv-notebook::after,
+#journal .jv-sheet::before {
+  display: none !important;
+  content: none !important;
+}
+
+#journal .jv-layout {
+  width: 100% !important;
+  max-width: min(1760px, 100%) !important;
+  margin: 0 auto !important;
+  padding-right: 0 !important;
+  display: grid !important;
+  grid-template-columns: 280px minmax(0, 1fr) !important;
+  gap: 22px !important;
+  align-items: start !important;
+}
+
+/* Meu Caderno (Sidebar Histórico) */
+html[data-theme="white"] body[data-theme="white"] #journal .jv-history {
+  background: rgba(255, 255, 255, 0.90) !important;
+  border: 1px solid rgba(228, 228, 231, 0.95) !important;
+  box-shadow: 0 10px 30px rgba(17, 17, 17, 0.06) !important;
+  color: #111111 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #journal .jv-history {
+  background: rgba(24, 24, 27, 0.88) !important;
+  border: 1px solid rgba(42, 42, 46, 0.95) !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45) !important;
+  color: #ffffff !important;
+}
+
+#journal .jv-history {
+  position: sticky !important;
+  top: 86px !important;
+  margin-top: 0 !important;
+  padding: 18px 16px !important;
+  border-radius: 16px !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  max-height: calc(100dvh - 104px) !important;
+}
+
+#journal .jv-history h2 {
+  font-family: inherit !important;
+  font-size: 18px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.01em !important;
+  margin-bottom: 12px !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #journal .jv-history select {
+  background: #fafafa !important;
+  border: 1px solid #d4d4d8 !important;
+  color: #111111 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #journal .jv-history select {
+  background: #111111 !important;
+  border: 1px solid #3f3f46 !important;
+  color: #ffffff !important;
+}
+
+#journal .jv-history select {
+  border-radius: 10px !important;
+  padding: 8px 10px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #journal .jv-history small,
+html[data-theme="white"] body[data-theme="white"] #journal .jv-history > p {
+  color: #71717a !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #journal .jv-history small,
+html[data-theme="black"] body[data-theme="black"] #journal .jv-history > p {
+  color: #a1a1aa !important;
+}
+
+#journal .jv-history > p {
+  font-family: inherit !important;
+  font-style: normal !important;
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+  padding-top: 14px !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #journal .jv-history .jv-new {
+  background: #111111 !important;
+  border: 1px solid #111111 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #journal .jv-history .jv-new {
+  background: #ffffff !important;
+  border: 1px solid #ffffff !important;
+  color: #111111 !important;
+}
+
+#journal .jv-history .jv-new {
+  border-radius: 10px !important;
+  padding: 10px 12px !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #journal .jv-history nav button.jv-history-btn {
+  background: #fafafa !important;
+  border: 1px solid #e4e4e7 !important;
+  color: #111111 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #journal .jv-history nav button.jv-history-btn {
+  background: #111111 !important;
+  border: 1px solid #2a2a2e !important;
+  color: #ffffff !important;
+}
+
+#journal .jv-history nav button.jv-history-btn {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 5px !important;
+  border-radius: 10px !important;
+  padding: 10px 12px !important;
+  transition: border-color 0.15s ease, background 0.15s ease !important;
+}
+
+#journal .jv-history nav button.jv-history-btn time {
+  min-width: 0 !important;
+  margin-top: 0 !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #journal .jv-history nav button.jv-history-btn time {
+  color: #71717a !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #journal .jv-history nav button.jv-history-btn time {
+  color: #a1a1aa !important;
+}
+
+#journal .jv-history .jv-history-item-title-row {
+  flex-wrap: wrap !important;
+  align-items: baseline !important;
+  gap: 6px !important;
+}
+
+#journal .jv-history nav span.jv-history-item-title,
+#journal .jv-history .jv-history-item-title {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: unset !important;
+  word-break: break-word !important;
+  line-height: 1.38 !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #journal .jv-history .jv-history-item-title {
+  color: #111111 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #journal .jv-history .jv-history-item-title {
+  color: #ffffff !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #journal .jv-history nav button.jv-history-btn[aria-current="date"] {
+  background: #f4f4f5 !important;
+  border: 1.5px solid #111111 !important;
+  color: #111111 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #journal .jv-history nav button.jv-history-btn[aria-current="date"] {
+  background: #222226 !important;
+  border: 1.5px solid #ffffff !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #journal .jv-history .jv-export-trigger {
+  background: #fafafa !important;
+  border: 1px solid #d4d4d8 !important;
+  color: #111111 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #journal .jv-history .jv-export-trigger {
+  background: #111111 !important;
+  border: 1px solid #3f3f46 !important;
+  color: #ffffff !important;
+}
+
+#journal .jv-history .jv-export-trigger {
+  width: 100% !important;
+  border-radius: 10px !important;
+  padding: 9px 12px !important;
+  font-weight: 600 !important;
+}
+
+/* Main Workspace Container (replaces physical leather book) */
+#journal .jv-notebook {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+}
+
+/* Header Card, Identity Bar (removes beige strip!), Session Nav, Linked Trades */
+html[data-theme="white"] body[data-theme="white"] #journal .jv-book-header,
+html[data-theme="white"] body[data-theme="white"] #journal .jv-day-identity,
+html[data-theme="white"] body[data-theme="white"] #journal .jv-day-identity.is-red,
+html[data-theme="white"] body[data-theme="white"] #journal .jv-day-identity.is-green,
+html[data-theme="white"] body[data-theme="white"] #journal .jv-day-identity.is-yellow,
+html[data-theme="white"] body[data-theme="white"] #journal .jv-day-identity.is-blue,
+html[data-theme="white"] body[data-theme="white"] #journal .jv-day-identity.is-purple,
+html[data-theme="white"] body[data-theme="white"] #journal .jv-session-nav,
+html[data-theme="white"] body[data-theme="white"] #journal .jv-linked-trades,
+html[data-theme="white"] body[data-theme="white"] #journal .jv-linked-trades.is-empty {
+  background: rgba(255, 255, 255, 0.92) !important;
+  background-image: none !important;
+  border: 1px solid rgba(228, 228, 231, 0.95) !important;
+  color: #111111 !important;
+  box-shadow: 0 10px 28px rgba(17, 17, 17, 0.05) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #journal .jv-book-header,
+html[data-theme="black"] body[data-theme="black"] #journal .jv-day-identity,
+html[data-theme="black"] body[data-theme="black"] #journal .jv-day-identity.is-red,
+html[data-theme="black"] body[data-theme="black"] #journal .jv-day-identity.is-green,
+html[data-theme="black"] body[data-theme="black"] #journal .jv-day-identity.is-yellow,
+html[data-theme="black"] body[data-theme="black"] #journal .jv-day-identity.is-blue,
+html[data-theme="black"] body[data-theme="black"] #journal .jv-day-identity.is-purple,
+html[data-theme="black"] body[data-theme="black"] #journal .jv-session-nav,
+html[data-theme="black"] body[data-theme="black"] #journal .jv-linked-trades,
+html[data-theme="black"] body[data-theme="black"] #journal .jv-linked-trades.is-empty {
+  background: rgba(24, 24, 27, 0.90) !important;
+  background-image: none !important;
+  border: 1px solid rgba(42, 42, 46, 0.95) !important;
+  color: #ffffff !important;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+}
+
+#journal .jv-book-header {
+  border-radius: 16px !important;
+  padding: 18px 22px !important;
+  margin-bottom: 12px !important;
+}
+
+#journal .jv-book-header h2 {
+  font-family: inherit !important;
+  font-size: 25px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #journal .jv-kicker,
+html[data-theme="white"] body[data-theme="white"] #journal .jv-meta-label {
+  color: #71717a !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #journal .jv-kicker,
+html[data-theme="black"] body[data-theme="black"] #journal .jv-meta-label {
+  color: #a1a1aa !important;
+}
+
+#journal .jv-day-identity {
+  border-radius: 14px !important;
+  padding: 14px 18px !important;
+  margin-bottom: 12px !important;
+}
+
+#journal .jv-day-title-container {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  margin-bottom: 10px !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #journal .jv-top-audio-record-btn {
+  background: #fafafa !important;
+  border: 1px solid #d4d4d8 !important;
+  color: #111111 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #journal .jv-top-audio-record-btn {
+  background: #111111 !important;
+  border: 1px solid #3f3f46 !important;
+  color: #ffffff !important;
+}
+
+#journal .jv-session-nav,
+#journal .jv-linked-trades {
+  border-radius: 14px !important;
+  padding: 10px 16px !important;
+  margin-bottom: 14px !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #journal .jv-session-tab {
+  background: #fafafa !important;
+  border: 1px solid #e4e4e7 !important;
+  color: #3f3f46 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #journal .jv-session-tab {
+  background: #111111 !important;
+  border: 1px solid #2a2a2e !important;
+  color: #d4d4d8 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #journal .jv-session-tab.is-active {
+  background: #111111 !important;
+  border-color: #111111 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #journal .jv-session-tab.is-active {
+  background: #ffffff !important;
+  border-color: #ffffff !important;
+  color: #111111 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #journal .jv-date-nav button {
+  background: #fafafa !important;
+  border: 1px solid #d4d4d8 !important;
+  color: #111111 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #journal .jv-date-nav button {
+  background: #111111 !important;
+  border: 1px solid #3f3f46 !important;
+  color: #ffffff !important;
+}
+
+#journal .jv-date-nav button {
+  font-family: inherit !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+}
+
+/* Two-Column Spread: Diário Técnico + Diário Emocional */
+#journal .jv-spread {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin-bottom: 18px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  position: relative !important;
+  z-index: 1 !important;
+}
+
+#journal .jv-sheet {
+  filter: none !important;
+  position: relative !important;
+  overflow: visible !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #journal .jv-sheet,
+html[data-theme="white"] body[data-theme="white"] #journal .jv-trades-day-section,
+html[data-theme="white"] body[data-theme="white"] #journal .jv-day-trades-overview,
+html[data-theme="white"] body[data-theme="white"] #journal .jv-patterns-card,
+html[data-theme="white"] body[data-theme="white"] #journal .jv-compact-closeout {
+  background: rgba(255, 255, 255, 0.90) !important;
+  background-image: none !important;
+  border: 1px solid rgba(228, 228, 231, 0.95) !important;
+  color: #111111 !important;
+  box-shadow: 0 10px 28px rgba(17, 17, 17, 0.05) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #journal .jv-sheet,
+html[data-theme="black"] body[data-theme="black"] #journal .jv-trades-day-section,
+html[data-theme="black"] body[data-theme="black"] #journal .jv-day-trades-overview,
+html[data-theme="black"] body[data-theme="black"] #journal .jv-patterns-card,
+html[data-theme="black"] body[data-theme="black"] #journal .jv-compact-closeout {
+  background: rgba(24, 24, 27, 0.88) !important;
+  background-image: none !important;
+  border: 1px solid rgba(42, 42, 46, 0.95) !important;
+  color: #ffffff !important;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+}
+
+#journal .jv-trades-day-section {
+  position: relative !important;
+  z-index: 2 !important;
+  clear: both !important;
+  border-radius: 16px !important;
+  padding: 20px 22px !important;
+  margin-top: 18px !important;
+  overflow: visible !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #journal .jv-trades-empty-box {
+  background: #fafafa !important;
+  border: 1px dashed #d4d4d8 !important;
+  color: #3f3f46 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #journal .jv-trades-empty-box {
+  background: #111111 !important;
+  border: 1px dashed #3f3f46 !important;
+  color: #d4d4d8 !important;
+}
+
+#journal .jv-sheet {
+  border-radius: 16px !important;
+  padding: 22px !important;
+}
+
+#journal .jv-sheet > header {
+  padding-bottom: 14px !important;
+  margin-bottom: 16px !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #journal .jv-sheet > header {
+  border-bottom: 1px solid #f4f4f5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #journal .jv-sheet > header {
+  border-bottom: 1px solid #27272a !important;
+}
+
+#journal .jv-sheet h3 {
+  font-family: inherit !important;
+  font-size: 19px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.01em !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #journal .jv-sheet > header p,
+html[data-theme="white"] body[data-theme="white"] #journal .jv-hint {
+  color: #52525b !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #journal .jv-sheet > header p,
+html[data-theme="black"] body[data-theme="black"] #journal .jv-hint {
+  color: #a1a1aa !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #journal .jv-title-icon {
+  background: #f4f4f5 !important;
+  border: 1px solid #e4e4e7 !important;
+  color: #111111 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #journal .jv-title-icon {
+  background: #222226 !important;
+  border: 1px solid #3f3f46 !important;
+  color: #ffffff !important;
+}
+
+/* Writing Fields, Textareas & Inputs */
+html[data-theme="white"] body[data-theme="white"] #journal .jv-notebook input[type="text"],
+html[data-theme="white"] body[data-theme="white"] #journal .jv-notebook input[type="date"],
+html[data-theme="white"] body[data-theme="white"] #journal .jv-notebook select,
+html[data-theme="white"] body[data-theme="white"] #journal .jv-notebook textarea {
+  background: #fafafa !important;
+  border: 1px solid #d4d4d8 !important;
+  color: #111111 !important;
+  color-scheme: light !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #journal .jv-notebook input[type="text"],
+html[data-theme="black"] body[data-theme="black"] #journal .jv-notebook input[type="date"],
+html[data-theme="black"] body[data-theme="black"] #journal .jv-notebook select,
+html[data-theme="black"] body[data-theme="black"] #journal .jv-notebook textarea {
+  background: #111111 !important;
+  border: 1px solid #3f3f46 !important;
+  color: #ffffff !important;
+  color-scheme: dark !important;
+}
+
+#journal .jv-notebook textarea {
+  border-radius: 10px !important;
+  padding: 12px 14px !important;
+  line-height: 1.55 !important;
+  font-size: 14px !important;
+}
+
+#journal .jv-notebook input[type="text"]:focus,
+#journal .jv-notebook textarea:focus {
+  outline: none !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #journal .jv-notebook input[type="text"]:focus,
+html[data-theme="white"] body[data-theme="white"] #journal .jv-notebook textarea:focus {
+  border-color: #111111 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #journal .jv-notebook input[type="text"]:focus,
+html[data-theme="black"] body[data-theme="black"] #journal .jv-notebook textarea:focus {
+  border-color: #ffffff !important;
+}
+
+/* Execution Cards, Market Pills, Emotion Chips, Intensity Buttons */
+html[data-theme="white"] body[data-theme="white"] #journal .jv-execution-card {
+  background: #fafafa !important;
+  border: 1px solid #e4e4e7 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #journal .jv-execution-card {
+  background: #111111 !important;
+  border: 1px solid #2a2a2e !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #journal .jv-emotions button,
+html[data-theme="white"] body[data-theme="white"] #journal .jv-intensity button,
+html[data-theme="white"] body[data-theme="white"] #journal .jv-plan-option,
+html[data-theme="white"] body[data-theme="white"] #journal .jv-market-btn,
+html[data-theme="white"] body[data-theme="white"] #journal .jv-options button {
+  background: #ffffff !important;
+  border: 1px solid #d4d4d8 !important;
+  color: #3f3f46 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #journal .jv-emotions button,
+html[data-theme="black"] body[data-theme="black"] #journal .jv-intensity button,
+html[data-theme="black"] body[data-theme="black"] #journal .jv-plan-option,
+html[data-theme="black"] body[data-theme="black"] #journal .jv-market-btn,
+html[data-theme="black"] body[data-theme="black"] #journal .jv-options button {
+  background: #111111 !important;
+  border: 1px solid #3f3f46 !important;
+  color: #d4d4d8 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #journal .jv-emotions button[aria-pressed="true"],
+html[data-theme="white"] body[data-theme="white"] #journal .jv-intensity button.chosen,
+html[data-theme="white"] body[data-theme="white"] #journal .jv-plan-option.chosen,
+html[data-theme="white"] body[data-theme="white"] #journal .jv-market-btn.chosen,
+html[data-theme="white"] body[data-theme="white"] #journal .jv-options button.chosen {
+  background: #111111 !important;
+  border-color: #111111 !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #journal .jv-emotions button[aria-pressed="true"],
+html[data-theme="black"] body[data-theme="black"] #journal .jv-intensity button.chosen,
+html[data-theme="black"] body[data-theme="black"] #journal .jv-plan-option.chosen,
+html[data-theme="black"] body[data-theme="black"] #journal .jv-market-btn.chosen,
+html[data-theme="black"] body[data-theme="black"] #journal .jv-options button.chosen {
+  background: #ffffff !important;
+  border-color: #ffffff !important;
+  color: #111111 !important;
+  font-weight: 700 !important;
+}
+
+/* Primary Save Button */
+html[data-theme="white"] body[data-theme="white"] #journal .jv-save {
+  background: #111111 !important;
+  border: 1px solid #111111 !important;
+  color: #ffffff !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #journal .jv-save {
+  background: #ffffff !important;
+  border: 1px solid #ffffff !important;
+  color: #111111 !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+
+@media (max-width: 1120px) {
+  #journal .jv-layout {
+    grid-template-columns: 1fr !important;
+  }
+  #journal .jv-history {
+    position: static !important;
+    max-height: none !important;
+  }
+  #journal .jv-spread {
+    grid-template-columns: 1fr !important;
+  }
+}

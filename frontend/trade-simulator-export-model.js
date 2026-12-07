@@ -1,5 +1,5 @@
 /**
- * HEALTHY TREND TRADER — TRADE SIMULATOR EXPORT MODEL
+ * NINJA SWING TRADE — TRADE SIMULATOR EXPORT MODEL
  *
  * Módulo de exportação de trades simulados para estudos isolados:
  * - DOC (.doc): Documento editável Microsoft Word com 1 trade por página (page-break / mso-break-type).
@@ -786,7 +786,7 @@
 
         <!-- Rodapé da Página -->
         <div style="margin-top: 14px; text-align: right; font-size: 9px; color: #94a3b8; border-top: 1px solid #e2e8f0; padding-top: 6px;">
-          Healthy Trend Trader • Simulação de Trades • Estudo de ${escapeHtml(sim.symbol)} (${formatDateBR(sim.signalDate)})
+          NINJA SWING TRADE • Simulação de Trades • Estudo de ${escapeHtml(sim.symbol)} (${formatDateBR(sim.signalDate)})
         </div>
       </div>
     `;
@@ -813,7 +813,7 @@
             xmlns='http://www.w3.org/TR/REC-html40'>
       <head>
         <meta charset='utf-8'>
-        <title>Healthy Trend Trader — Estudo de Trades Simulados</title>
+        <title>NINJA SWING TRADE — Estudo de Trades Simulados</title>
         <!--[if gte mso 9]>
         <xml>
           <w:WordDocument>
@@ -883,7 +883,7 @@
       <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Estudo de Trades Simulados — Healthy Trend Trader</title>
+        <title>Estudo de Trades Simulados — NINJA SWING TRADE</title>
         <style>
           @page {
             size: A4 portrait;
@@ -979,7 +979,7 @@
       <body>
         <div class="no-print">
           <div>
-            <span style="font-weight: 800; font-size: 16px;">Healthy Trend Trader</span>
+            <span style="font-weight: 800; font-size: 16px;">NINJA SWING TRADE</span>
             <span style="opacity: 0.8; font-size: 13px; margin-left: 10px;">Estudo de Trades Simulados (${list.length} trades selecionados)</span>
           </div>
           <div>
@@ -1115,7 +1115,7 @@
 
   <hr/>
   <div style="font-size: 10px; color: #94a3b8; text-align: right;">
-    Healthy Trend Trader • Simulação de Trades • Estudo de ${escapeXml(sim.symbol)}
+    NINJA SWING TRADE • Simulação de Trades • Estudo de ${escapeXml(sim.symbol)}
   </div>
 </en-note>`;
 
@@ -1132,7 +1132,7 @@
     <tag>Grade ${escapeXml(sim.grade || '—')}</tag>
     <tag>${escapeXml(statusLabel)}</tag>
     <note-attributes>
-      <author>Healthy Trend Trader</author>
+      <author>NINJA SWING TRADE</author>
       <source>Simulador de Trades</source>
     </note-attributes>
   </note>
@@ -1147,7 +1147,7 @@
 
     return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE en-export SYSTEM "http://xml.evernote.com/pub/xml/item.dtd">
-<en-export export-date="${exportDate}" application="Healthy Trend Trader" version="1.0">
+<en-export export-date="${exportDate}" application="NINJA SWING TRADE" version="1.0">
 ${notesXml}
 </en-export>`.trim();
   }

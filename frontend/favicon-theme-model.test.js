@@ -18,35 +18,35 @@ const path = require('node:path');
 const faviconModel = require('./favicon-theme-model.js');
 
 describe('FaviconThemeModel — Mapping & Paths', () => {
-  test('normalizeTheme handles all valid themes and safe fallbacks', () => {
-    assert.equal(faviconModel.normalizeTheme('healthy'), 'healthy');
-    assert.equal(faviconModel.normalizeTheme('gold'), 'gold');
-    assert.equal(faviconModel.normalizeTheme('pigeon'), 'pigeon');
+  test('normalizeTheme handles all valid themes and legacy migrations', () => {
+    assert.equal(faviconModel.normalizeTheme('black'), 'black');
+    assert.equal(faviconModel.normalizeTheme('white'), 'white');
+    assert.equal(faviconModel.normalizeTheme('healthy'), 'white');
+    assert.equal(faviconModel.normalizeTheme('gold'), 'black');
+    assert.equal(faviconModel.normalizeTheme('pigeon'), 'white');
 
     // Case-insensitivity & whitespace trimming
-    assert.equal(faviconModel.normalizeTheme('  GOLD  '), 'gold');
-    assert.equal(faviconModel.normalizeTheme('Pigeon'), 'pigeon');
-    assert.equal(faviconModel.normalizeTheme('HEALTHY'), 'healthy');
+    assert.equal(faviconModel.normalizeTheme('  GOLD  '), 'black');
+    assert.equal(faviconModel.normalizeTheme('Pigeon'), 'white');
+    assert.equal(faviconModel.normalizeTheme('WHITE'), 'white');
 
     // Safe fallbacks for unknown, null, or undefined values
-    assert.equal(faviconModel.normalizeTheme(null), 'healthy');
-    assert.equal(faviconModel.normalizeTheme(undefined), 'healthy');
-    assert.equal(faviconModel.normalizeTheme('dark'), 'healthy');
-    assert.equal(faviconModel.normalizeTheme('unknown'), 'healthy');
+    assert.equal(faviconModel.normalizeTheme(null), 'black');
+    assert.equal(faviconModel.normalizeTheme(undefined), 'black');
+    assert.equal(faviconModel.normalizeTheme('dark'), 'black');
+    assert.equal(faviconModel.normalizeTheme('unknown'), 'black');
   });
 
   test('getFaviconPath maps each theme to its respective SVG asset', () => {
-    const healthyPath = faviconModel.getFaviconPath('healthy', false);
-    const goldPath = faviconModel.getFaviconPath('gold', false);
-    const pigeonPath = faviconModel.getFaviconPath('pigeon', false);
+    const blackPath = faviconModel.getFaviconPath('black', false);
+    const whitePath = faviconModel.getFaviconPath('white', false);
 
-    assert.equal(healthyPath, 'assets/favicon-healthy.svg');
-    assert.equal(goldPath, 'assets/favicon-gold.svg');
-    assert.equal(pigeonPath, 'assets/favicon-pigeon.svg');
+    assert.equal(blackPath, 'assets/brand/ninja-favicon-dark.svg');
+    assert.equal(whitePath, 'assets/brand/ninja-favicon-light.svg');
 
     // Default with version query string to prevent stale browser cache
-    const withVersion = faviconModel.getFaviconPath('gold', true);
-    assert.match(withVersion, /^assets\/favicon-gold\.svg\?v=\d+/);
+    const withVersion = faviconModel.getFaviconPath('black', true);
+    assert.match(withVersion, /^assets\/brand\/ninja-favicon-dark\.svg\?v=\d+/);
   });
 
   test('getFaviconDataUri produces valid data URIs for all three themes', () => {
@@ -199,10 +199,10 @@ describe('FaviconThemeModel — Dynamic DOM Manipulation', () => {
       { rel: 'apple-touch-icon', href: 'assets/favicon.svg' }
     ]);
 
-    const result = faviconModel.updateFavicon('gold', doc);
+    const result = faviconModel.updateFavicon('black', doc);
 
-    assert.equal(result.theme, 'gold');
-    assert.match(result.href, /assets\/favicon-gold\.svg/);
+    assert.equal(result.theme, 'black');
+    assert.match(result.href, /assets\/brand\/ninja-favicon-dark\.svg/);
     assert.ok(result.dataUri.startsWith('data:image/svg+xml,'));
 
     const icons = doc.querySelectorAll('link[rel="icon"]');
@@ -211,16 +211,16 @@ describe('FaviconThemeModel — Dynamic DOM Manipulation', () => {
     assert.equal(icons.length, 1, 'Must maintain exactly 1 link[rel="icon"]');
     assert.equal(apples.length, 1, 'Must maintain exactly 1 link[rel="apple-touch-icon"]');
     assert.ok(icons[0].href.startsWith('data:image/svg+xml,'), 'Icon link uses Data URI for 0ms instant render');
-    assert.match(apples[0].href, /assets\/favicon-gold\.svg/);
+    assert.match(apples[0].href, /assets\/brand\/ninja-favicon-dark\.svg/);
   });
 
   test('updateFavicon creates link elements if missing', () => {
     const doc = createMockDocument([]);
 
-    const result = faviconModel.updateFavicon('pigeon', doc);
+    const result = faviconModel.updateFavicon('white', doc);
 
-    assert.equal(result.theme, 'pigeon');
-    assert.match(result.href, /assets\/favicon-pigeon\.svg/);
+    assert.equal(result.theme, 'white');
+    assert.match(result.href, /assets\/brand\/ninja-favicon-light\.svg/);
 
     const icon = doc.querySelector('link[rel="icon"]');
     const apple = doc.querySelector('link[rel="apple-touch-icon"]');
@@ -228,7 +228,7 @@ describe('FaviconThemeModel — Dynamic DOM Manipulation', () => {
     assert.ok(icon, 'link[rel="icon"] must be created');
     assert.ok(apple, 'link[rel="apple-touch-icon"] must be created');
     assert.ok(icon.href.startsWith('data:image/svg+xml,'));
-    assert.match(apple.href, /assets\/favicon-pigeon\.svg/);
+    assert.match(apple.href, /assets\/brand\/ninja-favicon-light\.svg/);
   });
 
   test('updateFavicon removes any extraneous duplicate links', () => {
@@ -253,11 +253,11 @@ describe('FaviconThemeModel — Dynamic DOM Manipulation', () => {
     const doc = createMockDocument([]);
     doc.body.dataset.theme = 'gold';
 
-    assert.equal(faviconModel.resolveCurrentTheme(doc), 'gold');
+    assert.equal(faviconModel.resolveCurrentTheme(doc), 'black');
 
     doc.body.dataset.theme = '';
     doc.documentElement.dataset.theme = 'pigeon';
-    assert.equal(faviconModel.resolveCurrentTheme(doc), 'pigeon');
+    assert.equal(faviconModel.resolveCurrentTheme(doc), 'white');
   });
 });
 

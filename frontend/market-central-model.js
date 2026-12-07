@@ -82,6 +82,77 @@
   }
 
   /**
+   * Classifica um valor numérico em 'positive' (> 0), 'negative' (< 0) ou 'neutral' (0 ou não finito).
+   */
+  function resolveTone(value) {
+    const num = Number(value);
+    if (!Number.isFinite(num) || num === 0) return 'neutral';
+    return num > 0 ? 'positive' : 'negative';
+  }
+
+  /**
+   * Retorna a classe CSS do bloco no Mapa de Mercado ('pos' | 'neg' | 'neutral').
+   */
+  function resolveMosaicClass(value) {
+    const tone = resolveTone(value);
+    if (tone === 'positive') return 'pos';
+    if (tone === 'negative') return 'neg';
+    return 'neutral';
+  }
+
+  /**
+   * Retorna classe CSS e cor do mini gráfico para Mercados Globais.
+   */
+  function resolveGlobalMarketVisual(value) {
+    const tone = resolveTone(value);
+    if (tone === 'positive') {
+      return { tone, changeClass: 'up', strokeColor: '#10b981' };
+    }
+    if (tone === 'negative') {
+      return { tone, changeClass: 'down', strokeColor: '#ef4444' };
+    }
+    return { tone, changeClass: 'neutral', strokeColor: '#94a3b8' };
+  }
+
+  /**
+   * Normaliza os percentuais e classes semânticas do Market Breadth preservando 0%.
+   */
+  function resolveBreadthState(breadth = {}) {
+    const toPct = (val, fallback) => {
+      if (val === null || val === undefined || val === '') return fallback;
+      const num = Number(val);
+      return Number.isFinite(num) ? Math.max(0, Math.min(100, num)) : fallback;
+    };
+
+    const aboveEma20Pct = toPct(breadth.aboveEma20Pct, 78);
+    const aboveEma50Pct = toPct(breadth.aboveEma50Pct, 68);
+    const aboveEma200Pct = toPct(breadth.aboveEma200Pct, 59);
+    const positiveTrendPct = toPct(breadth.positiveTrendPct, 67);
+    const advancingPct = toPct(breadth.advancingPct, 60);
+    const decliningPct = toPct(breadth.decliningPct, 40);
+
+    const barToneClass = pct => (pct > 0 ? 'pos' : 'neutral');
+    const isNeutralSplit = advancingPct === 0 && decliningPct === 0;
+
+    return {
+      aboveEma20Pct,
+      aboveEma50Pct,
+      aboveEma200Pct,
+      positiveTrendPct,
+      advancingPct,
+      decliningPct,
+      ema20Class: barToneClass(aboveEma20Pct),
+      ema50Class: barToneClass(aboveEma50Pct),
+      ema200Class: barToneClass(aboveEma200Pct),
+      positiveTrendClass: barToneClass(positiveTrendPct),
+      advSideClass: isNeutralSplit ? 'neutral' : 'pos',
+      decSideClass: isNeutralSplit ? 'neutral' : 'neg',
+      advFlex: isNeutralSplit ? 1 : advancingPct,
+      decFlex: isNeutralSplit ? 1 : decliningPct
+    };
+  }
+
+  /**
    * Converte score de 0 a 100 para o ângulo da agulha no gauge semicircular (-90deg a +90deg)
    */
   function scoreToGaugeAngle(score) {
@@ -281,6 +352,10 @@
     sortAssetsByVariation,
     formatPercent,
     formatNumber,
+    resolveTone,
+    resolveMosaicClass,
+    resolveGlobalMarketVisual,
+    resolveBreadthState,
     scoreToGaugeAngle,
     resolveRegimeColor,
     getCustomEvents,

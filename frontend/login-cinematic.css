@@ -90,16 +90,13 @@ body:has(#loginShell:not(.hidden)) #marketPauseBannerRoot {
   display: none !important;
 }
 
-/* Fundo base por paleta */
-body[data-theme="healthy"] #loginShell,
-body:not([data-theme="gold"]):not([data-theme="pigeon"]) #loginShell {
-  background: #071e10;
+/* Fundo base por paleta (exclusivo Black Mode & White Mode) */
+body[data-theme="white"] #loginShell {
+  background: #ffffff;
 }
-body[data-theme="pigeon"] #loginShell {
-  background: #d9ecfa;
-}
-body[data-theme="gold"] #loginShell {
-  background: #0d0804;
+body[data-theme="black"] #loginShell,
+body:not([data-theme="white"]) #loginShell {
+  background: #111111;
 }
 
 /* ── 2. CAMADA A: Background Artístico Oficial 4K (3840x2160, Zero Blur) ── */
@@ -149,25 +146,18 @@ body[data-theme="gold"] #loginShell {
   visibility: hidden;
 }
 
-/* Carrega exclusivamente o background 4K (3840x2160) da paleta ativa */
-body[data-theme="healthy"] #loginShell .login-scene-green,
-body:not([data-theme="gold"]):not([data-theme="pigeon"]) #loginShell .login-scene-green {
-  background-image: url('../assets/login/login-healthy-green-background.jpg?v=20261115-4k');
-  background-position: 62% center;
+/* Carrega exclusivamente o background editorial Ninja (Black Mode & White Mode) */
+body[data-theme="white"] #loginShell .login-scene-white {
+  background-image: url('../assets/login/ninja-login-white.jpg?v=20261205-1');
+  background-position: left center;
   opacity: 1;
   visibility: visible;
 }
 
-body[data-theme="pigeon"] #loginShell .login-scene-pigeon {
-  background-image: url('../assets/login/login-pigeon-light-background.jpg?v=20261115-4k');
-  background-position: 58% center;
-  opacity: 1;
-  visibility: visible;
-}
-
-body[data-theme="gold"] #loginShell .login-scene-gold {
-  background-image: url('../assets/login/login-premium-gold-background.jpg?v=20261115-4k');
-  background-position: 64% center;
+body[data-theme="black"] #loginShell .login-scene-black,
+body:not([data-theme="white"]) #loginShell .login-scene-black {
+  background-image: url('../assets/login/ninja-login-black.jpg?v=20261205-1');
+  background-position: left center;
   opacity: 1;
   visibility: visible;
 }
@@ -181,8 +171,8 @@ body[data-theme="gold"] #loginShell .login-scene-gold {
   transition: background 350ms ease;
 }
 
-body[data-theme="healthy"] #loginShell .login-scene-overlay,
-body:not([data-theme="gold"]):not([data-theme="pigeon"]) #loginShell .login-scene-overlay {
+body[data-theme="white"] #loginShell .login-scene-overlay,
+body[data-theme="white"] #loginShell .login-scene-overlay {
   background: linear-gradient(
     90deg,
     rgba(3, 14, 7, 0.42) 0%,
@@ -200,7 +190,7 @@ body[data-theme="pigeon"] #loginShell .login-scene-overlay {
   );
 }
 
-body[data-theme="gold"] #loginShell .login-scene-overlay {
+body[data-theme="black"] #loginShell .login-scene-overlay {
   background: linear-gradient(
     90deg,
     rgba(8, 5, 2, 0.48) 0%,
@@ -266,8 +256,8 @@ body[data-theme="gold"] #loginShell .login-scene-overlay {
   transition: all 0.2s ease;
 }
 
-body[data-theme="healthy"] #loginShell .login-brand-mark,
-body:not([data-theme="gold"]):not([data-theme="pigeon"]) #loginShell .login-brand-mark {
+body[data-theme="white"] #loginShell .login-brand-mark,
+body[data-theme="white"] #loginShell .login-brand-mark {
   background: #FFFFFF;
   border: 1px solid rgba(255, 255, 255, 0.9);
   color: #0B7A3B;
@@ -281,7 +271,7 @@ body[data-theme="pigeon"] #loginShell .login-brand-mark {
   box-shadow: 0 4px 14px rgba(23, 120, 194, 0.14);
 }
 
-body[data-theme="gold"] #loginShell .login-brand-mark {
+body[data-theme="black"] #loginShell .login-brand-mark {
   background: rgba(18, 13, 7, 0.92);
   border: 1.5px solid #E5A832;
   color: #F2B844;
@@ -302,9 +292,9 @@ body[data-theme="gold"] #loginShell .login-brand-mark {
   text-transform: uppercase;
 }
 
-body[data-theme="healthy"] #loginShell .login-brand-text strong,
-body:not([data-theme="gold"]):not([data-theme="pigeon"]) #loginShell .login-brand-text strong,
-body[data-theme="gold"] #loginShell .login-brand-text strong {
+body[data-theme="white"] #loginShell .login-brand-text strong,
+body[data-theme="white"] #loginShell .login-brand-text strong,
+body[data-theme="black"] #loginShell .login-brand-text strong {
   color: #FFFFFF;
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
 }
@@ -320,8 +310,8 @@ body[data-theme="pigeon"] #loginShell .login-brand-text strong {
   text-transform: uppercase;
 }
 
-body[data-theme="healthy"] #loginShell .login-brand-text small,
-body:not([data-theme="gold"]):not([data-theme="pigeon"]) #loginShell .login-brand-text small {
+body[data-theme="white"] #loginShell .login-brand-text small,
+body[data-theme="white"] #loginShell .login-brand-text small {
   color: #82EC53;
 }
 
@@ -329,7 +319,7 @@ body[data-theme="pigeon"] #loginShell .login-brand-text small {
   color: #1B80CE;
 }
 
-body[data-theme="gold"] #loginShell .login-brand-text small {
+body[data-theme="black"] #loginShell .login-brand-text small {
   color: #E8A834;
 }
 
@@ -398,23 +388,23 @@ body[data-theme="gold"] #loginShell .login-brand-text small {
 }
 
 /* Botão ativo na pílula de paletas */
-body[data-theme="healthy"] #loginShell .theme-choice[data-theme-choice="healthy"],
-body:not([data-theme="gold"]):not([data-theme="pigeon"]) #loginShell .theme-choice[data-theme-choice="healthy"] {
+body[data-theme="white"] #loginShell .theme-choice[data-theme-choice="healthy"],
+body[data-theme="white"] #loginShell .theme-choice[data-theme-choice="healthy"] {
   background: linear-gradient(180deg, #169C4B 0%, #0D7A38 100%) !important;
   color: #FFFFFF !important;
   box-shadow: 0 2px 8px rgba(13, 122, 56, 0.35);
 }
-body[data-theme="healthy"] #loginShell .theme-choice[data-theme-choice="healthy"] .theme-swatch,
-body:not([data-theme="gold"]):not([data-theme="pigeon"]) #loginShell .theme-choice[data-theme-choice="healthy"] .theme-swatch {
+body[data-theme="white"] #loginShell .theme-choice[data-theme-choice="healthy"] .theme-swatch,
+body[data-theme="white"] #loginShell .theme-choice[data-theme-choice="healthy"] .theme-swatch {
   background: #68F068;
 }
 
-body[data-theme="gold"] #loginShell .theme-choice[data-theme-choice="gold"] {
+body[data-theme="black"] #loginShell .theme-choice[data-theme-choice="gold"] {
   background: linear-gradient(180deg, #EEA934 0%, #DC931E 100%) !important;
   color: #FFFFFF !important;
   box-shadow: 0 2px 8px rgba(220, 147, 30, 0.35);
 }
-body[data-theme="gold"] #loginShell .theme-choice[data-theme-choice="gold"] .theme-swatch {
+body[data-theme="black"] #loginShell .theme-choice[data-theme-choice="gold"] .theme-swatch {
   background: #FFE566;
 }
 
@@ -440,8 +430,8 @@ body[data-theme="pigeon"] #loginShell .theme-choice[data-theme-choice="pigeon"] 
   backdrop-filter: blur(10px);
 }
 
-body[data-theme="healthy"] #loginShell .login-language-picker,
-body:not([data-theme="gold"]):not([data-theme="pigeon"]) #loginShell .login-language-picker {
+body[data-theme="white"] #loginShell .login-language-picker,
+body[data-theme="white"] #loginShell .login-language-picker {
   background: rgba(14, 34, 20, 0.78);
   border: 1px solid rgba(255, 255, 255, 0.42);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
@@ -453,7 +443,7 @@ body[data-theme="pigeon"] #loginShell .login-language-picker {
   box-shadow: 0 4px 14px rgba(20, 45, 70, 0.14);
 }
 
-body[data-theme="gold"] #loginShell .login-language-picker {
+body[data-theme="black"] #loginShell .login-language-picker {
   background: rgba(18, 14, 9, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.28);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
@@ -473,8 +463,8 @@ body[data-theme="gold"] #loginShell .login-language-picker {
   line-height: 1;
 }
 
-body[data-theme="healthy"] #loginShell .language-choice.active,
-body:not([data-theme="gold"]):not([data-theme="pigeon"]) #loginShell .language-choice.active {
+body[data-theme="white"] #loginShell .language-choice.active,
+body[data-theme="white"] #loginShell .language-choice.active {
   background: #48C84A !important;
   color: #FFFFFF !important;
 }
@@ -485,7 +475,7 @@ body[data-theme="pigeon"] #loginShell .language-choice.active {
   box-shadow: inset 0 0 0 1.5px #38BDF8;
 }
 
-body[data-theme="gold"] #loginShell .language-choice.active {
+body[data-theme="black"] #loginShell .language-choice.active {
   background: #E8A630 !important;
   color: #120D05 !important;
 }
@@ -531,9 +521,9 @@ body[data-theme="gold"] #loginShell .language-choice.active {
   margin: 0;
 }
 
-body[data-theme="healthy"] #loginShell .login-headline-area h1,
-body:not([data-theme="gold"]):not([data-theme="pigeon"]) #loginShell .login-headline-area h1,
-body[data-theme="gold"] #loginShell .login-headline-area h1 {
+body[data-theme="white"] #loginShell .login-headline-area h1,
+body[data-theme="white"] #loginShell .login-headline-area h1,
+body[data-theme="black"] #loginShell .login-headline-area h1 {
   color: #FFFFFF;
   text-shadow: 0 2px 14px rgba(0, 0, 0, 0.42);
 }
@@ -548,17 +538,12 @@ body[data-theme="pigeon"] #loginShell .login-headline-area h1 {
   display: block;
 }
 
-body[data-theme="healthy"] #loginShell .login-headline-area h1 em,
-body:not([data-theme="gold"]):not([data-theme="pigeon"]) #loginShell .login-headline-area h1 em {
-  color: #7CE850;
+body[data-theme="white"] #loginShell .login-headline-area h1 em {
+  color: #111111;
 }
 
-body[data-theme="pigeon"] #loginShell .login-headline-area h1 em {
-  color: #1676B8;
-}
-
-body[data-theme="gold"] #loginShell .login-headline-area h1 em {
-  color: #EBB03E;
+body[data-theme="black"] #loginShell .login-headline-area h1 em {
+  color: #ffffff;
 }
 
 #loginShell .login-accent-line {
@@ -568,17 +553,12 @@ body[data-theme="gold"] #loginShell .login-headline-area h1 em {
   margin: 18px 0;
 }
 
-body[data-theme="healthy"] #loginShell .login-accent-line,
-body:not([data-theme="gold"]):not([data-theme="pigeon"]) #loginShell .login-accent-line {
-  background: #7CE850;
+body[data-theme="white"] #loginShell .login-accent-line {
+  background: #111111;
 }
 
-body[data-theme="pigeon"] #loginShell .login-accent-line {
-  background: #1676B8;
-}
-
-body[data-theme="gold"] #loginShell .login-accent-line {
-  background: #EBB03E;
+body[data-theme="black"] #loginShell .login-accent-line {
+  background: #ffffff;
 }
 
 #loginShell .login-editorial p {
@@ -588,9 +568,9 @@ body[data-theme="gold"] #loginShell .login-accent-line {
   font-weight: 400;
 }
 
-body[data-theme="healthy"] #loginShell .login-editorial p,
-body:not([data-theme="gold"]):not([data-theme="pigeon"]) #loginShell .login-editorial p,
-body[data-theme="gold"] #loginShell .login-editorial p {
+body[data-theme="white"] #loginShell .login-editorial p,
+body[data-theme="white"] #loginShell .login-editorial p,
+body[data-theme="black"] #loginShell .login-editorial p {
   color: rgba(255, 255, 255, 0.90);
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
 }
@@ -653,8 +633,8 @@ body[data-theme="pigeon"] #loginShell .login-foot > div {
   stroke-linejoin: round;
 }
 
-body[data-theme="healthy"] #loginShell .login-foot span,
-body:not([data-theme="gold"]):not([data-theme="pigeon"]) #loginShell .login-foot span {
+body[data-theme="white"] #loginShell .login-foot span,
+body[data-theme="white"] #loginShell .login-foot span {
   color: #7CE850;
 }
 
@@ -662,7 +642,7 @@ body[data-theme="pigeon"] #loginShell .login-foot span {
   color: #1A88E5;
 }
 
-body[data-theme="gold"] #loginShell .login-foot span {
+body[data-theme="black"] #loginShell .login-foot span {
   color: #EBB03E;
 }
 
@@ -674,9 +654,9 @@ body[data-theme="gold"] #loginShell .login-foot span {
   white-space: nowrap;
 }
 
-body[data-theme="healthy"] #loginShell .login-foot b,
-body:not([data-theme="gold"]):not([data-theme="pigeon"]) #loginShell .login-foot b,
-body[data-theme="gold"] #loginShell .login-foot b {
+body[data-theme="white"] #loginShell .login-foot b,
+body[data-theme="white"] #loginShell .login-foot b,
+body[data-theme="black"] #loginShell .login-foot b {
   color: #FFFFFF;
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
 }
@@ -691,9 +671,9 @@ body[data-theme="pigeon"] #loginShell .login-foot b {
   white-space: nowrap;
 }
 
-body[data-theme="healthy"] #loginShell .login-foot small,
-body:not([data-theme="gold"]):not([data-theme="pigeon"]) #loginShell .login-foot small,
-body[data-theme="gold"] #loginShell .login-foot small {
+body[data-theme="white"] #loginShell .login-foot small,
+body[data-theme="white"] #loginShell .login-foot small,
+body[data-theme="black"] #loginShell .login-foot small {
   color: rgba(255, 255, 255, 0.80);
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
 }
@@ -727,8 +707,8 @@ body[data-theme="pigeon"] #loginShell .login-foot small {
 }
 
 /* Card por Paleta */
-body[data-theme="healthy"] #loginShell .login-card,
-body:not([data-theme="gold"]):not([data-theme="pigeon"]) #loginShell .login-card {
+body[data-theme="white"] #loginShell .login-card,
+body[data-theme="white"] #loginShell .login-card {
   background: rgba(255, 255, 255, 0.97) !important;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(255, 255, 255, 0.7);
   border: 1px solid rgba(229, 235, 231, 0.95);
@@ -742,7 +722,7 @@ body[data-theme="pigeon"] #loginShell .login-card {
   color: #0C2238;
 }
 
-body[data-theme="gold"] #loginShell .login-card {
+body[data-theme="black"] #loginShell .login-card {
   background: rgba(14, 11, 7, 0.94) !important;
   border: 1.5px solid #E8A834 !important;
   box-shadow: 0 0 40px rgba(235, 168, 52, 0.36), 0 24px 60px rgba(0, 0, 0, 0.85);
@@ -759,14 +739,14 @@ body[data-theme="gold"] #loginShell .login-card {
   margin-bottom: 6px;
 }
 
-body[data-theme="healthy"] #loginShell .login-kicker,
-body:not([data-theme="gold"]):not([data-theme="pigeon"]) #loginShell .login-kicker {
+body[data-theme="white"] #loginShell .login-kicker,
+body[data-theme="white"] #loginShell .login-kicker {
   color: #167E43;
 }
 body[data-theme="pigeon"] #loginShell .login-kicker {
   color: #1B82D6;
 }
-body[data-theme="gold"] #loginShell .login-kicker {
+body[data-theme="black"] #loginShell .login-kicker {
   color: #EBB03E;
 }
 
@@ -779,14 +759,14 @@ body[data-theme="gold"] #loginShell .login-kicker {
   margin: 0 0 6px 0;
 }
 
-body[data-theme="healthy"] #loginShell .login-card h2,
-body:not([data-theme="gold"]):not([data-theme="pigeon"]) #loginShell .login-card h2 {
+body[data-theme="white"] #loginShell .login-card h2,
+body[data-theme="white"] #loginShell .login-card h2 {
   color: #0D1F16;
 }
 body[data-theme="pigeon"] #loginShell .login-card h2 {
   color: #0C2238;
 }
-body[data-theme="gold"] #loginShell .login-card h2 {
+body[data-theme="black"] #loginShell .login-card h2 {
   color: #FFFFFF;
 }
 
@@ -798,14 +778,14 @@ body[data-theme="gold"] #loginShell .login-card h2 {
   max-width: 300px;
 }
 
-body[data-theme="healthy"] #loginShell .login-card > p,
-body:not([data-theme="gold"]):not([data-theme="pigeon"]) #loginShell .login-card > p {
+body[data-theme="white"] #loginShell .login-card > p,
+body[data-theme="white"] #loginShell .login-card > p {
   color: #6B7280;
 }
 body[data-theme="pigeon"] #loginShell .login-card > p {
   color: #64788A;
 }
-body[data-theme="gold"] #loginShell .login-card > p {
+body[data-theme="black"] #loginShell .login-card > p {
   color: #B6B0A8;
 }
 
@@ -828,14 +808,14 @@ body[data-theme="gold"] #loginShell .login-card > p {
   margin-bottom: 5px;
 }
 
-body[data-theme="healthy"] #loginShell .login-field label,
-body:not([data-theme="gold"]):not([data-theme="pigeon"]) #loginShell .login-field label {
+body[data-theme="white"] #loginShell .login-field label,
+body[data-theme="white"] #loginShell .login-field label {
   color: #1F2937;
 }
 body[data-theme="pigeon"] #loginShell .login-field label {
   color: #1E3446;
 }
-body[data-theme="gold"] #loginShell .login-field label {
+body[data-theme="black"] #loginShell .login-field label {
   color: #E7E5E4;
 }
 
@@ -867,8 +847,8 @@ body[data-theme="gold"] #loginShell .login-field label {
   stroke-linejoin: round;
 }
 
-body[data-theme="healthy"] #loginShell .login-input-icon,
-body:not([data-theme="gold"]):not([data-theme="pigeon"]) #loginShell .login-input-icon {
+body[data-theme="white"] #loginShell .login-input-icon,
+body[data-theme="white"] #loginShell .login-input-icon {
   color: #C96A50;
 }
 body[data-theme="pigeon"] #loginShell .login-email-input .login-input-icon {
@@ -877,7 +857,7 @@ body[data-theme="pigeon"] #loginShell .login-email-input .login-input-icon {
 body[data-theme="pigeon"] #loginShell .password-input .login-input-icon {
   color: #D99B4E;
 }
-body[data-theme="gold"] #loginShell .login-input-icon {
+body[data-theme="black"] #loginShell .login-input-icon {
   color: #E8A834;
 }
 
@@ -895,14 +875,14 @@ body[data-theme="gold"] #loginShell .login-input-icon {
 }
 
 /* Superfícies diferenciadas de E-mail e Senha conforme referências 1, 2 e 3 */
-body[data-theme="healthy"] #loginShell #loginEmail,
-body:not([data-theme="gold"]):not([data-theme="pigeon"]) #loginShell #loginEmail {
+body[data-theme="white"] #loginShell #loginEmail,
+body[data-theme="white"] #loginShell #loginEmail {
   background: #EAF2EC !important;
   border: 1px solid #DCE8DF !important;
   color: #111827 !important;
 }
-body[data-theme="healthy"] #loginShell #loginPassword,
-body:not([data-theme="gold"]):not([data-theme="pigeon"]) #loginShell #loginPassword {
+body[data-theme="white"] #loginShell #loginPassword,
+body[data-theme="white"] #loginShell #loginPassword {
   background: #F8FAF9 !important;
   border: 1px solid #E5ECE8 !important;
   color: #111827 !important;
@@ -919,12 +899,12 @@ body[data-theme="pigeon"] #loginShell #loginPassword {
   color: #0C2238 !important;
 }
 
-body[data-theme="gold"] #loginShell #loginEmail {
+body[data-theme="black"] #loginShell #loginEmail {
   background: #2C2924 !important;
   border: 1px solid rgba(232, 168, 52, 0.22) !important;
   color: #F5F5F4 !important;
 }
-body[data-theme="gold"] #loginShell #loginPassword {
+body[data-theme="black"] #loginShell #loginPassword {
   background: #14120F !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
   color: #F5F5F4 !important;
@@ -936,7 +916,7 @@ body[data-theme="gold"] #loginShell #loginPassword {
 body[data-theme="pigeon"] #loginShell .login-field input:focus {
   box-shadow: 0 0 0 3px rgba(27, 130, 214, 0.2);
 }
-body[data-theme="gold"] #loginShell .login-field input:focus {
+body[data-theme="black"] #loginShell .login-field input:focus {
   border-color: #E8A834 !important;
   box-shadow: 0 0 0 3px rgba(232, 168, 52, 0.25);
 }
@@ -968,10 +948,10 @@ body[data-theme="gold"] #loginShell .login-field input:focus {
 #loginShell .password-visibility:hover {
   color: #1F2937;
 }
-body[data-theme="gold"] #loginShell .password-visibility {
+body[data-theme="black"] #loginShell .password-visibility {
   color: #A8A29E;
 }
-body[data-theme="gold"] #loginShell .password-visibility:hover {
+body[data-theme="black"] #loginShell .password-visibility:hover {
   color: #E8A834;
 }
 
@@ -1003,24 +983,17 @@ body[data-theme="gold"] #loginShell .password-visibility:hover {
   transform: translateY(0);
 }
 
-body[data-theme="healthy"] #loginShell .login-submit,
-body:not([data-theme="gold"]):not([data-theme="pigeon"]) #loginShell .login-submit {
-  background: linear-gradient(180deg, #0E8744 0%, #096C34 100%) !important;
+body[data-theme="white"] #loginShell .login-submit {
+  background: #111111 !important;
   color: #FFFFFF !important;
-  box-shadow: 0 5px 16px rgba(11, 122, 60, 0.32);
+  box-shadow: none;
 }
 
-body[data-theme="pigeon"] #loginShell .login-submit {
-  background: linear-gradient(90deg, #32B4F8 0%, #1683E8 100%) !important;
-  color: #FFFFFF !important;
-  box-shadow: 0 5px 16px rgba(22, 131, 232, 0.30);
-}
-
-body[data-theme="gold"] #loginShell .login-submit {
-  background: linear-gradient(90deg, #E29B20 0%, #F2BC4E 50%, #DF971E 100%) !important;
-  color: #120D05 !important;
+body[data-theme="black"] #loginShell .login-submit {
+  background: #FFFFFF !important;
+  color: #111111 !important;
   font-weight: 800;
-  box-shadow: 0 5px 18px rgba(232, 168, 52, 0.36);
+  box-shadow: none;
 }
 
 /* Linha Manter Conectado + Esqueci Minha Senha */
@@ -1032,14 +1005,14 @@ body[data-theme="gold"] #loginShell .login-submit {
   margin-bottom: 14px;
 }
 
-body[data-theme="healthy"] #loginShell .login-meta,
-body:not([data-theme="gold"]):not([data-theme="pigeon"]) #loginShell .login-meta {
+body[data-theme="white"] #loginShell .login-meta,
+body[data-theme="white"] #loginShell .login-meta {
   color: #4B5563;
 }
 body[data-theme="pigeon"] #loginShell .login-meta {
   color: #4D657A;
 }
-body[data-theme="gold"] #loginShell .login-meta {
+body[data-theme="black"] #loginShell .login-meta {
   color: #D6D3D1;
 }
 
@@ -1059,14 +1032,14 @@ body[data-theme="gold"] #loginShell .login-meta {
   margin: 0;
 }
 
-body[data-theme="healthy"] #loginShell .login-meta input[type="checkbox"],
-body:not([data-theme="gold"]):not([data-theme="pigeon"]) #loginShell .login-meta input[type="checkbox"] {
+body[data-theme="white"] #loginShell .login-meta input[type="checkbox"],
+body[data-theme="white"] #loginShell .login-meta input[type="checkbox"] {
   accent-color: #0E8744;
 }
 body[data-theme="pigeon"] #loginShell .login-meta input[type="checkbox"] {
   accent-color: #1982D8;
 }
-body[data-theme="gold"] #loginShell .login-meta input[type="checkbox"] {
+body[data-theme="black"] #loginShell .login-meta input[type="checkbox"] {
   accent-color: #E8A834;
 }
 
@@ -1081,7 +1054,7 @@ body[data-theme="gold"] #loginShell .login-meta input[type="checkbox"] {
   transition: opacity 0.15s ease;
 }
 
-body[data-theme="gold"] #loginShell .login-forgot-btn {
+body[data-theme="black"] #loginShell .login-forgot-btn {
   text-decoration: underline;
 }
 
@@ -1098,14 +1071,14 @@ body[data-theme="gold"] #loginShell .login-forgot-btn {
   border-top: none;
 }
 
-body[data-theme="healthy"] #loginShell .login-signup-prompt,
-body:not([data-theme="gold"]):not([data-theme="pigeon"]) #loginShell .login-signup-prompt {
+body[data-theme="white"] #loginShell .login-signup-prompt,
+body[data-theme="white"] #loginShell .login-signup-prompt {
   color: #6B7280;
 }
 body[data-theme="pigeon"] #loginShell .login-signup-prompt {
   color: #64788A;
 }
-body[data-theme="gold"] #loginShell .login-signup-prompt {
+body[data-theme="black"] #loginShell .login-signup-prompt {
   color: #A8A29E;
 }
 
@@ -1119,14 +1092,14 @@ body[data-theme="gold"] #loginShell .login-signup-prompt {
   padding: 0;
 }
 
-body[data-theme="healthy"] #loginShell #openSignup,
-body:not([data-theme="gold"]):not([data-theme="pigeon"]) #loginShell #openSignup {
+body[data-theme="white"] #loginShell #openSignup,
+body[data-theme="white"] #loginShell #openSignup {
   color: #0B7A3B;
 }
 body[data-theme="pigeon"] #loginShell #openSignup {
   color: #0C2238;
 }
-body[data-theme="gold"] #loginShell #openSignup {
+body[data-theme="black"] #loginShell #openSignup {
   color: #E8A834;
 }
 

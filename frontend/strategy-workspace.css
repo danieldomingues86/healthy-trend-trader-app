@@ -193,34 +193,34 @@ body[data-strategy-workspace="volatility_trading"] .crumb-strategy-pill {
    ========================================================================== */
 
 /* GOLD THEME */
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .strategy-workspace-selector,
-body[data-theme="gold"] .strategy-workspace-selector {
+body[data-theme="black"] .strategy-workspace-selector,
+body[data-theme="black"] .strategy-workspace-selector {
   background: rgba(0, 0, 0, 0.45);
   border-color: rgba(214, 170, 80, 0.22);
   box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.5);
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .strat-pill-btn,
-body[data-theme="gold"] .strat-pill-btn {
+body[data-theme="black"] .strat-pill-btn,
+body[data-theme="black"] .strat-pill-btn {
   color: #d1b87d;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .strat-pill-btn:hover,
-body[data-theme="gold"] .strat-pill-btn:hover {
+body[data-theme="black"] .strat-pill-btn:hover,
+body[data-theme="black"] .strat-pill-btn:hover {
   color: #fffaf0;
   background: rgba(214, 170, 80, 0.1);
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .strat-pill-btn.active.strat-trend,
-body[data-theme="gold"] .strat-pill-btn.active.strat-trend {
+body[data-theme="black"] .strat-pill-btn.active.strat-trend,
+body[data-theme="black"] .strat-pill-btn.active.strat-trend {
   background: linear-gradient(135deg, #2a2010 0%, #15110a 100%);
   color: #d4af37;
   border-color: #d4af37;
   box-shadow: 0 2px 8px rgba(212, 175, 55, 0.25);
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .strat-pill-btn.active.strat-volatility,
-body[data-theme="gold"] .strat-pill-btn.active.strat-volatility {
+body[data-theme="black"] .strat-pill-btn.active.strat-volatility,
+body[data-theme="black"] .strat-pill-btn.active.strat-volatility {
   background: linear-gradient(135deg, #0c2b3d 0%, #061824 100%);
   color: #38bdf8;
   border-color: #38bdf8;

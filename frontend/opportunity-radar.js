@@ -871,6 +871,58 @@
     return null;
   }
 
+  function renderRadarHistoricalStatsCell(item, sym) {
+    const hs = item?.historicalStats || null;
+    const setupKey = hs?.setupKey || item?.triggerId || '';
+    const setupLabel = hs?.setupLabel || item?.triggerName || 'Setup';
+    const primary = hs?.primary || null;
+    const stateCode = hs?.displayState || 'NO_DATA';
+    const onClickAttr = `window.openAssetSetupStatsDetail && window.openAssetSetupStatsDetail('${esc(sym)}', '${esc(setupKey)}')`;
+
+    if (!hs || stateCode === 'NO_DATA' || !primary) {
+      return `
+        <div class="radar-hist-cell">
+          <button type="button" class="radar-hist-badge is-empty" onclick="${onClickAttr}" title="Sem estatística histórica pré-calculada para ${esc(sym)} (${esc(setupLabel)}) no ciclo positivo. Clique para consultar Estatísticas dos Ativos.">
+            Sem histórico
+          </button>
+          <span class="radar-hist-sub">Ciclo positivo</span>
+        </div>
+      `;
+    }
+
+    if (stateCode === 'INSUFFICIENT_SAMPLE') {
+      const ops = Number(primary.totalTrades || 0);
+      const opsLabel = ops > 0 ? `${ops} ${ops === 1 ? 'op' : 'ops'}` : '0 ops';
+      return `
+        <div class="radar-hist-cell">
+          <button type="button" class="radar-hist-badge is-warn" onclick="${onClickAttr}" title="Amostra insuficiente (${opsLabel}) para ${esc(sym)} · ${esc(setupLabel)} no ciclo positivo. Clique para ver detalhes e comparação geral.">
+            Amostra insuf. · ${esc(opsLabel)}
+          </button>
+          <span class="radar-hist-sub">Mín. confiável: 15 ops</span>
+        </div>
+      `;
+    }
+
+    const winPct = primary.winRatePct != null ? `${Number(primary.winRatePct).toFixed(0)}%` : '—';
+    const expNum = primary.expectancyR != null ? Number(primary.expectancyR) : null;
+    const expStr = expNum != null ? `${expNum >= 0 ? '+' : ''}${expNum.toFixed(2).replace('.', ',')}R` : '—';
+    const pfStr = primary.profitFactor != null ? Number(primary.profitFactor).toFixed(2).replace('.', ',') : '—';
+    const ops = Number(primary.totalTrades || 0);
+    const toneClass = stateCode === 'STALE' ? 'is-warn' : (expNum != null && expNum >= 0 ? 'is-good' : 'is-bad');
+    const tooltip = `${sym} · ${setupLabel} (Ciclo Positivo): Acerto ${winPct} em ${ops} operações · Expectativa ${expStr} · Profit Factor ${pfStr}. Clique para ver o detalhamento completo.`;
+
+    return `
+      <div class="radar-hist-cell">
+        <button type="button" class="radar-hist-badge ${toneClass}" onclick="${onClickAttr}" title="${esc(tooltip)}">
+          <strong>${esc(winPct)}</strong>
+          <span>${ops} ops</span>
+          <span class="radar-hist-exp">${esc(expStr)}</span>
+        </button>
+        <span class="radar-hist-sub">${stateCode === 'STALE' ? 'Desatualizado · ' : ''}PF ${esc(pfStr)} · Ciclo +</span>
+      </div>
+    `;
+  }
+
   function renderRadarPriceActionCell(item, sym) {
     const pa = item?.priceAction || null;
     const isOk = Boolean(pa && pa.status === 'OK' && Number.isFinite(Number(pa.score)));
@@ -1160,6 +1212,9 @@
             </div>
           </td>
           <td>
+            ${renderRadarHistoricalStatsCell(item, sym)}
+          </td>
+          <td>
             <span class="radar-price-val">${formatCurrency(item.entry)}</span>
           </td>
           <td>
@@ -1210,6 +1265,7 @@
               <th class="col-center">LIQUIDEZ</th>
               <th class="col-center" title="Número de negócios realizados pelo ativo no dia">NEGÓCIOS (DIA)</th>
               <th>GATILHO</th>
+              <th title="Estatística histórica pré-calculada para este ativo + gatilho no ciclo de mercado positivo">HISTÓRICO (SETUP)</th>
               <th>ENTRADA PLANEJADA</th>
               <th>STOP INICIAL</th>
               <th class="col-center">R:R</th>

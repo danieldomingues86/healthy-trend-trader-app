@@ -13,7 +13,7 @@ test('ErrorHandlerModel: classifica TypeError e "Failed to fetch" como CONNECTIO
 
   const details = ErrorHandlerModel.getFriendlyDetails(classified, { language: 'pt-BR' });
   assert.strictEqual(details.title, 'Não foi possível conectar');
-  assert.strictEqual(details.message, 'O servidor do Healthy Trend Trader não está respondendo neste momento. Isso pode ser uma instabilidade temporária.');
+  assert.strictEqual(details.message, 'O servidor do NINJA SWING TRADE não está respondendo neste momento. Isso pode ser uma instabilidade temporária.');
   assert.strictEqual(details.adviceHeading, 'O que você pode fazer?');
   assert.strictEqual(details.advice, 'Verifique sua conexão com a internet e tente novamente em alguns instantes.');
   assert.strictEqual(details.primaryActionLabel, 'Tentar novamente');

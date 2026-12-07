@@ -1,5 +1,5 @@
 /**
- * Daily Routine Controller & Component V2 — Healthy Trend Trader
+ * Daily Routine Controller & Component V2 — NINJA SWING TRADE
  * Clean SaaS Dashboard + Premium Trading Platform
  * 100% dinâmico, biblioteca de ícones SVG com tons pastel, seletor de data,
  * cards em 2 colunas e modal inteligente de criação/edição.
@@ -225,7 +225,7 @@
           <span class="dr-v2-trophy">🏆</span>
           <div class="dr-v2-quote-text">
             <b>"Disciplina é a ponte entre seus objetivos e seus resultados."</b>
-            <span>The Healthy Trend Trader</span>
+            <span>NINJA SWING TRADE</span>
           </div>
         </div>
 
@@ -421,7 +421,7 @@
     // 4. Botão Restaurar 8 passos
     root.querySelectorAll('[data-dr-reset-btn]').forEach(btn => {
       btn.addEventListener('click', () => {
-        if (confirm('Deseja restaurar os 8 rituais oficiais recomendados do Healthy Trend Trader? Seus registros diários não serão apagados.')) {
+        if (confirm('Deseja restaurar os 8 rituais oficiais recomendados do NINJA SWING TRADE? Seus registros diários não serão apagados.')) {
           window.DailyRoutineModel.resetToDefaultItems();
           renderDailyRoutineCard();
           if (typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {

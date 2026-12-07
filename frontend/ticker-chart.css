@@ -3812,16 +3812,16 @@ body:has(#charts.page.active) #marketFocusGuard {
   position: relative;
 }
 
-body[data-theme="gold"] .chart-oscillator-wrapper {
+body[data-theme="black"] .chart-oscillator-wrapper {
   background: #181612;
   border-top-color: rgba(212, 175, 55, 0.18);
 }
 
-body[data-theme="gold"] .oscillator-name {
+body[data-theme="black"] .oscillator-name {
   color: #f5efe2;
 }
 
-body[data-theme="gold"] .oscillator-tag {
+body[data-theme="black"] .oscillator-tag {
   background: rgba(16, 185, 129, 0.2);
   color: #34d399;
 }
@@ -3920,39 +3920,322 @@ body[data-theme="gold"] .oscillator-tag {
 
 /* Gold Theme Overrides */
 [data-theme="gold"] .btn-hero-stockcharts,
-body[data-theme="gold"] .btn-hero-stockcharts,
+body[data-theme="black"] .btn-hero-stockcharts,
 [data-theme="gold"] .chart-stockcharts-btn,
-body[data-theme="gold"] .chart-stockcharts-btn {
+body[data-theme="black"] .chart-stockcharts-btn {
   background: rgba(16, 185, 129, 0.12);
   border-color: rgba(16, 185, 129, 0.35);
   color: #34d399;
 }
 
 [data-theme="gold"] .btn-hero-stockcharts:hover,
-body[data-theme="gold"] .btn-hero-stockcharts:hover,
+body[data-theme="black"] .btn-hero-stockcharts:hover,
 [data-theme="gold"] .chart-stockcharts-btn:hover,
-body[data-theme="gold"] .chart-stockcharts-btn:hover {
+body[data-theme="black"] .chart-stockcharts-btn:hover {
   background: rgba(16, 185, 129, 0.22);
   border-color: #34d399;
   color: #ffffff;
 }
 
 [data-theme="gold"] .hero-bdr-earnings-alert,
-body[data-theme="gold"] .hero-bdr-earnings-alert,
+body[data-theme="black"] .hero-bdr-earnings-alert,
 [data-theme="gold"] .chart-bdr-earnings-alert,
-body[data-theme="gold"] .chart-bdr-earnings-alert {
+body[data-theme="black"] .chart-bdr-earnings-alert {
   background: rgba(245, 158, 11, 0.14);
   border-color: rgba(245, 158, 11, 0.35);
   color: #fde68a;
 }
 
 [data-theme="gold"] .earnings-alert-pill,
-body[data-theme="gold"] .earnings-alert-pill {
+body[data-theme="black"] .earnings-alert-pill {
   color: #fbbf24;
 }
 
 [data-theme="gold"] .earnings-alert-text,
-body[data-theme="gold"] .earnings-alert-text {
+body[data-theme="black"] .earnings-alert-text {
   color: #fef3c7;
 }
+
+/* ==========================================================================
+   ÍNDICES — ACESSO RÁPIDO (HIERARQUIA EM DOIS NÍVEIS NA TELA GRÁFICOS)
+   ========================================================================== */
+.ticker-discovery-strip {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 16px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.ticker-discovery-strip .ticker-indices-bar {
+  margin-bottom: 0;
+}
+
+.ticker-discovery-strip .ticker-search-container {
+  flex: 1 1 320px;
+  max-width: 480px;
+  min-width: 260px;
+}
+
+.ticker-indices-bar {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 9px 14px;
+  margin-bottom: 12px;
+  max-width: 100%;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(15, 42, 32, 0.09);
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(15, 42, 32, 0.04);
+}
+
+.ticker-indices-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+.ticker-indices-row--markets {
+  padding-bottom: 7px;
+  border-bottom: 1px solid rgba(15, 42, 32, 0.08);
+}
+
+.ticker-indices-level-label {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #5b7368;
+  white-space: nowrap;
+  min-width: 118px;
+}
+
+/* Nível 1: Abas de categoria de Mercado */
+.ticker-indices-groups {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ticker-index-group-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid transparent;
+  border-bottom: 2px solid transparent;
+  background: rgba(15, 42, 32, 0.04);
+  color: #334155;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 9px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.ticker-index-flag {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.ticker-index-group-tab:hover {
+  color: #0d3929;
+  background: rgba(13, 57, 41, 0.09);
+}
+
+.ticker-index-group-tab.is-active {
+  background: #0d3929;
+  color: #ffffff;
+  border-color: #0d3929;
+  border-bottom-color: #34d399;
+  box-shadow: 0 3px 8px rgba(13, 57, 41, 0.22);
+}
+
+/* Nível 2: Chips compactos dos Índices Disponíveis */
+.ticker-indices-pills {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  max-width: 100%;
+}
+
+.ticker-index-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  border: 1px solid rgba(15, 42, 32, 0.14);
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 11.5px;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.ticker-index-pill:hover {
+  background: #ecfdf5;
+  border-color: #10b981;
+  color: #065f46;
+}
+
+.ticker-index-pill-code {
+  font-weight: 800;
+  font-size: 11.5px;
+  letter-spacing: 0.03em;
+  color: inherit;
+}
+
+.ticker-index-pill-name {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: #64748b;
+}
+
+.ticker-index-pill.is-active {
+  background: #d1fae5;
+  border-color: #059669;
+  color: #064e3b;
+  box-shadow: inset 0 0 0 1px rgba(5, 150, 105, 0.25);
+}
+
+.ticker-index-pill.is-active .ticker-index-pill-name {
+  color: #047857;
+}
+
+.index-na-note {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(148, 163, 184, 0.08);
+  border: 1px dashed rgba(100, 116, 139, 0.28);
+  color: #475569;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.index-na-note strong {
+  display: block;
+  font-size: 12.5px;
+  color: #1e293b;
+  margin-bottom: 4px;
+}
+
+.index-na-note p {
+  margin: 0;
+}
+
+/* Gold Theme — Índices Acesso Rápido */
+[data-theme="gold"] .ticker-indices-bar,
+body[data-theme="black"] .ticker-indices-bar {
+  background: #0f1715;
+  border-color: rgba(214, 170, 80, 0.22);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+}
+
+[data-theme="gold"] .ticker-indices-row--markets,
+body[data-theme="black"] .ticker-indices-row--markets {
+  border-bottom-color: rgba(214, 170, 80, 0.16);
+}
+
+[data-theme="gold"] .ticker-indices-level-label,
+body[data-theme="black"] .ticker-indices-level-label {
+  color: #c9a255;
+}
+
+[data-theme="gold"] .ticker-index-group-tab,
+body[data-theme="black"] .ticker-index-group-tab {
+  background: rgba(255, 255, 255, 0.04);
+  color: #cbd5e1;
+}
+
+[data-theme="gold"] .ticker-index-group-tab:hover,
+body[data-theme="black"] .ticker-index-group-tab:hover {
+  color: #f8fafc;
+  background: rgba(214, 170, 80, 0.14);
+}
+
+[data-theme="gold"] .ticker-index-group-tab.is-active,
+body[data-theme="black"] .ticker-index-group-tab.is-active {
+  background: linear-gradient(135deg, #b88424 0%, #e1b956 100%);
+  color: #090909;
+  border-color: #e1b956;
+  border-bottom-color: #fef3c7;
+  box-shadow: 0 3px 10px rgba(214, 170, 80, 0.3);
+}
+
+[data-theme="gold"] .ticker-index-pill,
+body[data-theme="black"] .ticker-index-pill {
+  background: #141e1c;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #f1f5f9;
+}
+
+[data-theme="gold"] .ticker-index-pill-name,
+body[data-theme="black"] .ticker-index-pill-name {
+  color: #94a3b8;
+}
+
+[data-theme="gold"] .ticker-index-pill:hover,
+body[data-theme="black"] .ticker-index-pill:hover {
+  background: rgba(214, 170, 80, 0.14);
+  border-color: rgba(214, 170, 80, 0.45);
+  color: #fef3c7;
+}
+
+[data-theme="gold"] .ticker-index-pill.is-active,
+body[data-theme="black"] .ticker-index-pill.is-active {
+  background: rgba(214, 170, 80, 0.22);
+  border-color: #e5c06e;
+  color: #fef3c7;
+  box-shadow: inset 0 0 0 1px rgba(229, 192, 110, 0.35);
+}
+
+[data-theme="gold"] .ticker-index-pill.is-active .ticker-index-pill-name,
+body[data-theme="black"] .ticker-index-pill.is-active .ticker-index-pill-name {
+  color: #f5d88b;
+}
+
+[data-theme="gold"] .index-na-note,
+body[data-theme="black"] .index-na-note {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #94a3b8;
+}
+
+[data-theme="gold"] .index-na-note strong,
+body[data-theme="black"] .index-na-note strong {
+  color: #e2e8f0;
+}
+
+@media (max-width: 1120px) {
+  .ticker-discovery-strip {
+    gap: 10px;
+  }
+  .ticker-discovery-strip .ticker-search-container {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+  .ticker-indices-bar {
+    display: flex;
+    width: 100%;
+  }
+  .ticker-indices-level-label {
+    min-width: auto;
+  }
+}
+
 
