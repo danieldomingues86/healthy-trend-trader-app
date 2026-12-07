@@ -30,6 +30,7 @@
   let currentPriceActionDiagnosis = null;
   let showPaChartOverlay = true;
   let paPriceLines = [];
+  let activeIndexGroup = 'brasil';
 
   const NOTES_STORAGE_KEY = 'healthy-trend-ticker-notes';
   const INDICATORS_STORAGE_KEY = 'healthy-trend-chart-indicators';
@@ -752,6 +753,106 @@
   }
 
   // Renderiza imediatamente o skeleton da tela para eliminar qualquer tela em branco
+  function getQuickIndexGroups() {
+    if (window.TickerChartModel && typeof window.TickerChartModel.getQuickAccessIndexGroups === 'function') {
+      return window.TickerChartModel.getQuickAccessIndexGroups();
+    }
+    return [];
+  }
+
+  function renderQuickIndicesBar(activeSymbol) {
+    const groups = getQuickIndexGroups();
+    if (!groups.length) return '';
+    const activeSym = String(activeSymbol || currentTicker || '').trim().toUpperCase();
+    const activeIdxMeta = window.TickerChartModel?.getQuickAccessIndex?.(activeSym) || null;
+    const currentGroup = groups.find(g => g.id === activeIndexGroup) || groups[0];
+
+    return `
+      <section class="ticker-indices-bar" id="tickerQuickIndicesBar" aria-label="Índices — Acesso Rápido">
+        <div class="ticker-indices-row ticker-indices-row--markets">
+          <span class="ticker-indices-level-label">MERCADO</span>
+          <div class="ticker-indices-groups" role="tablist" aria-label="Mercados">
+            ${groups.map(group => `
+              <button
+                type="button"
+                role="tab"
+                class="ticker-index-group-tab ${group.id === currentGroup.id ? 'is-active' : ''}"
+                data-index-group="${escapeHtml(group.id)}"
+                aria-selected="${group.id === currentGroup.id ? 'true' : 'false'}"
+              >${group.flag ? `<span class="ticker-index-flag" aria-hidden="true">${group.flag}</span>` : ''}<span class="ticker-index-group-name">${escapeHtml(group.label)}</span></button>
+            `).join('')}
+          </div>
+        </div>
+        <div class="ticker-indices-row ticker-indices-row--items">
+          <span class="ticker-indices-level-label">ÍNDICES DISPONÍVEIS</span>
+          <div class="ticker-indices-pills" role="group" aria-label="Índices disponíveis em ${escapeHtml(currentGroup.label)}">
+            ${currentGroup.indices.map(idx => {
+              const isSelected = Boolean(activeIdxMeta && activeIdxMeta.symbol === idx.symbol);
+              return `
+                <button
+                  type="button"
+                  class="ticker-index-pill ${isSelected ? 'is-active' : ''}"
+                  data-quick-index="${escapeHtml(idx.symbol)}"
+                  aria-pressed="${isSelected ? 'true' : 'false'}"
+                  title="Carregar gráfico Diário de ${escapeHtml(idx.name)} (${escapeHtml(idx.symbol)})"
+                >
+                  <span class="ticker-index-pill-code">${escapeHtml(idx.buttonLabel || idx.symbol)}</span>
+                  <span class="ticker-index-pill-name">${escapeHtml(idx.shortName)}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  function setupQuickIndicesEvents() {
+    const bar = document.getElementById('tickerQuickIndicesBar');
+    if (!bar) return;
+
+    bar.querySelectorAll('[data-index-group]').forEach(btn => {
+      btn.onclick = () => {
+        const nextGroup = btn.getAttribute('data-index-group');
+        if (!nextGroup) return;
+        activeIndexGroup = nextGroup;
+        const groups = getQuickIndexGroups();
+        const targetGroup = groups.find(g => g.id === nextGroup);
+        const activeSym = String(tickerData?.tickerInfo?.symbol || currentTicker || '').trim().toUpperCase();
+        const activeIdxMeta = window.TickerChartModel?.getQuickAccessIndex?.(activeSym) || null;
+        const existsInNextGroup = Boolean(
+          targetGroup && activeIdxMeta && targetGroup.indices.some(i => i.symbol === activeIdxMeta.symbol)
+        );
+
+        if (!existsInNextGroup && targetGroup && targetGroup.indices.length > 0) {
+          handleTickerSelect(targetGroup.indices[0].symbol);
+          return;
+        }
+
+        const freshHtml = renderQuickIndicesBar(activeSym);
+        const wrapper = document.createElement('div');
+        wrapper.innerHTML = freshHtml.trim();
+        const nextBar = wrapper.firstElementChild;
+        if (nextBar && bar.parentNode) {
+          bar.parentNode.replaceChild(nextBar, bar);
+          setupQuickIndicesEvents();
+        }
+      };
+    });
+
+    bar.querySelectorAll('[data-quick-index]').forEach(btn => {
+      btn.onclick = () => {
+        const sym = btn.getAttribute('data-quick-index');
+        if (!sym) return;
+        const idxMeta = window.TickerChartModel?.getQuickAccessIndex?.(sym);
+        if (idxMeta && idxMeta.groupId) {
+          activeIndexGroup = idxMeta.groupId;
+        }
+        handleTickerSelect(sym);
+      };
+    });
+  }
+
   function renderLoadingSkeleton(sym) {
     const root = document.getElementById('tickerChartRoot');
     if (!root) return;
@@ -759,21 +860,11 @@
     root.innerHTML = `
       ${renderReturnToRadarBanner(sym)}
 
-      <!-- 1. HEADER & SEARCH -->
+      <!-- 1. HEADER -->
       <div class="ticker-chart-header">
         <div class="ticker-chart-title-area">
           <h1>Gráficos</h1>
           <p class="ticker-chart-subtitle">Análise completa do ativo no gráfico Diário.</p>
-        </div>
-
-        <div class="ticker-search-container">
-          <div class="ticker-search-input-wrapper">
-            <input type="text" class="ticker-search-input" id="tickerSearchInput" value="${sym ? String(sym).toUpperCase() : ''}" placeholder="Pesquisar ticker (ex: PETR4, VALE3, AAPL, VOD...)" autocomplete="off" />
-            <span class="ticker-search-icon">
-              ${ICONS.search}
-            </span>
-          </div>
-          <div class="ticker-search-dropdown" id="tickerSearchDropdown"></div>
         </div>
 
         <div class="ticker-discipline-top-widget" id="btnOpenDisciplineDrawer" title="Clique para ver seu histórico de disciplina do diário">
@@ -786,6 +877,20 @@
             <div class="discipline-status-headline"><span>●</span> ${getDisciplinePillText(disciplineState)}</div>
             <div class="discipline-status-subtext">${getDisciplineNextText()}</div>
           </div>
+        </div>
+      </div>
+
+      <!-- 1.5 ÍNDICES — ACESSO RÁPIDO + PESQUISA DE TICKER -->
+      <div class="ticker-discovery-strip">
+        ${renderQuickIndicesBar(sym)}
+        <div class="ticker-search-container">
+          <div class="ticker-search-input-wrapper">
+            <input type="text" class="ticker-search-input" id="tickerSearchInput" value="${sym ? String(sym).toUpperCase() : ''}" placeholder="Pesquisar ticker (ex: PETR4, VALE3, AAPL, NDX...)" autocomplete="off" />
+            <span class="ticker-search-icon">
+              ${ICONS.search}
+            </span>
+          </div>
+          <div class="ticker-search-dropdown" id="tickerSearchDropdown"></div>
         </div>
       </div>
 
@@ -915,13 +1020,19 @@
     `;
 
     setupSearchEvents();
+    setupQuickIndicesEvents();
     setupDisciplineDrawerEvents();
   }
 
   // Busca dados analíticos completos do ticker
   async function loadTickerData(symbol) {
     checkAndApplyPendingStrategyProfile();
-    const sym = String(symbol || defaultTicker).trim().toUpperCase();
+    const rawSym = String(symbol || defaultTicker).trim().toUpperCase();
+    const resolvedIdx = window.TickerChartModel?.getQuickAccessIndex?.(rawSym) || null;
+    const sym = resolvedIdx ? resolvedIdx.symbol : rawSym;
+    if (resolvedIdx && resolvedIdx.groupId) {
+      activeIndexGroup = resolvedIdx.groupId;
+    }
     currentTicker = sym;
     const root = document.getElementById('tickerChartRoot');
     if (!root) return;
@@ -1244,95 +1355,103 @@
 
     currentLiquidityEvaluation = liqGateResult;
 
-    // Fail closed: dados vazios, nulos ou histórico insuficiente
-    const isLiqEligible = Boolean(liqGateResult && liqGateResult.isEligible === true);
-    const isLiqHistoryShort = Boolean(liqGateResult && (liqGateResult.status === 'HISTORICO_INSUFICIENTE' || liqGateResult.code === 'INSUFFICIENT_HISTORY'));
-    const isLiqUnavailable = !liqGateResult ||
-      liqGateResult.status === 'DADOS_INDISPONIVEIS' || liqGateResult.status === 'DATA_UNAVAILABLE' ||
-      liqGateResult.code === 'DATA_UNAVAILABLE' || isLiqHistoryShort;
-    const liqStatus = isLiqEligible ? 'good' : 'bad';
+    const isIndexAsset = Boolean(
+      tickerData.tickerInfo?.isIndex ||
+      tickerData.rubric?.notApplicable ||
+      window.TickerChartModel?.isQuickAccessIndex?.(tickerData.tickerInfo?.symbol)
+    );
 
-    const liqMetrics = liqGateResult?.metrics || tickerData.liquidity?.metrics || null;
+    // Fail closed: dados vazios, nulos ou histórico insuficiente (não aplicável a índices)
+    const isLiqEligible = isIndexAsset ? null : Boolean(liqGateResult && liqGateResult.isEligible === true);
+    const isLiqHistoryShort = !isIndexAsset && Boolean(liqGateResult && (liqGateResult.status === 'HISTORICO_INSUFICIENTE' || liqGateResult.code === 'INSUFFICIENT_HISTORY'));
+    const isLiqUnavailable = !isIndexAsset && (!liqGateResult ||
+      liqGateResult.status === 'DADOS_INDISPONIVEIS' || liqGateResult.status === 'DATA_UNAVAILABLE' ||
+      liqGateResult.code === 'DATA_UNAVAILABLE' || isLiqHistoryShort);
+    const liqStatus = isIndexAsset ? 'neutral' : (isLiqEligible ? 'good' : 'bad');
+
+    const liqMetrics = isIndexAsset ? null : (liqGateResult?.metrics || tickerData.liquidity?.metrics || null);
     const compactVol = liqMetrics?.averageDailyVolumeCompact && liqMetrics.averageDailyVolumeCompact !== '—'
       ? liqMetrics.averageDailyVolumeCompact
       : (tickerData.tickerInfo?.volumeAvg21Formatted || tickerData.liquidity?.volumeAvg21Formatted || null);
 
-    let liqText = '● Aprovada';
-    if (isLiqUnavailable) {
-      liqText = isLiqHistoryShort ? '● Histórico Insuficiente' : '● Dados Indisponíveis';
-    } else if (isLiqEligible) {
-      liqText = compactVol ? `● Aprovada (${compactVol}/dia)` : '● Aprovada';
-    } else {
-      liqText = compactVol ? `● Reprovada (${compactVol}/dia)` : '● Reprovada (Não elegível)';
+    let liqText = isIndexAsset ? '● Não aplicável (Índice)' : '● Aprovada';
+    if (!isIndexAsset) {
+      if (isLiqUnavailable) {
+        liqText = isLiqHistoryShort ? '● Histórico Insuficiente' : '● Dados Indisponíveis';
+      } else if (isLiqEligible) {
+        liqText = compactVol ? `● Aprovada (${compactVol}/dia)` : '● Aprovada';
+      } else {
+        liqText = compactVol ? `● Reprovada (${compactVol}/dia)` : '● Reprovada (Não elegível)';
+      }
     }
 
-    const liqReason = liqGateResult?.reason || tickerData.liquidity?.reason || (isLiqEligible ? 'Ativo cumpre todos os requisitos do Liquidity Gate.' : 'Ativo reprovado no Liquidity Gate (não elegível operacionalmente).');
+    const liqReason = isIndexAsset
+      ? 'Índices de mercado são benchmarks de referência e não possuem liquidez negociável direta.'
+      : (liqGateResult?.reason || tickerData.liquidity?.reason || (isLiqEligible ? 'Ativo cumpre todos os requisitos do Liquidity Gate.' : 'Ativo reprovado no Liquidity Gate (não elegível operacionalmente).'));
     const liqSource = tickerData.tickerInfo?.syncSource || 'B3 (COTAHIST)';
     const liqSessionDate = sessionDateFormatted || tickerData.tickerInfo?.sessionDate || 'Último pregão';
 
-    const liqTooltip = [
-      `[LIQUIDITY GATE] ${isLiqEligible ? 'APROVADA (Elegível)' : (isLiqUnavailable ? 'DADOS INDISPONÍVEIS (Bloqueado)' : 'REPROVADA (Não Elegível)')}`,
-      liqMetrics?.averageDailyVolumeFormatted ? `• Volume Médio Diário: ${liqMetrics.averageDailyVolumeFormatted}` : (compactVol ? `• Volume Médio: ${compactVol}/dia` : null),
-      liqMetrics?.minDailyVolumeFormatted ? `• Mínimo Exigido: ${liqMetrics.minDailyVolumeFormatted}` : null,
-      liqMetrics?.averageDailyTrades ? `• Média de Negócios: ${liqMetrics.averageDailyTrades} neg/dia (mínimo: ${liqMetrics.minDailyTrades || 500})` : null,
-      `• Janela de Avaliação: ${liqMetrics?.windowSessions || 21} pregões${liqMetrics?.windowStartDate && liqMetrics?.windowEndDate ? ` (${liqMetrics.windowStartDate} a ${liqMetrics.windowEndDate})` : ''}`,
-      `• Data-Base: ${liqSessionDate}`,
-      `• Fonte dos Dados: ${liqSource}`,
-      `• Motivo: ${liqReason}`
-    ].filter(Boolean).join('\n');
+    const liqTooltip = isIndexAsset
+      ? 'Índices de mercado são benchmarks de referência e não possuem liquidez negociável direta.'
+      : [
+          `[LIQUIDITY GATE] ${isLiqEligible ? 'APROVADA (Elegível)' : (isLiqUnavailable ? 'DADOS INDISPONÍVEIS (Bloqueado)' : 'REPROVADA (Não Elegível)')}`,
+          liqMetrics?.averageDailyVolumeFormatted ? `• Volume Médio Diário: ${liqMetrics.averageDailyVolumeFormatted}` : (compactVol ? `• Volume Médio: ${compactVol}/dia` : null),
+          liqMetrics?.minDailyVolumeFormatted ? `• Mínimo Exigido: ${liqMetrics.minDailyVolumeFormatted}` : null,
+          liqMetrics?.averageDailyTrades ? `• Média de Negócios: ${liqMetrics.averageDailyTrades} neg/dia (mínimo: ${liqMetrics.minDailyTrades || 500})` : null,
+          `• Janela de Avaliação: ${liqMetrics?.windowSessions || 21} pregões${liqMetrics?.windowStartDate && liqMetrics?.windowEndDate ? ` (${liqMetrics.windowStartDate} a ${liqMetrics.windowEndDate})` : ''}`,
+          `• Data-Base: ${liqSessionDate}`,
+          `• Fonte dos Dados: ${liqSource}`,
+          `• Motivo: ${liqReason}`
+        ].filter(Boolean).join('\n');
 
-    // 9. Negócios por dia (Hard Gate obrigatório — mínimo de 500 negócios/dia)
+    // 9. Negócios por dia (Hard Gate obrigatório para ações — não aplicável a índices)
     const latestCandleObj = Array.isArray(tickerData.ohlc) && tickerData.ohlc.length > 0
       ? tickerData.ohlc[tickerData.ohlc.length - 1]
       : null;
     const rawCandleTrades = Number(latestCandleObj?.trades ?? latestCandleObj?.negocios);
-    const observedTrades = Number.isFinite(rawCandleTrades) && rawCandleTrades > 0
-      ? Math.round(rawCandleTrades)
-      : (Number.isFinite(Number(liqMetrics?.dailyTrades)) && Number(liqMetrics.dailyTrades) > 0)
-        ? Math.round(Number(liqMetrics.dailyTrades))
-        : (Number.isFinite(Number(liqMetrics?.lastDayTrades)) && Number(liqMetrics.lastDayTrades) > 0)
-          ? Math.round(Number(liqMetrics.lastDayTrades))
-          : (Number.isFinite(Number(liqMetrics?.averageDailyTrades)) && Number(liqMetrics.averageDailyTrades) > 0)
-            ? Math.round(Number(liqMetrics.averageDailyTrades))
-            : null;
+    const observedTrades = isIndexAsset
+      ? null
+      : (Number.isFinite(rawCandleTrades) && rawCandleTrades > 0
+        ? Math.round(rawCandleTrades)
+        : (Number.isFinite(Number(liqMetrics?.dailyTrades)) && Number(liqMetrics.dailyTrades) > 0)
+          ? Math.round(Number(liqMetrics.dailyTrades))
+          : (Number.isFinite(Number(liqMetrics?.lastDayTrades)) && Number(liqMetrics.lastDayTrades) > 0)
+            ? Math.round(Number(liqMetrics.lastDayTrades))
+            : (Number.isFinite(Number(liqMetrics?.averageDailyTrades)) && Number(liqMetrics.averageDailyTrades) > 0)
+              ? Math.round(Number(liqMetrics.averageDailyTrades))
+              : null);
 
     let dailyTradesStatus = 'neutral';
-    let dailyTradesText = '● Dados de negócios indisponíveis';
-    let dailyTradesTooltip = 'Quantidade de negócios por dia indisponível para este ativo.';
+    let dailyTradesText = isIndexAsset ? '● Não aplicável (Índice)' : '● Dados de negócios indisponíveis';
+    let dailyTradesTooltip = isIndexAsset
+      ? 'Índices de mercado não possuem contagem direta de negócios negociáveis.'
+      : 'Quantidade de negócios por dia indisponível para este ativo.';
 
-    if (observedTrades === null || observedTrades === undefined || !Number.isFinite(observedTrades)) {
-      dailyTradesStatus = 'warn';
-      dailyTradesText = '● Dados de negócios indisponíveis';
-      dailyTradesTooltip = 'Dados de negócios indisponíveis. O sistema bloqueia preventivamente operações sem dado confiável.';
-    } else if (observedTrades >= 500 && isLiqEligible) {
-      dailyTradesStatus = 'good';
-      dailyTradesText = `● Aprovado (${observedTrades.toLocaleString('pt-BR')} neg/dia)`;
-      dailyTradesTooltip = `Negócios por dia: ${observedTrades.toLocaleString('pt-BR')} (mínimo obrigatório: 500 negócios/dia). Elegibilidade aprovada.`;
-    } else {
-      dailyTradesStatus = 'bad';
-      dailyTradesText = '● ATIVO SEM LIQUIDEZ — NÃO OPERE';
-      dailyTradesTooltip = `ATIVO SEM LIQUIDEZ — NÃO OPERE: ${observedTrades.toLocaleString('pt-BR')} negócios/dia. O método exige no mínimo 500 negócios por dia.`;
+    if (!isIndexAsset) {
+      if (observedTrades === null || observedTrades === undefined || !Number.isFinite(observedTrades)) {
+        dailyTradesStatus = 'warn';
+        dailyTradesText = '● Dados de negócios indisponíveis';
+        dailyTradesTooltip = 'Dados de negócios indisponíveis. O sistema bloqueia preventivamente operações sem dado confiável.';
+      } else if (observedTrades >= 500 && isLiqEligible) {
+        dailyTradesStatus = 'good';
+        dailyTradesText = `● Aprovado (${observedTrades.toLocaleString('pt-BR')} neg/dia)`;
+        dailyTradesTooltip = `Negócios por dia: ${observedTrades.toLocaleString('pt-BR')} (mínimo obrigatório: 500 negócios/dia). Elegibilidade aprovada.`;
+      } else {
+        dailyTradesStatus = 'bad';
+        dailyTradesText = '● ATIVO SEM LIQUIDEZ — NÃO OPERE';
+        dailyTradesTooltip = `ATIVO SEM LIQUIDEZ — NÃO OPERE: ${observedTrades.toLocaleString('pt-BR')} negócios/dia. O método exige no mínimo 500 negócios por dia.`;
+      }
     }
 
     // Constrói HTML estrutural
     root.innerHTML = `
       ${renderReturnToRadarBanner(tickerData.tickerInfo.symbol)}
 
-      <!-- 1. HEADER & SEARCH -->
+      <!-- 1. HEADER -->
       <div class="ticker-chart-header">
         <div class="ticker-chart-title-area">
           <h1>Gráficos</h1>
           <p class="ticker-chart-subtitle">Análise completa do ativo no gráfico Diário.</p>
-        </div>
-
-        <div class="ticker-search-container">
-          <div class="ticker-search-input-wrapper">
-            <input type="text" class="ticker-search-input" id="tickerSearchInput" placeholder="Pesquisar ticker (ex: PETR4, VALE3, AAPL, VOD...)" autocomplete="off" />
-            <span class="ticker-search-icon">
-              ${ICONS.search}
-            </span>
-          </div>
-          <div class="ticker-search-dropdown" id="tickerSearchDropdown"></div>
         </div>
 
         <div class="ticker-discipline-top-widget" id="btnOpenDisciplineDrawer" title="Clique para ver seu histórico de disciplina do diário">
@@ -1348,6 +1467,20 @@
         </div>
       </div>
 
+      <!-- 1.5 ÍNDICES — ACESSO RÁPIDO + PESQUISA DE TICKER -->
+      <div class="ticker-discovery-strip">
+        ${renderQuickIndicesBar(tickerData.tickerInfo.symbol)}
+        <div class="ticker-search-container">
+          <div class="ticker-search-input-wrapper">
+            <input type="text" class="ticker-search-input" id="tickerSearchInput" placeholder="Pesquisar ticker (ex: PETR4, VALE3, AAPL, NDX...)" autocomplete="off" />
+            <span class="ticker-search-icon">
+              ${ICONS.search}
+            </span>
+          </div>
+          <div class="ticker-search-dropdown" id="tickerSearchDropdown"></div>
+        </div>
+      </div>
+
       <!-- 2. TICKER HERO BAR -->
       <div class="ticker-hero-card">
         <div class="ticker-hero-left">
@@ -1355,7 +1488,7 @@
           <div class="ticker-title-group">
             <div class="ticker-symbol-row">
               <span class="ticker-hero-symbol">${tickerData.tickerInfo.symbol}</span>
-              <span class="ticker-hero-price">R$ ${formatNumber(tickerData.tickerInfo.price)}</span>
+              <span class="ticker-hero-price">${isIndexAsset ? `${formatNumber(tickerData.tickerInfo.price)} pts` : `R$ ${formatNumber(tickerData.tickerInfo.price)}`}</span>
               <span class="ticker-hero-change ${tickerData.tickerInfo.dayChange >= 0 ? 'positive' : 'negative'}">
                 ${tickerData.tickerInfo.dayChange >= 0 ? '+' : ''}${formatNumber(tickerData.tickerInfo.dayChange)} (${tickerData.tickerInfo.dayChangePct >= 0 ? '+' : ''}${formatNumber(tickerData.tickerInfo.dayChangePct)}%) ${tickerData.tickerInfo.dayChange >= 0 ? '▲' : '▼'}
               </span>
@@ -1370,12 +1503,30 @@
             <div style="display:flex;align-items:center;gap:6px;">
               <span class="ticker-meta-value highlight-session">${sessionDateFormatted}</span>
               ${tickerData.tickerInfo.isEodPending ? `
-                <span class="ticker-status-pill pending" title="Aguardando publicação do arquivo oficial COTAHIST pela B3 (previsto entre 20h40 e 22h00)">⏳ Aguardando B3 EOD</span>
+                <span class="ticker-status-pill pending" title="${isIndexAsset ? 'Aguardando fechamento oficial do pregão no mercado local' : 'Aguardando publicação do arquivo oficial COTAHIST pela B3 (previsto entre 20h40 e 22h00)'}">⏳ ${isIndexAsset ? 'Aguardando Fechamento' : 'Aguardando B3 EOD'}</span>
               ` : `
-                <span class="ticker-status-pill synced" title="Fechamento diário oficial sincronizado via B3 COTAHIST">✓ B3 Sincronizado</span>
+                <span class="ticker-status-pill synced" title="Fechamento diário sincronizado via ${escapeHtml(tickerData.tickerInfo.syncSource || 'B3 COTAHIST')}">✓ ${isIndexAsset ? 'Sincronizado' : 'B3 Sincronizado'}</span>
               `}
             </div>
           </div>
+          ${isIndexAsset ? `
+          <div class="ticker-meta-col">
+            <span class="ticker-meta-label">Mercado</span>
+            <span class="ticker-meta-value">${escapeHtml(tickerData.tickerInfo.region || tickerData.tickerInfo.sector || 'Índice')}</span>
+          </div>
+          <div class="ticker-meta-col">
+            <span class="ticker-meta-label">Bolsa</span>
+            <span class="ticker-meta-value">${escapeHtml(tickerData.tickerInfo.exchange || tickerData.tickerInfo.subSector || '—')}</span>
+          </div>
+          <div class="ticker-meta-col">
+            <span class="ticker-meta-label">Retorno 3M</span>
+            <span class="ticker-meta-value">${tickerData.relativeStrength?.rs3m != null ? `${tickerData.relativeStrength.rs3m >= 0 ? '+' : ''}${formatNumber(tickerData.relativeStrength.rs3m)}%` : '—'}</span>
+          </div>
+          <div class="ticker-meta-col">
+            <span class="ticker-meta-label">Unidade</span>
+            <span class="ticker-meta-value">Pontos (pts)</span>
+          </div>
+          ` : `
           <div class="ticker-meta-col">
             <span class="ticker-meta-label">Setor</span>
             <span class="ticker-meta-value">${tickerData.tickerInfo.sector || '—'}</span>
@@ -1392,6 +1543,7 @@
             <span class="ticker-meta-label">Volume Médio (21d)</span>
             <span class="ticker-meta-value">${tickerData.tickerInfo.volumeAvg21Formatted || '—'}</span>
           </div>
+          `}
         </div>
 
         <div class="ticker-hero-actions">
@@ -1468,7 +1620,7 @@
           <div class="ticker-chart-toolbar">
             <div class="chart-toolbar-left">
               <div class="chart-timeframe-badge">D</div>
-              <div class="chart-timeframe-select-wrap" title="O Healthy Trend Trader opera estritamente no gráfico Diário para eliminar o ruído intraday.">
+              <div class="chart-timeframe-select-wrap" title="O NINJA SWING TRADE opera estritamente no gráfico Diário para eliminar o ruído intraday.">
                 <span>Diário (oficial)</span>
                 ${ICONS.chevronDown}
               </div>
@@ -1630,22 +1782,25 @@
             <div class="summary-card-head-left">
               <div class="summary-trophy-badge">${ICONS.trophy}</div>
               <div class="summary-titles">
-                <div class="summary-title">Visão do Ativo</div>
-                <div class="summary-subtitle">Baseado no seu método e no rubric atual.</div>
+                <div class="summary-title">${isIndexAsset ? 'Visão do Índice' : 'Visão do Ativo'}</div>
+                <div class="summary-subtitle">${isIndexAsset ? 'Leitura técnica e de ciclo no Diário (índice de referência).' : 'Baseado no seu método e no rubric atual.'}</div>
               </div>
             </div>
-            <div class="summary-grade-box ${gradeVisual.statusClass}">
-              ${tickerData.rubric.finalGrade}
+            <div class="summary-grade-box ${isIndexAsset ? 'neutral' : gradeVisual.statusClass}" title="${isIndexAsset ? 'Índice de referência — sem pontuação operacional de ação' : ''}">
+              ${isIndexAsset ? 'IDX' : tickerData.rubric.finalGrade}
             </div>
           </div>
 
           <div class="summary-checklist">
             <div class="summary-check-row">
               <div class="summary-check-left">
-                <span class="summary-check-icon">${ICONS.relativeStrength}</span> Força Relativa
+                <span class="summary-check-icon">${ICONS.relativeStrength}</span> ${isIndexAsset ? 'Retorno 3M' : 'Força Relativa'}
               </div>
               <div class="summary-check-right">
-                <span class="vision-status ${rsStatus}">● ${escapeHtml(tickerData.relativeStrength.classification)} (${tickerData.relativeStrength.score})</span>
+                ${isIndexAsset
+                  ? `<span class="vision-status ${tickerData.relativeStrength?.rs3m == null ? 'neutral' : (tickerData.relativeStrength.rs3m >= 0 ? 'good' : 'bad')}">● ${tickerData.relativeStrength?.rs3m != null ? `${tickerData.relativeStrength.rs3m >= 0 ? '+' : ''}${formatNumber(tickerData.relativeStrength.rs3m)}% (63 pregões)` : 'Indisponível'}</span>`
+                  : `<span class="vision-status ${rsStatus}">● ${escapeHtml(tickerData.relativeStrength.classification)} (${tickerData.relativeStrength.score})</span>`
+                }
               </div>
             </div>
             <div class="summary-check-row">
@@ -1736,30 +1891,47 @@
           <div class="method-card-head">
             <div class="method-card-head-left">
               <div class="card-icon-container card-icon-container--rs">${ICONS.relativeStrength}</div>
-              <div class="method-card-title">Força Relativa</div>
+              <div class="method-card-title">${isIndexAsset ? 'Desempenho (3M)' : 'Força Relativa'}</div>
             </div>
           </div>
           <div class="method-card-body">
-            <div class="method-rs-top-split">
-              <div class="method-big-score">${tickerData.relativeStrength.score}</div>
-              <div class="method-rs-metrics-stack">
-                <div class="method-rs-metric-line">
-                  <span class="rs-label">Ranking Geral</span>
-                  <span class="rs-val">${tickerData.relativeStrength.rank} / ${tickerData.relativeStrength.totalUniverse}</span>
-                </div>
-                <div class="method-rs-metric-line">
-                  <span class="rs-label">RS (3M)</span>
-                  <span class="rs-val ${tickerData.relativeStrength.rs3m >= 0 ? 'rs-pos' : 'rs-neg'}">${tickerData.relativeStrength.rs3m >= 0 ? '+' : ''}${tickerData.relativeStrength.rs3m}%</span>
+            ${isIndexAsset ? `
+              <div class="method-rs-top-split">
+                <div class="method-big-score" style="font-size: 26px;">${tickerData.relativeStrength?.rs3m != null ? `${tickerData.relativeStrength.rs3m >= 0 ? '+' : ''}${formatNumber(tickerData.relativeStrength.rs3m)}%` : '—'}</div>
+                <div class="method-rs-metrics-stack">
+                  <div class="method-rs-metric-line">
+                    <span class="rs-label">Classe</span>
+                    <span class="rs-val">Índice de Referência</span>
+                  </div>
+                  <div class="method-rs-metric-line">
+                    <span class="rs-label">Ranking RS</span>
+                    <span class="rs-val">Não aplicável</span>
+                  </div>
                 </div>
               </div>
-            </div>
-            <div class="method-rs-badge-row">
-              <span class="method-leader-pill ${rsStatus}">${escapeHtml(tickerData.relativeStrength.classification)}</span>
-              <span class="method-percentile-text">${escapeHtml(tickerData.relativeStrength.percentile)}</span>
-            </div>
-            <div class="method-micro-visual">
-              ${renderRsSparkline(rsStatus)}
-            </div>
+              <div class="method-card-desc" style="margin-top: 8px;">Índices são benchmarks de mercado e não participam do ranking de Força Relativa de ações.</div>
+            ` : `
+              <div class="method-rs-top-split">
+                <div class="method-big-score">${tickerData.relativeStrength.score}</div>
+                <div class="method-rs-metrics-stack">
+                  <div class="method-rs-metric-line">
+                    <span class="rs-label">Ranking Geral</span>
+                    <span class="rs-val">${tickerData.relativeStrength.rank} / ${tickerData.relativeStrength.totalUniverse}</span>
+                  </div>
+                  <div class="method-rs-metric-line">
+                    <span class="rs-label">RS (3M)</span>
+                    <span class="rs-val ${tickerData.relativeStrength.rs3m >= 0 ? 'rs-pos' : 'rs-neg'}">${tickerData.relativeStrength.rs3m >= 0 ? '+' : ''}${tickerData.relativeStrength.rs3m}%</span>
+                  </div>
+                </div>
+              </div>
+              <div class="method-rs-badge-row">
+                <span class="method-leader-pill ${rsStatus}">${escapeHtml(tickerData.relativeStrength.classification)}</span>
+                <span class="method-percentile-text">${escapeHtml(tickerData.relativeStrength.percentile)}</span>
+              </div>
+              <div class="method-micro-visual">
+                ${renderRsSparkline(rsStatus)}
+              </div>
+            `}
           </div>
         </div>
 
@@ -1968,8 +2140,14 @@
               <div class="card-icon-container card-icon-container--fundamentals">${ICONS.fundamentals}</div>
               <div class="detailed-card-title">Fundamentos</div>
             </div>
-            <a class="detailed-card-link" id="btnGoFundamentals" href="javascript:void(0)" onclick="if (typeof window.openFundamentalsForTicker === 'function') { window.openFundamentalsForTicker('${escapeHtml(tickerData.tickerInfo.symbol)}'); } else if (typeof window.go === 'function') { window.go('fundamentals'); }">Ver mais →</a>
+            ${isIndexAsset ? '' : `<a class="detailed-card-link" id="btnGoFundamentals" href="javascript:void(0)" onclick="if (typeof window.openFundamentalsForTicker === 'function') { window.openFundamentalsForTicker('${escapeHtml(tickerData.tickerInfo.symbol)}'); } else if (typeof window.go === 'function') { window.go('fundamentals'); }">Ver mais →</a>`}
           </div>
+          ${isIndexAsset ? `
+            <div class="index-na-note">
+              <strong>Não aplicável para índices</strong>
+              <p>Índices de mercado são benchmarks agregados e não possuem demonstrações contábeis ou múltiplos fundamentalistas individuais.</p>
+            </div>
+          ` : `
           <div class="fundamentals-grid">
             <div class="fundamental-metric-box">
               <span class="fundamental-label">ROE</span>
@@ -2002,6 +2180,7 @@
               <span class="fundamental-tag ${getMetricTagClass(tickerData.fundamentals?.growth)}">${escapeHtml(tickerData.fundamentals?.growth?.tag || '—')}</span>
             </div>
           </div>
+          `}
         </div>
 
         <!-- Liquidez -->
@@ -2012,6 +2191,12 @@
               <div class="detailed-card-title">Liquidez</div>
             </div>
           </div>
+          ${isIndexAsset ? `
+            <div class="index-na-note">
+              <strong>Não aplicável para índices</strong>
+              <p>Índices são referências de mercado e não possuem liquidez negociável direta nem contagem operacional de negócios.</p>
+            </div>
+          ` : `
           <div class="liquidity-rows">
             <div class="liquidity-metrics-group">
               <div class="liquidity-row">
@@ -2044,6 +2229,7 @@
               </svg>
             </div>
           </div>
+          `}
         </div>
 
         <!-- Contexto -->
@@ -2944,9 +3130,28 @@
           return;
         }
 
-        const filtered = searchUniverse.filter(item =>
-          item.symbol.includes(query) || (item.name && item.name.toUpperCase().includes(query))
-        ).slice(0, 10);
+        const quickIndexList = (window.TickerChartModel?.QUICK_ACCESS_INDICES || []).map(idx => ({
+          symbol: idx.symbol,
+          name: idx.name,
+          assetClass: 'index',
+          score: null,
+          aliases: idx.aliases || []
+        }));
+        const universeSymbols = new Set(searchUniverse.map(item => item.symbol));
+        const mergedSearchPool = [
+          ...searchUniverse,
+          ...quickIndexList.filter(idx => !universeSymbols.has(idx.symbol))
+        ];
+
+        const filtered = mergedSearchPool.filter(item => {
+          if (item.symbol.includes(query)) return true;
+          if (item.name && item.name.toUpperCase().includes(query)) return true;
+          const idxMeta = window.TickerChartModel?.getQuickAccessIndex?.(item.symbol);
+          if (idxMeta && Array.isArray(idxMeta.aliases)) {
+            return idxMeta.aliases.some(a => String(a).toUpperCase().includes(query));
+          }
+          return false;
+        }).slice(0, 10);
 
         if (!filtered.length) {
           dropdown.innerHTML = `<div style="padding: 12px 16px; font-size: 12.5px; color: #64748b;">Nenhum ativo encontrado para "${query}".</div>`;
@@ -3221,6 +3426,7 @@
     }
 
     setupSearchEvents();
+    setupQuickIndicesEvents();
     setupDisciplineDrawerEvents();
     setupPopoverEvents();
     setupNotesDrawerEvents();

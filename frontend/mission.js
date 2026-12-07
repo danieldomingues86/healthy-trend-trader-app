@@ -491,7 +491,7 @@
                     : '“Disciplina hoje. Um trader melhor amanhã. O processo é o único controle que você tem sobre o mercado.”'}
                 </p>
                 <div class="mission-card-quote-sub">
-                  ${isRebuild ? 'Protocolo de Recuperação do Trader' : 'The Healthy Trend Trader'}
+                  ${isRebuild ? 'Protocolo de Recuperação do Trader' : 'NINJA SWING TRADE'}
                 </div>
               </div>
             </div>

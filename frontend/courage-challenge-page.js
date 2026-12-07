@@ -1,5 +1,5 @@
 /**
- * HEALTHY TREND TRADER - DESAFIO A (CORAGEM CALCULADA V2 & MODO DESAPEGO)
+ * NINJA SWING TRADE - DESAFIO A (CORAGEM CALCULADA V2 & MODO DESAPEGO)
  * Filosofia: "Menos Dashboard. Mais Treinamento."
  */
 
@@ -303,7 +303,7 @@
     html += '<footer class="courage-compact-footer">';
     html += '  <div class="courage-footer-quote">PROCESSO &nbsp;➔&nbsp; EXECUÇÃO &nbsp;➔&nbsp; CONFIANÇA &nbsp;➔&nbsp; LIBERDADE</div>';
     html += '  <div class="courage-footer-brand">';
-    html += '    <span style="color:#25d366;font-size:12px;margin-right:4px;">▲</span> HEALTHY TREND TRADER';
+    html += '    <span style="color:#25d366;font-size:12px;margin-right:4px;">▲</span> NINJA SWING TRADE';
     html += '  </div>';
     html += '</footer>';
 

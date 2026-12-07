@@ -1289,8 +1289,8 @@ body:has(#fundamentals.active) .main {
 
 /* ── THEME SUPPORT ─────────────────────────────────────────────────────── */
 
-body[data-theme="gold"] .fund-card,
-body[data-theme="gold"] .fund-empty-panel {
+body[data-theme="black"] .fund-card,
+body[data-theme="black"] .fund-empty-panel {
   background: #fbfaf6;
   border-color: rgba(200, 168, 78, 0.34);
 }

@@ -169,17 +169,20 @@
     { id: 'mistakesbook', page: 'mistakesbook', name: 'Erros & Lições', category: 'Treinamento' },
     { id: 'commandments', page: 'commandments', name: 'Os Mandamentos do Trader', category: 'Treinamento' },
 
-    // Análise de Mercado (10)
+    // Análise de Mercado (7)
     { id: 'opportunityradar', page: 'opportunityradar', name: 'Radar de Oportunidades', category: 'Análise de Mercado' },
+    { id: 'assetstats', page: 'assetstats', name: 'Estatísticas dos Ativos', category: 'Análise de Mercado' },
     { id: 'relativestrength', page: 'relativestrength', name: 'Força Relativa', category: 'Análise de Mercado' },
     { id: 'marketcycle', page: 'marketcycle', name: 'Ciclo de Mercado', category: 'Análise de Mercado' },
-    { id: 'marketcentral', page: 'marketcentral', name: 'Central de Mercado', category: 'Análise de Mercado' },
-    { id: 'capitalintelligence', page: 'capitalintelligence', name: 'Visão Sistêmica', category: 'Análise de Mercado' },
     { id: 'fundamentals', page: 'fundamentals', name: 'Análise Fundamentalista', category: 'Análise de Mercado' },
     { id: 'charts', page: 'charts', name: 'Gráficos', category: 'Análise de Mercado' },
-    { id: 'bdrintelligence', page: 'bdrintelligence', name: 'Inteligência BDR', category: 'Análise de Mercado' },
-    { id: 'futuresintelligence', page: 'futuresintelligence', name: 'Inteligência de Futuros', category: 'Análise de Mercado' },
     { id: 'markettreemap', page: 'markettreemap', name: 'Setores', category: 'Análise de Mercado' },
+
+    // Inteligência de Mercado (4)
+    { id: 'marketcentral', page: 'marketcentral', name: 'Central de Mercado', category: 'Inteligência de Mercado' },
+    { id: 'capitalintelligence', page: 'capitalintelligence', name: 'Visão Sistêmica', category: 'Inteligência de Mercado' },
+    { id: 'bdrintelligence', page: 'bdrintelligence', name: 'Inteligência BDR', category: 'Inteligência de Mercado' },
+    { id: 'futuresintelligence', page: 'futuresintelligence', name: 'Inteligência de Futuros', category: 'Inteligência de Mercado' },
 
     // Carteira & Risco (6)
     { id: 'dailyupdate', page: 'dailyupdate', name: 'Atualização Diária', category: 'Carteira & Risco' },

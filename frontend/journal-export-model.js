@@ -139,7 +139,7 @@
     const instructions = options.instructions || AI_DEFAULT_INSTRUCTIONS;
 
     const lines = [];
-    lines.push('HEALTHY TREND TRADER');
+    lines.push('NINJA SWING TRADE');
     lines.push('DIÁRIO DO TRADER');
     lines.push(`Período: ${periodLabel}`);
     lines.push(`Total de registros: ${records.length} dia(s)`);
@@ -300,7 +300,7 @@
     const instructions = options.instructions || AI_DEFAULT_INSTRUCTIONS;
 
     const payload = {
-      app: 'Healthy Trend Trader',
+      app: 'NINJA SWING TRADE',
       title: 'Diário do Trader',
       exportedAt: new Date().toISOString(),
       period: periodLabel,

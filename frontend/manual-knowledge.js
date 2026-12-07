@@ -85,7 +85,7 @@
     ['traderprofile','Testes de Perfil','Diagnóstico comportamental.',null,'Descubra suas características comportamentais, pontos fortes, tolerância ao risco e áreas de atenção para evoluir como trader.'],
     ['settings','Configurações','Governança e preferências da conta.','manual-settings','Ajuste layouts de navegação, temas claro/escuro, parâmetros de risco, rotinas de notificação e ative o Modo Fora do Mercado (Market Pause).'],
     ['materials','Trader Store','Recursos e templates.',null,'Acesse materiais de apoio, checklists impressos, áudios de foco e guias operacionais desenvolvidos para sua rotina.'],
-    ['about','Sobre o Software','Manifesto e método do sistema.','manual-about','Conheça os fundamentos do Healthy Trend Trader: filosofia do Trend Following sistemático, confluência de edges, proteção de capital e longevidade operacional.'],
+    ['about','Sobre o Software','Manifesto e método do sistema.','manual-about','Conheça os fundamentos do NINJA SWING TRADE: filosofia do Trend Following sistemático, confluência de edges, proteção de capital e longevidade operacional.'],
     ['glossary','Glossário do Método','Dicionário completo de conceitos.',null,'Acesse definições rápidas e aprofundadas sobre indicadores, setups, dimensionamento de posição, psicologia e governança de risco.'],
   ];
 
@@ -143,7 +143,7 @@
       'Minha Evolução: acompanhe o gráfico e as métricas reais de ansiedade vs tranquilidade derivadas exclusivamente dos seus registros, fortalecendo sua identidade como trader consistente.'
     ],
     dailyupdate: [
-      'A Atualização Diária é o hub central de fechamento do pregão no Healthy Trend Trader, permitindo atualizar saldos de contas, conferir posições abertas e registrar o fechamento diário em 2 a 3 minutos.',
+      'A Atualização Diária é o hub central de fechamento do pregão no NINJA SWING TRADE, permitindo atualizar saldos de contas, conferir posições abertas e registrar o fechamento diário em 2 a 3 minutos.',
       'Saldos das Contas: informe o saldo total consolidado de cada corretora (caixa + posições), com suporte a moedas estrangeiras (USD/BRL) e conversão automática.',
       'Conferência de Posições: revise rapidamente quantidades, preços de entrada, cotações atuais, variações e trailing stops de todas as operações ativas.',
       'Fechamento Consolidado: acompanhe a evolução do Patrimônio Real, Equity da Estratégia, Exposição Atual e Heat do Portfólio sem criar fontes paralelas de verdade.'
@@ -204,7 +204,7 @@
       'Raio-X de Rubric e Grade: exibe a avaliação em tempo real do ativo com base nos critérios da Trading Rubric e alerta se o papel está qualificado para compras ou bloqueado por Grade D.'
     ],
     marketcentral: [
-      'A Central de Mercado é o painel de inteligência macroeconômica, regime e breadth do Healthy Trend Trader.',
+      'A Central de Mercado é o painel de inteligência macroeconômica, regime e breadth do NINJA SWING TRADE.',
       'Regime & Breadth de Mercado: acompanhe a porcentagem de ativos acima das médias de 20 e 50 períodos e o oscilador de momentum para diagnosticar se o mercado está em fase saudável, exaustão ou sobrevenda.',
       'Mercados Globais: monitore a dinâmica de índices internacionais (S&P 500, Nasdaq 100), Dólar e juros dos Treasuries de 10 anos para contextualizar o fluxo estrangeiro na B3.',
       'Calendário e Notícias: antecipe decisões de política monetária, divulgação de indicadores de inflação e notícias relevantes antes de posicionar suas ordens.',
@@ -297,7 +297,7 @@
       'Comparação de Cenários: avalie estratégias como 2R, 2.5R, Pirâmide e Parciais com condução por SMA 7 para descobrir qual abordagem maximiza o seu retorno ajustado ao risco.'
     ],
     researchlab: [
-      'O Laboratório de Pesquisa Quantitativa é o ambiente dedicado à descoberta empírica e investigação de hipóteses no Healthy Trend Trader.',
+      'O Laboratório de Pesquisa Quantitativa é o ambiente dedicado à descoberta empírica e investigação de hipóteses no NINJA SWING TRADE.',
       'Isolamento e Comparabilidade: teste regras candidatas, variações de Força Relativa e gatilhos alternativos mantendo o histórico oficial rigorosamente protegido.'
     ],
     riskofruin: [
@@ -305,7 +305,7 @@
       'Proteção Patrimonial Transversal: integra-se ao Dashboard Patrimonial, Novo Trade, Simulador de Trades, Painel da Verdade e Política de Risco, oferecendo recomendações consultivas de redução de mão quando o risco excede a tolerância configurada.'
     ],
     mindset: [
-      'O módulo central Mentalidade (Mente de Trader) unifica todo o ecossistema comportamental, psicológico e de foco do Healthy Trend Trader em um único ambiente moderno e integrado.',
+      'O módulo central Mentalidade (Mente de Trader) unifica todo o ecossistema comportamental, psicológico e de foco do NINJA SWING TRADE em um único ambiente moderno e integrado.',
       'Meu Estado Mental: realize seu check-in diário em 5 níveis (Calmo, Bem, Neutro, Ansioso, Agitado). O sistema registra o histórico para que você entenda como suas emoções afetam sua disciplina.',
       'Minha Evolução Mental: acompanhe indicadores reais de dias com mente estável, total de práticas zen realizadas, aderência ao plano e redução da ansiedade.',
       'Os 6 Submódulos: navegue em um clique para Trader Zen (respiração e pausas), Biblioteca Mental (áudios e sons ambientes), Psicologia do Trader (vieses e emoções), Regras do Trader (disciplina prática), Sabedoria do Trader (filosofia dos mestres) e Teste de Perfil (diagnóstico de risco).'
@@ -330,7 +330,7 @@
       'Autoconhecimento Aplicado: use o resultado para escolher com segurança o perfil operacional ideal na sua Política de Risco (Política Padrão vs Risk Ramp-Up).'
     ],
     settings: [
-      'A tela Configurações personaliza a aparência (Premium Gold vs Healthy Green), o idioma e recursos de governança do software.',
+      'A tela Configurações personaliza a aparência (Black Mode vs White Mode), o idioma e recursos de governança do software.',
       'Modo Fora do Mercado (Market Pause): ative uma pausa deliberada por prazo determinado (ex: 2 a 5 dias) para blindar seu capital e bloquear novas ordens após sequências difíceis no mercado.',
       'Rotina Diária e Notificações: configure horários de rituais pré, intra e pós-mercado.'
     ],
@@ -339,12 +339,12 @@
       'Recursos Exclusivos: ferramentas desenhadas para transformar a teoria do método em ferramentas físicas e materiais de consulta rápida ao lado da sua mesa de operações.'
     ],
     about: [
-      'A página Sobre apresenta o manifesto, a história e os pilares inegociáveis do Healthy Trend Trader.',
+      'A página Sobre apresenta o manifesto, a história e os pilares inegociáveis do NINJA SWING TRADE.',
       'Filosofia Central: operar a favor da tendência com stop técnico e risco assimétrico, priorizando a saúde mental e a longevidade do trader no mercado financeiro.',
       'A Regra de Ouro do Sistema: Wait → Confirm → Execute. Primeiro conquistamos a permissão do mercado, depois exigimos setup de alta qualidade e, por fim, dimensionamos matematicamente a posição.'
     ],
     glossary: [
-      'O Glossário do Método reúne todas as definições conceituais, terminologias e fórmulas da metodologia Healthy Trend Trader.',
+      'O Glossário do Método reúne todas as definições conceituais, terminologias e fórmulas da metodologia NINJA SWING TRADE.',
       'Pesquisa Inteligente: filtre termos por categorias (Tendência, Risco, Psicologia, Setups, Indicadores) ou busque palavras-chave com destaque visual imediato.'
     ]
   };
@@ -918,7 +918,7 @@
           <div class="ht-hero-brand">
             <div class="ht-hero-brand-mark">${icon('mountain', 22)}</div>
             <div class="ht-hero-brand-text">
-              <span class="ht-hero-brand-sub">THE HEALTHY TREND TRADER</span>
+              <span class="ht-hero-brand-sub">NINJA SWING TRADE</span>
               <span class="ht-hero-brand-main">MANUAL DO SOFTWARE</span>
             </div>
             <span class="ht-hero-brand-sep">•</span>
@@ -979,7 +979,7 @@
         <!-- Rodapé Discreto -->
         <footer class="ht-editorial-hero-foot">
           <div class="ht-hero-foot-left">
-            <span>The Healthy Trend Trader</span>
+            <span>NINJA SWING TRADE</span>
             <span class="ht-foot-dot">•</span>
             <span>Manual Oficial do Software</span>
             <span class="ht-foot-dot">•</span>
@@ -1121,7 +1121,7 @@
         <div class="ht-book-page left-page kc-page-surface ht-acervo-page ht-acervo-cover-page">
           <header class="ht-page-running-head">
             <span>Manual do Software</span>
-            <span>The Healthy Trend Trader</span>
+            <span>NINJA SWING TRADE</span>
           </header>
           <div class="ht-page-body ht-acervo-body">
             <span class="kc-page-eyebrow ht-page-chapter-badge">ACERVO EDITORIAL OFICIAL</span>
@@ -1159,7 +1159,7 @@
             </div>
           </div>
           <footer class="ht-page-running-foot">
-            <span>The Healthy Trend Trader</span>
+            <span>NINJA SWING TRADE</span>
             <span class="ht-page-num">Portal de Entrada</span>
           </footer>
         </div>
@@ -1222,7 +1222,7 @@
           <div class="ht-book-cover-wrap">
             <div class="ht-cover-gold-border"></div>
             <div class="ht-cover-header">
-              <span class="kc-page-eyebrow ht-cover-kicker">MANUAL DO SOFTWARE · THE HEALTHY TREND TRADER</span>
+              <span class="kc-page-eyebrow ht-cover-kicker">MANUAL DO SOFTWARE · NINJA SWING TRADE</span>
               <span class="ht-cover-book-num">LIVRO ${page.bookNumber}</span>
               <h1 class="kc-page-title ht-cover-title">${esc(page.bookTitle)}</h1>
               <p class="ht-cover-sub">${esc(page.bookSubtitle)}</p>
@@ -1247,7 +1247,7 @@
           <div class="ht-book-backcover-wrap">
             <div>
               <div class="ht-backcover-seal">${icon('mountain', 32)}</div>
-              <h2 class="kc-page-title" style="color:#fff;font-size:24px;margin-bottom:8px;">The Healthy Trend Trader</h2>
+              <h2 class="kc-page-title" style="color:#fff;font-size:24px;margin-bottom:8px;">NINJA SWING TRADE</h2>
               <span class="kc-page-eyebrow" style="color:var(--ht-book-gold);">GOVERNANÇA OPERACIONAL & DISCIPLINA</span>
             </div>
             <div class="ht-backcover-quote">
@@ -1288,7 +1288,7 @@
             </div>
           </div>
           <footer class="ht-page-running-foot">
-            <span>The Healthy Trend Trader</span>
+            <span>NINJA SWING TRADE</span>
             <span class="ht-page-num">Folha de Rosto</span>
           </footer>
         </div>
@@ -1342,7 +1342,7 @@
           <footer class="ht-page-running-foot">
             <span class="ht-foot-brand" style="display:inline-flex;align-items:center;gap:6px;">
               <svg viewBox="0 0 18 16" width="15" height="13" aria-hidden="true"><rect x="1" y="9" width="3.5" height="6" rx="0.8" fill="#10b981"/><rect x="6.5" y="5.5" width="3.5" height="9.5" rx="0.8" fill="#059669"/><rect x="12" y="1.5" width="3.5" height="13.5" rx="0.8" fill="#047857"/></svg>
-              <strong style="color:var(--ht-book-ink, #0f2922);font-weight:800;">Healthy Trend Trader</strong>
+              <strong style="color:var(--ht-book-ink, #0f2922);font-weight:800;">NINJA SWING TRADE</strong>
               <span style="opacity:0.4;">|</span>
               <span>Manual do Software</span>
             </span>
@@ -1508,7 +1508,7 @@
         </div>
 
         <footer class="ht-page-running-foot">
-          <span>The Healthy Trend Trader</span>
+          <span>NINJA SWING TRADE</span>
           <span class="ht-page-num">${page.globalIndex + 1}</span>
         </footer>
       </article>
@@ -1700,7 +1700,7 @@
       gridHtml = cards.join('');
     }
 
-    return '<div class="ht-toc-modal-backdrop ' + (appState.isModalOpen ? 'open' : '') + '" id="htTocModalBackdrop" data-action="close-toc-modal"><section class="ht-toc-modal" role="dialog" aria-modal="true" aria-label="Galeria de Capítulos do Manual"><header class="ht-toc-modal-header"><div><span class="eyebrow ht-toc-eyebrow">SUMÁRIO &amp; ÍNDICE DO MANUAL</span><h2 class="ht-toc-modal-title">Galeria de Capítulos do Acervo</h2><p class="ht-toc-modal-desc">Navegue diretamente pelos 6 volumes temáticos e 80 capítulos estruturados ou acesse suas anotações e marcadores salvos.</p></div><aside class="ht-toc-modal-intro"><b>Acervo The Healthy Trend Trader</b><span>6 Volumes Estruturados · 80 Capítulos · 41 Ferramentas</span></aside><button type="button" class="ht-toc-modal-close" data-action="close-toc-modal" aria-label="Fechar galeria">×</button></header><nav class="ht-toc-modal-filters" aria-label="Filtros de volumes">' + filtersHtml + '</nav><div class="ht-toc-modal-grid">' + gridHtml + '</div></section></div>';
+    return '<div class="ht-toc-modal-backdrop ' + (appState.isModalOpen ? 'open' : '') + '" id="htTocModalBackdrop" data-action="close-toc-modal"><section class="ht-toc-modal" role="dialog" aria-modal="true" aria-label="Galeria de Capítulos do Manual"><header class="ht-toc-modal-header"><div><span class="eyebrow ht-toc-eyebrow">SUMÁRIO &amp; ÍNDICE DO MANUAL</span><h2 class="ht-toc-modal-title">Galeria de Capítulos do Acervo</h2><p class="ht-toc-modal-desc">Navegue diretamente pelos 6 volumes temáticos e 80 capítulos estruturados ou acesse suas anotações e marcadores salvos.</p></div><aside class="ht-toc-modal-intro"><b>Acervo NINJA SWING TRADE</b><span>6 Volumes Estruturados · 80 Capítulos · 41 Ferramentas</span></aside><button type="button" class="ht-toc-modal-close" data-action="close-toc-modal" aria-label="Fechar galeria">×</button></header><nav class="ht-toc-modal-filters" aria-label="Filtros de volumes">' + filtersHtml + '</nav><div class="ht-toc-modal-grid">' + gridHtml + '</div></section></div>';
   }
 
 function renderReaderView() {

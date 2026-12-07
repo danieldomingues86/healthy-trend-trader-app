@@ -413,16 +413,16 @@
 
 /* ── 4. THEME SUPPORT (Strict Isolation: Gold / Healthy / Pigeon) ──────── */
 
-body[data-theme="gold"] .cmd-shell {
+body[data-theme="black"] .cmd-shell {
   color: #11251b;
 }
 
-body[data-theme="gold"] .cmd-card {
+body[data-theme="black"] .cmd-card {
   background: #fbfaf6;
   border-color: rgba(200, 168, 78, 0.34);
 }
 
-body[data-theme="gold"] .cmd-card--pillar {
+body[data-theme="black"] .cmd-card--pillar {
   border-color: rgba(200, 168, 78, 0.85);
 }
 

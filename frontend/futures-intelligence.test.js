@@ -41,10 +41,10 @@ test('Identidade visual por contrato: resolve imagem temática, classe, multipli
   }
 });
 
-test('Navegação: Inteligência de Futuros registrada em Análise de Mercado e integrada ao index.html', () => {
+test('Navegação: Inteligência de Futuros registrada em Inteligência de Mercado e integrada ao index.html', () => {
   const mod = MODULES.find(m => m.id === 'futuresintelligence');
   assert.ok(mod, 'Módulo futuresintelligence deve existir em MODULES');
-  assert.equal(mod.category, 'market-analysis', 'Deve pertencer a Análise de Mercado');
+  assert.equal(mod.category, 'market-intelligence', 'Deve pertencer a Inteligência de Mercado');
   assert.equal(mod.label, 'Inteligência de Futuros');
 
   const nav = new NavigationSystemModel();

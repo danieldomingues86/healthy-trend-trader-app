@@ -1526,87 +1526,87 @@
 }
 
 /* ==========================================================================
-   Suporte a Tema Escuro / Tema Gold (body:not([data-theme="healthy"]):not([data-theme="pigeon"]))
+   Suporte a Tema Escuro / Tema Gold (body[data-theme="black"])
    ========================================================================== */
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .research-lab-page.env-research-mode {
+body[data-theme="black"] .research-lab-page.env-research-mode {
   background: radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.12) 0%, rgba(180, 83, 9, 0.04) 40%, transparent 80%);
   border-color: rgba(245, 158, 11, 0.28);
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-title,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-tab-intro-title,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-trigger-name,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-effect-title,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-scenario-title,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-section-title,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-card-value,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-effect-kpi .val,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-scen-metric .val,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-velocity-header,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-policy-title,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-metric-val,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-modal-title,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-extreme-cases-title,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-giveback-stat .val {
+body[data-theme="black"] .rl-title,
+body[data-theme="black"] .rl-tab-intro-title,
+body[data-theme="black"] .rl-trigger-name,
+body[data-theme="black"] .rl-effect-title,
+body[data-theme="black"] .rl-scenario-title,
+body[data-theme="black"] .rl-section-title,
+body[data-theme="black"] .rl-card-value,
+body[data-theme="black"] .rl-effect-kpi .val,
+body[data-theme="black"] .rl-scen-metric .val,
+body[data-theme="black"] .rl-velocity-header,
+body[data-theme="black"] .rl-policy-title,
+body[data-theme="black"] .rl-metric-val,
+body[data-theme="black"] .rl-modal-title,
+body[data-theme="black"] .rl-extreme-cases-title,
+body[data-theme="black"] .rl-giveback-stat .val {
   color: #f8fafc;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-subtitle,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-breadcrumb,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-tab-intro-desc,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-section-sub,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-scenario-desc,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-effect-summary,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-metric-name,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-card-label,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-effect-kpi .lbl,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-scen-metric .lbl,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-giveback-stat .lbl,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-form-label {
+body[data-theme="black"] .rl-subtitle,
+body[data-theme="black"] .rl-breadcrumb,
+body[data-theme="black"] .rl-tab-intro-desc,
+body[data-theme="black"] .rl-section-sub,
+body[data-theme="black"] .rl-scenario-desc,
+body[data-theme="black"] .rl-effect-summary,
+body[data-theme="black"] .rl-metric-name,
+body[data-theme="black"] .rl-card-label,
+body[data-theme="black"] .rl-effect-kpi .lbl,
+body[data-theme="black"] .rl-scen-metric .lbl,
+body[data-theme="black"] .rl-giveback-stat .lbl,
+body[data-theme="black"] .rl-form-label {
   color: #94a3b8;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-tab-intro-card,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-trigger-card,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-effect-card,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-scenario-card,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-section,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-main-tabs-bar,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-filter-bar,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-modal-dialog {
+body[data-theme="black"] .rl-tab-intro-card,
+body[data-theme="black"] .rl-trigger-card,
+body[data-theme="black"] .rl-effect-card,
+body[data-theme="black"] .rl-scenario-card,
+body[data-theme="black"] .rl-section,
+body[data-theme="black"] .rl-main-tabs-bar,
+body[data-theme="black"] .rl-filter-bar,
+body[data-theme="black"] .rl-modal-dialog {
   background: #101c24;
   border-color: rgba(255, 255, 255, 0.08);
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-grade-table th,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-data-table th,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-row-all,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-overview-card,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-effect-kpis,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-scenario-metrics-grid,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-status-strip,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-velocity-card,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-policy-card,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-realization-breakdown {
+body[data-theme="black"] .rl-grade-table th,
+body[data-theme="black"] .rl-data-table th,
+body[data-theme="black"] .rl-row-all,
+body[data-theme="black"] .rl-overview-card,
+body[data-theme="black"] .rl-effect-kpis,
+body[data-theme="black"] .rl-scenario-metrics-grid,
+body[data-theme="black"] .rl-status-strip,
+body[data-theme="black"] .rl-velocity-card,
+body[data-theme="black"] .rl-policy-card,
+body[data-theme="black"] .rl-realization-breakdown {
   background: rgba(255, 255, 255, 0.04);
   color: #cbd5e1;
   border-color: rgba(255, 255, 255, 0.08);
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-grade-table td,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-data-table td,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-checklist li {
+body[data-theme="black"] .rl-grade-table td,
+body[data-theme="black"] .rl-data-table td,
+body[data-theme="black"] .rl-checklist li {
   color: #e2e8f0;
   border-color: rgba(255, 255, 255, 0.06);
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-export-btn,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-filter-select,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-form-input,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-form-textarea,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-form-select,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rl-btn-cancel {
+body[data-theme="black"] .rl-export-btn,
+body[data-theme="black"] .rl-filter-select,
+body[data-theme="black"] .rl-form-input,
+body[data-theme="black"] .rl-form-textarea,
+body[data-theme="black"] .rl-form-select,
+body[data-theme="black"] .rl-btn-cancel {
   background: #182830;
   border-color: rgba(255, 255, 255, 0.12);
   color: #e2e8f0;

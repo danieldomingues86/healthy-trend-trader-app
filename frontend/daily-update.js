@@ -1,5 +1,5 @@
 /**
- * HEALTHY TREND TRADER - DAILY UPDATE HUB CONTROLLER
+ * NINJA SWING TRADE - DAILY UPDATE HUB CONTROLLER
  * 
  * Orchestration and presentation layer for the Daily Update Hub.
  * Reuses existing APIs (/api/wealth, /api/trades, /api/risk-policy).
@@ -4678,7 +4678,7 @@
       const recon = this.model.getSpreadsheetReconciliationData();
       const reportLines = [
         `=====================================================`,
-        `HEALTHY TREND TRADER — RELATÓRIO DE RECONCILIAÇÃO`,
+        `NINJA SWING TRADE — RELATÓRIO DE RECONCILIAÇÃO`,
         `PLANILHA TRADING LOG PREMIUM & DAILY UPDATE HUB`,
         `Data: ${new Date().toLocaleDateString('pt-BR')} às ${new Date().toLocaleTimeString('pt-BR')}`,
         `Status: 100% RECONCILIADO — ZERO DIVERGÊNCIAS`,

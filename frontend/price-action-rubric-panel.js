@@ -29,26 +29,22 @@
   }
 
   function toneColors(tone) {
-    if (tone === 'good') return { bg: 'rgba(16,185,129,0.18)', fg: '#6ee7b7', bar: '#10b981', border: 'rgba(16,185,129,0.38)' };
-    if (tone === 'neutral') return { bg: 'rgba(148,163,184,0.18)', fg: '#cbd5e1', bar: '#94a3b8', border: 'rgba(148,163,184,0.34)' };
-    if (tone === 'warn') return { bg: 'rgba(245,158,11,0.20)', fg: '#fcd34d', bar: '#f59e0b', border: 'rgba(245,158,11,0.40)' };
-    if (tone === 'bad') return { bg: 'rgba(239,68,68,0.20)', fg: '#fca5a5', bar: '#ef4444', border: 'rgba(239,68,68,0.40)' };
-    return { bg: 'rgba(148,163,184,0.16)', fg: '#cbd5e1', bar: '#64748b', border: 'rgba(148,163,184,0.30)' };
+    if (tone === 'good') return { className: 'tone-good', bar: '#16a34a' };
+    if (tone === 'neutral') return { className: 'tone-neutral', bar: '#71717a' };
+    if (tone === 'warn') return { className: 'tone-warn', bar: '#d97706' };
+    if (tone === 'bad') return { className: 'tone-bad', bar: '#dc2626' };
+    return { className: 'tone-insufficient', bar: '#71717a' };
   }
 
   function buildPanelHtml(diagnosis, options = {}) {
     if (options.loading) {
       return `
-        <aside class="pa-rubric-box" aria-label="Diagnóstico Independente de Price Action" style="margin:12px 16px 16px;padding:13px 15px;border-radius:14px;border:1px solid rgba(119,242,179,0.22);background:rgba(7,22,15,0.62);color:#e6f4ec;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-            <span style="font-size:10px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#86efac;">
-              PRICE ACTION · DIÁRIO (FASE 1)
-            </span>
-            <span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,0.08);color:#cbe5d6;">
-              Sem impacto na Grade / Risk Budget
-            </span>
+        <aside class="pa-rubric-box pa-rubric-loading" aria-label="Diagnóstico Independente de Price Action">
+          <div class="pa-header">
+            <span class="pa-eyebrow">PRICE ACTION · DIÁRIO (FASE 1)</span>
+            <span class="pa-impact-pill">Sem impacto na Grade / Risk Budget</span>
           </div>
-          <div style="margin-top:6px;font-size:12px;color:#b7d6c5;">
+          <div class="pa-summary-text">
             Avaliando estrutura de candles e pivôs de <strong>${esc(options.symbol || 'ativo')}</strong> no gráfico Diário…
           </div>
         </aside>
@@ -57,12 +53,12 @@
 
     if (!diagnosis) {
       return `
-        <aside class="pa-rubric-box" aria-label="Diagnóstico Independente de Price Action" style="margin:12px 16px 16px;padding:13px 15px;border-radius:14px;border:1px dashed rgba(134,239,172,0.28);background:rgba(7,22,15,0.55);color:#cbe5d6;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
-            <strong style="font-size:10.5px;letter-spacing:0.07em;text-transform:uppercase;color:#86efac;">Price Action · Diário (Fase 1)</strong>
-            <span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,0.08);color:#cbe5d6;">Sem impacto na Grade / Risk Budget</span>
+        <aside class="pa-rubric-box pa-rubric-empty" aria-label="Diagnóstico Independente de Price Action">
+          <div class="pa-header">
+            <strong class="pa-eyebrow">Price Action · Diário (Fase 1)</strong>
+            <span class="pa-impact-pill">Sem impacto na Grade / Risk Budget</span>
           </div>
-          <div style="font-size:12px;color:#9fc2ae;line-height:1.4;">
+          <div class="pa-summary-text">
             Selecione um ativo na Etapa 1 para exibir e registrar a fotografia qualitativa de Price Action na avaliação.
           </div>
         </aside>
@@ -80,56 +76,56 @@
     const neg = diagnosis.evidences?.negative?.[0] || null;
 
     return `
-      <aside class="pa-rubric-box" aria-label="Diagnóstico Independente de Price Action" style="margin:12px 16px 16px;padding:14px 16px;border-radius:14px;border:1px solid ${c.border};border-left:3.5px solid ${c.bar};background:rgba(7,22,15,0.68);color:#eff8f1;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-          <div style="font-size:10px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#86efac;">
+      <aside class="pa-rubric-box ${c.className}" aria-label="Diagnóstico Independente de Price Action" style="--pa-accent:${c.bar};">
+        <div class="pa-header">
+          <div class="pa-eyebrow">
             PRICE ACTION · DIÁRIO (FASE 1 — REGISTRO INDEPENDENTE)
           </div>
-          <span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,0.08);color:#d1fae5;border:1px solid rgba(255,255,255,0.12);">
+          <span class="pa-impact-pill">
             Sem impacto na Grade / Risk Budget
           </span>
         </div>
 
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
-          <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;">
-            <strong style="font-size:14px;color:#ffffff;">${esc(diagnosis.symbol || 'Ativo')}</strong>
-            <span style="font-size:21px;font-weight:900;font-variant-numeric:tabular-nums;color:#ffffff;line-height:1;">${esc(scoreText)}</span>
-            <span style="display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800;background:${c.bg};color:${c.fg};border:1px solid ${c.border};text-transform:uppercase;letter-spacing:0.03em;">
+        <div class="pa-summary-row">
+          <div class="pa-summary-main">
+            <strong class="pa-symbol">${esc(diagnosis.symbol || 'Ativo')}</strong>
+            <span class="pa-score">${esc(scoreText)}</span>
+            <span class="pa-badge ${c.className}">
               ${esc(labelText)}
             </span>
           </div>
-          <span style="font-size:11px;color:#a7cbb7;">
-            Fase: <strong style="color:#ffffff;">${esc(diagnosis.phaseLabel || '—')}</strong> · Ref. ${esc(formatDateBr(diagnosis.date))}
+          <span class="pa-phase">
+            Fase: <strong>${esc(diagnosis.phaseLabel || '—')}</strong> · Ref. ${esc(formatDateBr(diagnosis.date))}
           </span>
         </div>
 
-        <div role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${barWidth}" style="width:100%;height:7px;border-radius:999px;background:rgba(255,255,255,0.12);overflow:hidden;margin-bottom:9px;">
-          <div style="width:${barWidth}%;height:100%;border-radius:999px;background:${c.bar};transition:width .25s ease;"></div>
+        <div class="pa-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${barWidth}">
+          <div class="pa-progress-fill ${c.className}" style="width:${barWidth}%;"></div>
         </div>
 
-        <p style="margin:0 0 9px 0;font-size:12px;line-height:1.45;color:#dff2e7;">
+        <p class="pa-summary-text">
           ${esc(diagnosis.naturalSummary || '')}
         </p>
 
         ${dims.length > 0 ? `
-          <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-bottom:9px;">
+          <div class="pa-dims-grid">
             ${dims.map((d) => `
-              <div style="padding:5px 6px;border-radius:8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.09);text-align:center;" title="${esc(d.title)}: ${d.score}/100 (${esc(d.classification)})">
-                <div style="font-size:9px;font-weight:700;text-transform:uppercase;color:#9cc4ae;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(d.title.split(' ')[0])}</div>
-                <div style="font-size:12px;font-weight:800;color:#ffffff;font-variant-numeric:tabular-nums;margin-top:1px;">${d.score}</div>
+              <div class="pa-dim-card" title="${esc(d.title)}: ${d.score}/100 (${esc(d.classification)})">
+                <div class="pa-dim-label">${esc(d.title.split(' ')[0])}</div>
+                <div class="pa-dim-score">${d.score}</div>
               </div>
             `).join('')}
           </div>
         ` : ''}
 
         ${(pos || neg) ? `
-          <div style="display:flex;flex-direction:column;gap:3px;font-size:11px;line-height:1.4;padding-top:7px;border-top:1px dashed rgba(255,255,255,0.14);">
-            ${pos ? `<div style="color:#86efac;"><strong>✓</strong> ${esc(pos)}</div>` : ''}
-            ${neg ? `<div style="color:#fca5a5;"><strong>!</strong> ${esc(neg)}</div>` : ''}
+          <div class="pa-evidences">
+            ${pos ? `<div class="pa-evidence-pos"><strong>✓</strong> <span>${esc(pos)}</span></div>` : ''}
+            ${neg ? `<div class="pa-evidence-neg"><strong>!</strong> <span>${esc(neg)}</span></div>` : ''}
           </div>
         ` : ''}
 
-        <div style="margin-top:7px;font-size:10.5px;color:#8db59f;">
+        <div class="pa-footnote">
           Fotografia histórica gravada na entrada para estatísticas (Fase 3). Bloqueios obrigatórios permanecem soberanos.
         </div>
       </aside>

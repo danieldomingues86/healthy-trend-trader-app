@@ -14,8 +14,8 @@ test('tela de login tem estrutura cinematográfica sem elementos legados', () =>
   assert.ok(html.includes('class="login-manifesto-col"'), 'Deve conter .login-manifesto-col');
   assert.ok(html.includes('class="login-card-col"'), 'Deve conter .login-card-col');
   assert.ok(html.includes('class="login-art-col"'), 'Deve conter .login-art-col');
-  assert.ok(html.includes('class="login-scene login-scene-green"'), 'Deve conter cena verde');
-  assert.ok(html.includes('class="login-scene login-scene-gold"'), 'Deve conter cena dourada');
+  assert.ok(html.includes('class="login-scene login-scene-black"'), 'Deve conter cena Black Mode');
+  assert.ok(html.includes('class="login-scene login-scene-white"'), 'Deve conter cena White Mode');
   assert.ok(html.includes('class="login-scene-overlay"'), 'Deve conter overlay de vinheta');
 
   // 2. Elementos legados que causavam sobreposição DEVEM estar ausentes
@@ -37,25 +37,25 @@ test('login-cinematic.css define backgrounds oficiais e isolamento de tema', () 
   assert.ok(css.includes('#loginShell::before'), 'Deve declarar supressão de ::before');
   assert.ok(css.includes('#loginShell::after'), 'Deve declarar supressão de ::after');
 
-  // Uso dos assets oficiais limpos dos 3 temas (Camada A)
-  assert.ok(css.includes('login-healthy-green-background.jpg'), 'Cena verde deve usar asset oficial limpo login-healthy-green-background.jpg');
-  assert.ok(css.includes('login-pigeon-light-background.jpg'), 'Cena pigeon deve usar asset oficial limpo login-pigeon-light-background.jpg');
-  assert.ok(css.includes('login-premium-gold-background.jpg'), 'Cena dourada deve usar asset oficial limpo login-premium-gold-background.jpg');
+  // Uso dos assets oficiais Ninja Swing Trade nos 2 temas (Black Mode e White Mode)
+  assert.ok(css.includes('ninja-login-black.jpg'), 'Cena Black Mode deve usar asset oficial ninja-login-black.jpg');
+  assert.ok(css.includes('ninja-login-white.jpg'), 'Cena White Mode deve usar asset oficial ninja-login-white.jpg');
 
-  // Não deve referenciar screenshots completos ou imagens antigas como background
+  // Não deve referenciar backgrounds ou screenshots antigos
+  assert.ok(!css.includes('login-healthy-green-background.jpg'), 'Não deve usar background antigo login-healthy-green-background.jpg');
+  assert.ok(!css.includes('login-pigeon-light-background.jpg'), 'Não deve usar background antigo login-pigeon-light-background.jpg');
+  assert.ok(!css.includes('login-premium-gold-background.jpg'), 'Não deve usar background antigo login-premium-gold-background.jpg');
   assert.ok(!css.includes('healthy-green-forest.png'), 'Não deve usar screenshot antigo healthy-green-forest.png como background');
   assert.ok(!css.includes('premium-gold-stallion.png'), 'Não deve usar screenshot antigo premium-gold-stallion.png como background');
   assert.ok(!css.includes('pigeon-light-sky.png'), 'Não deve usar screenshot antigo pigeon-light-sky.png como background');
   assert.ok(!css.includes('bull-bear'), 'Não deve carregar imagem antiga bull-bear');
   assert.ok(!css.includes('trading-desk'), 'Não deve carregar imagem antiga trading-desk');
 
-  // Arquivos de imagem de background limpos existem
-  const greenBgPath = path.join(root, 'assets', 'login', 'login-healthy-green-background.jpg');
-  const pigeonBgPath = path.join(root, 'assets', 'login', 'login-pigeon-light-background.jpg');
-  const goldBgPath = path.join(root, 'assets', 'login', 'login-premium-gold-background.jpg');
-  assert.ok(fs.existsSync(greenBgPath) && fs.statSync(greenBgPath).size > 40000, 'login-healthy-green-background.jpg deve existir e ser válido');
-  assert.ok(fs.existsSync(pigeonBgPath) && fs.statSync(pigeonBgPath).size > 40000, 'login-pigeon-light-background.jpg deve existir e ser válido');
-  assert.ok(fs.existsSync(goldBgPath) && fs.statSync(goldBgPath).size > 40000, 'login-premium-gold-background.jpg deve existir e ser válido');
+  // Arquivos de imagem de background Ninja existem e são válidos
+  const blackBgPath = path.join(root, 'assets', 'login', 'ninja-login-black.jpg');
+  const whiteBgPath = path.join(root, 'assets', 'login', 'ninja-login-white.jpg');
+  assert.ok(fs.existsSync(blackBgPath) && fs.statSync(blackBgPath).size > 40000, 'ninja-login-black.jpg deve existir e ser válido');
+  assert.ok(fs.existsSync(whiteBgPath) && fs.statSync(whiteBgPath).size > 40000, 'ninja-login-white.jpg deve existir e ser válido');
 });
 
 test('seletor de temas está presente e configurado na tela de login', () => {
@@ -64,12 +64,11 @@ test('seletor de temas está presente e configurado na tela de login', () => {
 
   // Markup do seletor no top-bar do login
   assert.ok(html.includes('class="theme-picker login-theme-picker"'), 'Deve conter .login-theme-picker no HTML');
-  assert.ok(html.includes('data-theme-choice="healthy"'), 'Deve conter opção Healthy Green');
-  assert.ok(html.includes('data-theme-choice="gold"'), 'Deve conter opção Premium Gold');
-  assert.ok(html.includes('applyTheme(\'healthy\')'), 'Deve acionar applyTheme healthy no clique');
-  assert.ok(html.includes('applyTheme(\'gold\')'), 'Deve acionar applyTheme gold no clique');
-  assert.ok(html.includes('data-theme-choice="pigeon"'), 'Deve conter opção Pigeon Light');
-  assert.ok(html.includes('applyTheme(\'pigeon\')'), 'Deve acionar applyTheme pigeon no clique');
+  assert.ok(html.includes('data-theme-choice="black"'), 'Deve conter opção Black Mode');
+  assert.ok(html.includes('data-theme-choice="white"'), 'Deve conter opção White Mode');
+  assert.ok(html.includes("applyTheme('black')"), 'Deve acionar applyTheme black no clique');
+  assert.ok(html.includes("applyTheme('white')"), 'Deve acionar applyTheme white no clique');
+  assert.ok(!html.includes('data-theme-choice="pigeon"'), 'Não deve conter opção Pigeon Light');
 
   // CSS suporta o seletor de tema no login
   assert.ok(css.includes('#loginShell .login-theme-picker'), 'CSS deve estilizar #loginShell .login-theme-picker');

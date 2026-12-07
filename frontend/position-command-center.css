@@ -1056,8 +1056,8 @@ body:has(#positiondetail.active) .content {
 
 /* ── THEME SUPPORT ─────────────────────────────────────────────────────── */
 
-body[data-theme="gold"] .pcc-card,
-body[data-theme="gold"] .pcc-identity-bar {
+body[data-theme="black"] .pcc-card,
+body[data-theme="black"] .pcc-identity-bar {
   background: #fbfaf6;
   border-color: rgba(200, 168, 78, 0.34);
 }

@@ -8,9 +8,9 @@
    1. TOKENS DE COR POR TEMA
    -------------------------------------------------------------------------- */
 
-/* TEMA 1: HEALTHY GREEN (Padrão do Sistema & body[data-theme="healthy"]) */
+/* TEMA 1: HEALTHY GREEN (Padrão do Sistema & body[data-theme="white"]) */
 :root,
-body[data-theme="healthy"] {
+body[data-theme="white"] {
   --sqn-page-title: #0f2a20;
   --sqn-page-subtitle: #2d4838;
   --sqn-eyebrow: #166534;
@@ -78,9 +78,9 @@ body[data-theme="healthy"] {
   --sqn-guide-1-6: rgba(220, 38, 38, 0.65);
 }
 
-/* TEMA 2: PREMIUM GOLD (body[data-theme="gold"] e seletor isolado de exclusão) */
-body[data-theme="gold"],
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) {
+/* TEMA 2: PREMIUM GOLD (body[data-theme="black"] e seletor isolado de exclusão) */
+body[data-theme="black"],
+body[data-theme="black"] {
   --sqn-page-title: #fffaf0;
   --sqn-page-subtitle: #c5baa5;
   --sqn-eyebrow: #d6aa50;
@@ -439,23 +439,23 @@ html[data-theme="pigeon"] {
 .sqn-kpi-big-value.tone-exceptional { color: #047857; }
 
 /* Tones em Gold Theme */
-body[data-theme="gold"] .sqn-kpi-big-value.tone-poor,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sqn-kpi-big-value.tone-poor { color: #f87171; }
+body[data-theme="black"] .sqn-kpi-big-value.tone-poor,
+body[data-theme="black"] .sqn-kpi-big-value.tone-poor { color: #f87171; }
 
-body[data-theme="gold"] .sqn-kpi-big-value.tone-below_average,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sqn-kpi-big-value.tone-below_average { color: #fbbf24; }
+body[data-theme="black"] .sqn-kpi-big-value.tone-below_average,
+body[data-theme="black"] .sqn-kpi-big-value.tone-below_average { color: #fbbf24; }
 
-body[data-theme="gold"] .sqn-kpi-big-value.tone-average,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sqn-kpi-big-value.tone-average { color: #60a5fa; }
+body[data-theme="black"] .sqn-kpi-big-value.tone-average,
+body[data-theme="black"] .sqn-kpi-big-value.tone-average { color: #60a5fa; }
 
-body[data-theme="gold"] .sqn-kpi-big-value.tone-good,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sqn-kpi-big-value.tone-good { color: #34d399; }
+body[data-theme="black"] .sqn-kpi-big-value.tone-good,
+body[data-theme="black"] .sqn-kpi-big-value.tone-good { color: #34d399; }
 
-body[data-theme="gold"] .sqn-kpi-big-value.tone-excellent,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sqn-kpi-big-value.tone-excellent { color: #10b981; }
+body[data-theme="black"] .sqn-kpi-big-value.tone-excellent,
+body[data-theme="black"] .sqn-kpi-big-value.tone-excellent { color: #10b981; }
 
-body[data-theme="gold"] .sqn-kpi-big-value.tone-exceptional,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sqn-kpi-big-value.tone-exceptional { color: #6ee7b7; }
+body[data-theme="black"] .sqn-kpi-big-value.tone-exceptional,
+body[data-theme="black"] .sqn-kpi-big-value.tone-exceptional { color: #6ee7b7; }
 
 .sqn-kpi-sub {
   font-size: 13px;
@@ -559,51 +559,51 @@ body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sqn-kpi-big-value.t
 }
 
 /* Premium Gold Badges */
-body[data-theme="gold"] .sqn-badge-poor,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sqn-badge-poor {
+body[data-theme="black"] .sqn-badge-poor,
+body[data-theme="black"] .sqn-badge-poor {
   background: rgba(239, 68, 68, 0.15);
   color: #f87171;
   border-color: rgba(239, 68, 68, 0.35);
 }
 
-body[data-theme="gold"] .sqn-badge-below-average,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sqn-badge-below-average {
+body[data-theme="black"] .sqn-badge-below-average,
+body[data-theme="black"] .sqn-badge-below-average {
   background: rgba(245, 158, 11, 0.15);
   color: #fbbf24;
   border-color: rgba(245, 158, 11, 0.35);
 }
 
-body[data-theme="gold"] .sqn-badge-average,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sqn-badge-average {
+body[data-theme="black"] .sqn-badge-average,
+body[data-theme="black"] .sqn-badge-average {
   background: rgba(59, 130, 246, 0.15);
   color: #60a5fa;
   border-color: rgba(59, 130, 246, 0.35);
 }
 
-body[data-theme="gold"] .sqn-badge-good,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sqn-badge-good {
+body[data-theme="black"] .sqn-badge-good,
+body[data-theme="black"] .sqn-badge-good {
   background: rgba(16, 185, 129, 0.15);
   color: #34d399;
   border-color: rgba(16, 185, 129, 0.35);
 }
 
-body[data-theme="gold"] .sqn-badge-excellent,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sqn-badge-excellent {
+body[data-theme="black"] .sqn-badge-excellent,
+body[data-theme="black"] .sqn-badge-excellent {
   background: rgba(5, 150, 105, 0.22);
   color: #10b981;
   border-color: rgba(16, 185, 129, 0.45);
 }
 
-body[data-theme="gold"] .sqn-badge-exceptional,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sqn-badge-exceptional {
+body[data-theme="black"] .sqn-badge-exceptional,
+body[data-theme="black"] .sqn-badge-exceptional {
   background: rgba(4, 120, 87, 0.28);
   color: #6ee7b7;
   border-color: rgba(52, 211, 153, 0.55);
   box-shadow: 0 0 16px rgba(52, 211, 153, 0.2);
 }
 
-body[data-theme="gold"] .sqn-badge-unclassified,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sqn-badge-unclassified {
+body[data-theme="black"] .sqn-badge-unclassified,
+body[data-theme="black"] .sqn-badge-unclassified {
   background: rgba(100, 116, 139, 0.15);
   color: #94a3b8;
   border-color: rgba(100, 116, 139, 0.3);
@@ -899,15 +899,15 @@ body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sqn-badge-unclassif
   border-color: #93c5fd;
 }
 
-body[data-theme="gold"] .sqn-chart-trend-pill.trend-degrading,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sqn-chart-trend-pill.trend-degrading {
+body[data-theme="black"] .sqn-chart-trend-pill.trend-degrading,
+body[data-theme="black"] .sqn-chart-trend-pill.trend-degrading {
   background: rgba(239, 68, 68, 0.15);
   color: #f87171;
   border-color: rgba(239, 68, 68, 0.35);
 }
 
-body[data-theme="gold"] .sqn-chart-trend-pill.trend-stable,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .sqn-chart-trend-pill.trend-stable {
+body[data-theme="black"] .sqn-chart-trend-pill.trend-stable,
+body[data-theme="black"] .sqn-chart-trend-pill.trend-stable {
   background: rgba(59, 130, 246, 0.15);
   color: #60a5fa;
   border-color: rgba(59, 130, 246, 0.35);

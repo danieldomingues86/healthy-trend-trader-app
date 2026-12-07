@@ -188,8 +188,8 @@
               <span class="about-section-line"></span>
             </div>
             <div class="about-history-content">
-              <p>O Healthy Trend Trader nasceu da necessidade de transformar um método de trading em um processo visual, repetível e mensurável.</p>
-              <p>É o resultado de anos de estudo, prática e da busca por uma forma mais racional, disciplinada e saudável de operar o mercado.</p>
+              <p>O <strong>NINJA SWING TRADE</strong> é uma plataforma desenvolvida para auxiliar traders na identificação, análise e acompanhamento de oportunidades de Swing Trade.</p>
+              <p>Reúne ferramentas de análise técnica, força relativa, monitoramento de oportunidades, gerenciamento de risco, acompanhamento de patrimônio e registro operacional em um único ambiente. Menos improviso. Mais estratégia. Mais precisão.</p>
             </div>
           </div>
 
@@ -218,7 +218,7 @@
         <!-- FOOTER -->
         <footer class="about-footer">
           <div class="about-footer-left">
-            <span>Healthy Trend Trader v1.0.0</span>
+            <span>NINJA SWING TRADE v1.0.0 — PROFESSIONAL SWING TRADING PLATFORM</span>
             <span class="about-footer-sep">|</span>
             <span>© 2026 Daniel Gonçalves. Todos os direitos reservados.</span>
           </div>

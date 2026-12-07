@@ -1039,12 +1039,12 @@ html[data-theme="pigeon"] .storm-alert-widget .storm-meta-val {
 
 #today .dashboard-widget[data-widget-id="storm-alert"],
 #today .dashboard-widget.dashboard-widget--storm,
-body[data-theme="healthy"] #today .dashboard-widget[data-widget-id="storm-alert"],
-body[data-theme="healthy"] #today .dashboard-widget.dashboard-widget--storm,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #today .dashboard-widget[data-widget-id="storm-alert"],
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #today .dashboard-widget.dashboard-widget--storm,
-body[data-theme="gold"] #today .dashboard-widget[data-widget-id="storm-alert"],
-body[data-theme="gold"] #today .dashboard-widget.dashboard-widget--storm,
+body[data-theme="white"] #today .dashboard-widget[data-widget-id="storm-alert"],
+body[data-theme="white"] #today .dashboard-widget.dashboard-widget--storm,
+body[data-theme="black"] #today .dashboard-widget[data-widget-id="storm-alert"],
+body[data-theme="black"] #today .dashboard-widget.dashboard-widget--storm,
+body[data-theme="black"] #today .dashboard-widget[data-widget-id="storm-alert"],
+body[data-theme="black"] #today .dashboard-widget.dashboard-widget--storm,
 body[data-theme="pigeon"] #today .dashboard-widget[data-widget-id="storm-alert"],
 body[data-theme="pigeon"] #today .dashboard-widget.dashboard-widget--storm {
   background: transparent !important;
@@ -1056,12 +1056,12 @@ body[data-theme="pigeon"] #today .dashboard-widget.dashboard-widget--storm {
 
 #today .dashboard-widget[data-widget-id="storm-alert"]:hover,
 #today .dashboard-widget.dashboard-widget--storm:hover,
-body[data-theme="healthy"] #today .dashboard-widget[data-widget-id="storm-alert"]:hover,
-body[data-theme="healthy"] #today .dashboard-widget.dashboard-widget--storm:hover,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #today .dashboard-widget[data-widget-id="storm-alert"]:hover,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #today .dashboard-widget.dashboard-widget--storm:hover,
-body[data-theme="gold"] #today .dashboard-widget[data-widget-id="storm-alert"]:hover,
-body[data-theme="gold"] #today .dashboard-widget.dashboard-widget--storm:hover,
+body[data-theme="white"] #today .dashboard-widget[data-widget-id="storm-alert"]:hover,
+body[data-theme="white"] #today .dashboard-widget.dashboard-widget--storm:hover,
+body[data-theme="black"] #today .dashboard-widget[data-widget-id="storm-alert"]:hover,
+body[data-theme="black"] #today .dashboard-widget.dashboard-widget--storm:hover,
+body[data-theme="black"] #today .dashboard-widget[data-widget-id="storm-alert"]:hover,
+body[data-theme="black"] #today .dashboard-widget.dashboard-widget--storm:hover,
 body[data-theme="pigeon"] #today .dashboard-widget[data-widget-id="storm-alert"]:hover,
 body[data-theme="pigeon"] #today .dashboard-widget.dashboard-widget--storm:hover {
   background: transparent !important;

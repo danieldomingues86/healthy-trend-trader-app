@@ -22,7 +22,14 @@
       label: 'Análise de Mercado',
       labelEn: 'Market Analysis',
       icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`,
-      desc: 'Força relativa, ciclo de mercado, gráficos e inteligência.'
+      desc: 'Avaliação de ativos, oportunidades operacionais, força relativa, ciclo, fundamentos e setores.'
+    },
+    {
+      id: 'market-intelligence',
+      label: 'Inteligência de Mercado',
+      labelEn: 'Market Intelligence',
+      icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/><circle cx="12" cy="12" r="3"/></svg>`,
+      desc: 'Cenário macroeconômico, fluxos globais de capital, BDRs e contratos futuros.'
     },
     {
       id: 'daily',
@@ -237,6 +244,17 @@
       proOnly: false
     },
     {
+      id: 'assetstats',
+      page: 'assetstats',
+      label: 'Estatísticas dos Ativos',
+      labelEn: 'Asset Statistics',
+      category: 'market-analysis',
+      icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>`,
+      desc: 'Histórico pré-calculado por ativo, setup e regime de mercado.',
+      descEn: 'Precomputed historical statistics by asset, setup, and market regime.',
+      proOnly: false
+    },
+    {
       id: 'relativestrength',
       page: 'relativestrength',
       label: 'Força Relativa',
@@ -257,28 +275,6 @@
       desc: 'Verificar o regime de mercado e o sinal de permissão para operar.',
       descEn: 'Check market regime and permission gate to trade.',
       proOnly: true
-    },
-    {
-      id: 'marketcentral',
-      page: 'marketcentral',
-      label: 'Central de Mercado',
-      labelEn: 'Market Central',
-      category: 'market-analysis',
-      icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/><circle cx="12" cy="12" r="3"/></svg>`,
-      desc: 'Consultar a visão geral do ambiente de mercado.',
-      descEn: 'Overview of market environment and conditions.',
-      proOnly: false
-    },
-    {
-      id: 'capitalintelligence',
-      page: 'capitalintelligence',
-      label: 'Visão Sistêmica',
-      labelEn: 'Systemic View',
-      category: 'market-analysis',
-      icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><path d="M10.5 10.5 6.5 17.5M13.5 13.5l4-7M17 5h4v4M5 19H1v-4"/></svg>`,
-      desc: 'Mapa vivo dos fluxos globais de dinheiro, forças macro e posicionamento.',
-      descEn: 'Living map of global money flows, macro forces and portfolio positioning.',
-      proOnly: false
     },
     {
       id: 'fundamentals',
@@ -313,12 +309,36 @@
       descEn: 'Interactive treemap of the entire B3 stock market.',
       proOnly: false
     },
+
+    // Inteligência de Mercado
+    {
+      id: 'marketcentral',
+      page: 'marketcentral',
+      label: 'Central de Mercado',
+      labelEn: 'Market Central',
+      category: 'market-intelligence',
+      icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/><circle cx="12" cy="12" r="3"/></svg>`,
+      desc: 'Consultar a visão geral do ambiente de mercado.',
+      descEn: 'Overview of market environment and conditions.',
+      proOnly: false
+    },
+    {
+      id: 'capitalintelligence',
+      page: 'capitalintelligence',
+      label: 'Visão Sistêmica',
+      labelEn: 'Systemic View',
+      category: 'market-intelligence',
+      icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><path d="M10.5 10.5 6.5 17.5M13.5 13.5l4-7M17 5h4v4M5 19H1v-4"/></svg>`,
+      desc: 'Mapa vivo dos fluxos globais de dinheiro, forças macro e posicionamento.',
+      descEn: 'Living map of global money flows, macro forces and portfolio positioning.',
+      proOnly: false
+    },
     {
       id: 'bdrintelligence',
       page: 'bdrintelligence',
       label: 'Inteligência BDR',
       labelEn: 'BDR Intelligence',
-      category: 'market-analysis',
+      category: 'market-intelligence',
       icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>`,
       desc: 'Análise integrada de mercado de origem, empresa e câmbio.',
       descEn: 'Integrated analysis of origin market cycle, underlying stock and FX.',
@@ -329,7 +349,7 @@
       page: 'futuresintelligence',
       label: 'Inteligência de Futuros',
       labelEn: 'Futures Intelligence',
-      category: 'market-analysis',
+      category: 'market-intelligence',
       icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>`,
       desc: 'Análise fundamentalista, notícias e histórico por contrato futuro.',
       descEn: 'Fundamental analysis, news and history by futures contract.',
@@ -649,8 +669,8 @@
       labelEn: 'Method Glossary',
       category: 'resources',
       icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>`,
-      desc: 'Consulte os termos técnicos do Healthy Trend.',
-      descEn: 'Check technical terms of the Healthy Trend method.',
+      desc: 'Consulte os termos técnicos do Ninja Swing Trade.',
+      descEn: 'Check technical terms of the Ninja Swing Trade method.',
       proOnly: false
     },
     {
@@ -678,7 +698,7 @@
       desc: 'Acesso ultrarrápido às ferramentas mais frequentes (Atualização Diária, Dashboard, Novo Trade, Diário, Watchlist, Gráficos, Hábitos, Leitura de Mercado), com categorias organizadas para fluxo ágil.',
       descEn: 'Lightning-fast access to most frequent tools with streamlined categories.',
       quickAccess: ['dailyupdate', 'today', 'newtrade', 'journal', 'watchlist', 'charts', 'habits', 'marketreading'],
-      categoryOrder: ['market-analysis', 'daily', 'portfolio-risk', 'training-recovery', 'simulators', 'data-performance', 'mindset', 'resources'],
+      categoryOrder: ['market-analysis', 'market-intelligence', 'daily', 'portfolio-risk', 'training-recovery', 'simulators', 'data-performance', 'mindset', 'resources'],
       collapsedCategories: [...ALL_CATEGORY_IDS]
     },
     trader_focus: {
@@ -688,7 +708,7 @@
       desc: 'Organização estritamente orientada à execução do pregão, enfatizando Operação, Risco, Mercado e Treinamento.',
       descEn: 'Strict execution-focused hierarchy emphasizing Daily Trading, Risk, Market and Training.',
       quickAccess: ['dailyupdate', 'today', 'newtrade', 'watchlist', 'charts', 'positions', 'journal', 'habits', 'marketreading'],
-      categoryOrder: ['market-analysis', 'daily', 'portfolio-risk', 'training-recovery', 'data-performance', 'simulators', 'mindset', 'resources'],
+      categoryOrder: ['market-analysis', 'market-intelligence', 'daily', 'portfolio-risk', 'training-recovery', 'data-performance', 'simulators', 'mindset', 'resources'],
       collapsedCategories: [...ALL_CATEGORY_IDS]
     },
     full: {
@@ -698,7 +718,7 @@
       desc: 'Visão integral de todas as dimensões da plataforma: Operação, Treinamento, Mercado, Simuladores, Risco, Performance e Mindset.',
       descEn: 'Complete structured view of all platform pillars.',
       quickAccess: ['dailyupdate', 'today', 'newtrade', 'journal', 'watchlist', 'charts', 'habits', 'marketreading'],
-      categoryOrder: ['market-analysis', 'daily', 'training-recovery', 'simulators', 'portfolio-risk', 'data-performance', 'mindset', 'resources'],
+      categoryOrder: ['market-analysis', 'market-intelligence', 'daily', 'training-recovery', 'simulators', 'portfolio-risk', 'data-performance', 'mindset', 'resources'],
       collapsedCategories: [...ALL_CATEGORY_IDS]
     }
   };

@@ -237,7 +237,7 @@
       '<div class="ht-laptop-mockup-frame" aria-hidden="true">',
       '  <div class="ht-laptop-screen-bezel">',
       '    <div class="ht-laptop-camera"></div>',
-      '    <svg viewBox="0 0 380 215" class="ht-laptop-ui-svg" role="img" aria-label="Interface do Healthy Trend Trader com os 6 Pilares">',
+      '    <svg viewBox="0 0 380 215" class="ht-laptop-ui-svg" role="img" aria-label="Interface do NINJA SWING TRADE com os 6 Pilares">',
       '      <defs>',
       '        <linearGradient id="htLapBg" x1="0" y1="0" x2="1" y2="1">',
       '          <stop offset="0%" stop-color="#0b241c"/>',
@@ -256,7 +256,7 @@
       '      <rect x="11" y="18" width="3" height="6" rx="1" fill="#34d399"/>',
       '      <rect x="15.5" y="15" width="3" height="9" rx="1" fill="#34d399"/>',
       '      <rect x="20" y="11" width="3" height="13" rx="1" fill="#10b981"/>',
-      '      <text x="27" y="21" font-size="7.5" font-weight="800" fill="#ecfdf5" font-family="system-ui, sans-serif">Healthy Trend Trader</text>',
+      '      <text x="27" y="21" font-size="7.5" font-weight="800" fill="#ecfdf5" font-family="system-ui, sans-serif">NINJA SWING TRADE</text>',
       '      <!-- 6 Pillar Menu Items -->',
       '      <g transform="translate(10, 36)">',
       '        <rect x="0" y="0" width="102" height="20" rx="4" fill="#164e3b"/>',
@@ -372,7 +372,7 @@
           '    </div>',
           block.image ? [
             '    <div class="ht-hero-split-art">',
-            '      ' + renderPicture(block.image, block.title || 'Healthy Trend Trader', 'ht-hero-split-pic'),
+            '      ' + renderPicture(block.image, block.title || 'NINJA SWING TRADE', 'ht-hero-split-pic'),
             '    </div>'
           ].join('\n') : '',
           '  </div>',
@@ -763,7 +763,7 @@
         block.route ? [
           '      <div class="ht-practice-action">',
           '        <button type="button" class="ht-practice-btn" data-action="launch-route" data-route="' + block.route + '">',
-          '          <span>' + esc(block.buttonLabel || 'Abrir o Healthy Trend Trader') + '</span>',
+          '          <span>' + esc(block.buttonLabel || 'Abrir o NINJA SWING TRADE') + '</span>',
           '          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" style="margin-left:6px;"><path d="M13 9v4a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h4M10 2h4v4M7 9l7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
           '        </button>',
           '      </div>'

@@ -841,8 +841,8 @@
       </div>
       <div class="mre-distinction-body">
         <p>${t(
-          'Todo o software The Healthy Trend Trader adota uma configuração técnica única e padronizada para eliminar divergências de análise entre índices de mercado e ativos individuais.',
-          'The entire Healthy Trend Trader platform adopts a single unified technical setup to eliminate analytical divergences between market benchmarks and individual assets.'
+          'Todo o software NINJA SWING TRADE adota uma configuração técnica única e padronizada para eliminar divergências de análise entre índices de mercado e ativos individuais.',
+          'The entire NINJA SWING TRADE platform adopts a single unified technical setup to eliminate analytical divergences between market benchmarks and individual assets.'
         )}</p>
         <p>${t(
           'Utilizamos estritamente a Média Móvel Simples de 7 períodos (SMA 7) para o rastreio rápido da tendência, a Média Móvel Simples de 200 períodos (SMA 200) como filtro direcional estrutural e o Estocástico Lento de 8 períodos (Estocástico 8) como oscilador canônico de sobrecompra e sobrevenda.',

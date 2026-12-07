@@ -441,7 +441,7 @@
         <aside class="ei-quote-box">
           <span class="ei-quote-mark">“</span>
           <p class="ei-quote-text">O controle das emoções é uma vantagem competitiva.</p>
-          <span class="ei-quote-author">HEALTHY TREND TRADER</span>
+          <span class="ei-quote-author">NINJA SWING TRADE</span>
         </aside>
       </div>
 
@@ -561,7 +561,7 @@
       <div class="ei-section-header">
         <div class="ei-section-title-wrap">
           <h1 class="ei-section-title">Padrões de <span class="ei-accent-text">Comportamento</span></h1>
-          <p class="ei-section-subtitle">Mapeamento claro dos impulsos tóxicos versus a execução disciplinada do método Healthy Trend Trader.</p>
+          <p class="ei-section-subtitle">Mapeamento claro dos impulsos tóxicos versus a execução disciplinada do método NINJA SWING TRADE.</p>
         </div>
         <aside class="ei-quote-box">
           <span class="ei-quote-mark">“</span>

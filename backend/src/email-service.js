@@ -17,7 +17,7 @@ function isConfigured() {
 }
 
 function getFromAddress() {
-  return process.env.SMTP_FROM || 'The Healthy Trend Trader <no-reply@healthytrendtrader.com>';
+  return process.env.SMTP_FROM || 'NINJA SWING TRADE <no-reply@ninjaswingtrade.com>';
 }
 
 function createTransporter() {

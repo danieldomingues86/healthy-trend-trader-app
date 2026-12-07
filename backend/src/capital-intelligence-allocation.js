@@ -506,7 +506,7 @@ function buildAllocationSuggestion({ snapshot = {}, portfolioDimension = null, n
     totalEquity,
     comparisonRows,
     regulatoryPrinciples: [
-      'Natureza Estritamente Educacional & Analítica: O Healthy Trend Trader não atua como corretora, consultora CVM ou gestora discricionária. Esta sugestão não constitui recomendação de investimento individual.',
+      'Natureza Estritamente Educacional & Analítica: O NINJA SWING TRADE não atua como corretora, consultora CVM ou gestora discricionária. Esta sugestão não constitui recomendação de investimento individual.',
       'Ausência de Automação Compulsória: O sistema NUNCA executa ordens, nunca rebalanceia carteiras e nunca altera posições ou quantidades cadastradas pelo usuário.',
       'Janela Canônica de 21 Pregões: Rejeição formal de oscilações e notícias de curto prazo (1 pregão). Decisões de alocação exigem persistência comprovada de tendência.',
       'Correlação não é Causalidade: Comportamentos históricos entre classes macro servem como bússola probabilística, não como certeza mecânica futura.'

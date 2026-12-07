@@ -1355,7 +1355,7 @@ html[data-theme="pigeon"] .tt-contextual-focus-banner {
 }
 
 body:not([data-theme="pigeon"]) .tt-contextual-focus-banner,
-body[data-theme="healthy"] .tt-contextual-focus-banner {
+body[data-theme="white"] .tt-contextual-focus-banner {
   background: linear-gradient(135deg, rgba(14, 38, 27, 0.75) 0%, rgba(9, 26, 18, 0.88) 100%) !important;
   border: 1px solid rgba(143, 224, 170, 0.22) !important;
   border-left: 3.5px solid #68c88a !important;
@@ -1545,7 +1545,7 @@ body:not([data-theme="pigeon"]) .tt-btn-close-focus:hover {
   max-width: 620px;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-goal-importance-text {
+body[data-theme="black"] .tt-goal-importance-text {
   color: #c9bea9;
 }
 
@@ -1562,7 +1562,7 @@ body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-goal-importance-
   border: 1px solid #b7dfc6;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-modal-active-badge {
+body[data-theme="black"] .tt-modal-active-badge {
   background: rgba(143, 224, 170, 0.14);
   color: #8fe0aa;
   border-color: rgba(143, 224, 170, 0.28);
@@ -1633,13 +1633,13 @@ body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-modal-active-bad
 }
 
 /* 15. Tema Gold / Escuro */
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-hero {
+body[data-theme="black"] .tt-hero {
   background-color: #0c1810;
   border-color: rgba(212, 174, 82, 0.28);
   color: #f7ede1;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-hero-overlay {
+body[data-theme="black"] .tt-hero-overlay {
   background: linear-gradient(
     90deg,
     rgba(15, 26, 19, 0) 0%,
@@ -1650,158 +1650,158 @@ body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-hero-overlay {
   );
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-btn-switch {
+body[data-theme="black"] .tt-btn-switch {
   background: #2a2213;
   border-color: #d4ae52;
   color: #fcf4e4;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-btn-switch:hover {
+body[data-theme="black"] .tt-btn-switch:hover {
   background: #3a2f1b;
   border-color: #f1cf77;
   color: #ffffff;
   box-shadow: 0 6px 18px rgba(212, 174, 82, 0.28);
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-hero-title {
+body[data-theme="black"] .tt-hero-title {
   color: #fbf6ee;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-hero-subtitle {
+body[data-theme="black"] .tt-hero-subtitle {
   color: #ddbf82;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-hero-quote {
+body[data-theme="black"] .tt-hero-quote {
   color: #e5d8c3;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-goal-focus-note {
+body[data-theme="black"] .tt-goal-focus-note {
   background: linear-gradient(90deg, rgba(46, 36, 18, 0.7), rgba(30, 24, 14, 0.5));
   border-color: rgba(212, 174, 82, 0.28);
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-focus-note-badge {
+body[data-theme="black"] .tt-focus-note-badge {
   background: #3e3118;
   color: #f0cb79;
   border: 1px solid rgba(212, 174, 82, 0.4);
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-focus-note-text {
+body[data-theme="black"] .tt-focus-note-text {
   color: #ebdcc3;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-period-remaining-badge {
+body[data-theme="black"] .tt-period-remaining-badge {
   background: #252016;
   color: #e5c378;
   border-color: #554425;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-unified-evolution-block {
+body[data-theme="black"] .tt-unified-evolution-block {
   background: #18140f;
   border-color: #3b3122;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-evolution-subhead h3 {
+body[data-theme="black"] .tt-evolution-subhead h3 {
   color: #f5ede0;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-evolution-body-compact .tt-evolution-copy p {
+body[data-theme="black"] .tt-evolution-body-compact .tt-evolution-copy p {
   color: #d8c7ad;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-ticker-pill {
+body[data-theme="black"] .tt-ticker-pill {
   background: #231d15;
   color: #f0deb8;
   border-color: #493b27;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-history-count-badge {
+body[data-theme="black"] .tt-history-count-badge {
   background: #231d15;
   color: #c9b48c;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-btn-link-viewall {
+body[data-theme="black"] .tt-btn-link-viewall {
   color: #d4ae52;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-btn-link-viewall:hover {
+body[data-theme="black"] .tt-btn-link-viewall:hover {
   background: rgba(212, 174, 82, 0.12);
   color: #f1cf77;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-catalog-item-title {
+body[data-theme="black"] .tt-catalog-item-title {
   color: #f3e8d6;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-catalog-item-desc {
+body[data-theme="black"] .tt-catalog-item-desc {
   color: #b59f7d;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-catalog-radio-dot {
+body[data-theme="black"] .tt-catalog-radio-dot {
   border-color: #635237;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-catalog-item.selected .tt-catalog-radio-dot {
+body[data-theme="black"] .tt-catalog-item.selected .tt-catalog-radio-dot {
   border-color: #d4ae52;
   background: #d4ae52;
   box-shadow: inset 0 0 0 2.5px #181510;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-custom-prompt-card {
+body[data-theme="black"] .tt-custom-prompt-card {
   background: #191510;
   border-color: #614f2e;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-card,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-development-section {
+body[data-theme="black"] .tt-card,
+body[data-theme="black"] .tt-development-section {
   background: rgba(22, 19, 14, 0.92);
   border-color: rgba(212, 174, 82, 0.15);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-card-header h2,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-card-header h3,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-goal-title,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-adherence-big-score {
+body[data-theme="black"] .tt-card-header h2,
+body[data-theme="black"] .tt-card-header h3,
+body[data-theme="black"] .tt-goal-title,
+body[data-theme="black"] .tt-adherence-big-score {
   color: #f7ede1;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-meta-value {
+body[data-theme="black"] .tt-meta-value {
   color: #f0e3d0;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-meta-label,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-meta-sub {
+body[data-theme="black"] .tt-meta-label,
+body[data-theme="black"] .tt-meta-sub {
   color: #bfa982;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-catalog-item {
+body[data-theme="black"] .tt-catalog-item {
   background: #181510;
   border-color: #362e21;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-catalog-item-left {
+body[data-theme="black"] .tt-catalog-item-left {
   color: #e8dccb;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-table th {
+body[data-theme="black"] .tt-table th {
   background: #211c15;
   color: #d1b888;
   border-color: #3b3223;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-table td {
+body[data-theme="black"] .tt-table td {
   border-color: #2c2419;
   color: #edd9be;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-modal-dialog {
+body[data-theme="black"] .tt-modal-dialog {
   background: #1a1611;
   border-color: #554425;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-modal-header h3 {
+body[data-theme="black"] .tt-modal-header h3 {
   color: #f7ede1;
 }
 
@@ -1840,7 +1840,7 @@ body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-modal-header h3 
       rgba(246, 250, 247, 0.98) 100%
     );
   }
-  body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .tt-hero-overlay {
+  body[data-theme="black"] .tt-hero-overlay {
     background: linear-gradient(
       180deg,
       rgba(15, 26, 19, 0.48) 0%,

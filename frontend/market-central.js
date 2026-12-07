@@ -242,6 +242,24 @@
     // Ângulo da agulha do gauge (-90 a +90 deg)
     const gaugeAngle = Model.scoreToGaugeAngle ? Model.scoreToGaugeAngle(regime.score ?? 78) : 50.4;
     const headerDate = getFormattedHeaderDate();
+    const breadthState = Model.resolveBreadthState
+      ? Model.resolveBreadthState(breadth)
+      : {
+          aboveEma20Pct: Number.isFinite(Number(breadth.aboveEma20Pct)) ? Number(breadth.aboveEma20Pct) : 78,
+          aboveEma50Pct: Number.isFinite(Number(breadth.aboveEma50Pct)) ? Number(breadth.aboveEma50Pct) : 68,
+          aboveEma200Pct: Number.isFinite(Number(breadth.aboveEma200Pct)) ? Number(breadth.aboveEma200Pct) : 59,
+          positiveTrendPct: Number.isFinite(Number(breadth.positiveTrendPct)) ? Number(breadth.positiveTrendPct) : 67,
+          advancingPct: advPct,
+          decliningPct: decPct,
+          ema20Class: 'pos',
+          ema50Class: 'pos',
+          ema200Class: 'pos',
+          positiveTrendClass: 'pos',
+          advSideClass: 'pos',
+          decSideClass: 'neg',
+          advFlex: advPct,
+          decFlex: decPct
+        };
 
     const html = `
       <div class="market-central-page">
@@ -381,45 +399,45 @@
               <div class="mc-breadth-row">
                 <span class="mc-breadth-label">Ativos acima da EMA 20</span>
                 <div class="mc-progress-track">
-                  <div class="mc-progress-fill" style="width: ${breadth.aboveEma20Pct || 78}%;"></div>
+                  <div class="mc-progress-fill ${breadthState.ema20Class}" style="width: ${breadthState.aboveEma20Pct}%;"></div>
                 </div>
-                <span class="mc-breadth-pct">${breadth.aboveEma20Pct || 78}%</span>
+                <span class="mc-breadth-pct">${breadthState.aboveEma20Pct}%</span>
               </div>
 
               <div class="mc-breadth-row">
                 <span class="mc-breadth-label">Ativos acima da EMA 50</span>
                 <div class="mc-progress-track">
-                  <div class="mc-progress-fill" style="width: ${breadth.aboveEma50Pct || 68}%;"></div>
+                  <div class="mc-progress-fill ${breadthState.ema50Class}" style="width: ${breadthState.aboveEma50Pct}%;"></div>
                 </div>
-                <span class="mc-breadth-pct">${breadth.aboveEma50Pct || 68}%</span>
+                <span class="mc-breadth-pct">${breadthState.aboveEma50Pct}%</span>
               </div>
 
               <div class="mc-breadth-row">
                 <span class="mc-breadth-label">Ativos acima da EMA 200</span>
                 <div class="mc-progress-track">
-                  <div class="mc-progress-fill" style="width: ${breadth.aboveEma200Pct || 59}%;"></div>
+                  <div class="mc-progress-fill ${breadthState.ema200Class}" style="width: ${breadthState.aboveEma200Pct}%;"></div>
                 </div>
-                <span class="mc-breadth-pct">${breadth.aboveEma200Pct || 59}%</span>
+                <span class="mc-breadth-pct">${breadthState.aboveEma200Pct}%</span>
               </div>
 
               <div class="mc-breadth-row">
                 <span class="mc-breadth-label">Ativos em tendência positiva</span>
                 <div class="mc-progress-track">
-                  <div class="mc-progress-fill" style="width: ${breadth.positiveTrendPct || 67}%;"></div>
+                  <div class="mc-progress-fill ${breadthState.positiveTrendClass}" style="width: ${breadthState.positiveTrendPct}%;"></div>
                 </div>
-                <span class="mc-breadth-pct">${breadth.positiveTrendPct || 67}%</span>
+                <span class="mc-breadth-pct">${breadthState.positiveTrendPct}%</span>
               </div>
             </div>
 
             <!-- DUAL ADVANCE / DECLINE BAR -->
             <div class="mc-advance-decline-card">
-              <div class="mc-adv-side" style="flex: ${advPct};">
+              <div class="mc-adv-side ${breadthState.advSideClass}" style="flex: ${breadthState.advFlex};">
                 <span>Avanço</span>
-                <strong>${advPct}%</strong>
+                <strong>${breadthState.advancingPct}%</strong>
               </div>
-              <div class="mc-dec-side" style="flex: ${decPct};">
+              <div class="mc-dec-side ${breadthState.decSideClass}" style="flex: ${breadthState.decliningPct};">
                 <span>Queda</span>
-                <strong>${decPct}%</strong>
+                <strong>${breadthState.decliningPct}%</strong>
               </div>
             </div>
           </article>
@@ -440,7 +458,9 @@
             <div class="mc-global-grid">
               ${globalMarkets.map(item => {
                 const change = getEffectiveChange(item, period);
-                const isPos = change >= 0;
+                const gVisual = Model.resolveGlobalMarketVisual
+                  ? Model.resolveGlobalMarketVisual(change)
+                  : { changeClass: change > 0 ? 'up' : (change < 0 ? 'down' : 'neutral'), strokeColor: change > 0 ? '#10b981' : (change < 0 ? '#ef4444' : '#94a3b8') };
                 return `
                 <div class="mc-global-item" title="${esc(item.description || item.name)}">
                   <div class="mc-global-head">
@@ -449,11 +469,11 @@
                   </div>
                   <div class="mc-global-value">${esc(item.value)}</div>
                   <div class="mc-global-bottom">
-                    <span class="mc-global-change ${isPos ? 'up' : 'down'}">
+                    <span class="mc-global-change ${gVisual.changeClass}">
                       ${formatChangePct(change)}
                     </span>
                     <svg class="mc-mini-spark" viewBox="0 0 52 18">
-                      <polyline points="${generateSparklinePoints(item.sparkline)}" fill="none" stroke="${isPos ? '#10b981' : '#ef4444'}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                      <polyline points="${generateSparklinePoints(item.sparkline)}" fill="none" stroke="${gVisual.strokeColor}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
                     </svg>
                   </div>
                 </div>
@@ -620,10 +640,12 @@
         <div class="mc-market-mosaic mc-assets-mosaic">
           ${assets.map(it => {
             const chg = getEffectiveChange(it, period);
-            const isPos = chg >= 0;
+            const toneClass = Model.resolveMosaicClass
+              ? Model.resolveMosaicClass(chg)
+              : (chg > 0 ? 'pos' : (chg < 0 ? 'neg' : 'neutral'));
             const chgFormatted = formatChangePct(chg);
             return `
-              <div class="mc-mosaic-block mc-asset-block ${isPos ? 'pos' : 'neg'}" onclick="go('charts', '${esc(it.symbol)}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')go('charts', '${esc(it.symbol)}')" title="${esc(it.symbol)} - ${esc(it.name)} (${esc(it.sector)}): ${esc(chgFormatted)}">
+              <div class="mc-mosaic-block mc-asset-block ${toneClass}" onclick="go('charts', '${esc(it.symbol)}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')go('charts', '${esc(it.symbol)}')" title="${esc(it.symbol)} - ${esc(it.name)} (${esc(it.sector)}): ${esc(chgFormatted)}">
                 <div class="mc-mosaic-info">
                   <div class="mc-asset-head">
                     <span class="mc-mosaic-sym">${esc(it.symbol)}</span>
@@ -725,10 +747,12 @@
       <div class="mc-market-mosaic">
         ${sortedSectors.map(sec => {
           const chg = getEffectiveChange(sec, period);
-          const isPos = chg >= 0;
+          const toneClass = Model.resolveMosaicClass
+            ? Model.resolveMosaicClass(chg)
+            : (chg > 0 ? 'pos' : (chg < 0 ? 'neg' : 'neutral'));
           const chgFormatted = formatChangePct(chg);
           return `
-            <div class="mc-mosaic-block ${isPos ? 'pos' : 'neg'}" onclick="window.viewSectorDetails('${esc(sec.name)}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')window.viewSectorDetails('${esc(sec.name)}')">
+            <div class="mc-mosaic-block ${toneClass}" onclick="window.viewSectorDetails('${esc(sec.name)}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')window.viewSectorDetails('${esc(sec.name)}')">
               <div class="mc-mosaic-info">
                 <span class="mc-mosaic-name">${esc(sec.name)}</span>
                 <span class="mc-mosaic-change">${esc(chgFormatted)}</span>

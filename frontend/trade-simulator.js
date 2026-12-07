@@ -1,5 +1,5 @@
 /**
- * HEALTHY TREND TRADER — SIMULADOR DE TRADES (V4 PREMIUM)
+ * NINJA SWING TRADE — SIMULADOR DE TRADES (V4 PREMIUM)
  * Interface do usuário rigorosamente fiel ao design aprovado (media_1791108353757.png)
  * e integrada ao motor autônomo sem look-ahead TradeSimulatorModel.
  */
@@ -6292,7 +6292,7 @@
             <div class="sim-compare-header-left">
               <div class="sim-compare-header-badge">ESTUDO EMPÍRICO • HIPÓTESE ESTATÍSTICA</div>
               <h2>🔬 Estudo: Double Inside Bar vs Inside Bar Simples</h2>
-              <p>Avaliação quantitativa da compressão em 2 camadas de volatilidade sob o método Healthy Trend Trader.</p>
+              <p>Avaliação quantitativa da compressão em 2 camadas de volatilidade sob o método NINJA SWING TRADE.</p>
             </div>
             <div class="sim-compare-header-right">
               <div class="sim-comparison-badge">
@@ -6528,7 +6528,7 @@
 
           <!-- Rodapé do Modal -->
           <div class="sim-compare-modal-footer">
-            <span class="sim-compare-footer-info">Healthy Trend Trader • Pesquisa Quantitativa de Gatilhos & Gestão de Risco</span>
+            <span class="sim-compare-footer-info">NINJA SWING TRADE • Pesquisa Quantitativa de Gatilhos & Gestão de Risco</span>
             <button class="sim-btn-seed" type="button" id="simHypothesisModalCloseBtn" style="padding: 6px 16px;">Fechar Estudo</button>
           </div>
         </div>

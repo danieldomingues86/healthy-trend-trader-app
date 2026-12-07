@@ -1,0 +1,16 @@
+{
+  "running": false,
+  "mode": "INCREMENTAL",
+  "startedAt": "2026-12-04T16:28:16.238Z",
+  "finishedAt": "2026-12-04T16:28:16.238Z",
+  "totalTargets": 0,
+  "processed": 0,
+  "skippedUpToDate": 463,
+  "succeeded": 0,
+  "failed": 0,
+  "recordsWritten": 0,
+  "lastProcessedSymbol": null,
+  "lastError": null,
+  "remainingSymbols": [],
+  "updatedAt": "2026-12-04T16:28:16.238Z"
+}

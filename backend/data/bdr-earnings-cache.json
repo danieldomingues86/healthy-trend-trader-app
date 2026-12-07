@@ -6,7 +6,7 @@
       "announcement": "Earnings announcement* for NVDA: ",
       "eQRResposeModel": {
         "text": [
-          "NVDA has a \"high\" Earnings Quality Ranking (EQR) for the 2nd consecutive week. Earnings quality refers to the extent to which current earnings predict future earnings. \"High-quality\" earnings are expected to persist, while \"low-quality\" earnings do not. EQR is a weekly ranking of relative earnings quality for a large universe of publicly traded US equities. Companies are compared to peers in their industry. Find out more about EQR data."
+          "NVDA has a \"high\" Earnings Quality Ranking (EQR) for the 3rd consecutive week. Earnings quality refers to the extent to which current earnings predict future earnings. \"High-quality\" earnings are expected to persist, while \"low-quality\" earnings do not. EQR is a weekly ranking of relative earnings quality for a large universe of publicly traded US equities. Companies are compared to peers in their industry. Find out more about EQR data."
         ],
         "boldText": null,
         "dataLinkUrl": {
@@ -15,7 +15,7 @@
         }
       }
     },
-    "timestamp": 1796259211119
+    "timestamp": 1796596008089
   },
   "MSTR": {
     "rawPayload": {
@@ -28,7 +28,7 @@
         "dataLinkUrl": null
       }
     },
-    "timestamp": 1795600649266
+    "timestamp": 1796596008080
   },
   "META": {
     "rawPayload": {
@@ -160,7 +160,7 @@
         "dataLinkUrl": null
       }
     },
-    "timestamp": 1796328542027
+    "timestamp": 1796596054959
   },
   "TSLA": {
     "rawPayload": {
@@ -279,7 +279,7 @@
         "dataLinkUrl": null
       }
     },
-    "timestamp": 1796328541975
+    "timestamp": 1796596007957
   },
   "BAC": {
     "rawPayload": {
@@ -288,7 +288,7 @@
       "announcement": "Earnings announcement* for BAC: Jan 15, 2027",
       "eQRResposeModel": {
         "text": [
-          "BAC has a \"high\" Earnings Quality Ranking (EQR) for the 32nd consecutive week. Earnings quality refers to the extent to which current earnings predict future earnings. \"High-quality\" earnings are expected to persist, while \"low-quality\" earnings do not. EQR is a weekly ranking of relative earnings quality for a large universe of publicly traded US equities. Companies are compared to peers in their industry. Find out more about EQR data."
+          "BAC has a \"high\" Earnings Quality Ranking (EQR) for the 33rd consecutive week. Earnings quality refers to the extent to which current earnings predict future earnings. \"High-quality\" earnings are expected to persist, while \"low-quality\" earnings do not. EQR is a weekly ranking of relative earnings quality for a large universe of publicly traded US equities. Companies are compared to peers in their industry. Find out more about EQR data."
         ],
         "boldText": null,
         "dataLinkUrl": {
@@ -297,7 +297,7 @@
         }
       }
     },
-    "timestamp": 1795959670965
+    "timestamp": 1796596008083
   },
   "AMZN": {
     "rawPayload": {
@@ -341,6 +341,71 @@
         "dataLinkUrl": null
       }
     },
-    "timestamp": 1796328542029
+    "timestamp": 1796596008078
+  },
+  "ORCL": {
+    "rawPayload": {
+      "reportText": "Oracle Corporation Common Stock is expected* to report earnings on  12/14/2026 after market close.  The report will be for the fiscal Quarter ending Nov 2026.  According to Zacks Investment Research, based on  10 analysts'  forecasts, the consensus EPS forecast for the quarter is $1.56.  The reported EPS for the same quarter last year was $1.95.",
+      "heading": "ORCL Earnings Date",
+      "announcement": "Earnings announcement* for ORCL: Dec 14, 2026",
+      "eQRResposeModel": {
+        "text": null,
+        "boldText": null,
+        "dataLinkUrl": null
+      }
+    },
+    "timestamp": 1796596008085
+  },
+  "MELI": {
+    "rawPayload": {
+      "reportText": "Our vendor, Zacks Investment Research, hasn't provided us with the upcoming earnings report date.",
+      "heading": "MELI Earnings Date",
+      "announcement": "Earnings announcement* for MELI: ",
+      "eQRResposeModel": {
+        "text": null,
+        "boldText": null,
+        "dataLinkUrl": null
+      }
+    },
+    "timestamp": 1796596008096
+  },
+  "BABA": {
+    "rawPayload": {
+      "reportText": "Our vendor, Zacks Investment Research, hasn't provided us with the upcoming earnings report date.",
+      "heading": "BABA Earnings Date",
+      "announcement": "Earnings announcement* for BABA: ",
+      "eQRResposeModel": {
+        "text": null,
+        "boldText": null,
+        "dataLinkUrl": null
+      }
+    },
+    "timestamp": 1796596008093
+  },
+  "PAGS": {
+    "rawPayload": {
+      "reportText": "Our vendor, Zacks Investment Research, hasn't provided us with the upcoming earnings report date.",
+      "heading": "PAGS Earnings Date",
+      "announcement": "Earnings announcement* for PAGS: ",
+      "eQRResposeModel": {
+        "text": null,
+        "boldText": null,
+        "dataLinkUrl": null
+      }
+    },
+    "timestamp": 1796596008091
+  },
+  "DIS": {
+    "rawPayload": {
+      "reportText": "Our vendor, Zacks Investment Research, hasn't provided us with the upcoming earnings report date.",
+      "heading": "DIS Earnings Date",
+      "announcement": "Earnings announcement* for DIS: ",
+      "eQRResposeModel": {
+        "text": null,
+        "boldText": null,
+        "dataLinkUrl": null
+      }
+    },
+    "timestamp": 1796519650276
   }
 }

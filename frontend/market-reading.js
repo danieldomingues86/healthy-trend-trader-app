@@ -26,7 +26,9 @@
     shield: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
     hourglass: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22h14M5 2h14M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg>`,
     more: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/><circle cx="5" cy="12" r="1.5"/></svg>`,
-    trash: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`
+    trash: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`,
+    layers: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg>`,
+    list: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>`
   };
 
   const state = {
@@ -232,13 +234,21 @@
       'hourglass': icons.hourglass
     };
 
-    // Render Spiral double wire coils
-    const spiralRingsHtml = Array.from({ length: 15 }).map((_, idx) => `
+    // Render 3D metallic twin-loop gold spiral rings bridging cover edge -> paper holes
+    const spiralRingsHtml = Array.from({ length: 14 }).map((_, idx) => `
       <div class="mre-spiral-wire-unit" data-coil-idx="${idx}">
         <div class="mre-spiral-hole"></div>
-        <svg class="mre-spiral-coil" viewBox="0 0 42 26" width="42" height="26" aria-hidden="true">
-          <path d="M 4,13 C 14,2 30,2 38,7 C 41,9 41,17 38,19 C 30,24 14,24 4,13" stroke="url(#mreSpiralGrad)" stroke-width="3" fill="none" stroke-linecap="round" />
-          <path d="M 6,13 C 15,4 29,4 36,8 C 38,10 38,16 36,18 C 29,22 15,22 6,13" stroke="rgba(255,255,255,0.65)" stroke-width="1" fill="none" stroke-linecap="round" />
+        <svg class="mre-spiral-coil" viewBox="0 0 68 34" width="68" height="34" aria-hidden="true">
+          <!-- Cast shadow on paper -->
+          <path d="M 8,17 C 18,7 42,7 54,16" stroke="rgba(24,14,4,0.38)" stroke-width="5.5" fill="none" stroke-linecap="round" transform="translate(2, 4)" />
+          <path d="M 8,22 C 18,12 42,12 54,21" stroke="rgba(24,14,4,0.32)" stroke-width="5" fill="none" stroke-linecap="round" transform="translate(2, 4)" />
+          <!-- Back/lower metallic gold wire -->
+          <path d="M 6,21 C 16,10 42,10 53,20" stroke="url(#mreSpiralGradDeep)" stroke-width="4.2" fill="none" stroke-linecap="round" />
+          <!-- Main upper metallic gold wire -->
+          <path d="M 6,15 C 16,4 42,4 53,15" stroke="url(#mreSpiralGrad)" stroke-width="4.6" fill="none" stroke-linecap="round" />
+          <!-- Specular metallic highlight -->
+          <path d="M 10,13.2 C 19,5.5 39,5.5 49,13" stroke="rgba(255,252,235,0.88)" stroke-width="1.35" fill="none" stroke-linecap="round" />
+          <path d="M 10,19.4 C 19,11.8 39,11.8 49,18.4" stroke="rgba(255,248,215,0.55)" stroke-width="1" fill="none" stroke-linecap="round" />
         </svg>
       </div>
     `).join('');
@@ -254,11 +264,10 @@
               <h4 class="mre-prompt-badge-title">${q.title}</h4>
             </div>
           </div>
-          <p class="mre-prompt-hint">${q.hint}</p>
           <textarea
             class="mre-prompt-textarea"
             data-prompt-key="${q.key}"
-            placeholder="Descreva aqui o cenário atual, os principais movimentos e o que mais chama a sua atenção..."
+            placeholder="${escapeHtml(q.hint)}"
             rows="2"
           >${escapeHtml(val)}</textarea>
         </div>
@@ -307,7 +316,12 @@
     const recentReadings = state.readings.slice(0, 4);
     let historyListHtml = '';
     if (recentReadings.length === 0) {
-      historyListHtml = `<div class="mre-history-empty">Nenhuma leitura salva ainda.<br/>Sua primeira carta aparecerá aqui.</div>`;
+      historyListHtml = `
+        <div class="mre-history-empty">
+          <span class="mre-history-empty-icon">${icons.layers}</span>
+          <p>Nenhuma leitura salva ainda.<br/>Sua primeira carta aparecerá aqui.</p>
+        </div>
+      `;
     } else {
       historyListHtml = recentReadings.map(r => {
         const isActive = current.id && current.id === r.id;
@@ -332,10 +346,17 @@
       <svg width="0" height="0" class="mre-defs-svg" aria-hidden="true" style="position:absolute;width:0;height:0;">
         <defs>
           <linearGradient id="mreSpiralGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#fffbeb" />
-            <stop offset="25%" stop-color="#fef08a" />
-            <stop offset="50%" stop-color="#d97706" />
-            <stop offset="80%" stop-color="#92400e" />
+            <stop offset="0%" stop-color="#78350f" />
+            <stop offset="18%" stop-color="#eab308" />
+            <stop offset="38%" stop-color="#fef9c3" />
+            <stop offset="56%" stop-color="#d4af37" />
+            <stop offset="82%" stop-color="#92400e" />
+            <stop offset="100%" stop-color="#451a03" />
+          </linearGradient>
+          <linearGradient id="mreSpiralGradDeep" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#451a03" />
+            <stop offset="35%" stop-color="#b45309" />
+            <stop offset="60%" stop-color="#facc15" />
             <stop offset="100%" stop-color="#451a03" />
           </linearGradient>
         </defs>
@@ -347,7 +368,7 @@
           <div class="mre-header-left">
             <div class="mre-header-icon">${icons.pen}</div>
             <div class="mre-header-titles">
-              <h1>Minha Leitura de Mercado</h1>
+              <h1>Minha <span>Leitura de Mercado</span></h1>
               <p>Uma conversa comigo mesmo sobre o mercado e como devo agir agora.</p>
               <div class="mre-header-accent-line"></div>
             </div>
@@ -361,32 +382,15 @@
 
         <!-- Main Workspace Grid: Left Decor | Center Notebook | Right Panel -->
         <main class="mre-main-grid">
-          <!-- Coluna 1: Elementos Decorativos à Esquerda (Luminária, Touro Dourado, 4 Livros, Caneca com Fumaça) -->
-          <aside class="mre-decor-column" aria-label="Ambiente e Disciplina">
-            <div class="mre-decor-sticky">
-              <div class="mre-lamp-ambient-glow" aria-hidden="true"></div>
-              <div class="mre-decor-frame">
-                <img 
-                  src="assets/market-reading/market-reading-decor-left.jpg" 
-                  alt="Luminária de mesa, escultura do touro dourado sobre os livros Disciplina, Gestão de Risco, Psicologia e Estratégia, e caneca Healthy Trend Trader" 
-                  class="mre-decor-img" 
-                />
-                <!-- Fumaça sutil subindo da caneca -->
-                <div class="mre-steam-effect" aria-hidden="true">
-                  <span class="mre-steam-wisp w1"></span>
-                  <span class="mre-steam-wisp w2"></span>
-                  <span class="mre-steam-wisp w3"></span>
-                </div>
-              </div>
-            </div>
-          </aside>
+          <!-- Coluna 1: Espaço visual aberto para o cenário artístico contínuo à esquerda -->
+          <aside class="mre-decor-column" aria-hidden="true"></aside>
 
           <!-- Coluna 2: Caderno Central (Couro, Espiral Metálica, Folha Pautada Bege, Caneta de Luxo) -->
           <section class="mre-notebook-container" aria-label="Caderno de Leitura">
             <div class="mre-notebook-card">
-              <!-- Moldura Externa de Couro -->
+              <!-- Moldura Externa Obsidian com Espiral 3D sobre a Folha -->
               <div class="mre-notebook-leather-frame">
-                <!-- Coluna de Espirais Metálicas Douradas -->
+                <!-- Coluna de Espirais Metálicas Douradas 3D -->
                 <div class="mre-notebook-spiral-spine" aria-hidden="true">
                   ${spiralRingsHtml}
                 </div>
@@ -404,8 +408,8 @@
                     </div>
                     <!-- Seletor de Modo (Perguntas Guiadas / Texto Livre) -->
                     <div class="mre-mode-switcher">
-                      <button class="mre-mode-btn ${state.mode === 'guided' ? 'active' : ''}" data-mode="guided">Perguntas Guiadas</button>
-                      <button class="mre-mode-btn ${state.mode === 'free' ? 'active' : ''}" data-mode="free">Texto Livre</button>
+                      <button class="mre-mode-btn ${state.mode === 'guided' ? 'active' : ''}" data-mode="guided">${icons.list}<span>Perguntas Guiadas</span></button>
+                      <button class="mre-mode-btn ${state.mode === 'free' ? 'active' : ''}" data-mode="free">${icons.pen}<span>Texto Livre</span></button>
                     </div>
                   </div>
 
@@ -417,7 +421,7 @@
 
             <!-- Caneta de Luxo na Lateral Direita do Caderno -->
             <div class="mre-notebook-pen" aria-hidden="true">
-              <img src="assets/market-reading/market-reading-pen.jpg" alt="Caneta de luxo" class="mre-pen-img" />
+              <img src="assets/market-reading/market-reading-pen.png" alt="Caneta de luxo" class="mre-pen-img" />
             </div>
           </section>
 

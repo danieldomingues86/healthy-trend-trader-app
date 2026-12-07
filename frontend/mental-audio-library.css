@@ -746,8 +746,8 @@ body:has(#zen.zen-library-open) #marketFocusGuard {
    ========================================================================== */
 
 /* GOLD THEME */
-body[data-theme="gold"]:has(#zen.zen-library-open),
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]):has(#zen.zen-library-open) {
+body[data-theme="black"]:has(#zen.zen-library-open),
+body[data-theme="black"]:has(#zen.zen-library-open) {
   background-color: #0b0905 !important;
   background-image: url('../assets/mental-library-bg.jpg') !important;
   background-repeat: no-repeat !important;
@@ -756,79 +756,79 @@ body:not([data-theme="healthy"]):not([data-theme="pigeon"]):has(#zen.zen-library
   background-attachment: fixed !important;
 }
 
-body[data-theme="gold"]:has(#zen.zen-library-open)::before,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]):has(#zen.zen-library-open)::before {
+body[data-theme="black"]:has(#zen.zen-library-open)::before,
+body[data-theme="black"]:has(#zen.zen-library-open)::before {
   background:
     radial-gradient(circle at 85% 15%, rgba(212, 175, 55, 0.16), transparent 45%),
     linear-gradient(180deg, rgba(17, 14, 8, 0.88) 0%, rgba(11, 9, 5, 0.95) 40%, rgba(6, 5, 3, 0.98) 100%) !important;
 }
 
-body[data-theme="gold"] #audiolibrary .mental-back-pill,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #audiolibrary .mental-back-pill {
+body[data-theme="black"] #audiolibrary .mental-back-pill,
+body[data-theme="black"] #audiolibrary .mental-back-pill {
   background: rgba(30, 24, 12, 0.75);
   border-color: rgba(212, 175, 55, 0.35);
   color: #fbbf24;
 }
 
-body[data-theme="gold"] #audiolibrary .mental-hero-card,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #audiolibrary .mental-hero-card {
+body[data-theme="black"] #audiolibrary .mental-hero-card,
+body[data-theme="black"] #audiolibrary .mental-hero-card {
   border-color: rgba(212, 175, 55, 0.3);
   background:
     radial-gradient(circle at 92% 18%, rgba(212, 175, 55, 0.16), transparent 38%),
     linear-gradient(135deg, rgba(32, 25, 12, 0.92) 0%, rgba(18, 14, 7, 0.96) 60%, rgba(10, 8, 4, 0.98) 100%);
 }
 
-body[data-theme="gold"] #audiolibrary .mental-hero-card h1 em,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #audiolibrary .mental-hero-card h1 em {
+body[data-theme="black"] #audiolibrary .mental-hero-card h1 em,
+body[data-theme="black"] #audiolibrary .mental-hero-card h1 em {
   background: linear-gradient(135deg, #fde68a 0%, #fbbf24 50%, #d97706 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   color: #fbbf24;
 }
 
-body[data-theme="gold"] #audiolibrary .mental-hero-kicker,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #audiolibrary .mental-hero-kicker {
+body[data-theme="black"] #audiolibrary .mental-hero-kicker,
+body[data-theme="black"] #audiolibrary .mental-hero-kicker {
   background: rgba(212, 175, 55, 0.18);
   border-color: rgba(212, 175, 55, 0.4);
   color: #fbbf24;
 }
 
-body[data-theme="gold"] #audiolibrary .mental-play-btn,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #audiolibrary .mental-play-btn {
+body[data-theme="black"] #audiolibrary .mental-play-btn,
+body[data-theme="black"] #audiolibrary .mental-play-btn {
   background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
   border-color: rgba(251, 191, 36, 0.5);
   box-shadow: 0 8px 24px rgba(217, 119, 6, 0.35);
 }
 
-body[data-theme="gold"] #audiolibrary .mental-card,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #audiolibrary .mental-card {
+body[data-theme="black"] #audiolibrary .mental-card,
+body[data-theme="black"] #audiolibrary .mental-card {
   background: linear-gradient(145deg, rgba(28, 22, 10, 0.9) 0%, rgba(16, 12, 5, 0.95) 100%);
   border-color: rgba(212, 175, 55, 0.22);
 }
 
-body[data-theme="gold"] #audiolibrary .mental-studio-player,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #audiolibrary .mental-studio-player {
+body[data-theme="black"] #audiolibrary .mental-studio-player,
+body[data-theme="black"] #audiolibrary .mental-studio-player {
   background: linear-gradient(135deg, rgba(28, 22, 10, 0.94) 0%, rgba(14, 11, 5, 0.97) 100%);
   border-color: rgba(212, 175, 55, 0.35);
 }
 
-body[data-theme="gold"] #audiolibrary .mental-player-script-peek,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #audiolibrary .mental-player-script-peek {
+body[data-theme="black"] #audiolibrary .mental-player-script-peek,
+body[data-theme="black"] #audiolibrary .mental-player-script-peek {
   background: rgba(18, 14, 6, 0.65);
   border-color: rgba(212, 175, 55, 0.25);
   color: #fef3c7;
 }
 
-body[data-theme="gold"] #audiolibrary .mental-history-panel,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #audiolibrary .mental-history-panel {
+body[data-theme="black"] #audiolibrary .mental-history-panel,
+body[data-theme="black"] #audiolibrary .mental-history-panel {
   background: rgba(24, 19, 9, 0.75);
   border-color: rgba(212, 175, 55, 0.2);
 }
 
-body[data-theme="gold"] #audiolibrary .mental-card.featured,
-body[data-theme="gold"] #audiolibrary .mental-card.selected,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #audiolibrary .mental-card.featured,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #audiolibrary .mental-card.selected {
+body[data-theme="black"] #audiolibrary .mental-card.featured,
+body[data-theme="black"] #audiolibrary .mental-card.selected,
+body[data-theme="black"] #audiolibrary .mental-card.featured,
+body[data-theme="black"] #audiolibrary .mental-card.selected {
   border-color: #d4af37;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), 0 0 24px rgba(212, 175, 55, 0.22);
 }

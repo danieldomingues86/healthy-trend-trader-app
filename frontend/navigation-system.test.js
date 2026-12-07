@@ -19,6 +19,7 @@ test('NavigationSystemModel: todas as categorias obrigatórias existem com ícon
     'daily',
     'training-recovery',
     'market-analysis',
+    'market-intelligence',
     'portfolio-risk',
     'simulators',
     'data-performance',
@@ -187,29 +188,47 @@ test('NavigationSystem: Categoria Treinamento tem label exato e ícones do Menu 
   assert.match(css, /\.dropdown-item-ico\s*\{[^}]*background:\s*transparent/i, 'dropdown-item-ico deve ter background transparente');
 });
 
-test('NavigationSystemModel: Categoria Análise de Mercado segue ordem estrita de prioridade diária', () => {
+test('NavigationSystemModel: Análise de Mercado (6 itens) e Inteligência de Mercado (4 itens) seguem separação oficial', () => {
   const model = new NavigationSystemModel();
   const tree = model.getNavigationTree();
+
   const marketCat = tree.categories.find(c => c.id === 'market-analysis');
   assert.ok(marketCat, 'Categoria market-analysis deve existir');
-  
-  const pageOrder = marketCat.items.map(i => i.page);
-  assert.deepEqual(pageOrder, [
+  assert.equal(marketCat.label, 'Análise de Mercado');
+
+  const analysisPages = marketCat.items.map(i => i.page);
+  assert.deepEqual(analysisPages, [
     'opportunityradar',
+    'assetstats',
     'relativestrength',
     'marketcycle',
+    'fundamentals',
+    'markettreemap'
+  ], 'Análise de Mercado deve conter exatamente os 6 itens operacionais na ordem oficial');
+
+  const intelCat = tree.categories.find(c => c.id === 'market-intelligence');
+  assert.ok(intelCat, 'Categoria market-intelligence deve existir');
+  assert.equal(intelCat.label, 'Inteligência de Mercado');
+
+  const intelPages = intelCat.items.map(i => i.page);
+  assert.deepEqual(intelPages, [
     'marketcentral',
     'capitalintelligence',
-    'fundamentals',
-    'markettreemap',
     'bdrintelligence',
     'futuresintelligence'
-  ], 'Itens de Análise de Mercado devem respeitar a ordem prioritária de uso diário');
+  ], 'Inteligência de Mercado deve conter exatamente os 4 itens macro/estruturais na ordem oficial');
+
+  // Nenhuma duplicação entre os dois grupos
+  const overlap = analysisPages.filter(p => intelPages.includes(p));
+  assert.deepEqual(overlap, [], 'Não deve haver duplicação entre Análise de Mercado e Inteligência de Mercado');
 
   // Validação dos textos e descrições do menu
   const radar = marketCat.items.find(i => i.page === 'opportunityradar');
   assert.equal(radar.label, 'Radar de Oportunidades');
   assert.equal(radar.desc, 'Ativos prontos para entrada no gráfico Diário.');
+
+  const stats = marketCat.items.find(i => i.page === 'assetstats');
+  assert.equal(stats.label, 'Estatísticas dos Ativos');
 
   const rs = marketCat.items.find(i => i.page === 'relativestrength');
   assert.equal(rs.label, 'Força Relativa');
@@ -219,10 +238,6 @@ test('NavigationSystemModel: Categoria Análise de Mercado segue ordem estrita d
   assert.equal(cycle.label, 'Ciclo de Mercado');
   assert.equal(cycle.desc, 'Verificar o regime de mercado e o sinal de permissão para operar.');
 
-  const central = marketCat.items.find(i => i.page === 'marketcentral');
-  assert.equal(central.label, 'Central de Mercado');
-  assert.equal(central.desc, 'Consultar a visão geral do ambiente de mercado.');
-
   const fund = marketCat.items.find(i => i.page === 'fundamentals');
   assert.equal(fund.label, 'Análise Fundamentalista');
   assert.equal(fund.desc, 'Consultar os fundamentos e a qualidade dos ativos.');
@@ -230,6 +245,19 @@ test('NavigationSystemModel: Categoria Análise de Mercado segue ordem estrita d
   const treemap = marketCat.items.find(i => i.page === 'markettreemap');
   assert.equal(treemap.label, 'Setores');
   assert.equal(treemap.desc, 'Treemap interativo de todo o mercado acionário da B3.');
+
+  const central = intelCat.items.find(i => i.page === 'marketcentral');
+  assert.equal(central.label, 'Central de Mercado');
+  assert.equal(central.desc, 'Consultar a visão geral do ambiente de mercado.');
+
+  const systemic = intelCat.items.find(i => i.page === 'capitalintelligence');
+  assert.equal(systemic.label, 'Visão Sistêmica');
+
+  const bdr = intelCat.items.find(i => i.page === 'bdrintelligence');
+  assert.equal(bdr.label, 'Inteligência BDR');
+
+  const futures = intelCat.items.find(i => i.page === 'futuresintelligence');
+  assert.equal(futures.label, 'Inteligência de Futuros');
 });
 
 test('NavigationSystemModel: Categoria Dados & Performance inclui Registro de Eventos e mantém integridade', () => {
@@ -277,16 +305,19 @@ test('Flyout Submenu Grid: max 3 colunas em telas grandes, adaptando para 2 e 1 
   assert.ok(css.includes('border-radius: 0 16px 16px 0'), 'Borda esquerda do flyout deve ser reta para encaixe perfeito no sidebar');
 });
 
-test('NavigationSystemModel: Categoria Análise de Mercado fica posicionada acima de Operação Diária', () => {
+test('NavigationSystemModel: Análise de Mercado e Inteligência de Mercado ficam acima de Rotina & Mentalidade', () => {
   const cat0 = CATEGORIES[0];
   const cat1 = CATEGORIES[1];
+  const cat2 = CATEGORIES[2];
   assert.equal(cat0.id, 'market-analysis', 'Primeira categoria deve ser Análise de Mercado');
-  assert.equal(cat1.id, 'daily', 'Segunda categoria deve ser Operação Diária');
+  assert.equal(cat1.id, 'market-intelligence', 'Segunda categoria deve ser Inteligência de Mercado');
+  assert.equal(cat2.id, 'daily', 'Terceira categoria deve ser Rotina & Mentalidade');
 
   const model = new NavigationSystemModel();
   const tree = model.getNavigationTree();
   assert.equal(tree.categories[0].id, 'market-analysis', 'Árvore de navegação deve ter Análise de Mercado em primeiro lugar');
-  assert.equal(tree.categories[1].id, 'daily', 'Árvore de navegação deve ter Operação Diária após Análise de Mercado');
+  assert.equal(tree.categories[1].id, 'market-intelligence', 'Árvore de navegação deve ter Inteligência de Mercado em segundo lugar');
+  assert.equal(tree.categories[2].id, 'daily', 'Árvore de navegação deve ter Rotina & Mentalidade após Inteligência de Mercado');
 });
 
 test('NavigationSystemModel: Categoria Simuladores inclui Simulador de Trades e Laboratório de Pesquisa', () => {
@@ -343,6 +374,7 @@ test('Card Menus Recolhidos por Padrão: inicialização padronizada com todos o
   // 2. Todos os grupos expansíveis iniciam estritamente recolhidos por padrão
   const expectedCollapsedGroups = [
     'market-analysis',
+    'market-intelligence',
     'daily',
     'training-recovery',
     'simulators',

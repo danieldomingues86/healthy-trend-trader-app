@@ -1,5 +1,5 @@
 /* ==========================================================================
-   The Healthy Trend Trader — Nasdaq-100 Relative Strength
+   NINJA SWING TRADE — Nasdaq-100 Relative Strength
    Standardized UI matching B3 Relative Strength Layout
    Reference Layout: media_1790888354711.png
    ========================================================================== */
@@ -585,7 +585,7 @@
               <b>Diagnóstico:</b> ${item.reason || 'Classificação resultante da combinação do Score RS com a Tendência Diária.'}
             </div>
             <div class="rs-audit-rule-note">
-              <b>Regra de Governança do Healthy Trend Trader:</b> A Força Relativa mede o momentum histórico contra o benchmark. A Tendência Diária protege o capital contra reversões e contratendências. Um ativo com RS alto em tendência de baixa (ex: abaixo das médias de 20 e 50) é bloqueado de ser Líder operacional e permanece em observação até confirmar reversão técnica.
+              <b>Regra de Governança do NINJA SWING TRADE:</b> A Força Relativa mede o momentum histórico contra o benchmark. A Tendência Diária protege o capital contra reversões e contratendências. Um ativo com RS alto em tendência de baixa (ex: abaixo das médias de 20 e 50) é bloqueado de ser Líder operacional e permanece em observação até confirmar reversão técnica.
             </div>
           </section>
         </div>

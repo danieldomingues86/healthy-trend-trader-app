@@ -1,10 +1,9 @@
 /**
- * HEALTHY TREND TRADER — FAVICON THEME MODEL
+ * NINJA SWING TRADE — FAVICON THEME MODEL
  * 
  * Dynamic favicon management synchronized with the platform's active theme:
- * - Healthy Green  -> assets/favicon-healthy.svg (emerald/mint identity)
- * - Premium Gold   -> assets/favicon-gold.svg (warm obsidian/gold identity)
- * - Pigeon Light   -> assets/favicon-pigeon.svg (serene sky blue/navy identity)
+ * - Black Mode -> assets/brand/ninja-favicon-dark.svg (white N-Fold shield on #111111)
+ * - White Mode -> assets/brand/ninja-favicon-light.svg (black N-Fold shield on #FFFFFF)
  * 
  * Anti-Flicker Architecture:
  * 1. Inlined SVG Data URIs: zero network latency, zero disk read latency, instantaneous tab painting.
@@ -18,32 +17,30 @@
 (function(root) {
   'use strict';
 
-  const CACHE_VERSION = '20261102-2';
-  const DEFAULT_FAVICON = 'assets/favicon.svg';
+  const CACHE_VERSION = '20261205-1';
+  const DEFAULT_FAVICON = 'assets/brand/ninja-favicon-dark.svg';
 
   const FAVICON_MAP = {
-    healthy: 'assets/favicon-healthy.svg',
-    gold: 'assets/favicon-gold.svg',
-    pigeon: 'assets/favicon-pigeon.svg'
+    black: 'assets/brand/ninja-favicon-dark.svg',
+    white: 'assets/brand/ninja-favicon-light.svg'
   };
 
   const FAVICON_SVGS = {
-    healthy: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="leaf-healthy" x1="15" y1="12" x2="47" y2="51" gradientUnits="userSpaceOnUse"><stop stop-color="#BDEB85"/><stop offset=".56" stop-color="#72D892"/><stop offset="1" stop-color="#32A96B"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="#0D3327"/><path d="M14 43c3-18 17-28 36-29-1 19-11 33-29 36-4 .7-7-2.9-7-7Z" fill="url(#leaf-healthy)"/><path d="M18 47c8-10 16-18 27-27M29 35l-1-10M37 28l9 1" fill="none" stroke="#0D4932" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>',
-    gold: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="leaf-gold" x1="15" y1="12" x2="47" y2="51" gradientUnits="userSpaceOnUse"><stop stop-color="#F5DE9C"/><stop offset=".56" stop-color="#E0B750"/><stop offset="1" stop-color="#A8741F"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="#14120D"/><path d="M14 43c3-18 17-28 36-29-1 19-11 33-29 36-4 .7-7-2.9-7-7Z" fill="url(#leaf-gold)"/><path d="M18 47c8-10 16-18 27-27M29 35l-1-10M37 28l9 1" fill="none" stroke="#2E220D" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>',
-    pigeon: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="leaf-pigeon" x1="15" y1="12" x2="47" y2="51" gradientUnits="userSpaceOnUse"><stop stop-color="#BAE6FD"/><stop offset=".56" stop-color="#58A6CA"/><stop offset="1" stop-color="#236D91"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="#0D2538"/><path d="M14 43c3-18 17-28 36-29-1 19-11 33-29 36-4 .7-7-2.9-7-7Z" fill="url(#leaf-pigeon)"/><path d="M18 47c8-10 16-18 27-27M29 35l-1-10M37 28l9 1" fill="none" stroke="#0D2538" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>'
+    black: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="14" fill="#111111"/><path d="M32 8L52 17V34C52 45 43.5 53.5 32 57C20.5 53.5 12 45 12 34V17L32 8Z" fill="#FFFFFF"/><path d="M22.5 43V21L41.5 43V21" stroke="#111111" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    white: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="14" fill="#FFFFFF"/><path d="M32 8L52 17V34C52 45 43.5 53.5 32 57C20.5 53.5 12 45 12 34V17L32 8Z" fill="#111111"/><path d="M22.5 43V21L41.5 43V21" stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
 
   /**
-   * Normalizes theme identifier with fallback to 'healthy'.
+   * Normalizes theme identifier to 'black' or 'white', mapping legacy theme IDs safely.
    * @param {string} theme 
-   * @returns {string} 'healthy' | 'gold' | 'pigeon'
+   * @returns {'black' | 'white'}
    */
   function normalizeTheme(theme) {
     const raw = String(theme || '').trim().toLowerCase();
-    if (raw === 'gold' || raw === 'pigeon' || raw === 'healthy') {
-      return raw;
+    if (raw === 'white' || raw === 'light' || raw === 'healthy' || raw === 'pigeon') {
+      return 'white';
     }
-    return 'healthy';
+    return 'black';
   }
 
   /**
@@ -91,23 +88,23 @@
     const targetDoc = doc || (typeof document !== 'undefined' ? document : null);
     if (targetDoc) {
       const bodyTheme = targetDoc.body?.dataset?.theme;
-      if (bodyTheme && FAVICON_MAP[bodyTheme]) {
-        return bodyTheme;
+      if (bodyTheme) {
+        return normalizeTheme(bodyTheme);
       }
       const htmlTheme = targetDoc.documentElement?.dataset?.theme;
-      if (htmlTheme && FAVICON_MAP[htmlTheme]) {
-        return htmlTheme;
+      if (htmlTheme) {
+        return normalizeTheme(htmlTheme);
       }
     }
     try {
       if (typeof localStorage !== 'undefined') {
         const stored = localStorage.getItem('healthy-trend-theme');
-        if (stored && FAVICON_MAP[stored]) {
-          return stored;
+        if (stored) {
+          return normalizeTheme(stored);
         }
       }
     } catch (_) {}
-    return 'healthy';
+    return 'black';
   }
 
   /**

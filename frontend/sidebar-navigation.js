@@ -37,6 +37,13 @@
           page: 'opportunityradar'
         },
         {
+          id: 'assetstats',
+          title: 'Estatísticas dos Ativos',
+          desc: 'Desempenho histórico pré-calculado por ativo, setup e regime.',
+          icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>`,
+          page: 'assetstats'
+        },
+        {
           id: 'relativestrength',
           title: 'Força Relativa',
           desc: 'Identificar os ativos líderes do mercado.',
@@ -51,20 +58,6 @@
           page: 'marketcycle'
         },
         {
-          id: 'marketcentral',
-          title: 'Central de Mercado',
-          desc: 'Consultar a visão geral do ambiente de mercado.',
-          icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/><circle cx="12" cy="12" r="3"/></svg>`,
-          page: 'marketcentral'
-        },
-        {
-          id: 'capitalintelligence',
-          title: 'Visão Sistêmica',
-          desc: 'Mapa vivo dos fluxos globais de dinheiro, forças macro e posicionamento.',
-          icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><path d="M10.5 10.5 6.5 17.5M13.5 13.5l4-7M17 5h4v4M5 19H1v-4"/></svg>`,
-          page: 'capitalintelligence'
-        },
-        {
           id: 'fundamentals',
           title: 'Análise Fundamentalista',
           desc: 'Consultar os fundamentos e a qualidade dos ativos.',
@@ -77,6 +70,29 @@
           desc: 'Treemap interativo de todo o mercado acionário da B3.',
           icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>`,
           page: 'markettreemap'
+        }
+      ]
+    },
+    {
+      id: 'market-intelligence',
+      isGroup: true,
+      label: 'Inteligência de Mercado',
+      icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/><circle cx="12" cy="12" r="3"/></svg>`,
+      header: 'INTELIGÊNCIA DE MERCADO',
+      items: [
+        {
+          id: 'marketcentral',
+          title: 'Central de Mercado',
+          desc: 'Consultar a visão geral do ambiente de mercado.',
+          icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/><circle cx="12" cy="12" r="3"/></svg>`,
+          page: 'marketcentral'
+        },
+        {
+          id: 'capitalintelligence',
+          title: 'Visão Sistêmica',
+          desc: 'Mapa vivo dos fluxos globais de dinheiro, forças macro e posicionamento.',
+          icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><path d="M10.5 10.5 6.5 17.5M13.5 13.5l4-7M17 5h4v4M5 19H1v-4"/></svg>`,
+          page: 'capitalintelligence'
         },
         {
           id: 'bdrintelligence',
@@ -566,10 +582,10 @@
       sidebar.innerHTML = `
         <header class="sidebar-header">
           <a class="sidebar-brand-link" onclick="go('today')" title="Início">
-            <div class="sidebar-brand-mark"></div>
+            <div class="sidebar-brand-mark"><svg viewBox="0 0 64 64" width="24" height="24" fill="none" aria-hidden="true"><path d="M32 8L52 17V34C52 45 43.5 53.5 32 57C20.5 53.5 12 45 12 34V17L32 8Z" stroke="currentColor" stroke-width="3.6" stroke-linejoin="round"/><path d="M22 43V21L42 43V21" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 39L31 31L36 35L45 25" stroke="currentColor" stroke-opacity="0.65" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
             <div class="sidebar-brand-titles">
-              <strong><em>Healthy</em> Trend Trader</strong>
-              <small>V4 PREMIUM</small>
+              <strong>NINJA</strong>
+              <small>SWING TRADE</small>
             </div>
           </a>
           <button class="sidebar-collapse-btn" type="button" aria-label="Alternar menu lateral" title="${this.isCollapsed ? 'Expandir menu lateral' : 'Recolher menu lateral'}">
@@ -1076,7 +1092,7 @@
       if (crumb) {
         let found = false;
         if (pageId === 'mindset') {
-          crumb.innerHTML = `The Healthy Trend Trader / <b>Mentalidade</b>`;
+          crumb.innerHTML = `NINJA SWING TRADE / <b>Mentalidade</b>`;
           found = true;
         } else if (tree) {
           for (const cat of tree.categories) {
@@ -1094,12 +1110,12 @@
         if (!found) {
           const mindsetSubPages = new Set(['zen', 'audiolibrary', 'emotionalintelligence', 'traderrules', 'wisdom', 'traderprofile']);
           if (pageId === 'tradertraining') {
-            crumb.innerHTML = `The Healthy Trend Trader / <a href="javascript:void(0)" onclick="go('journal')" style="color:inherit;text-decoration:none">Diário de Trader</a> / <b>Treinamento Trader</b>`;
+            crumb.innerHTML = `NINJA SWING TRADE / <a href="javascript:void(0)" onclick="go('journal')" style="color:inherit;text-decoration:none">Diário de Trader</a> / <b>Treinamento Trader</b>`;
           } else if (pageId === 'journal') {
-            crumb.innerHTML = `The Healthy Trend Trader / <b>Diário de Trader</b>`;
+            crumb.innerHTML = `NINJA SWING TRADE / <b>Diário de Trader</b>`;
           } else if (mindsetSubPages.has(pageId)) {
             const pageTitle = (typeof titles !== 'undefined' && titles[pageId]) || pageId;
-            crumb.innerHTML = `The Healthy Trend Trader / <a href="javascript:void(0)" onclick="go('mindset')" style="color:inherit;text-decoration:none">Mentalidade</a> / <b>${pageTitle}</b>`;
+            crumb.innerHTML = `NINJA SWING TRADE / <a href="javascript:void(0)" onclick="go('mindset')" style="color:inherit;text-decoration:none">Mentalidade</a> / <b>${pageTitle}</b>`;
           } else {
             const titleMap = {
               mindset: 'Mentalidade',
@@ -1125,7 +1141,7 @@
               forecast: 'Simulador de Equity'
             };
             const t = titleMap[pageId] || (typeof titles !== 'undefined' && titles[pageId]) || 'Dashboard';
-            crumb.innerHTML = `The Healthy Trend Trader / <b>${t}</b>`;
+            crumb.innerHTML = `NINJA SWING TRADE / <b>${t}</b>`;
           }
         }
       }
@@ -1507,14 +1523,14 @@
           <header class="nav-hub-header">
             <div class="nav-hub-brand-col">
               <div class="nav-hub-brand-row">
-                <svg width="42" height="42" viewBox="0 0 34 34" fill="none" class="nav-hub-brand-logo-svg" aria-hidden="true">
-                  <circle cx="17" cy="17" r="15.5" stroke="#34d399" stroke-width="1.8" fill="rgba(6,38,25,0.9)"/>
-                  <path d="M9 21L14 16L18 20L25 12" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                  <polyline points="20 12 25 12 25 17" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <svg width="42" height="42" viewBox="0 0 64 64" fill="none" class="nav-hub-brand-logo-svg" aria-hidden="true">
+                  <path d="M32 8L52 17V34C52 45 43.5 53.5 32 57C20.5 53.5 12 45 12 34V17L32 8Z" stroke="currentColor" stroke-width="3.6" stroke-linejoin="round"/>
+                  <path d="M22 43V21L42 43V21" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M22 39L31 31L36 35L45 25" stroke="currentColor" stroke-opacity="0.65" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
                 <div class="nav-hub-brand-text">
-                  <strong>THE HEALTHY TREND</strong>
-                  <small>TRADER WORKSPACE</small>
+                  <strong>NINJA SWING TRADE</strong>
+                  <small>PROFESSIONAL SWING TRADING PLATFORM</small>
                 </div>
               </div>
               <div class="nav-hub-dove-watermark" aria-hidden="true"></div>
@@ -1528,7 +1544,7 @@
 
             <aside class="nav-hub-quote-card">
               <blockquote class="nav-hub-quote-text">“${isEn ? 'Consistency is the true advantage.' : 'Consistência é a verdadeira vantagem.'}”</blockquote>
-              <cite class="nav-hub-quote-author">— HEALTHY TREND TRADER</cite>
+              <cite class="nav-hub-quote-author">— NINJA SWING TRADE</cite>
             </aside>
           </header>
 

@@ -1,105 +1,191 @@
 /* ==========================================================================
    market-reading.css — Minha Leitura de Mercado
-   Ambientação cinematográfica imersiva (Reprodução fiel da Imagem 2)
+   Direção de Design: NINJA PREMIUM — BLACK & GOLD (+ White Mode)
    ========================================================================== */
 
 .market-reading-page {
+  --mre-text-primary: #f8fafc;
+  --mre-text-muted: #cbd5e1;
+  --mre-gold: #d4af37;
+  --mre-gold-bright: #f3dc99;
+  --mre-gold-deep: #9a6f18;
+  --mre-gold-border: rgba(212, 175, 55, 0.32);
+  --mre-card-bg: rgba(252, 250, 245, 0.97);
+  --mre-card-border: rgba(212, 175, 55, 0.34);
+  --mre-card-text: #18181b;
+  --mre-card-subtext: #52525b;
+  --mre-quote-bg: rgba(12, 13, 17, 0.72);
+  --mre-quote-text: #f5f1e6;
+  --mre-modal-bg: #101216;
+  --mre-modal-text: #f8fafc;
   position: relative;
   width: 100%;
-  max-width: 1640px;
+  max-width: 2200px;
   margin: 0 auto;
-  padding: 8px 12px 60px;
-  color: #f1f5f9;
+  padding: 6px clamp(16px, 2vw, 36px) 44px;
+  color: var(--mre-text-primary);
   box-sizing: border-box;
+}
+
+body[data-theme="white"] .market-reading-page {
+  --mre-text-primary: #18181b;
+  --mre-text-muted: #52525b;
+  --mre-gold: #b8862d;
+  --mre-gold-bright: #e5c158;
+  --mre-gold-deep: #855c12;
+  --mre-gold-border: rgba(184, 134, 45, 0.28);
+  --mre-card-bg: #ffffff;
+  --mre-card-border: rgba(184, 134, 45, 0.25);
+  --mre-card-text: #18181b;
+  --mre-card-subtext: #64748b;
+  --mre-quote-bg: rgba(255, 253, 248, 0.92);
+  --mre-quote-text: #27272a;
+  --mre-modal-bg: #ffffff;
+  --mre-modal-text: #18181b;
 }
 
 /* ==========================================================================
    1. Cabeçalho Superior (Header)
    ========================================================================== */
 .mre-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 22px;
-  padding-bottom: 12px;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: clamp(240px, 21vw, 390px) minmax(560px, 1.75fr) minmax(370px, 0.95fr);
+  align-items: center;
+  gap: clamp(18px, 2vw, 32px);
+  margin-bottom: 18px;
+  padding-bottom: 4px;
 }
 
 .mre-header-left {
+  grid-column: 2;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 16px;
+  margin-left: -18px;
 }
 
 .mre-header-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
-  background: rgba(6, 32, 22, 0.88);
-  border: 1.5px solid rgba(52, 211, 153, 0.45);
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(212, 175, 55, 0.1);
+  border: 1px solid rgba(212, 175, 55, 0.34);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #34d399;
-  box-shadow: 0 0 20px rgba(16, 185, 129, 0.35);
+  color: #e5c158;
+  box-shadow: 0 6px 20px rgba(212, 175, 55, 0.2);
   flex-shrink: 0;
 }
 
+body[data-theme="white"] .mre-header-icon {
+  background: rgba(184, 134, 45, 0.1);
+  border-color: rgba(184, 134, 45, 0.3);
+  color: #9a6f18;
+  box-shadow: 0 4px 14px rgba(184, 134, 45, 0.12);
+}
+
+.mre-header-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
 .mre-header-titles h1 {
-  font-size: 28px;
-  font-weight: 700;
+  font-size: clamp(28px, 2.2vw, 38px);
+  font-weight: 800;
   color: #ffffff;
   margin: 0 0 4px;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  text-shadow: 0 3px 18px rgba(0, 0, 0, 0.88), 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+.mre-header-titles h1 span {
+  background: linear-gradient(135deg, #fef3c7 0%, #e5c158 48%, #b8862d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+body[data-theme="white"] .mre-header-titles h1 {
+  color: #18181b;
+  text-shadow: none;
+}
+
+body[data-theme="white"] .mre-header-titles h1 span {
+  background: linear-gradient(135deg, #9a6f18 0%, #c8962e 55%, #7c560d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .mre-header-titles p {
-  font-size: 13.5px;
-  color: #94a3b8;
+  font-size: clamp(13.5px, 0.95vw, 15.5px);
+  color: #f1f5f9;
   margin: 0;
-  line-height: 1.4;
+  line-height: 1.35;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9), 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+body[data-theme="white"] .mre-header-titles p {
+  color: var(--mre-text-muted);
+  text-shadow: 0 1px 8px rgba(255, 255, 255, 0.95);
 }
 
 .mre-header-accent-line {
   height: 2px;
-  width: 320px;
-  background: linear-gradient(90deg, rgba(16, 185, 129, 0.8) 0%, rgba(16, 185, 129, 0) 100%);
-  margin-top: 8px;
-  filter: drop-shadow(0 0 6px rgba(16, 185, 129, 0.5));
+  width: clamp(260px, 26vw, 440px);
+  border-radius: 999px;
+  background: linear-gradient(90deg, #e5c158 0%, rgba(212, 175, 55, 0.55) 48%, rgba(212, 175, 55, 0) 100%);
+  margin-top: 10px;
+  box-shadow: 0 0 12px rgba(212, 175, 55, 0.45);
 }
 
-/* Card de Citação à Direita */
+/* Citação Inspiracional à Direita */
 .mre-header-quote {
+  grid-column: 3;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 10px;
-  background: rgba(6, 26, 18, 0.72);
-  border: 1px solid rgba(52, 211, 153, 0.22);
+  background: var(--mre-quote-bg);
+  border: 1px solid var(--mre-gold-border);
   border-radius: 16px;
-  padding: 12px 20px;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
-  max-width: 500px;
+  padding: 13px 18px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+body[data-theme="white"] .mre-header-quote {
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
 }
 
 .mre-quote-mark {
   font-family: Georgia, serif;
-  font-size: 26px;
+  font-size: 30px;
   font-weight: 700;
-  color: #10b981;
-  line-height: 1;
+  color: var(--mre-gold-bright);
+  line-height: 0.85;
   flex-shrink: 0;
 }
 
+body[data-theme="white"] .mre-quote-mark {
+  color: var(--mre-gold);
+}
+
 .mre-quote-text {
-  font-size: 13px;
+  font-family: Georgia, 'Playfair Display', serif;
+  font-size: clamp(13.5px, 0.96vw, 15.5px);
   font-style: italic;
-  color: #cbd5e1;
-  line-height: 1.45;
+  color: var(--mre-quote-text);
+  line-height: 1.48;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+}
+
+body[data-theme="white"] .mre-quote-text {
+  text-shadow: none;
 }
 
 /* ==========================================================================
@@ -107,167 +193,133 @@
    ========================================================================== */
 .mre-main-grid {
   display: grid;
-  grid-template-columns: 240px minmax(520px, 1.8fr) minmax(320px, 390px);
-  gap: 26px;
-  align-items: start;
+  grid-template-columns: clamp(240px, 21vw, 390px) minmax(560px, 1.75fr) minmax(370px, 0.95fr);
+  gap: clamp(18px, 2vw, 32px);
+  align-items: stretch;
 }
 
 /* ==========================================================================
-   3. Coluna 1: Elementos Decorativos à Esquerda
-   (Luminária, Touro Dourado, 4 Livros, Caneca com Fumaça)
+   3. Coluna 1: Espaço Aberto para Cenário Contínuo à Esquerda
+   (Paisagem japonesa, Ninja meditando, Touro dourado, 4 Livros, Caneca (N))
    ========================================================================== */
 .mre-decor-column {
   position: relative;
   width: 100%;
-}
-
-.mre-decor-sticky {
-  position: sticky;
-  top: 80px;
-}
-
-.mre-lamp-ambient-glow {
-  position: absolute;
-  top: -15px;
-  left: 10px;
-  width: 180px;
-  height: 180px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(251, 191, 36, 0.45) 0%, rgba(245, 158, 11, 0.18) 50%, transparent 75%);
-  filter: blur(18px);
+  min-height: 1px;
   pointer-events: none;
-  z-index: 1;
-}
-
-.mre-decor-frame {
-  position: relative;
-  width: 100%;
-  border-radius: 20px;
-  overflow: visible;
-}
-
-.mre-decor-img {
-  width: 100%;
-  height: auto;
-  display: block;
-  mix-blend-mode: multiply;
-  filter: drop-shadow(0 15px 30px rgba(0, 0, 0, 0.65));
-  border-radius: 16px;
-  user-select: none;
-}
-
-/* Efeito de Fumaça Sutil Subindo da Caneca */
-.mre-steam-effect {
-  position: absolute;
-  bottom: 50px;
-  left: 55px;
-  width: 44px;
-  height: 60px;
-  pointer-events: none;
-  z-index: 3;
-}
-
-.mre-steam-wisp {
-  position: absolute;
-  bottom: 0;
-  width: 14px;
-  height: 26px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.4) 0%, transparent 70%);
-  filter: blur(4px);
-  opacity: 0;
-  animation: mreSteamAnim 4s infinite ease-in-out;
-}
-
-.mre-steam-wisp.w1 { left: 4px; animation-delay: 0s; }
-.mre-steam-wisp.w2 { left: 16px; animation-delay: 1.3s; }
-.mre-steam-wisp.w3 { left: 28px; animation-delay: 2.6s; }
-
-@keyframes mreSteamAnim {
-  0% { transform: translateY(0) scaleX(1); opacity: 0; }
-  25% { opacity: 0.6; }
-  60% { opacity: 0.35; transform: translateY(-24px) scaleX(1.7) scaleY(1.3); }
-  100% { opacity: 0; transform: translateY(-48px) scaleX(2.5) scaleY(1.7); }
 }
 
 /* ==========================================================================
-   4. Coluna 2: Caderno Central (Couro, Espiral, Folha Pautada, Caneta)
+   4. Coluna 2: Caderno Central (Obsidian & Gold, Espiral Dourada, Papel Creme)
    ========================================================================== */
 .mre-notebook-container {
   position: relative;
   width: 100%;
+  perspective: 1800px;
+  z-index: 3;
 }
 
 .mre-notebook-card {
   position: relative;
   width: 100%;
+  transform: rotate(-0.35deg);
+  transform-origin: center center;
+  transition: transform 0.25s ease;
 }
 
-/* Moldura Externa de Couro Nobre */
+/* Moldura Externa Obsidian Matte com Filete Dourado */
 .mre-notebook-leather-frame {
   position: relative;
   display: flex;
-  background: linear-gradient(145deg, #28150a 0%, #170d05 40%, #2c180c 100%);
-  border-radius: 22px;
-  padding: 12px 14px 14px 0;
-  box-shadow: 
-    0 25px 60px rgba(0, 0, 0, 0.75),
-    0 10px 24px rgba(0, 0, 0, 0.5),
-    inset 0 1px 1px rgba(255, 255, 255, 0.12),
-    inset 0 0 0 1px rgba(100, 60, 30, 0.35);
+  background: linear-gradient(148deg, #24201b 0%, #141315 48%, #0a0a0c 100%);
+  border: 1.5px solid rgba(212, 175, 55, 0.42);
+  border-radius: 20px;
+  padding: 13px 16px 17px 14px;
+  outline: 1px solid rgba(212, 175, 55, 0.14);
+  outline-offset: -5px;
+  box-shadow:
+    3px 5px 0 0 #141210,
+    6px 10px 0 0 #09090b,
+    14px 26px 52px rgba(0, 0, 0, 0.78),
+    0 0 36px rgba(212, 175, 55, 0.08),
+    inset 0 1px 1px rgba(255, 236, 179, 0.16);
 }
 
-/* Coluna de Espirais Metálicas Douradas */
+body[data-theme="white"] .mre-notebook-leather-frame {
+  background: linear-gradient(148deg, #2e2922 0%, #1c1915 55%, #12100e 100%);
+  border-color: rgba(184, 134, 45, 0.5);
+  box-shadow:
+    3px 5px 0 0 #d6cfc2,
+    6px 10px 0 0 #c2b8a6,
+    14px 26px 50px rgba(15, 23, 42, 0.18),
+    inset 0 1px 1px rgba(255, 236, 179, 0.18);
+}
+
+/* Coluna de Espirais Metálicas Douradas 3D (abraça a borda da capa e entra nos furos da folha) */
 .mre-notebook-spiral-spine {
-  width: 48px;
-  flex-shrink: 0;
+  position: absolute;
+  left: -13px;
+  top: 26px;
+  bottom: 28px;
+  width: 68px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  align-items: center;
-  padding: 30px 0;
-  margin-left: 6px;
-  position: relative;
-  z-index: 4;
+  align-items: flex-start;
+  z-index: 8;
+  pointer-events: none;
 }
 
 .mre-spiral-wire-unit {
   position: relative;
-  width: 44px;
-  height: 26px;
+  width: 68px;
+  height: 34px;
   display: flex;
   align-items: center;
-  justify-content: center;
-  margin: 3px 0;
 }
 
 .mre-spiral-hole {
   position: absolute;
-  left: 14px;
-  width: 10px;
-  height: 16px;
-  border-radius: 5px;
-  background: #0d0805;
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.95);
+  left: 47px;
+  top: 11px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #1c1712 0%, #070605 70%);
+  box-shadow:
+    inset 1px 2px 3px rgba(0, 0, 0, 0.95),
+    0 1px 0 rgba(255, 255, 255, 0.85),
+    0 0 0 1px rgba(162, 132, 82, 0.38);
+  z-index: 1;
 }
 
 .mre-spiral-coil {
   position: absolute;
   left: 0;
-  filter: drop-shadow(1px 3px 3px rgba(0, 0, 0, 0.65));
+  top: 0;
+  width: 68px;
+  height: 34px;
+  z-index: 2;
   pointer-events: none;
 }
 
-/* Folha Bege Pautada do Caderno */
+/* Folha Creme Sofisticada com Textura Sutil e Pautas */
 .mre-notebook-page {
   flex: 1;
-  background-color: #fcf9f0;
-  background-image: repeating-linear-gradient(to bottom, transparent, transparent 33px, rgba(175, 155, 125, 0.22) 34px);
-  border-radius: 4px 16px 16px 4px;
-  padding: 32px 36px 42px 28px;
-  box-shadow: 
-    inset 14px 0 24px rgba(0, 0, 0, 0.08),
-    0 6px 16px rgba(0, 0, 0, 0.22);
+  margin-left: 10px;
+  background-color: #faf6ee;
+  background-image:
+    radial-gradient(ellipse at 46% 36%, rgba(255, 255, 255, 0.72) 0%, rgba(235, 224, 200, 0.44) 100%),
+    repeating-linear-gradient(to bottom, transparent, transparent 35px, rgba(184, 154, 102, 0.15) 36px);
+  border-radius: 6px 14px 14px 6px;
+  padding: 28px 42px 36px 46px;
+  box-shadow:
+    2px 2px 0 #ebe1cd,
+    4px 5px 0 #d8cab0,
+    7px 8px 0 #c2b08e,
+    10px 12px 20px rgba(0, 0, 0, 0.34),
+    inset 20px 0 28px rgba(42, 30, 14, 0.11),
+    inset -6px 0 16px rgba(96, 68, 28, 0.08);
   position: relative;
   z-index: 2;
   box-sizing: border-box;
@@ -278,11 +330,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 24px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid rgba(180, 160, 130, 0.35);
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(184, 154, 102, 0.35);
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 14px;
 }
 
 .mre-notebook-cal-group {
@@ -292,24 +344,31 @@
 }
 
 .mre-notebook-cal-icon {
-  color: #10b981;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(212, 175, 55, 0.14);
+  border: 1px solid rgba(212, 175, 55, 0.32);
+  color: #9a6f18;
   display: flex;
   align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .mre-notebook-title-block h2 {
   font-family: Georgia, 'Playfair Display', serif;
-  font-size: 24px;
+  font-size: clamp(22px, 1.6vw, 28px);
   font-weight: 700;
-  color: #1e293b;
+  color: #18181b;
   margin: 0;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   line-height: 1.15;
 }
 
 .mre-notebook-date {
   font-size: 13px;
-  color: #64748b;
+  color: #52525b;
   margin-top: 3px;
   font-weight: 500;
 }
@@ -317,112 +376,127 @@
 /* Alternador de Modo (Perguntas Guiadas / Texto Livre) */
 .mre-mode-switcher {
   display: inline-flex;
-  background: rgba(0, 0, 0, 0.06);
+  background: rgba(24, 24, 27, 0.06);
+  border: 1px solid rgba(184, 154, 102, 0.25);
   border-radius: 999px;
   padding: 3px;
   gap: 4px;
 }
 
 .mre-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   border: none;
   background: transparent;
-  padding: 6px 14px;
+  padding: 7px 14px;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
-  color: #64748b;
+  color: #52525b;
   cursor: pointer;
   transition: all 0.2s ease;
   font-family: inherit;
 }
 
-.mre-mode-btn.active {
-  background: #ffffff;
-  color: #0f172a;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+.mre-mode-btn:hover {
+  color: #18181b;
 }
 
-/* Perguntas Guiadas */
+.mre-mode-btn.active {
+  background: linear-gradient(135deg, #f3dc99 0%, #d4af37 100%);
+  color: #18140c;
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(212, 175, 55, 0.34);
+}
+
+/* Perguntas Guiadas — Blocos Individuais */
 .mre-prompts-container {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
 }
 
 .mre-prompt-block {
   display: flex;
   flex-direction: column;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(184, 154, 102, 0.24);
+  border-radius: 14px;
+  padding: 12px 16px 10px;
+  box-shadow: 0 2px 8px rgba(24, 20, 12, 0.04);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.mre-prompt-block:focus-within {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(212, 175, 55, 0.55);
+  box-shadow: 0 4px 16px rgba(212, 175, 55, 0.14);
 }
 
 .mre-prompt-header {
-  margin-bottom: 2px;
+  margin-bottom: 4px;
 }
 
 .mre-prompt-badge {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  background: rgba(16, 185, 129, 0.12);
-  border-radius: 999px;
-  padding: 5px 14px;
-  margin-bottom: 2px;
+  gap: 10px;
 }
 
 .mre-prompt-badge-icon {
-  color: #059669;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(212, 175, 55, 0.14);
+  border: 1px solid rgba(212, 175, 55, 0.32);
+  color: #9a6f18;
   display: flex;
   align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .mre-prompt-badge-title {
   margin: 0;
-  font-size: 14.5px;
+  font-size: clamp(14.5px, 1vw, 16px);
   font-weight: 700;
-  color: #0f172a;
+  color: #18181b;
   letter-spacing: -0.01em;
 }
 
-.mre-prompt-hint {
-  font-size: 12.5px;
-  font-style: italic;
-  color: #475569;
-  margin: 2px 0 6px 6px;
-  line-height: 1.4;
-}
-
-/* Textareas Transparentes Alinhadas às Linhas */
+/* Textareas Limpas com Excelente Legibilidade */
 .mre-prompt-textarea {
   width: 100%;
-  min-height: 68px;
+  min-height: 54px;
   background: transparent;
   border: none;
   outline: none;
   resize: vertical;
   font-family: inherit;
-  font-size: 14px;
-  line-height: 34px;
-  color: #1e293b;
+  font-size: clamp(13.5px, 0.94vw, 15px);
+  line-height: 1.55;
+  color: #18181b;
   font-weight: 500;
-  padding: 0 6px;
+  padding: 4px 54px 2px 40px;
   box-sizing: border-box;
-  transition: background 0.15s ease;
-}
-
-.mre-prompt-textarea:focus {
-  background: rgba(16, 185, 129, 0.03);
-  border-radius: 4px;
 }
 
 .mre-prompt-textarea::placeholder {
-  color: #94a3b8;
-  font-style: normal;
+  color: #64748b;
+  font-style: italic;
   font-weight: 400;
 }
 
 /* Textarea de Texto Livre */
 .mre-free-letter-container {
   width: 100%;
-  min-height: 380px;
+  min-height: 410px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(184, 154, 102, 0.24);
+  border-radius: 14px;
+  padding: 16px 56px 16px 18px;
+  box-sizing: border-box;
 }
 
 .mre-free-letter-textarea {
@@ -435,34 +509,28 @@
   font-family: inherit;
   font-size: 14.5px;
   line-height: 34px;
-  color: #1e293b;
+  color: #18181b;
   font-weight: 500;
-  padding: 0 6px;
+  padding: 0;
   box-sizing: border-box;
 }
 
-.mre-free-letter-textarea:focus {
-  background: rgba(16, 185, 129, 0.02);
-  border-radius: 4px;
-}
-
 .mre-free-letter-textarea::placeholder {
-  color: #94a3b8;
+  color: #64748b;
   font-style: italic;
 }
 
-/* Caneta de Luxo na Lateral Direita do Caderno */
+/* Caneta de Luxo Preta & Dourada na Lateral Direita do Caderno */
 .mre-notebook-pen {
   position: absolute;
-  right: -42px;
-  top: 130px;
-  width: 68px;
+  right: 8px;
+  top: 168px;
+  width: clamp(54px, 4vw, 72px);
   height: auto;
   pointer-events: none;
   z-index: 10;
-  mix-blend-mode: multiply;
-  filter: drop-shadow(4px 12px 20px rgba(0, 0, 0, 0.65));
-  transform: rotate(1.5deg);
+  filter: drop-shadow(-10px 16px 18px rgba(0, 0, 0, 0.45));
+  transform: rotate(3.2deg);
 }
 
 .mre-pen-img {
@@ -473,65 +541,67 @@
 }
 
 /* ==========================================================================
-   5. Coluna 3: Painel Lateral Direito (Cards Translúcidos)
+   5. Coluna 3: Painel Lateral Direito
    ========================================================================== */
 .mre-sidebar-panel {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
 }
 
 /* Card 1: Meu Compromisso Operacional */
 .mre-commitment-card {
-  background: rgba(10, 36, 26, 0.88);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(52, 211, 153, 0.28);
+  background: var(--mre-card-bg);
+  border: 1px solid var(--mre-card-border);
   border-radius: 20px;
-  padding: 22px 24px;
-  box-shadow: 
-    0 16px 40px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  padding: 20px 22px;
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+body[data-theme="white"] .mre-commitment-card {
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
 }
 
 .mre-card-header {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .mre-card-icon-target {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: rgba(16, 185, 129, 0.2);
-  border: 1px solid rgba(16, 185, 129, 0.4);
+  background: rgba(212, 175, 55, 0.14);
+  border: 1px solid rgba(212, 175, 55, 0.36);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #34d399;
+  color: var(--mre-gold-deep);
   flex-shrink: 0;
 }
 
 .mre-card-header h3 {
   font-size: 16px;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--mre-card-text);
   margin: 0;
   letter-spacing: -0.01em;
 }
 
 .mre-card-subtitle {
-  font-size: 12px;
-  color: #a7f3d0;
-  margin: 8px 0 16px;
+  font-size: 12.5px;
+  color: var(--mre-card-subtext);
+  margin: 8px 0 14px;
   line-height: 1.4;
 }
 
 .mre-commitment-options {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 
 .mre-radio-wrapper {
@@ -542,34 +612,34 @@
 .mre-radio-pill {
   display: flex;
   align-items: center;
-  gap: 12px;
-  background: rgba(4, 20, 14, 0.6);
-  border: 1px solid rgba(52, 211, 153, 0.16);
-  border-radius: 999px;
-  padding: 10px 16px;
+  gap: 11px;
+  background: #ffffff;
+  border: 1px solid rgba(24, 24, 27, 0.1);
+  border-radius: 12px;
+  padding: 10px 14px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.18s ease;
   user-select: none;
 }
 
 .mre-radio-pill:hover {
-  background: rgba(6, 28, 20, 0.85);
-  border-color: rgba(52, 211, 153, 0.38);
+  background: rgba(212, 175, 55, 0.08);
+  border-color: rgba(212, 175, 55, 0.42);
 }
 
 .mre-radio-pill.selected {
-  background: rgba(16, 185, 129, 0.18);
-  border: 1.5px solid #10b981;
-  box-shadow: 0 0 18px rgba(16, 185, 129, 0.35), inset 0 0 10px rgba(16, 185, 129, 0.1);
-  color: #ffffff;
-  font-weight: 600;
+  background: linear-gradient(90deg, rgba(243, 217, 153, 0.78) 0%, rgba(229, 190, 103, 0.44) 100%);
+  border: 1.5px solid #c89b3c;
+  box-shadow: 0 4px 14px rgba(212, 175, 55, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  font-weight: 700;
 }
 
 .mre-radio-circle {
-  width: 18px;
-  height: 18px;
+  width: 17px;
+  height: 17px;
   border-radius: 50%;
-  border: 1.5px solid rgba(52, 211, 153, 0.45);
+  border: 1.5px solid rgba(24, 24, 27, 0.28);
+  background: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -578,8 +648,8 @@
 }
 
 .mre-radio-pill.selected .mre-radio-circle {
-  border-color: #10b981;
-  background: #10b981;
+  border-color: #9a6f18;
+  background: #b8862d;
 }
 
 .mre-radio-dot {
@@ -591,26 +661,26 @@
 }
 
 .mre-radio-pill.selected .mre-radio-dot {
-  background: #ffffff;
+  background: #18140c;
 }
 
 .mre-radio-text {
   font-size: 13px;
-  color: #e2e8f0;
+  color: #27272a;
 }
 
 .mre-radio-pill.selected .mre-radio-text {
-  color: #ffffff;
+  color: #18140c;
 }
 
 .mre-custom-input {
   width: 100%;
   margin-top: 6px;
-  background: rgba(4, 18, 12, 0.7);
-  border: 1px solid rgba(52, 211, 153, 0.3);
-  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  border-radius: 10px;
   padding: 10px 14px;
-  color: #ffffff;
+  color: #18181b;
   font-size: 12.5px;
   box-sizing: border-box;
   outline: none;
@@ -618,28 +688,30 @@
 }
 
 .mre-custom-input:focus {
-  border-color: #10b981;
-  box-shadow: 0 0 12px rgba(16, 185, 129, 0.3);
+  border-color: #b8862d;
+  box-shadow: 0 0 10px rgba(212, 175, 55, 0.24);
 }
 
 /* Card 2: Leituras Anteriores */
 .mre-history-card {
-  background: rgba(10, 36, 26, 0.88);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(52, 211, 153, 0.28);
+  background: var(--mre-card-bg);
+  border: 1px solid var(--mre-card-border);
   border-radius: 20px;
-  padding: 22px 24px;
-  box-shadow: 
-    0 16px 40px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  padding: 20px 22px;
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+body[data-theme="white"] .mre-history-card {
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
 }
 
 .mre-history-card-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 
 .mre-history-title-group {
@@ -649,22 +721,22 @@
 }
 
 .mre-history-icon-clock {
-  color: #10b981;
+  color: var(--mre-gold-deep);
   display: flex;
   align-items: center;
 }
 
 .mre-history-title-group h3 {
-  font-size: 15px;
+  font-size: 15.5px;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--mre-card-text);
   margin: 0;
 }
 
 .mre-see-all-btn {
   background: none;
   border: none;
-  color: #10b981;
+  color: var(--mre-gold-deep);
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
@@ -674,7 +746,7 @@
 }
 
 .mre-see-all-btn:hover {
-  color: #34d399;
+  color: var(--mre-gold);
   text-decoration: underline;
 }
 
@@ -685,51 +757,69 @@
 }
 
 .mre-history-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   font-size: 12.5px;
-  color: #94a3b8;
+  color: var(--mre-card-subtext);
   text-align: center;
-  padding: 24px 12px;
+  padding: 18px 12px;
   line-height: 1.5;
+}
+
+.mre-history-empty p {
+  margin: 0;
+}
+
+.mre-history-empty-icon {
+  color: #c89b3c;
+  opacity: 0.85;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .mre-history-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 14px;
+  padding: 10px 12px;
   border-radius: 12px;
-  background: rgba(4, 20, 14, 0.45);
-  border: 1px solid rgba(52, 211, 153, 0.12);
+  background: #ffffff;
+  border: 1px solid rgba(24, 24, 27, 0.08);
   cursor: pointer;
   transition: all 0.18s ease;
 }
 
 .mre-history-item:hover {
-  background: rgba(6, 28, 20, 0.75);
-  border-color: rgba(52, 211, 153, 0.28);
+  background: rgba(212, 175, 55, 0.08);
+  border-color: rgba(212, 175, 55, 0.35);
 }
 
 .mre-history-item.active {
-  background: rgba(16, 185, 129, 0.14);
-  border-color: rgba(16, 185, 129, 0.4);
+  background: rgba(212, 175, 55, 0.15);
+  border-color: #c89b3c;
 }
 
 .mre-history-item-left {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
 }
 
 .mre-history-doc-icon {
-  color: #10b981;
+  color: var(--mre-gold-deep);
   display: flex;
   align-items: center;
 }
 
 .mre-history-date {
   font-size: 12.5px;
-  color: #cbd5e1;
-  font-weight: 500;
+  color: #27272a;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .mre-history-item-right {
@@ -743,48 +833,63 @@
   display: inline-flex;
   align-items: center;
   border-radius: 999px;
-  padding: 3px 12px;
+  padding: 3px 10px;
   font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
 }
 
-.mre-badge-normal {
-  background: rgba(16, 185, 129, 0.22);
-  color: #6ee7b7;
-  border: 1px solid rgba(16, 185, 129, 0.38);
+.mre-badge-normal,
+.mre-badge-custom {
+  background: rgba(212, 175, 55, 0.16);
+  color: #855c12;
+  border: 1px solid rgba(212, 175, 55, 0.38);
 }
 
-.mre-badge-reduce-size {
-  background: rgba(180, 83, 9, 0.25);
-  color: #fcd34d;
-  border: 1px solid rgba(245, 158, 11, 0.38);
+.mre-badge-reduce-size,
+.mre-badge-reduce-positions,
+.mre-badge-reduce-risk {
+  background: rgba(217, 119, 6, 0.14);
+  color: #9a3412;
+  border: 1px solid rgba(217, 119, 6, 0.34);
 }
 
 .mre-badge-no-new {
-  background: rgba(239, 68, 68, 0.25);
-  color: #fca5a5;
-  border: 1px solid rgba(239, 68, 68, 0.38);
+  background: rgba(220, 38, 38, 0.12);
+  color: #991b1b;
+  border: 1px solid rgba(220, 38, 38, 0.32);
+}
+
+.mre-badge-manage-only {
+  background: rgba(37, 99, 235, 0.12);
+  color: #1e40af;
+  border: 1px solid rgba(37, 99, 235, 0.32);
+}
+
+.mre-badge-stay-out {
+  background: rgba(124, 58, 237, 0.12);
+  color: #5b21b6;
+  border: 1px solid rgba(124, 58, 237, 0.32);
 }
 
 .mre-history-dots-btn {
   background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(24, 24, 27, 0.12);
   border-radius: 50%;
   width: 26px;
   height: 26px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #94a3b8;
+  color: #71717a;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .mre-history-dots-btn:hover {
-  background: rgba(239, 68, 68, 0.2);
-  color: #f87171;
-  border-color: rgba(239, 68, 68, 0.4);
+  background: rgba(220, 38, 38, 0.1);
+  color: #dc2626;
+  border-color: rgba(220, 38, 38, 0.35);
 }
 
 /* Botões de Ação Inferiores */
@@ -792,30 +897,31 @@
   display: flex;
   gap: 12px;
   align-items: center;
-  margin-top: 4px;
+  margin-top: 2px;
 }
 
 .mre-btn-save {
-  flex: 1.3;
+  flex: 1.45;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-  border: 1px solid rgba(52, 211, 153, 0.6);
+  gap: 8px;
+  background: linear-gradient(135deg, #f3dc99 0%, #d4af37 52%, #b8862d 100%);
+  border: 1px solid rgba(254, 243, 199, 0.65);
   border-radius: 999px;
-  padding: 13px 22px;
-  color: #ffffff;
-  font-weight: 700;
-  font-size: 13.5px;
-  box-shadow: 0 4px 20px rgba(16, 185, 129, 0.45);
+  padding: 13px 18px;
+  color: #14120c;
+  font-weight: 800;
+  font-size: 13px;
+  white-space: nowrap;
+  box-shadow: 0 6px 22px rgba(212, 175, 55, 0.36);
   cursor: pointer;
   transition: all 0.2s ease;
   font-family: inherit;
 }
 
 .mre-btn-save:hover {
-  box-shadow: 0 6px 26px rgba(16, 185, 129, 0.65);
+  box-shadow: 0 8px 28px rgba(212, 175, 55, 0.55);
   transform: translateY(-1px);
 }
 
@@ -831,21 +937,36 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: rgba(6, 26, 18, 0.85);
-  border: 1px solid rgba(52, 211, 153, 0.35);
+  background: rgba(14, 15, 19, 0.88);
+  border: 1px solid rgba(212, 175, 55, 0.36);
   border-radius: 999px;
   padding: 13px 18px;
-  color: #ffffff;
+  color: #f3e8c8;
   font-weight: 600;
-  font-size: 13.5px;
+  font-size: 13px;
+  white-space: nowrap;
   cursor: pointer;
   transition: all 0.2s ease;
   font-family: inherit;
 }
 
 .mre-btn-new:hover {
-  background: rgba(16, 185, 129, 0.15);
-  border-color: #10b981;
+  background: rgba(212, 175, 55, 0.14);
+  border-color: #e5c158;
+  color: #ffffff;
+}
+
+body[data-theme="white"] .mre-btn-new {
+  background: #ffffff;
+  border-color: rgba(184, 134, 45, 0.34);
+  color: #27272a;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+}
+
+body[data-theme="white"] .mre-btn-new:hover {
+  background: rgba(184, 134, 45, 0.08);
+  border-color: #b8862d;
+  color: #18181b;
 }
 
 /* ==========================================================================
@@ -854,7 +975,7 @@
 .mre-modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.75);
+  background: rgba(5, 6, 9, 0.78);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   display: flex;
@@ -864,13 +985,17 @@
   padding: 20px;
 }
 
+body[data-theme="white"] .mre-modal-overlay {
+  background: rgba(15, 23, 42, 0.45);
+}
+
 .mre-modal-card {
   width: 100%;
   max-width: 620px;
-  background: #081d15;
-  border: 1px solid rgba(52, 211, 153, 0.3);
+  background: var(--mre-modal-bg);
+  border: 1px solid var(--mre-gold-border);
   border-radius: 20px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
   overflow: hidden;
   max-height: 80vh;
   display: flex;
@@ -882,14 +1007,14 @@
   align-items: center;
   justify-content: space-between;
   padding: 18px 24px;
-  border-bottom: 1px solid rgba(52, 211, 153, 0.18);
+  border-bottom: 1px solid var(--mre-gold-border);
 }
 
 .mre-modal-header h3 {
   margin: 0;
   font-size: 17px;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--mre-modal-text);
 }
 
 .mre-modal-close-btn {
@@ -902,7 +1027,7 @@
 }
 
 .mre-modal-close-btn:hover {
-  color: #ffffff;
+  color: var(--mre-modal-text);
 }
 
 .mre-modal-body {
@@ -917,27 +1042,38 @@
    7. Responsividade e Adaptação a Telas Menores
    ========================================================================== */
 @media (max-width: 1360px) {
+  .mre-header,
   .mre-main-grid {
-    grid-template-columns: 200px minmax(460px, 1fr) 350px;
+    grid-template-columns: 195px minmax(480px, 1.5fr) minmax(340px, 380px);
     gap: 18px;
   }
+  .mre-header-left {
+    margin-left: -16px;
+  }
   .mre-notebook-pen {
-    right: -24px;
-    width: 54px;
+    right: 4px;
+    width: 48px;
   }
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 1120px) {
+  .mre-header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .mre-header-left {
+    margin-left: 0;
+  }
   .mre-main-grid {
-    grid-template-columns: minmax(460px, 1fr) 340px;
+    grid-template-columns: minmax(460px, 1fr) 350px;
     gap: 20px;
+  }
+  .mre-notebook-card {
+    transform: none;
   }
   .mre-decor-column {
     display: none;
-  }
-  .mre-header {
-    flex-direction: column;
-    align-items: flex-start;
   }
   .mre-header-quote {
     max-width: 100%;
@@ -953,48 +1089,23 @@
     display: none;
   }
   .mre-notebook-leather-frame {
-    padding: 8px 8px 10px 0;
+    padding: 8px 8px 10px 10px;
+  }
+  .mre-notebook-spiral-spine {
+    left: -10px;
+    width: 56px;
+  }
+  .mre-spiral-hole {
+    left: 38px;
   }
   .mre-notebook-page {
-    padding: 24px 20px 32px 18px;
+    margin-left: 6px;
+    padding: 22px 18px 28px 38px;
   }
-}
-
-/* ==========================================================================
-   8. Compatibilidade com Tema Gold
-   ========================================================================== */
-body[data-theme="gold"] .mre-header-icon {
-  background: rgba(30, 24, 6, 0.88);
-  border-color: rgba(234, 179, 8, 0.45);
-  color: #eab308;
-  box-shadow: 0 0 20px rgba(234, 179, 8, 0.35);
-}
-
-body[data-theme="gold"] .mre-quote-mark {
-  color: #eab308;
-}
-
-body[data-theme="gold"] .mre-header-accent-line {
-  background: linear-gradient(90deg, rgba(234, 179, 8, 0.8) 0%, rgba(234, 179, 8, 0) 100%);
-}
-
-body[data-theme="gold"] .mre-commitment-card,
-body[data-theme="gold"] .mre-history-card {
-  border-color: rgba(234, 179, 8, 0.28);
-}
-
-body[data-theme="gold"] .mre-radio-pill.selected {
-  border-color: #eab308;
-  box-shadow: 0 0 18px rgba(234, 179, 8, 0.35);
-}
-
-body[data-theme="gold"] .mre-radio-pill.selected .mre-radio-circle {
-  border-color: #eab308;
-  background: #eab308;
-}
-
-body[data-theme="gold"] .mre-btn-save {
-  background: linear-gradient(135deg, #eab308 0%, #ca8a04 100%);
-  border-color: rgba(250, 204, 21, 0.6);
-  box-shadow: 0 4px 20px rgba(234, 179, 8, 0.45);
+  .mre-prompt-textarea {
+    padding: 4px 12px 2px 38px;
+  }
+  .mre-free-letter-container {
+    padding: 14px;
+  }
 }

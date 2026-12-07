@@ -90,7 +90,7 @@
   --jv-tone-eeeede:#eeeede;
   --jv-tone-f1f6e9:#f1f6e9;
 }
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal{
+body[data-theme="black"] #journal{
   --jv-tone-04140cba:#130e05ba;
   --jv-tone-04180fcc:#161106cc;
   --jv-tone-07150eed:#151007ed;
@@ -183,18 +183,17 @@ body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal{
 }
 
 /* Carry the journal atmosphere through the full available viewport. */
-body:has(#journal.active) .content{min-height:calc(100vh - 78px);background:linear-gradient(135deg,#062219 0%,#0d3d2c 48%,#092b20 100%)}
+body:has(#journal.active) .content{min-height:calc(100vh - 78px);background:var(--bg, #ffffff)}
 body:has(#journal.active) #journal{min-height:calc(100vh - 78px);margin:0!important;padding:0!important}
 body:has(#journal.active) #journal .jv-workspace{min-height:calc(100vh - 78px)}
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]):has(#journal.active) .content{background:linear-gradient(135deg,#171108 0%,#30210d 48%,#171108 100%)}
+body[data-theme="black"]:has(#journal.active) .content{background:#111111}
 body:has(#journal.active) .content{max-width:none;margin:0;padding:0!important}
 body:has(#journal.active) #marketFocusGuard{display:none}
-#journal .jv-workspace{--jv-ink:var(--jv-tone-293b30);--jv-muted:var(--jv-tone-647065);--jv-line:#cfcdbb;min-height:calc(100dvh - 78px);padding:42px clamp(20px,3vw,60px) 60px;background:radial-gradient(ellipse at 85% 0,var(--jv-tone-36584040),transparent 60%),linear-gradient(110deg,var(--jv-tone-081d14eb),var(--jv-tone-07150eed)),url('../assets/plans-connected-journey-v1.png') center/cover fixed;color:var(--jv-tone-eeeede);font:16px/1.6 Arial,Helvetica,sans-serif}
+#journal .jv-workspace{--jv-ink:#111111;--jv-muted:#52525b;--jv-line:#e4e4e7;min-height:calc(100dvh - 78px);padding:24px clamp(16px,2.5vw,36px) 56px;background:transparent;color:#111111;font:15px/1.55 inherit}
 #journal .jv-workspace *{box-sizing:border-box}
-/* Decorative vector chart: stays behind the opaque notebook and never catches clicks. */
-#journal .jv-workspace{position:relative;isolation:isolate;--jv-chart:var(--jv-tone-88cda2)}
-#journal .jv-workspace::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--jv-chart);opacity:.22;mask:url('../assets/journal-market-background.svg') center top/100% auto repeat-y;-webkit-mask:url('../assets/journal-market-background.svg') center top/100% auto repeat-y}
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-workspace{--jv-chart:#d6aa50;background:radial-gradient(ellipse at 85% 0,#8a68252b,transparent 60%),linear-gradient(110deg,var(--jv-tone-17170feb),var(--jv-tone-0e120eed)),url('../assets/plans-connected-journey-v1.png') center/cover fixed}
+#journal .jv-workspace{position:relative;isolation:isolate;--jv-chart:transparent}
+#journal .jv-workspace::before{display:none!important}
+body[data-theme="black"] #journal .jv-workspace{--jv-ink:#ffffff;--jv-muted:#a1a1aa;--jv-line:#2a2a2e;background:transparent;color:#ffffff}
 @media(max-width:700px){#journal .jv-workspace::before{opacity:.14;mask-size:auto 900px;-webkit-mask-size:auto 900px}}
 #journal .jv-workspace h1,#journal .jv-workspace h2,#journal .jv-workspace h3,#journal .jv-workspace p{margin:0;color:inherit}
 #journal .jv-workspace button,#journal .jv-workspace input,#journal .jv-workspace select,#journal .jv-workspace textarea{font:inherit}
@@ -381,17 +380,15 @@ body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-workspa
 @media(max-width:1150px){#journal .jv-workspace{padding:28px 20px 40px}#journal .jv-layout{grid-template-columns:160px minmax(0,1fr)}#journal .jv-heading{padding-left:0}#journal .jv-heading-quote{display:none}#journal .jv-sheet{padding:23px}#journal .jv-sheet h3{font-size:24px}#journal .jv-sheet>header{gap:9px}#journal .jv-sheet header i{width:33px;height:33px;font-size:20px}#journal .jv-tabs{display:flex}#journal .jv-spread,#journal .jv-spread[data-focus="emotional"]{grid-template-columns:1fr}#journal .jv-sheet:not(.is-focused){display:none;color:var(--jv-tone-5f6b59)}#journal .jv-sheet:not(.is-focused) .jv-fields{display:none}#journal .jv-sheet.is-focused .jv-page-preview{display:none}#journal .jv-sheet:not(.is-focused) .jv-page-preview{display:block}#journal .jv-sheet+.jv-sheet{border:0;box-shadow:none}#journal .jv-book-header,#journal .jv-tabs,#journal .jv-spread{background:#eeebde}#journal .jv-spread{min-height:0}#journal .jv-lesson-write{grid-template-columns:1fr}#journal .jv-save{justify-self:end}}
 @media(max-width:700px){#journal .jv-workspace{padding:25px 13px 35px}#journal .jv-layout{grid-template-columns:1fr;gap:17px}#journal .jv-heading h1{font-size:33px}#journal .jv-heading .jv-kicker{font-size:10px}#journal .jv-history{position:static;max-height:none;border:1px solid var(--jv-tone-6a82613a);border-radius:12px;padding:15px}#journal .jv-history h2{font-size:18px}#journal .jv-history nav{display:flex;overflow-x:auto;margin:12px 0;padding-bottom:4px}#journal .jv-history nav button{width:130px;min-width:130px;flex-direction:column;gap:5px;padding:8px}#journal .jv-history>p{display:none}#journal .jv-history select{font-size:14px}#journal .jv-new{max-width:220px}#journal .jv-book-header{padding:21px 20px 13px;flex-direction:column;align-items:flex-start;gap:12px}#journal .jv-date-nav{justify-content:space-between;width:100%}#journal .jv-tabs{padding-bottom:8px}#journal .jv-tabs button{flex:1;padding:10px 12px}#journal .jv-sheet{padding:24px 20px}#journal .jv-sheet h3{font-size:28px}#journal .jv-lessons{padding:22px 20px}#journal .jv-lesson-write{gap:15px}#journal .jv-save{width:100%}#journal .jv-field textarea{font-size:16px}#journal .jv-execution{gap:10px}#journal .jv-workspace .jv-kicker{letter-spacing:.1em}}
 
-/* V3 — a live interface sits inside a physical open journal. */
-body:has(#journal.active) .content{background:#07150e}
+/* V3 — modern Ninja Swing Trade workspace (legacy desk photo removed). */
+body:has(#journal.active) .content{background:var(--bg, #ffffff)}
+body[data-theme="black"]:has(#journal.active) .content{background:#111111}
 #journal .jv-workspace,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-workspace{
+body[data-theme="black"] #journal .jv-workspace{
   min-height:calc(100dvh - 78px);
-  padding:28px clamp(18px,2vw,38px) 70px;
-  background:
-    linear-gradient(180deg,rgba(2,13,8,.08) 0%,rgba(2,12,8,.18) 65%,rgba(2,10,7,.7) 100%),
-    url('../assets/journal-desk-book-v3.png') center top/cover no-repeat,
-    #08180f;
-  background-attachment:fixed;
+  padding:22px clamp(16px,2.2vw,32px) 60px;
+  background:transparent;
+  background-image:none;
 }
 #journal .jv-workspace::before{display:none}
 #journal .jv-heading{
@@ -1200,10 +1197,8 @@ body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-workspa
    ========================================================================== */
 
 #journal .jv-trades-day-section {
-  padding: 30px clamp(20px, 2.8vw, 42px) 38px;
-  background: #f6f3e7;
-  border-top: 1px solid #d5ceb8;
-  border-radius: 0 0 17px 17px;
+  padding: 24px clamp(20px, 2.4vw, 32px) 28px;
+  border-radius: 16px;
 }
 
 #journal .jv-trades-day-header {
@@ -2254,32 +2249,32 @@ body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-workspa
 }
 
 /* Overrides para Tema Gold no Modal */
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal #jv-dialog .jv-toggle-group,
-body[data-theme="gold"] #journal #jv-dialog .jv-toggle-group {
+body[data-theme="black"] #journal #jv-dialog .jv-toggle-group,
+body[data-theme="black"] #journal #jv-dialog .jv-toggle-group {
   background: #251c0d;
   border-color: #554222;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal #jv-dialog button.jv-toggle-opt,
-body[data-theme="gold"] #journal #jv-dialog button.jv-toggle-opt {
+body[data-theme="black"] #journal #jv-dialog button.jv-toggle-opt,
+body[data-theme="black"] #journal #jv-dialog button.jv-toggle-opt {
   background: #251c0d !important;
   color: #c9b996 !important;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal #jv-dialog button.jv-toggle-opt[data-modal-dir="long"].chosen,
-body[data-theme="gold"] #journal #jv-dialog button.jv-toggle-opt[data-modal-dir="long"].chosen {
+body[data-theme="black"] #journal #jv-dialog button.jv-toggle-opt[data-modal-dir="long"].chosen,
+body[data-theme="black"] #journal #jv-dialog button.jv-toggle-opt[data-modal-dir="long"].chosen {
   background: #15803d !important;
   color: #ffffff !important;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal #jv-dialog button.jv-toggle-opt[data-modal-dir="short"].chosen,
-body[data-theme="gold"] #journal #jv-dialog button.jv-toggle-opt[data-modal-dir="short"].chosen {
+body[data-theme="black"] #journal #jv-dialog button.jv-toggle-opt[data-modal-dir="short"].chosen,
+body[data-theme="black"] #journal #jv-dialog button.jv-toggle-opt[data-modal-dir="short"].chosen {
   background: #dc2626 !important;
   color: #ffffff !important;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal #jv-dialog button.jv-grade-pill,
-body[data-theme="gold"] #journal #jv-dialog button.jv-grade-pill {
+body[data-theme="black"] #journal #jv-dialog button.jv-grade-pill,
+body[data-theme="black"] #journal #jv-dialog button.jv-grade-pill {
   background: #231b0e !important;
   color: #c9b996 !important;
   border-color: #554222 !important;
@@ -2289,252 +2284,252 @@ body[data-theme="gold"] #journal #jv-dialog button.jv-grade-pill {
    TEMA GOLD — OVERRIDES PARA TRADES DO DIA E ABAS
    ========================================================================== */
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-session-nav {
+body[data-theme="black"] #journal .jv-session-nav {
   background: linear-gradient(90deg, #241c0f, #2c2213 50%, #241c0f);
   border-bottom-color: #4a3a1f;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-session-tab {
+body[data-theme="black"] #journal .jv-session-tab {
   background: #231b0e;
   border-color: #48381c;
   color: #d8c8a8;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-session-tab:hover {
+body[data-theme="black"] #journal .jv-session-tab:hover {
   background: #312614;
   border-color: #8c6e33;
   color: #f7eddc;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-session-tab.is-active {
+body[data-theme="black"] #journal .jv-session-tab.is-active {
   background: linear-gradient(135deg, #7c5d1e, #4f3b10);
   border-color: #9b7529;
   color: #ffffff;
   box-shadow: 0 3px 10px rgba(124, 93, 30, .35);
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-add-trade-btn {
+body[data-theme="black"] #journal .jv-add-trade-btn {
   background: #261f12;
   border-color: #8c6e33;
   color: #dfbf78;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-add-trade-btn:hover {
+body[data-theme="black"] #journal .jv-add-trade-btn:hover {
   background: #382c16;
   border-color: #d6aa50;
   color: #faeac8;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-trades-day-section {
+body[data-theme="black"] #journal .jv-trades-day-section {
   background: #1c150b;
   border-top-color: #40321a;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-trades-day-title h3 {
+body[data-theme="black"] #journal .jv-trades-day-title h3 {
   color: #f3e6ce;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-trades-day-title .jv-title-icon svg {
+body[data-theme="black"] #journal .jv-trades-day-title .jv-title-icon svg {
   stroke: #d6aa50;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-trades-count {
+body[data-theme="black"] #journal .jv-trades-count {
   background: #7c5d1e;
   color: #fff;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-btn-add-trade {
+body[data-theme="black"] #journal .jv-btn-add-trade {
   background: linear-gradient(135deg, #7c5d1e, #4f3b10);
   border-color: #8c6e33;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-btn-add-trade:hover {
+body[data-theme="black"] #journal .jv-btn-add-trade:hover {
   background: linear-gradient(135deg, #9b7529, #664d17);
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-trade-card {
+body[data-theme="black"] #journal .jv-trade-card {
   background: #251d10;
   border-color: #443419;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-trade-card:hover {
+body[data-theme="black"] #journal .jv-trade-card:hover {
   border-color: #9b7529;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-trade-card-ticker h4 {
+body[data-theme="black"] #journal .jv-trade-card-ticker h4 {
   color: #faeed7;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-card-info-row {
+body[data-theme="black"] #journal .jv-card-info-row {
   border-bottom-color: #362914;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-card-info-val {
+body[data-theme="black"] #journal .jv-card-info-val {
   color: #f0e2ca;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-card-excerpt {
+body[data-theme="black"] #journal .jv-card-excerpt {
   background: #2f2413;
   border-left-color: #b58934;
   color: #ded1ba;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-trade-card-footer {
+body[data-theme="black"] #journal .jv-trade-card-footer {
   border-top-color: #362914;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-card-plan-status {
+body[data-theme="black"] #journal .jv-card-plan-status {
   color: #cdad68;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-btn-open-trade {
+body[data-theme="black"] #journal .jv-btn-open-trade {
   color: #dfbf78;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-trade-sheet {
+body[data-theme="black"] #journal .jv-trade-sheet {
   background: #1c150b;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-trade-sheet-header {
+body[data-theme="black"] #journal .jv-trade-sheet-header {
   border-bottom-color: #40321a;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-trade-title-left h2 {
+body[data-theme="black"] #journal .jv-trade-title-left h2 {
   color: #faeed7;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-trade-badge-setup,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-trade-badge-tf,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-trade-badge-time {
+body[data-theme="black"] #journal .jv-trade-badge-setup,
+body[data-theme="black"] #journal .jv-trade-badge-tf,
+body[data-theme="black"] #journal .jv-trade-badge-time {
   background: #2e2311;
   color: #d8c8a8;
   border-color: #48381c;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-trade-section legend {
+body[data-theme="black"] #journal .jv-trade-section legend {
   color: #e5cb91;
   border-bottom-color: #48381c;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-toggle-opt {
+body[data-theme="black"] #journal .jv-toggle-opt {
   background: #2c2213;
   color: #bfae8d;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-toggle-opt.chosen {
+body[data-theme="black"] #journal .jv-toggle-opt.chosen {
   background: #7c5d1e;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-trade-upload-dropzone {
+body[data-theme="black"] #journal .jv-trade-upload-dropzone {
   background: #251d10;
   border-color: #55411f;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-trade-upload-dropzone h4 {
+body[data-theme="black"] #journal .jv-trade-upload-dropzone h4 {
   color: #faeed7;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-btn-browse-img {
+body[data-theme="black"] #journal .jv-btn-browse-img {
   background: #7c5d1e;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-plan-option {
+body[data-theme="black"] #journal .jv-plan-option {
   background: #2a2012;
   border-color: #48381c;
   color: #d8c8a8;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-plan-option.chosen {
+body[data-theme="black"] #journal .jv-plan-option.chosen {
   background: #7c5d1e;
   border-color: #9b7529;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-trade-sheet-footer {
+body[data-theme="black"] #journal .jv-trade-sheet-footer {
   border-top-color: #40321a;
 }
 
 
 
 /* Mercados no Diário - Gold Theme */
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-market-empty-state,
-body[data-theme="gold"] #journal .jv-market-empty-state {
+body[data-theme="black"] #journal .jv-market-empty-state,
+body[data-theme="black"] #journal .jv-market-empty-state {
   background: rgba(24, 19, 12, 0.6) !important;
   border-color: rgba(214, 170, 80, 0.25) !important;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-market-card,
-body[data-theme="gold"] #journal .jv-market-card {
+body[data-theme="black"] #journal .jv-market-card,
+body[data-theme="black"] #journal .jv-market-card {
   background: rgba(24, 19, 12, 0.85) !important;
   border-color: rgba(214, 170, 80, 0.25) !important;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3) !important;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-market-card-header,
-body[data-theme="gold"] #journal .jv-market-card-header {
+body[data-theme="black"] #journal .jv-market-card-header,
+body[data-theme="black"] #journal .jv-market-card-header {
   border-bottom-color: rgba(214, 170, 80, 0.15) !important;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-market-card-title b,
-body[data-theme="gold"] #journal .jv-market-card-title b {
+body[data-theme="black"] #journal .jv-market-card-title b,
+body[data-theme="black"] #journal .jv-market-card-title b {
   color: #fffaf0 !important;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-market-card-dot,
-body[data-theme="gold"] #journal .jv-market-card-dot {
+body[data-theme="black"] #journal .jv-market-card-dot,
+body[data-theme="black"] #journal .jv-market-card-dot {
   background: #d4af37 !important;
   box-shadow: 0 0 6px rgba(214, 170, 80, 0.5) !important;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-market-card-title .jv-market-badge,
-body[data-theme="gold"] #journal .jv-market-card-title .jv-market-badge {
+body[data-theme="black"] #journal .jv-market-card-title .jv-market-badge,
+body[data-theme="black"] #journal .jv-market-card-title .jv-market-badge {
   background: rgba(214, 170, 80, 0.18) !important;
   color: #f5edd8 !important;
   border-color: rgba(214, 170, 80, 0.35) !important;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-market-remove-btn,
-body[data-theme="gold"] #journal .jv-market-remove-btn {
+body[data-theme="black"] #journal .jv-market-remove-btn,
+body[data-theme="black"] #journal .jv-market-remove-btn {
   color: #a49477 !important;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-market-remove-btn:hover,
-body[data-theme="gold"] #journal .jv-market-remove-btn:hover {
+body[data-theme="black"] #journal .jv-market-remove-btn:hover,
+body[data-theme="black"] #journal .jv-market-remove-btn:hover {
   color: #f87171 !important;
   background: rgba(239, 68, 68, 0.15) !important;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-market-add-btn,
-body[data-theme="gold"] #journal .jv-market-add-btn {
+body[data-theme="black"] #journal .jv-market-add-btn,
+body[data-theme="black"] #journal .jv-market-add-btn {
   background: rgba(24, 19, 12, 0.8) !important;
   border-color: rgba(214, 170, 80, 0.25) !important;
   color: #fffaf0 !important;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-market-add-btn .jv-add-plus,
-body[data-theme="gold"] #journal .jv-market-add-btn .jv-add-plus {
+body[data-theme="black"] #journal .jv-market-add-btn .jv-add-plus,
+body[data-theme="black"] #journal .jv-market-add-btn .jv-add-plus {
   color: #d4af37 !important;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-market-add-btn:hover,
-body[data-theme="gold"] #journal .jv-market-add-btn:hover {
+body[data-theme="black"] #journal .jv-market-add-btn:hover,
+body[data-theme="black"] #journal .jv-market-add-btn:hover {
   background: rgba(214, 170, 80, 0.15) !important;
   border-color: rgba(214, 170, 80, 0.45) !important;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-market-add-toggle,
-body[data-theme="gold"] #journal .jv-market-add-toggle {
+body[data-theme="black"] #journal .jv-market-add-toggle,
+body[data-theme="black"] #journal .jv-market-add-toggle {
   border-color: rgba(214, 170, 80, 0.3) !important;
   color: #c5bca9 !important;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-market-add-toggle:hover,
-body[data-theme="gold"] #journal .jv-market-add-toggle:hover {
+body[data-theme="black"] #journal .jv-market-add-toggle:hover,
+body[data-theme="black"] #journal .jv-market-add-toggle:hover {
   background: rgba(214, 170, 80, 0.12) !important;
   color: #fffaf0 !important;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-market-add-dropdown,
-body[data-theme="gold"] #journal .jv-market-add-dropdown {
+body[data-theme="black"] #journal .jv-market-add-dropdown,
+body[data-theme="black"] #journal .jv-market-add-dropdown {
   background: rgba(20, 16, 10, 0.9) !important;
   border-color: rgba(214, 170, 80, 0.25) !important;
 }
@@ -2852,127 +2847,127 @@ body[data-theme="gold"] #journal .jv-market-add-dropdown {
 }
 
 /* Overrides para Tema Gold / Dark */
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-training-card,
-body[data-theme="gold"] #journal .jv-training-card {
+body[data-theme="black"] #journal .jv-training-card,
+body[data-theme="black"] #journal .jv-training-card {
   background: linear-gradient(135deg, rgba(20, 26, 22, 0.92) 0%, rgba(26, 21, 15, 0.95) 100%) !important;
   border-color: rgba(214, 170, 80, 0.25) !important;
   border-left-color: #d4af37 !important;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45) !important;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-training-target-icon,
-body[data-theme="gold"] #journal .jv-training-target-icon {
+body[data-theme="black"] #journal .jv-training-target-icon,
+body[data-theme="black"] #journal .jv-training-target-icon {
   background: linear-gradient(135deg, #2b2313, #151109) !important;
   color: #f6e6b4 !important;
   border: 1px solid rgba(214, 170, 80, 0.3) !important;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-training-kicker,
-body[data-theme="gold"] #journal .jv-training-kicker {
+body[data-theme="black"] #journal .jv-training-kicker,
+body[data-theme="black"] #journal .jv-training-kicker {
   color: #d4af37 !important;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-training-dot,
-body[data-theme="gold"] #journal .jv-training-dot {
+body[data-theme="black"] #journal .jv-training-dot,
+body[data-theme="black"] #journal .jv-training-dot {
   color: #6e6451 !important;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-training-subtag,
-body[data-theme="gold"] #journal .jv-training-subtag {
+body[data-theme="black"] #journal .jv-training-subtag,
+body[data-theme="black"] #journal .jv-training-subtag {
   color: #a89f8c !important;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-training-cat-pill,
-body[data-theme="gold"] #journal .jv-training-cat-pill {
+body[data-theme="black"] #journal .jv-training-cat-pill,
+body[data-theme="black"] #journal .jv-training-cat-pill {
   background: rgba(214, 170, 80, 0.15) !important;
   color: #e9c97b !important;
   border-color: rgba(214, 170, 80, 0.35) !important;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-training-goal-title,
-body[data-theme="gold"] #journal .jv-training-goal-title {
+body[data-theme="black"] #journal .jv-training-goal-title,
+body[data-theme="black"] #journal .jv-training-goal-title {
   color: #f7f3e8 !important;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-training-meta-pill,
-body[data-theme="gold"] #journal .jv-training-meta-pill {
+body[data-theme="black"] #journal .jv-training-meta-pill,
+body[data-theme="black"] #journal .jv-training-meta-pill {
   background: rgba(28, 22, 15, 0.9) !important;
   border-color: rgba(214, 170, 80, 0.3) !important;
   color: #e9c97b !important;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-training-question-label span,
-body[data-theme="gold"] #journal .jv-training-question-label span {
+body[data-theme="black"] #journal .jv-training-question-label span,
+body[data-theme="black"] #journal .jv-training-question-label span {
   color: #ded6c5 !important;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-training-question-label small,
-body[data-theme="gold"] #journal .jv-training-question-label small {
+body[data-theme="black"] #journal .jv-training-question-label small,
+body[data-theme="black"] #journal .jv-training-question-label small {
   color: #8c8270 !important;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-training-option-btn,
-body[data-theme="gold"] #journal .jv-training-option-btn {
+body[data-theme="black"] #journal .jv-training-option-btn,
+body[data-theme="black"] #journal .jv-training-option-btn {
   background: rgba(24, 20, 15, 0.85) !important;
   border-color: rgba(214, 170, 80, 0.22) !important;
   color: #ded6c5 !important;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-training-option-btn:hover,
-body[data-theme="gold"] #journal .jv-training-option-btn:hover {
+body[data-theme="black"] #journal .jv-training-option-btn:hover,
+body[data-theme="black"] #journal .jv-training-option-btn:hover {
   background: rgba(36, 29, 21, 0.95) !important;
   border-color: rgba(214, 170, 80, 0.5) !important;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-opt-status-circle,
-body[data-theme="gold"] #journal .jv-opt-status-circle {
+body[data-theme="black"] #journal .jv-opt-status-circle,
+body[data-theme="black"] #journal .jv-opt-status-circle {
   background: rgba(255, 255, 255, 0.08) !important;
   color: #c5bca9 !important;
   border-color: rgba(214, 170, 80, 0.2) !important;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-opt-text strong,
-body[data-theme="gold"] #journal .jv-opt-text strong {
+body[data-theme="black"] #journal .jv-opt-text strong,
+body[data-theme="black"] #journal .jv-opt-text strong {
   color: #f7f3e8 !important;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-opt-text small,
-body[data-theme="gold"] #journal .jv-opt-text small {
+body[data-theme="black"] #journal .jv-opt-text small,
+body[data-theme="black"] #journal .jv-opt-text small {
   color: #9c917d !important;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-training-option-btn.opt-correct.is-selected,
-body[data-theme="gold"] #journal .jv-training-option-btn.opt-correct.is-selected {
+body[data-theme="black"] #journal .jv-training-option-btn.opt-correct.is-selected,
+body[data-theme="black"] #journal .jv-training-option-btn.opt-correct.is-selected {
   background: rgba(39, 174, 96, 0.2) !important;
   border-color: #2ecc71 !important;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-training-option-btn.opt-correct.is-selected .jv-opt-status-circle,
-body[data-theme="gold"] #journal .jv-training-option-btn.opt-correct.is-selected .jv-opt-status-circle {
+body[data-theme="black"] #journal .jv-training-option-btn.opt-correct.is-selected .jv-opt-status-circle,
+body[data-theme="black"] #journal .jv-training-option-btn.opt-correct.is-selected .jv-opt-status-circle {
   background: #27ae60 !important;
   color: #ffffff !important;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-training-option-btn.opt-incorrect.is-selected,
-body[data-theme="gold"] #journal .jv-training-option-btn.opt-incorrect.is-selected {
+body[data-theme="black"] #journal .jv-training-option-btn.opt-incorrect.is-selected,
+body[data-theme="black"] #journal .jv-training-option-btn.opt-incorrect.is-selected {
   background: rgba(224, 75, 75, 0.2) !important;
   border-color: #f87171 !important;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-training-option-btn.opt-incorrect.is-selected .jv-opt-status-circle,
-body[data-theme="gold"] #journal .jv-training-option-btn.opt-incorrect.is-selected .jv-opt-status-circle {
+body[data-theme="black"] #journal .jv-training-option-btn.opt-incorrect.is-selected .jv-opt-status-circle,
+body[data-theme="black"] #journal .jv-training-option-btn.opt-incorrect.is-selected .jv-opt-status-circle {
   background: #e04b4b !important;
   color: #ffffff !important;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-training-option-btn.opt-na.is-selected,
-body[data-theme="gold"] #journal .jv-training-option-btn.opt-na.is-selected {
+body[data-theme="black"] #journal .jv-training-option-btn.opt-na.is-selected,
+body[data-theme="black"] #journal .jv-training-option-btn.opt-na.is-selected {
   background: rgba(108, 117, 125, 0.2) !important;
   border-color: #adb5bd !important;
 }
 
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-training-option-btn.opt-na.is-selected .jv-opt-status-circle,
-body[data-theme="gold"] #journal .jv-training-option-btn.opt-na.is-selected .jv-opt-status-circle {
+body[data-theme="black"] #journal .jv-training-option-btn.opt-na.is-selected .jv-opt-status-circle,
+body[data-theme="black"] #journal .jv-training-option-btn.opt-na.is-selected .jv-opt-status-circle {
   background: #6c757d !important;
   color: #ffffff !important;
 }
@@ -2983,10 +2978,8 @@ body[data-theme="gold"] #journal .jv-training-option-btn.opt-na.is-selected .jv-
    ========================================================================== */
 
 #journal .jv-day-identity {
-  padding: 14px 36px 16px;
-  background: linear-gradient(90deg, #e8dfcc 0%, #f7f2e4 43%, #d5c8af 49.5%, #c5b89e 50%, #f5eedd 56%, #e6ddc9 100%) !important;
-  border-bottom: 1px solid rgba(139, 115, 85, 0.28);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  padding: 14px 20px;
+  border-bottom: 1px solid rgba(139, 115, 85, 0.16);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -2996,24 +2989,19 @@ body[data-theme="gold"] #journal .jv-training-option-btn.opt-na.is-selected .jv-
 }
 
 #journal .jv-day-identity.is-red {
-  border-left: 5px solid #ef4444;
-  background: linear-gradient(90deg, #faeeee 0%, #f8f3e7 43%, #d5c8af 49.5%, #c5b89e 50%, #f5eedd 56%, #e6ddc9 100%) !important;
+  border-left: 4px solid #ef4444;
 }
 #journal .jv-day-identity.is-green {
-  border-left: 5px solid #10b981;
-  background: linear-gradient(90deg, #ecf9f2 0%, #f8f3e7 43%, #d5c8af 49.5%, #c5b89e 50%, #f5eedd 56%, #e6ddc9 100%) !important;
+  border-left: 4px solid #10b981;
 }
 #journal .jv-day-identity.is-yellow {
-  border-left: 5px solid #f59e0b;
-  background: linear-gradient(90deg, #fdf8eb 0%, #f8f3e7 43%, #d5c8af 49.5%, #c5b89e 50%, #f5eedd 56%, #e6ddc9 100%) !important;
+  border-left: 4px solid #f59e0b;
 }
 #journal .jv-day-identity.is-blue {
-  border-left: 5px solid #3b82f6;
-  background: linear-gradient(90deg, #eef5ff 0%, #f8f3e7 43%, #d5c8af 49.5%, #c5b89e 50%, #f5eedd 56%, #e6ddc9 100%) !important;
+  border-left: 4px solid #3b82f6;
 }
 #journal .jv-day-identity.is-purple {
-  border-left: 5px solid #8b5cf6;
-  background: linear-gradient(90deg, #f6f0ff 0%, #f8f3e7 43%, #d5c8af 49.5%, #c5b89e 50%, #f5eedd 56%, #e6ddc9 100%) !important;
+  border-left: 4px solid #8b5cf6;
 }
 
 #journal .jv-day-title-container {
@@ -3186,24 +3174,24 @@ body[data-theme="gold"] #journal .jv-training-option-btn.opt-na.is-selected .jv-
 #journal .jv-day-tag-pill-input-wrap.is-purple .jv-day-tag-input { color: #6d28d9 !important; }
 
 /* Force readable contrast in Gold/Dark theme */
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-day-identity,
-body[data-theme="gold"] #journal .jv-day-identity {
+body[data-theme="black"] #journal .jv-day-identity,
+body[data-theme="black"] #journal .jv-day-identity {
   background: linear-gradient(90deg, #e8dfcc 0%, #f7f2e4 43%, #d5c8af 49.5%, #c5b89e 50%, #f5eedd 56%, #e6ddc9 100%) !important;
 }
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-day-title-input,
-body[data-theme="gold"] #journal .jv-day-title-input {
+body[data-theme="black"] #journal .jv-day-title-input,
+body[data-theme="black"] #journal .jv-day-title-input {
   color: #1a271d !important;
 }
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-meta-label,
-body[data-theme="gold"] #journal .jv-meta-label {
+body[data-theme="black"] #journal .jv-meta-label,
+body[data-theme="black"] #journal .jv-meta-label {
   color: #55442e !important;
 }
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-day-tag-input,
-body[data-theme="gold"] #journal .jv-day-tag-input {
+body[data-theme="black"] #journal .jv-day-tag-input,
+body[data-theme="black"] #journal .jv-day-tag-input {
   color: #1a271d !important;
 }
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) #journal .jv-day-tag-pill-input-wrap.is-red .jv-day-tag-input,
-body[data-theme="gold"] #journal .jv-day-tag-pill-input-wrap.is-red .jv-day-tag-input {
+body[data-theme="black"] #journal .jv-day-tag-pill-input-wrap.is-red .jv-day-tag-input,
+body[data-theme="black"] #journal .jv-day-tag-pill-input-wrap.is-red .jv-day-tag-input {
   color: #b91c1c !important;
 }
 

@@ -1435,11 +1435,11 @@ body:has(#bdrintelligence.active) .content {
    SUPORTE A TEMAS (PREMIUM GOLD)
    ========================================================================== */
 
-body[data-theme="gold"]:has(#bdrintelligence.active),
-body[data-theme="gold"]:has(#bdrintelligence.active) .main,
-body[data-theme="gold"]:has(#bdrintelligence.active) .content,
-body[data-theme="gold"] #bdrintelligence,
-body[data-theme="gold"] #bdrIntelligenceRoot {
+body[data-theme="black"]:has(#bdrintelligence.active),
+body[data-theme="black"]:has(#bdrintelligence.active) .main,
+body[data-theme="black"]:has(#bdrintelligence.active) .content,
+body[data-theme="black"] #bdrintelligence,
+body[data-theme="black"] #bdrIntelligenceRoot {
   background: #110f0b !important;
 }
 
@@ -1455,18 +1455,18 @@ body[data-theme="pigeon"] #bdrIntelligenceRoot {
   margin: 0 !important;
 }
 
-body[data-theme="gold"] .bdr-intel-shell {
+body[data-theme="black"] .bdr-intel-shell {
   background: radial-gradient(circle at 50% -10%, #211c13 0%, #14110c 50%, #0e0c09 100%);
 }
 
-body[data-theme="gold"] .bdr-top-card,
-body[data-theme="gold"] .bdr-factor-card,
-body[data-theme="gold"] .bdr-panel-card,
-body[data-theme="gold"] .bdr-matrix-section {
+body[data-theme="black"] .bdr-top-card,
+body[data-theme="black"] .bdr-factor-card,
+body[data-theme="black"] .bdr-panel-card,
+body[data-theme="black"] .bdr-matrix-section {
   background: rgba(24, 21, 16, 0.94);
 }
 
-body[data-theme="gold"] .bdr-ticker-select {
+body[data-theme="black"] .bdr-ticker-select {
   background: #14120e;
   border-color: rgba(212, 175, 55, 0.4);
 }

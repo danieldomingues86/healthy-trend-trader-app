@@ -436,6 +436,18 @@ body:has(#marketcentral.active) .content {
   transition: width 0.4s ease;
 }
 
+.mc-progress-fill.pos {
+  background: #10b981;
+}
+
+.mc-progress-fill.neg {
+  background: #ef4444;
+}
+
+.mc-progress-fill.neutral {
+  background: #94a3b8;
+}
+
 .mc-breadth-pct {
   font-size: 13px;
   font-weight: 700;
@@ -478,6 +490,12 @@ body:has(#marketcentral.active) .content {
   font-size: 12.5px;
   font-weight: 600;
   transition: flex 0.3s ease;
+}
+
+.mc-adv-side.neutral,
+.mc-dec-side.neutral {
+  background: #94a3b8;
+  color: #ffffff;
 }
 
 .mc-dec-side strong {
@@ -553,6 +571,14 @@ body:has(#marketcentral.active) .content {
 
 .mc-global-change.down {
   color: #ef4444;
+}
+
+.mc-global-change.neutral {
+  color: #64748b;
+}
+
+body[data-theme="black"] .mc-global-change.neutral {
+  color: #94a3b8;
 }
 
 .mc-mini-spark {
@@ -747,13 +773,49 @@ body:has(#marketcentral.active) .content {
 }
 
 .mc-mosaic-block.pos {
-  background: #10b981;
+  background: #16a34a;
   color: #ffffff;
 }
 
 .mc-mosaic-block.neg {
-  background: #f87171;
+  background: #dc2626;
   color: #ffffff;
+}
+
+.mc-mosaic-block.neutral {
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+body[data-theme="black"] .mc-mosaic-block.neutral {
+  background: #27272a;
+  color: #e4e4e7;
+}
+
+.mc-mosaic-block.neutral .mc-mosaic-name,
+.mc-mosaic-block.neutral .mc-mosaic-change,
+.mc-mosaic-block.neutral .mc-mosaic-sym,
+.mc-mosaic-block.neutral .mc-mosaic-price,
+.mc-mosaic-block.neutral .mc-mosaic-sec-name {
+  color: #1e293b;
+}
+
+body[data-theme="black"] .mc-mosaic-block.neutral .mc-mosaic-name,
+body[data-theme="black"] .mc-mosaic-block.neutral .mc-mosaic-change,
+body[data-theme="black"] .mc-mosaic-block.neutral .mc-mosaic-sym,
+body[data-theme="black"] .mc-mosaic-block.neutral .mc-mosaic-price,
+body[data-theme="black"] .mc-mosaic-block.neutral .mc-mosaic-sec-name {
+  color: #e4e4e7;
+}
+
+.mc-mosaic-block.neutral .mc-mosaic-count {
+  background: rgba(15, 23, 42, 0.08);
+  color: #334155;
+}
+
+body[data-theme="black"] .mc-mosaic-block.neutral .mc-mosaic-count {
+  background: rgba(255, 255, 255, 0.1);
+  color: #d4d4d8;
 }
 
 .mc-mosaic-info {

@@ -10,15 +10,15 @@ const ciJs = fs.readFileSync(path.join(__dirname, 'capital-intelligence.js'), 'u
 const { NavigationSystemModel } = require('./navigation-system-model.js');
 const CapitalIntelligenceModel = require('./capital-intelligence-model.js');
 
-test('CapitalIntelligenceHub: módulo devidamente registrado no NavigationSystemModel sob Análise de Mercado', () => {
+test('CapitalIntelligenceHub: módulo devidamente registrado no NavigationSystemModel sob Inteligência de Mercado', () => {
   const model = new NavigationSystemModel();
   const tree = model.getNavigationTree();
 
-  const marketCat = tree.categories.find(c => c.id === 'market-analysis');
-  assert.ok(marketCat, 'Categoria market-analysis deve existir');
+  const intelCat = tree.categories.find(c => c.id === 'market-intelligence');
+  assert.ok(intelCat, 'Categoria market-intelligence deve existir');
 
-  const ciItem = marketCat.items.find(i => i.id === 'capitalintelligence');
-  assert.ok(ciItem, 'capitalintelligence deve estar presente em Análise de Mercado');
+  const ciItem = intelCat.items.find(i => i.id === 'capitalintelligence');
+  assert.ok(ciItem, 'capitalintelligence deve estar presente em Inteligência de Mercado');
   assert.equal(ciItem.page, 'capitalintelligence');
   assert.equal(ciItem.label, 'Visão Sistêmica');
 

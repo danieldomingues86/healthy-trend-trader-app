@@ -114,9 +114,9 @@ body:has(#settings.active) .market-focus-guard{margin-bottom:0}
 body:has(#settings.active) .sidebar .nav button{white-space:normal;line-height:1.35}
 body:has(#settings.active) .sidebar .nav button:not(.active){color:#d0ddcf}
 /* Gold Sidebar maintained by sidebar-navigation.css */
-body[data-theme="gold"] #settings.active{--good:#987432;--ink:#393a26}
-body[data-theme="gold"] #settings .settings-grid>.card{background:rgba(255,250,234,.89);border-color:#d9d1b9}
-body[data-theme="gold"] #settings .navigation-layout-option.active,body[data-theme="gold"] #settings .theme-choice.active,body[data-theme="gold"] #settings .language-choice.active{background:#f6edd57d;border-color:#b79c5b}
+body[data-theme="black"] #settings.active{--good:#987432;--ink:#393a26}
+body[data-theme="black"] #settings .settings-grid>.card{background:rgba(255,250,234,.89);border-color:#d9d1b9}
+body[data-theme="black"] #settings .navigation-layout-option.active,body[data-theme="black"] #settings .theme-choice.active,body[data-theme="black"] #settings .language-choice.active{background:#f6edd57d;border-color:#b79c5b}
 #settings .settings-hero .eyebrow:before{display:none}
 #settings .settings-grid{margin-top:0!important}
 #settings .settings-hero p,#settings .card-head span:not(.badge),#settings .settings-theme-copy small,#settings .settings-quote,#settings .navigation-layout-option>span,#settings .setting-row small,#settings .settings-support-link,#settings .settings-focus-note small{font-weight:400!important}
@@ -150,38 +150,38 @@ body[data-navigation-layout="top"]:has(#settings.active) .sidebar .brand{width:1
 body[data-navigation-layout="top"]:has(#settings.active) .top-navigation-menu button{padding:7px 8px;font-size:10px}
 
 /* Premium Gold is a complete visual system for this page. */
-body[data-theme="gold"]:has(#settings.active) .main{background-color:#eee7d5}
-body[data-theme="gold"]:has(#settings.active) .settings-hero h1{color:#352a18}
-body[data-theme="gold"]:has(#settings.active) .settings-hero .eyebrow,
-body[data-theme="gold"]:has(#settings.active) #settings .settings-icon{color:#96712e}
-body[data-theme="gold"]:has(#settings.active) .settings-hero p{color:#655943}
-body[data-theme="gold"]:has(#settings.active) .market-focus-guard{background:rgba(241,232,205,.88);border-color:#cfb970}
-body[data-theme="gold"]:has(#settings.active) .market-focus-orb{background:#d2a542}
-body[data-theme="gold"]:has(#settings.active) .market-focus-copy b{color:#4b3717}
-body[data-theme="gold"]:has(#settings.active) .market-focus-copy p{color:#786743}
-body[data-theme="gold"]:has(#settings.active) .market-focus-state{color:#a37825;border-color:#d1ae59}
-body[data-theme="gold"]:has(#settings.active) #settings .settings-grid>.card{background:rgba(255,250,235,.9);border-color:rgba(193,164,99,.46)}
-body[data-theme="gold"]:has(#settings.active) #settings h3,
-body[data-theme="gold"]:has(#settings.active) #settings .navigation-layout-option b,
-body[data-theme="gold"]:has(#settings.active) #settings .setting-row b{color:#3d311c}
-body[data-theme="gold"]:has(#settings.active) #settings .navigation-layout-option.active,
-body[data-theme="gold"]:has(#settings.active) #settings .theme-choice.active,
-body[data-theme="gold"]:has(#settings.active) #settings .language-choice.active{background:rgba(246,234,199,.74);border-color:#b78d37;box-shadow:0 5px 11px rgba(143,99,24,.1)}
-body[data-theme="gold"]:has(#settings.active) #settings .navigation-layout-option.active:after,
-body[data-theme="gold"]:has(#settings.active) #settings .theme-choice.active:after,
-body[data-theme="gold"]:has(#settings.active) #settings .language-choice.active:after{background:#b1842c;border-color:#b1842c}
-body[data-theme="gold"]:has(#settings.active) #settings .market-focus-toggle:checked{background:#b1842c;border-color:#8f6720}
-body[data-theme="gold"]:has(#settings.active) #settings .badge{background:#f4e7bd;border-color:#dec886;color:#805d19}
-body[data-theme="gold"]:has(#settings.active) #settings .settings-support-link,
-body[data-theme="gold"]:has(#settings.active) #settings .settings-focus-note{background:rgba(241,226,184,.64);color:#72531b}
-body[data-theme="gold"]:has(#settings.active) #settings .settings-support-link svg,
-body[data-theme="gold"]:has(#settings.active) #settings .settings-wa-icon svg{fill:#a87923}
-body[data-theme="gold"]:has(#settings.active) #settings #whatsAppSupportSettings .card-head>.settings-icon{color:#a87923;fill:#a87923}
-body[data-theme="gold"]:has(#settings.active) #settings .settings-focus-note .settings-icon{color:#a87923}
-body[data-theme="gold"]:has(#settings.active) #settings .field input,
-body[data-theme="gold"]:has(#settings.active) #settings .field select{border-color:#d8c8a0;background:rgba(255,253,245,.88);color:#55401c}
-body[data-theme="gold"]:has(#settings.active) #settings button:focus-visible,
-body[data-theme="gold"]:has(#settings.active) #settings a:focus-visible{outline-color:#bd9847}
-body[data-theme="gold"]:has(#settings.active) .crumb{border-color:rgba(127,91,26,.25);background:rgba(255,250,237,.86);color:#59472a;text-shadow:none}
-body[data-theme="gold"]:has(#settings.active) .crumb b{color:#6b4a10}
-body[data-theme="gold"]:has(#settings.active) #settings .settings-footer{color:#695632;text-shadow:0 1px 12px rgba(255,249,232,.9)}
+body[data-theme="black"]:has(#settings.active) .main{background-color:#eee7d5}
+body[data-theme="black"]:has(#settings.active) .settings-hero h1{color:#352a18}
+body[data-theme="black"]:has(#settings.active) .settings-hero .eyebrow,
+body[data-theme="black"]:has(#settings.active) #settings .settings-icon{color:#96712e}
+body[data-theme="black"]:has(#settings.active) .settings-hero p{color:#655943}
+body[data-theme="black"]:has(#settings.active) .market-focus-guard{background:rgba(241,232,205,.88);border-color:#cfb970}
+body[data-theme="black"]:has(#settings.active) .market-focus-orb{background:#d2a542}
+body[data-theme="black"]:has(#settings.active) .market-focus-copy b{color:#4b3717}
+body[data-theme="black"]:has(#settings.active) .market-focus-copy p{color:#786743}
+body[data-theme="black"]:has(#settings.active) .market-focus-state{color:#a37825;border-color:#d1ae59}
+body[data-theme="black"]:has(#settings.active) #settings .settings-grid>.card{background:rgba(255,250,235,.9);border-color:rgba(193,164,99,.46)}
+body[data-theme="black"]:has(#settings.active) #settings h3,
+body[data-theme="black"]:has(#settings.active) #settings .navigation-layout-option b,
+body[data-theme="black"]:has(#settings.active) #settings .setting-row b{color:#3d311c}
+body[data-theme="black"]:has(#settings.active) #settings .navigation-layout-option.active,
+body[data-theme="black"]:has(#settings.active) #settings .theme-choice.active,
+body[data-theme="black"]:has(#settings.active) #settings .language-choice.active{background:rgba(246,234,199,.74);border-color:#b78d37;box-shadow:0 5px 11px rgba(143,99,24,.1)}
+body[data-theme="black"]:has(#settings.active) #settings .navigation-layout-option.active:after,
+body[data-theme="black"]:has(#settings.active) #settings .theme-choice.active:after,
+body[data-theme="black"]:has(#settings.active) #settings .language-choice.active:after{background:#b1842c;border-color:#b1842c}
+body[data-theme="black"]:has(#settings.active) #settings .market-focus-toggle:checked{background:#b1842c;border-color:#8f6720}
+body[data-theme="black"]:has(#settings.active) #settings .badge{background:#f4e7bd;border-color:#dec886;color:#805d19}
+body[data-theme="black"]:has(#settings.active) #settings .settings-support-link,
+body[data-theme="black"]:has(#settings.active) #settings .settings-focus-note{background:rgba(241,226,184,.64);color:#72531b}
+body[data-theme="black"]:has(#settings.active) #settings .settings-support-link svg,
+body[data-theme="black"]:has(#settings.active) #settings .settings-wa-icon svg{fill:#a87923}
+body[data-theme="black"]:has(#settings.active) #settings #whatsAppSupportSettings .card-head>.settings-icon{color:#a87923;fill:#a87923}
+body[data-theme="black"]:has(#settings.active) #settings .settings-focus-note .settings-icon{color:#a87923}
+body[data-theme="black"]:has(#settings.active) #settings .field input,
+body[data-theme="black"]:has(#settings.active) #settings .field select{border-color:#d8c8a0;background:rgba(255,253,245,.88);color:#55401c}
+body[data-theme="black"]:has(#settings.active) #settings button:focus-visible,
+body[data-theme="black"]:has(#settings.active) #settings a:focus-visible{outline-color:#bd9847}
+body[data-theme="black"]:has(#settings.active) .crumb{border-color:rgba(127,91,26,.25);background:rgba(255,250,237,.86);color:#59472a;text-shadow:none}
+body[data-theme="black"]:has(#settings.active) .crumb b{color:#6b4a10}
+body[data-theme="black"]:has(#settings.active) #settings .settings-footer{color:#695632;text-shadow:0 1px 12px rgba(255,249,232,.9)}

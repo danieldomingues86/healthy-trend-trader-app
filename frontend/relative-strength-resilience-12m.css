@@ -68,14 +68,14 @@ body[data-theme="pigeon"] .rs-icon-btn-resilience:hover {
   color: #1e40af;
 }
 
-body[data-theme="gold"] .rs-icon-btn-resilience,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rs-icon-btn-resilience {
+body[data-theme="black"] .rs-icon-btn-resilience,
+body[data-theme="black"] .rs-icon-btn-resilience {
   background: rgba(212, 166, 62, 0.12);
   border-color: rgba(212, 166, 62, 0.35);
   color: #f1cf7a;
 }
-body[data-theme="gold"] .rs-icon-btn-resilience:hover,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rs-icon-btn-resilience:hover {
+body[data-theme="black"] .rs-icon-btn-resilience:hover,
+body[data-theme="black"] .rs-icon-btn-resilience:hover {
   background: rgba(212, 166, 62, 0.22);
   border-color: #f1cf7a;
   color: #fff;
@@ -133,23 +133,23 @@ body[data-theme="pigeon"] .rs-bottom-disclaimer-text {
   color: #1e293b;
 }
 
-body[data-theme="gold"] .rs-bottom-disclaimer-banner,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rs-bottom-disclaimer-banner {
+body[data-theme="black"] .rs-bottom-disclaimer-banner,
+body[data-theme="black"] .rs-bottom-disclaimer-banner {
   background: rgba(28, 25, 17, 0.9);
   border-color: rgba(212, 166, 62, 0.3);
   color: #e7dfcb;
 }
-body[data-theme="gold"] .rs-bottom-check-icon,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rs-bottom-check-icon {
+body[data-theme="black"] .rs-bottom-check-icon,
+body[data-theme="black"] .rs-bottom-check-icon {
   background: #d4a63e;
   color: #141510;
 }
-body[data-theme="gold"] .rs-bottom-disclaimer-text strong,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rs-bottom-disclaimer-text strong {
+body[data-theme="black"] .rs-bottom-disclaimer-text strong,
+body[data-theme="black"] .rs-bottom-disclaimer-text strong {
   color: #f1cf7a;
 }
-body[data-theme="gold"] .rs-bottom-disclaimer-text,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rs-bottom-disclaimer-text {
+body[data-theme="black"] .rs-bottom-disclaimer-text,
+body[data-theme="black"] .rs-bottom-disclaimer-text {
   color: #d1c7b7;
 }
 
@@ -172,8 +172,8 @@ body[data-theme="pigeon"] .th-super-rs .rs-super-header-title {
   color: #1e293b;
 }
 
-body[data-theme="gold"] .th-super-rs .rs-super-header-title,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .th-super-rs .rs-super-header-title {
+body[data-theme="black"] .th-super-rs .rs-super-header-title,
+body[data-theme="black"] .th-super-rs .rs-super-header-title {
   color: #ded3b9;
 }
 
@@ -685,76 +685,76 @@ body[data-theme="pigeon"] .rs-chart-section {
 }
 
 /* Gold Theme */
-body[data-theme="gold"] .rs-analysis-drawer,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rs-analysis-drawer {
+body[data-theme="black"] .rs-analysis-drawer,
+body[data-theme="black"] .rs-analysis-drawer {
   background: #141510;
   color: #e7dfcb;
   border-left: 1px solid #332f22;
 }
-body[data-theme="gold"] .rs-drawer-header,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rs-drawer-header {
+body[data-theme="black"] .rs-drawer-header,
+body[data-theme="black"] .rs-drawer-header {
   background: #141510;
   border-bottom-color: #2b281c;
 }
-body[data-theme="gold"] .rs-drawer-title-group h3,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rs-drawer-title-group h3 {
+body[data-theme="black"] .rs-drawer-title-group h3,
+body[data-theme="black"] .rs-drawer-title-group h3 {
   color: #fff;
 }
-body[data-theme="gold"] .rs-drawer-company,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rs-drawer-company {
+body[data-theme="black"] .rs-drawer-company,
+body[data-theme="black"] .rs-drawer-company {
   color: #9ca3af;
 }
-body[data-theme="gold"] .rs-drawer-tabs,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rs-drawer-tabs {
+body[data-theme="black"] .rs-drawer-tabs,
+body[data-theme="black"] .rs-drawer-tabs {
   background: #191b14;
   border-bottom-color: #2b281c;
 }
-body[data-theme="gold"] .rs-drawer-tab,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rs-drawer-tab {
+body[data-theme="black"] .rs-drawer-tab,
+body[data-theme="black"] .rs-drawer-tab {
   color: #9ca3af;
 }
-body[data-theme="gold"] .rs-drawer-tab.active,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rs-drawer-tab.active {
+body[data-theme="black"] .rs-drawer-tab.active,
+body[data-theme="black"] .rs-drawer-tab.active {
   color: #f1cf7a;
   border-bottom-color: #f1cf7a;
 }
-body[data-theme="gold"] .rs-drawer-score-card,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rs-drawer-score-card {
+body[data-theme="black"] .rs-drawer-score-card,
+body[data-theme="black"] .rs-drawer-score-card {
   background: #1b1d15;
   border-color: #2e2b20;
 }
-body[data-theme="gold"] .rs-stat-card.card-outperf,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rs-stat-card.card-outperf,
-body[data-theme="gold"] .rs-stat-card.card-beatrate,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rs-stat-card.card-beatrate,
-body[data-theme="gold"] .rs-stat-card.card-assetdrop,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rs-stat-card.card-assetdrop,
-body[data-theme="gold"] .rs-stat-card.card-benchdrop,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rs-stat-card.card-benchdrop {
+body[data-theme="black"] .rs-stat-card.card-outperf,
+body[data-theme="black"] .rs-stat-card.card-outperf,
+body[data-theme="black"] .rs-stat-card.card-beatrate,
+body[data-theme="black"] .rs-stat-card.card-beatrate,
+body[data-theme="black"] .rs-stat-card.card-assetdrop,
+body[data-theme="black"] .rs-stat-card.card-assetdrop,
+body[data-theme="black"] .rs-stat-card.card-benchdrop,
+body[data-theme="black"] .rs-stat-card.card-benchdrop {
   background: #1c1e16;
   border-color: #312e22;
 }
-body[data-theme="gold"] .rs-chart-section,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rs-chart-section {
+body[data-theme="black"] .rs-chart-section,
+body[data-theme="black"] .rs-chart-section {
   background: #191a13;
   border-color: #2e2b20;
 }
-body[data-theme="gold"] .rs-chart-title,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rs-chart-title,
-body[data-theme="gold"] .rs-stat-value.val-neutral,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rs-stat-value.val-neutral {
+body[data-theme="black"] .rs-chart-title,
+body[data-theme="black"] .rs-chart-title,
+body[data-theme="black"] .rs-stat-value.val-neutral,
+body[data-theme="black"] .rs-stat-value.val-neutral {
   color: #fff;
 }
-body[data-theme="gold"] .rs-drawer-interpretation-card,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rs-drawer-interpretation-card {
+body[data-theme="black"] .rs-drawer-interpretation-card,
+body[data-theme="black"] .rs-drawer-interpretation-card {
   background: #232219;
   border-color: #4a4229;
 }
-body[data-theme="gold"] .rs-interp-text,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rs-interp-text {
+body[data-theme="black"] .rs-interp-text,
+body[data-theme="black"] .rs-interp-text {
   color: #e5dfcf;
 }
-body[data-theme="gold"] .rs-interp-text strong,
-body:not([data-theme="healthy"]):not([data-theme="pigeon"]) .rs-interp-text strong {
+body[data-theme="black"] .rs-interp-text strong,
+body[data-theme="black"] .rs-interp-text strong {
   color: #f1cf7a;
 }

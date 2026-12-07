@@ -61,16 +61,16 @@
     const headline = shell.querySelector('.login-headline-area h1');
     if (headline) {
       headline.innerHTML = en
-        ? 'Clarity to decide.<br><em>Discipline to<br>endure.</em>'
-        : 'Clareza para decidir.<br><em>Disciplina para<br>permanecer.</em>';
+        ? 'Less improvisation.<br><em>More strategy.<br>More precision.</em>'
+        : 'Menos improviso.<br><em>Mais estratégia.<br>Mais precisão.</em>';
     }
 
     // Textos auxiliares
     const copy = shell.querySelector('.login-editorial');
     if (copy) {
       copy.innerHTML = en
-        ? '<p>Your process. Your risk. Your decisions.</p><p>A workspace built to trade with intention.</p>'
-        : '<p>Seu processo. Seu risco. Suas decisões.</p><p>Um workspace construído para operar com intenção.</p>';
+        ? '<p>The professional platform for traders operating Swing Trade with strategy, discipline, and precision.</p><p>Technical analysis, relative strength, opportunity tracking, risk management, and trading log in one workspace.</p>'
+        : '<p>A plataforma profissional para traders que operam Swing Trade com estratégia, disciplina e precisão.</p><p>Análise técnica, força relativa, monitoramento de oportunidades, risco e registro operacional em um único ambiente.</p>';
     }
 
     // Três pilares institucionais
@@ -139,8 +139,8 @@
       button.setAttribute('aria-pressed', String(active));
     });
 
-    // Seletores de paleta
-    const currentTheme = ['healthy', 'gold', 'pigeon'].includes(document.body.dataset.theme) ? document.body.dataset.theme : 'healthy';
+    // Seletores de paleta (exclusivo Black Mode / White Mode)
+    const currentTheme = ['black', 'white'].includes(document.body.dataset.theme) ? document.body.dataset.theme : 'black';
     shell.querySelectorAll('[data-theme-choice]').forEach(button => {
       const active = button.dataset.themeChoice === currentTheme;
       button.classList.toggle('active', active);

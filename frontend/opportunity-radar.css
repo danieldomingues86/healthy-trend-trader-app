@@ -1887,134 +1887,134 @@ body:has(#opportunityradar.active) .content {
    GOLD THEME COMPATIBILITY
    ========================================================================= */
 
-body[data-theme="gold"] .radar-shell {
+body[data-theme="black"] .radar-shell {
   color: #f3ede0;
 }
 
-body[data-theme="gold"] .radar-breadcrumb {
+body[data-theme="black"] .radar-breadcrumb {
   color: #a89f8d;
 }
 
-body[data-theme="gold"] .radar-breadcrumb strong,
-body[data-theme="gold"] .radar-header-titles h1,
-body[data-theme="gold"] .radar-updated-info strong,
-body[data-theme="gold"] .radar-ready-title,
-body[data-theme="gold"] .radar-asset-symbol,
-body[data-theme="gold"] .radar-trigger-cell,
-body[data-theme="gold"] .radar-price-val,
-body[data-theme="gold"] .radar-info-body h3,
-body[data-theme="gold"] .radar-selection-headings h2,
-body[data-theme="gold"] .radar-sel-card-symbol,
-body[data-theme="gold"] .radar-sel-card-price {
+body[data-theme="black"] .radar-breadcrumb strong,
+body[data-theme="black"] .radar-header-titles h1,
+body[data-theme="black"] .radar-updated-info strong,
+body[data-theme="black"] .radar-ready-title,
+body[data-theme="black"] .radar-asset-symbol,
+body[data-theme="black"] .radar-trigger-cell,
+body[data-theme="black"] .radar-price-val,
+body[data-theme="black"] .radar-info-body h3,
+body[data-theme="black"] .radar-selection-headings h2,
+body[data-theme="black"] .radar-sel-card-symbol,
+body[data-theme="black"] .radar-sel-card-price {
   color: #f5efe2;
 }
 
-body[data-theme="gold"] .radar-header-titles p,
-body[data-theme="gold"] .radar-ready-desc,
-body[data-theme="gold"] .radar-criteria-list li,
-body[data-theme="gold"] .radar-markets-list li,
-body[data-theme="gold"] .radar-selection-headings p,
-body[data-theme="gold"] .radar-sel-card-name,
-body[data-theme="gold"] .radar-selection-disclaimer,
-body[data-theme="gold"] .radar-info-desc {
+body[data-theme="black"] .radar-header-titles p,
+body[data-theme="black"] .radar-ready-desc,
+body[data-theme="black"] .radar-criteria-list li,
+body[data-theme="black"] .radar-markets-list li,
+body[data-theme="black"] .radar-selection-headings p,
+body[data-theme="black"] .radar-sel-card-name,
+body[data-theme="black"] .radar-selection-disclaimer,
+body[data-theme="black"] .radar-info-desc {
   color: #bfb6a4;
 }
 
-body[data-theme="gold"] .radar-updated-card,
-body[data-theme="gold"] .radar-filter-card,
-body[data-theme="gold"] .radar-search-card,
-body[data-theme="gold"] .radar-main-card,
-body[data-theme="gold"] .radar-info-card,
-body[data-theme="gold"] .radar-selection-section {
+body[data-theme="black"] .radar-updated-card,
+body[data-theme="black"] .radar-filter-card,
+body[data-theme="black"] .radar-search-card,
+body[data-theme="black"] .radar-main-card,
+body[data-theme="black"] .radar-info-card,
+body[data-theme="black"] .radar-selection-section {
   background: #181612;
   border-color: rgba(212, 175, 55, 0.22);
 }
 
-body[data-theme="gold"] .radar-filter-card select,
-body[data-theme="gold"] .radar-search-input-wrap {
+body[data-theme="black"] .radar-filter-card select,
+body[data-theme="black"] .radar-search-input-wrap {
   background: #221f19;
   border-color: rgba(212, 175, 55, 0.25);
   color: #f5efe2;
 }
 
-body[data-theme="gold"] .radar-search-input-wrap input {
+body[data-theme="black"] .radar-search-input-wrap input {
   text-transform: uppercase;
   color: #f5efe2;
 }
 
-body[data-theme="gold"] .radar-ready-banner {
+body[data-theme="black"] .radar-ready-banner {
   background: linear-gradient(90deg, rgba(21, 153, 103, 0.18) 0%, rgba(21, 153, 103, 0.06) 100%);
   border-bottom-color: rgba(21, 153, 103, 0.28);
 }
 
-body[data-theme="gold"] .radar-table thead th {
+body[data-theme="black"] .radar-table thead th {
   background: #1d1a15;
   color: #b5ab97;
   border-bottom-color: rgba(212, 175, 55, 0.16);
 }
 
-body[data-theme="gold"] .radar-table tbody tr {
+body[data-theme="black"] .radar-table tbody tr {
   border-bottom-color: rgba(212, 175, 55, 0.1);
 }
 
-body[data-theme="gold"] .radar-table tbody tr:hover {
+body[data-theme="black"] .radar-table tbody tr:hover {
   background: rgba(212, 175, 55, 0.05);
 }
 
-body[data-theme="gold"] .radar-liquidity-pill {
+body[data-theme="black"] .radar-liquidity-pill {
   background: rgba(2, 132, 199, 0.16);
   color: #38bdf8;
   border-color: rgba(56, 189, 248, 0.35);
 }
 
-body[data-theme="gold"] .radar-liquidity-pill svg {
+body[data-theme="black"] .radar-liquidity-pill svg {
   color: #38bdf8;
 }
 
-body[data-theme="gold"] .radar-trades-count-pill {
+body[data-theme="black"] .radar-trades-count-pill {
   background: rgba(212, 175, 55, 0.14);
   color: #f3d58d;
   border-color: rgba(212, 175, 55, 0.34);
 }
 
-body[data-theme="gold"] .radar-btn-view-chart {
+body[data-theme="black"] .radar-btn-view-chart {
   background: #2a251e;
   border-color: rgba(212, 175, 55, 0.3);
   color: #f5efe2;
 }
 
-body[data-theme="gold"] .radar-asset-logo {
+body[data-theme="black"] .radar-asset-logo {
   background: transparent;
   border: none;
   box-shadow: none;
 }
 
-body[data-theme="gold"] .radar-sel-card {
+body[data-theme="black"] .radar-sel-card {
   background: #221f19;
   border-color: rgba(212, 175, 55, 0.2);
 }
 
-body[data-theme="gold"] .radar-sel-card:hover {
+body[data-theme="black"] .radar-sel-card:hover {
   border-color: rgba(212, 175, 55, 0.45);
   background: #28241d;
 }
 
-body[data-theme="gold"] .radar-btn-sel-clear {
+body[data-theme="black"] .radar-btn-sel-clear {
   background: #221f19;
   border-color: rgba(212, 175, 55, 0.25);
   color: #f5efe2;
 }
 
-body[data-theme="gold"] .radar-info-card.radar-warn-card {
+body[data-theme="black"] .radar-info-card.radar-warn-card {
   background: rgba(200, 115, 22, 0.12);
   border-color: rgba(200, 115, 22, 0.35);
 }
 
-body[data-theme="gold"] .radar-info-card.radar-requirements-card {
+body[data-theme="black"] .radar-info-card.radar-requirements-card {
   background-color: #181612;
 }
 
-body[data-theme="gold"] .radar-warn-text {
+body[data-theme="black"] .radar-warn-text {
   color: #e4d4b7;
 }
 
@@ -2338,108 +2338,108 @@ body[data-theme="gold"] .radar-warn-text {
 }
 
 /* Dark / Gold Theme */
-body[data-theme="gold"] .radar-strategy-row {
+body[data-theme="black"] .radar-strategy-row {
   background: #181612;
   border-color: rgba(212, 175, 55, 0.2);
 }
 
-body[data-theme="gold"] .radar-strategy-label {
+body[data-theme="black"] .radar-strategy-label {
   color: #f5efe2;
 }
 
-body[data-theme="gold"] .radar-strategy-control .strat-select-btn {
+body[data-theme="black"] .radar-strategy-control .strat-select-btn {
   background: #221f19;
   border-color: rgba(212, 175, 55, 0.2);
   color: #c9b99a;
 }
 
-body[data-theme="gold"] .radar-strategy-control .strat-select-btn:hover {
+body[data-theme="black"] .radar-strategy-control .strat-select-btn:hover {
   background: #2c2820;
   color: #f5efe2;
 }
 
-body[data-theme="gold"] .radar-strategy-control .strat-select-btn.is-active.is-vol {
+body[data-theme="black"] .radar-strategy-control .strat-select-btn.is-active.is-vol {
   background: #0c2d48;
   color: #38bdf8;
   border-color: #0284c7;
   box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
 }
 
-body[data-theme="gold"] .radar-volatility-context-card {
+body[data-theme="black"] .radar-volatility-context-card {
   background: #181612;
   border-color: rgba(2, 132, 199, 0.35);
 }
 
-body[data-theme="gold"] .radar-vol-context-title h3 {
+body[data-theme="black"] .radar-vol-context-title h3 {
   color: #38bdf8;
 }
 
-body[data-theme="gold"] .radar-vol-context-title p,
-body[data-theme="gold"] .radar-vol-context-meta {
+body[data-theme="black"] .radar-vol-context-title p,
+body[data-theme="black"] .radar-vol-context-meta {
   color: #c9b99a;
 }
 
-body[data-theme="gold"] .radar-vol-context-meta strong {
+body[data-theme="black"] .radar-vol-context-meta strong {
   color: #f5efe2;
 }
 
-body[data-theme="gold"] .radar-vol-stat.is-oversold {
+body[data-theme="black"] .radar-vol-stat.is-oversold {
   background: rgba(16, 185, 129, 0.15);
   border-color: rgba(16, 185, 129, 0.3);
   color: #34d399;
 }
 
-body[data-theme="gold"] .radar-vol-stat.is-near {
+body[data-theme="black"] .radar-vol-stat.is-near {
   background: rgba(245, 158, 11, 0.15);
   border-color: rgba(245, 158, 11, 0.3);
   color: #fbbf24;
 }
 
-body[data-theme="gold"] .radar-vol-stat.is-neutral {
+body[data-theme="black"] .radar-vol-stat.is-neutral {
   background: rgba(255, 255, 255, 0.05);
   border-color: rgba(255, 255, 255, 0.1);
   color: #94a3b8;
 }
 
-body[data-theme="gold"] .radar-vol-stat.is-total {
+body[data-theme="black"] .radar-vol-stat.is-total {
   background: rgba(2, 132, 199, 0.15);
   border-color: rgba(2, 132, 199, 0.3);
   color: #38bdf8;
 }
 
-body[data-theme="gold"] .radar-vol-defense-notice {
+body[data-theme="black"] .radar-vol-defense-notice {
   background: rgba(239, 68, 68, 0.12);
   border-color: rgba(239, 68, 68, 0.3);
   color: #fca5a5;
 }
 
-body[data-theme="gold"] .radar-oversold-level-tag {
+body[data-theme="black"] .radar-oversold-level-tag {
   background: rgba(2, 132, 199, 0.15);
   border-color: rgba(2, 132, 199, 0.35);
   color: #38bdf8;
 }
 
-body[data-theme="gold"] .radar-vol-filter-badge {
+body[data-theme="black"] .radar-vol-filter-badge {
   background: rgba(16, 185, 129, 0.15);
   border-color: rgba(16, 185, 129, 0.4);
   color: #34d399;
   box-shadow: none;
 }
 
-body[data-theme="gold"] .radar-vol-filter-dot {
+body[data-theme="black"] .radar-vol-filter-dot {
   background: #34d399;
   box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.25);
 }
 
 
-body[data-theme="gold"] .radar-earnings-pill {
+body[data-theme="black"] .radar-earnings-pill {
   background: rgba(245, 158, 11, 0.15);
   border-color: rgba(245, 158, 11, 0.38);
   color: #fbbf24;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
 }
 
-body[data-theme="gold"] .radar-earnings-pill:hover {
+body[data-theme="black"] .radar-earnings-pill:hover {
   background: rgba(245, 158, 11, 0.24);
   border-color: #f59e0b;
 }
@@ -3024,3 +3024,34 @@ body[data-theme="gold"] .radar-earnings-pill:hover {
   text-overflow: ellipsis;
   max-width: 210px;
 }
+
+
+/* HISTÓRICO (SETUP) — ESTATÍSTICAS PRÉ-CALCULADAS NO RADAR */
+.radar-hist-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 148px;
+}
+.radar-hist-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 1px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+.radar-hist-badge:hover { transform: translateY(-1px); filter: brightness(0.96); }
+.radar-hist-badge.is-good { background: rgba(16, 185, 129, 0.14); color: #047857; border-color: rgba(16, 185, 129, 0.34); }
+.radar-hist-badge.is-warn { background: rgba(245, 158, 11, 0.16); color: #b45309; border-color: rgba(245, 158, 11, 0.36); }
+.radar-hist-badge.is-bad { background: rgba(239, 68, 68, 0.14); color: #b91c1c; border-color: rgba(239, 68, 68, 0.34); }
+.radar-hist-badge.is-empty { background: rgba(148, 163, 184, 0.16); color: #475569; border-color: rgba(148, 163, 184, 0.34); }
+.radar-hist-exp { padding-left: 5px; border-left: 1px solid currentColor; opacity: 0.92; }
+.radar-hist-sub { font-size: 10.5px; color: var(--muted, #64748b); white-space: nowrap; }
