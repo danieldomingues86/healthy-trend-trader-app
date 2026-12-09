@@ -47,6 +47,7 @@ const marketRegime = require('./market-regime');
 const strategyConfigs = require('./strategy-configs');
 const volatilityEngine = require('./volatility-engine');
 const volatilitySimulator = require('./volatility-simulator');
+const sma200StochExperiment = require('./sma200-stoch-experiment');
 const strategyAnalytics = require('./strategy-analytics');
 const capitalIntelligence = require('./capital-intelligence-pipeline');
 
@@ -833,6 +834,53 @@ const server = http.createServer(async (request, response) => {
         endDate: payload.endDate || payload.end_date
       });
       return send(response, 200, result);
+    }
+    // Experimento isolado: SMA 200 + SMA 20 + Estocástico Lento (8)
+    if (request.method === 'POST' && url.pathname === '/api/trade-simulator/experiments/sma200-stoch/run') {
+      const user = await auth.session(bearer(request)).catch(() => null);
+      const userId = user ? user.id : 'demo-user';
+      const payload = await body(request);
+      const result = await sma200StochExperiment.runExperiment({
+        userId,
+        name: payload.name,
+        universe: payload.universe || 'IBOV',
+        market: payload.market || 'B3',
+        assetClasses: payload.assetClasses,
+        symbols: payload.symbols,
+        period: payload.period || '365',
+        startDate: payload.startDate || payload.start_date,
+        endDate: payload.endDate || payload.end_date,
+        initialCapital: payload.initialCapital || 100000,
+        parameters: payload.parameters || {}
+      });
+      return send(response, 200, result);
+    }
+    if (request.method === 'POST' && url.pathname === '/api/trade-simulator/experiments/sma200-stoch/compare') {
+      const user = await auth.session(bearer(request)).catch(() => null);
+      const userId = user ? user.id : 'demo-user';
+      const payload = await body(request);
+      const result = await sma200StochExperiment.compareWithCurrentSimulator({
+        userId,
+        runId: payload.runId || null,
+        experimentOptions: {
+          universe: payload.universe || 'IBOV',
+          market: payload.market || 'B3',
+          assetClasses: payload.assetClasses,
+          symbols: payload.symbols,
+          period: payload.period || '365',
+          startDate: payload.startDate || payload.start_date,
+          endDate: payload.endDate || payload.end_date,
+          initialCapital: payload.initialCapital || 100000,
+          parameters: payload.parameters || {}
+        },
+        baselineMetrics: payload.baselineMetrics || null
+      });
+      return send(response, 200, result);
+    }
+    if (request.method === 'GET' && url.pathname === '/api/trade-simulator/experiments/sma200-stoch/history') {
+      const user = await auth.session(bearer(request)).catch(() => null);
+      const userId = user ? user.id : 'demo-user';
+      return send(response, 200, { items: sma200StochExperiment.listHistory(userId) });
     }
     // Volatility Trading Simulator & Experiments (PASSO 7)
     if (request.method === 'POST' && (url.pathname === '/api/volatility/simulator/run' || url.pathname === '/api/volatility-simulator/run')) {

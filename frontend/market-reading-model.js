@@ -305,6 +305,24 @@
     return parts.join('\n').trim();
   }
 
+  function prepareSavePayload(reading = {}) {
+    const r = normalizeReading(reading);
+    return {
+      id: r.id || undefined,
+      title: r.title,
+      readingDate: r.readingDate,
+      readingTime: r.readingTime,
+      marketScenario: r.marketScenario,
+      volatilityInstability: r.volatilityInstability,
+      behaviorPosture: r.behaviorPosture,
+      avoidActions: r.avoidActions,
+      returnConditions: r.returnConditions,
+      freeLetter: r.freeLetter,
+      operationalCommitment: r.operationalCommitment,
+      operationalCommitmentCustom: r.operationalCommitmentCustom
+    };
+  }
+
   return {
     COMMITMENTS,
     PROMPT_QUESTIONS,
@@ -317,6 +335,7 @@
     getCommitmentInfo,
     normalizeReading,
     createBlankReading,
-    composeFullLetter
+    composeFullLetter,
+    prepareSavePayload
   };
 });

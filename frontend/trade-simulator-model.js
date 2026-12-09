@@ -13938,14 +13938,15 @@ if (marketPermission && !marketPermission.isPermitted && !allowDefensiveCycle) {
       ? input
       : (input?.strategy || input?.operationalWorld || input?.strategyType || input?.mode || 'TREND_FOLLOWING');
     const norm = String(raw || '').trim().toUpperCase();
-    const isVolatility = norm === 'VOLATILITY_TRADING' ||
+    const isSma200Stoch = norm === 'EXPERIMENT_SMA200_STOCH' || norm === 'SMA200_SMA20_STOCH_V1';
+    const isVolatility = !isSma200Stoch && (norm === 'VOLATILITY_TRADING' ||
                          norm === 'VOLATILITY' ||
                          norm === 'SWING_VOLATILIDADE' ||
-                         norm.includes('VOLATIL');
+                         norm.includes('VOLATIL'));
 
     return {
-      id: isVolatility ? 'VOLATILITY_TRADING' : 'TREND_FOLLOWING',
-      label: isVolatility ? 'Volatility Trading' : 'Trend Following',
+      id: isSma200Stoch ? 'EXPERIMENT_SMA200_STOCH' : (isVolatility ? 'VOLATILITY_TRADING' : 'TREND_FOLLOWING'),
+      label: isSma200Stoch ? 'SMA 200 + SMA 20 + Keltner + Estocástico' : (isVolatility ? 'Volatility Trading' : 'Trend Following'),
       artImage: 'assets/simulator-processing-bull-hero.jpg',
       artAlt: isVolatility
         ? 'Touro dourado sobre montanha iluminada com candles de mercado representando Volatility Trading'

@@ -1494,14 +1494,28 @@ html[data-theme="black"] body[data-theme="black"] #habits .habit-grid-head {
   color: #a1a1aa !important;
 }
 
-html[data-theme="black"] body[data-theme="black"] #habits .habit-day {
+html[data-theme="black"] body[data-theme="black"] #habits .habit-day:not(.done):not(.skipped):not(.ignored) {
   background: #27272a !important;
 }
 
 html[data-theme="black"] body[data-theme="black"] #habits .habit-day.done,
 html[data-theme="black"] body[data-theme="black"] #habits .habit-grid-legend i.done {
-  background: #ffffff !important;
-  color: #111111 !important;
+  background: #16a34a !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #habits .habit-day.done:after {
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #habits .habit-day.skipped,
+html[data-theme="black"] body[data-theme="black"] #habits .habit-grid-legend i.skipped {
+  background: #dc2626 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #habits .habit-day.skipped:after {
+  color: #ffffff !important;
 }
 
 html[data-theme="white"] body[data-theme="white"] #habits .habit-workspace,
@@ -1527,13 +1541,27 @@ html[data-theme="white"] body[data-theme="white"] #habits .habit-summary-card:be
   border-color: #e4e4e7 !important;
 }
 
-html[data-theme="white"] body[data-theme="white"] #habits .habit-day {
+html[data-theme="white"] body[data-theme="white"] #habits .habit-day:not(.done):not(.skipped):not(.ignored) {
   background: #f4f4f5 !important;
 }
 
 html[data-theme="white"] body[data-theme="white"] #habits .habit-day.done,
 html[data-theme="white"] body[data-theme="white"] #habits .habit-grid-legend i.done {
-  background: #111111 !important;
+  background: #16a34a !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #habits .habit-day.done:after {
+  color: #ffffff !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #habits .habit-day.skipped,
+html[data-theme="white"] body[data-theme="white"] #habits .habit-grid-legend i.skipped {
+  background: #dc2626 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #habits .habit-day.skipped:after {
   color: #ffffff !important;
 }
 

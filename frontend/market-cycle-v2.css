@@ -1044,40 +1044,65 @@ body:has(#marketcycle.active) {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
-.mre-hero-tile.regime-down-volatile {
-  background: radial-gradient(circle at center, rgba(185, 28, 28, 0.38) 0%, rgba(69, 10, 10, 0.6) 100%);
-  border: 1.5px solid #ef4444;
-  box-shadow: 0 0 20px rgba(239, 68, 68, 0.35), inset 0 0 12px rgba(239, 68, 68, 0.15);
-}
-
 .mre-hero-tile.regime-up-quiet {
-  background: radial-gradient(circle at center, rgba(16, 185, 129, 0.35) 0%, rgba(6, 78, 59, 0.6) 100%);
-  border: 1.5px solid #10b981;
-  box-shadow: 0 0 20px rgba(16, 185, 129, 0.35), inset 0 0 12px rgba(16, 185, 129, 0.15);
+  background: linear-gradient(145deg, #22c55e 0%, #16a34a 100%);
+  border: 1.5px solid #16a34a;
+  box-shadow: 0 10px 28px rgba(22, 163, 74, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  color: #ffffff;
 }
 
 .mre-hero-tile.regime-up-volatile {
-  background: radial-gradient(circle at center, rgba(245, 158, 11, 0.35) 0%, rgba(120, 53, 15, 0.6) 100%);
-  border: 1.5px solid #f59e0b;
-  box-shadow: 0 0 20px rgba(245, 158, 11, 0.35);
+  background: linear-gradient(145deg, #10b981 0%, #047857 100%);
+  border: 1.5px solid #047857;
+  box-shadow: 0 10px 28px rgba(4, 120, 87, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  color: #ffffff;
 }
 
 .mre-hero-tile.regime-sideways-quiet {
-  background: radial-gradient(circle at center, rgba(59, 130, 246, 0.35) 0%, rgba(30, 58, 138, 0.6) 100%);
-  border: 1.5px solid #3b82f6;
-  box-shadow: 0 0 20px rgba(59, 130, 246, 0.35);
+  background: linear-gradient(145deg, #fef08a 0%, #facc15 100%);
+  border: 1.5px solid #eab308;
+  box-shadow: 0 10px 28px rgba(234, 179, 8, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  color: #1c1917;
+}
+
+.mre-hero-tile.regime-sideways-quiet .mre-hero-title,
+.mre-hero-tile.regime-sideways-quiet .mre-hero-subtitle,
+.mre-hero-tile.regime-sideways-quiet .mre-hero-circle {
+  color: #1c1917;
+}
+
+.mre-hero-tile.regime-sideways-quiet .mre-hero-circle {
+  background: rgba(28, 25, 23, 0.12);
 }
 
 .mre-hero-tile.regime-sideways-volatile {
-  background: radial-gradient(circle at center, rgba(249, 115, 22, 0.35) 0%, rgba(124, 45, 18, 0.6) 100%);
-  border: 1.5px solid #f97316;
-  box-shadow: 0 0 20px rgba(249, 115, 22, 0.35);
+  background: linear-gradient(145deg, #fbbf24 0%, #d97706 100%);
+  border: 1.5px solid #d97706;
+  box-shadow: 0 10px 28px rgba(217, 119, 6, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  color: #ffffff;
 }
 
 .mre-hero-tile.regime-down-quiet {
-  background: radial-gradient(circle at center, rgba(100, 116, 139, 0.35) 0%, rgba(30, 41, 59, 0.6) 100%);
-  border: 1.5px solid #64748b;
-  box-shadow: 0 0 20px rgba(100, 116, 139, 0.35);
+  background: linear-gradient(145deg, #fca5a5 0%, #ef4444 100%);
+  border: 1.5px solid #ef4444;
+  box-shadow: 0 10px 28px rgba(239, 68, 68, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
+
+.mre-hero-tile.regime-down-volatile {
+  background: linear-gradient(145deg, #ef4444 0%, #b91c1c 100%);
+  border: 1.5px solid #dc2626;
+  box-shadow: 0 10px 28px rgba(220, 38, 38, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.mre-hero-tile:not(.regime-sideways-quiet) .mre-hero-title,
+.mre-hero-tile:not(.regime-sideways-quiet) .mre-hero-subtitle {
+  color: #ffffff;
+}
+
+.mre-hero-tile:not(.regime-sideways-quiet) .mre-hero-subtitle {
+  opacity: 0.92;
 }
 
 .mre-hero-circle {
@@ -1139,18 +1164,30 @@ body:has(#marketcycle.active) {
 }
 
 .mre-guidance-tf .mre-guidance-title {
-  color: #34d399;
+  color: #047857;
 }
 
 .mre-guidance-vt .mre-guidance-title {
-  color: #fbbf24;
+  color: #b45309;
 }
 
 .mre-guidance-text {
   margin: 0;
-  font-size: 13px;
+  font-size: 13.5px;
   line-height: 1.55;
-  color: #cbd5e1;
+  color: #334155;
+}
+
+body[data-theme="black"] .mre-guidance-tf .mre-guidance-title {
+  color: #34d399;
+}
+
+body[data-theme="black"] .mre-guidance-vt .mre-guidance-title {
+  color: #fbbf24;
+}
+
+body[data-theme="black"] .mre-guidance-text {
+  color: #e2e8f0;
 }
 
 /* 4.3 Card 3: Os 6 Regimes de Mercado (Grid 2x3 com Realce Luminoso e Melhor Espaçamento) */
@@ -1164,8 +1201,8 @@ body:has(#marketcycle.active) {
   border-radius: 12px;
   padding: 12px 14px;
   min-height: 56px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: #f8fafc;
+  border: 1px solid rgba(15, 23, 42, 0.10);
   display: flex;
   align-items: center;
   gap: 12px;
@@ -1174,16 +1211,26 @@ body:has(#marketcycle.active) {
   box-sizing: border-box;
 }
 
+body[data-theme="black"] .mre-regime-box {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+}
+
 .mre-box-icon {
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(15, 23, 42, 0.06);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #94a3b8;
+  color: #334155;
   flex-shrink: 0;
+}
+
+body[data-theme="black"] .mre-box-icon {
+  background: rgba(255, 255, 255, 0.07);
+  color: #cbd5e1;
 }
 
 .mre-box-texts {
@@ -1194,82 +1241,121 @@ body:has(#marketcycle.active) {
 }
 
 .mre-box-title {
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 700;
-  color: #ecfdf5;
+  color: #0f172a;
   white-space: nowrap;
 }
 
 .mre-box-sub {
-  font-size: 11px;
-  color: #94a3b8;
+  font-size: 12px;
+  color: #475569;
   white-space: nowrap;
 }
 
+body[data-theme="black"] .mre-box-title {
+  color: #f8fafc;
+}
+
+body[data-theme="black"] .mre-box-sub {
+  color: #cbd5e1;
+}
+
+/* Ícones semânticos mesmo nos cards inativos de Os 6 Regimes de Mercado */
+.mre-regime-box.regime-up-quiet .mre-box-icon {
+  background: rgba(22, 163, 74, 0.14);
+  color: #16a34a;
+}
+
+.mre-regime-box.regime-up-volatile .mre-box-icon {
+  background: rgba(4, 120, 87, 0.16);
+  color: #047857;
+}
+
+.mre-regime-box.regime-sideways-quiet .mre-box-icon {
+  background: rgba(250, 204, 21, 0.22);
+  color: #a16207;
+}
+
+.mre-regime-box.regime-sideways-volatile .mre-box-icon {
+  background: rgba(217, 119, 6, 0.16);
+  color: #d97706;
+}
+
+.mre-regime-box.regime-down-quiet .mre-box-icon {
+  background: rgba(248, 113, 113, 0.18);
+  color: #ef4444;
+}
+
+.mre-regime-box.regime-down-volatile .mre-box-icon {
+  background: rgba(220, 38, 38, 0.16);
+  color: #dc2626;
+}
+
 /* Destaque luminoso especial do regime ativo nos 6 regimes */
-.mre-regime-box.is-active.regime-down-volatile {
-  background: rgba(239, 68, 68, 0.18);
-  border: 2px solid #ef4444;
-  box-shadow: 0 0 18px rgba(239, 68, 68, 0.45);
-}
-
-.mre-regime-box.is-active.regime-down-volatile .mre-box-icon {
-  background: #ef4444;
-  color: #ffffff;
-}
-
 .mre-regime-box.is-active.regime-up-quiet {
-  background: rgba(16, 185, 129, 0.18);
-  border: 2px solid #10b981;
-  box-shadow: 0 0 18px rgba(16, 185, 129, 0.45);
+  background: rgba(22, 163, 74, 0.14);
+  border: 2px solid #16a34a;
+  box-shadow: 0 6px 20px rgba(22, 163, 74, 0.28);
 }
 
 .mre-regime-box.is-active.regime-up-quiet .mre-box-icon {
-  background: #10b981;
+  background: #16a34a;
   color: #ffffff;
 }
 
 .mre-regime-box.is-active.regime-up-volatile {
-  background: rgba(245, 158, 11, 0.18);
-  border: 2px solid #f59e0b;
-  box-shadow: 0 0 18px rgba(245, 158, 11, 0.45);
+  background: rgba(4, 120, 87, 0.15);
+  border: 2px solid #047857;
+  box-shadow: 0 6px 20px rgba(4, 120, 87, 0.3);
 }
 
 .mre-regime-box.is-active.regime-up-volatile .mre-box-icon {
-  background: #f59e0b;
+  background: #047857;
   color: #ffffff;
 }
 
 .mre-regime-box.is-active.regime-sideways-quiet {
-  background: rgba(59, 130, 246, 0.18);
-  border: 2px solid #3b82f6;
-  box-shadow: 0 0 18px rgba(59, 130, 246, 0.45);
+  background: rgba(250, 204, 21, 0.2);
+  border: 2px solid #eab308;
+  box-shadow: 0 6px 20px rgba(234, 179, 8, 0.28);
 }
 
 .mre-regime-box.is-active.regime-sideways-quiet .mre-box-icon {
-  background: #3b82f6;
-  color: #ffffff;
+  background: #facc15;
+  color: #1c1917;
 }
 
 .mre-regime-box.is-active.regime-sideways-volatile {
-  background: rgba(249, 115, 22, 0.18);
-  border: 2px solid #f97316;
-  box-shadow: 0 0 18px rgba(249, 115, 22, 0.45);
+  background: rgba(217, 119, 6, 0.16);
+  border: 2px solid #d97706;
+  box-shadow: 0 6px 20px rgba(217, 119, 6, 0.28);
 }
 
 .mre-regime-box.is-active.regime-sideways-volatile .mre-box-icon {
-  background: #f97316;
+  background: #d97706;
   color: #ffffff;
 }
 
 .mre-regime-box.is-active.regime-down-quiet {
-  background: rgba(100, 116, 139, 0.18);
-  border: 2px solid #64748b;
-  box-shadow: 0 0 18px rgba(100, 116, 139, 0.45);
+  background: rgba(248, 113, 113, 0.18);
+  border: 2px solid #f87171;
+  box-shadow: 0 6px 20px rgba(248, 113, 113, 0.28);
 }
 
 .mre-regime-box.is-active.regime-down-quiet .mre-box-icon {
-  background: #64748b;
+  background: #f87171;
+  color: #ffffff;
+}
+
+.mre-regime-box.is-active.regime-down-volatile {
+  background: rgba(220, 38, 38, 0.16);
+  border: 2px solid #dc2626;
+  box-shadow: 0 6px 20px rgba(220, 38, 38, 0.34);
+}
+
+.mre-regime-box.is-active.regime-down-volatile .mre-box-icon {
+  background: #dc2626;
   color: #ffffff;
 }
 

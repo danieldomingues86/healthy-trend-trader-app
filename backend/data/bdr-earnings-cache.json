@@ -15,7 +15,7 @@
         }
       }
     },
-    "timestamp": 1796596008089
+    "timestamp": 1796816859663
   },
   "MSTR": {
     "rawPayload": {
@@ -28,7 +28,7 @@
         "dataLinkUrl": null
       }
     },
-    "timestamp": 1796596008080
+    "timestamp": 1796688338104
   },
   "META": {
     "rawPayload": {
@@ -71,12 +71,12 @@
   },
   "JPM": {
     "rawPayload": {
-      "reportText": "JP Morgan Chase & Co. Common Stock is estimated to report earnings on  01/12/2027. The upcoming earnings date is derived from an algorithm based on a company's historical reporting dates. Our vendor, Zacks Investment Research, might revise this date in the future, once the company announces the actual earnings date. According to Zacks Investment Research, based on  6 analysts' forecasts, the consensus EPS forecast for the quarter is $5.94.  The reported EPS for the same quarter last year was $5.23.",
+      "reportText": "JP Morgan Chase & Co. Common Stock is expected* to report earnings on  01/14/2027 before market open.  The report will be for the fiscal Quarter ending Dec 2026.  According to Zacks Investment Research, based on  6 analysts'  forecasts, the consensus EPS forecast for the quarter is $5.91.  The reported EPS for the same quarter last year was $5.23.",
       "heading": "JPM Earnings Date",
-      "announcement": "Earnings announcement* for JPM: Jan 12, 2027",
+      "announcement": "Earnings announcement* for JPM: Jan 14, 2027",
       "eQRResposeModel": {
         "text": [
-          "JPM has a \"high\" Earnings Quality Ranking (EQR) for the 3rd consecutive week. Earnings quality refers to the extent to which current earnings predict future earnings. \"High-quality\" earnings are expected to persist, while \"low-quality\" earnings do not. EQR is a weekly ranking of relative earnings quality for a large universe of publicly traded US equities. Companies are compared to peers in their industry. Find out more about EQR data."
+          "JPM has a \"high\" Earnings Quality Ranking (EQR) for the 4th consecutive week. Earnings quality refers to the extent to which current earnings predict future earnings. \"High-quality\" earnings are expected to persist, while \"low-quality\" earnings do not. EQR is a weekly ranking of relative earnings quality for a large universe of publicly traded US equities. Companies are compared to peers in their industry. Find out more about EQR data."
         ],
         "boldText": null,
         "dataLinkUrl": {
@@ -85,7 +85,7 @@
         }
       }
     },
-    "timestamp": 1795959670976
+    "timestamp": 1796808911593
   },
   "DXYZ": {
     "rawPayload": {
@@ -160,20 +160,20 @@
         "dataLinkUrl": null
       }
     },
-    "timestamp": 1796596054959
+    "timestamp": 1796816850464
   },
   "TSLA": {
     "rawPayload": {
-      "reportText": "Our vendor, Zacks Investment Research, hasn't provided us with the upcoming earnings report date.",
+      "reportText": "Tesla, Inc. Common Stock is estimated to report earnings on  01/27/2027. The upcoming earnings date is derived from an algorithm based on a company's historical reporting dates. Our vendor, Zacks Investment Research, might revise this date in the future, once the company announces the actual earnings date. According to Zacks Investment Research, based on  11 analysts' forecasts, the consensus EPS forecast for the quarter is $0.24.  The reported EPS for the same quarter last year was $0.31.",
       "heading": "TSLA Earnings Date",
-      "announcement": "Earnings announcement* for TSLA: ",
+      "announcement": "Earnings announcement* for TSLA: Jan 27, 2027",
       "eQRResposeModel": {
         "text": null,
         "boldText": null,
         "dataLinkUrl": null
       }
     },
-    "timestamp": 1795823105760
+    "timestamp": 1796808911603
   },
   "WMT": {
     "rawPayload": {
@@ -279,7 +279,7 @@
         "dataLinkUrl": null
       }
     },
-    "timestamp": 1796596007957
+    "timestamp": 1796688338093
   },
   "BAC": {
     "rawPayload": {
@@ -297,7 +297,7 @@
         }
       }
     },
-    "timestamp": 1796596008083
+    "timestamp": 1796688338105
   },
   "AMZN": {
     "rawPayload": {
@@ -310,7 +310,7 @@
         "dataLinkUrl": null
       }
     },
-    "timestamp": 1796248738376
+    "timestamp": 1796816799256
   },
   "V": {
     "rawPayload": {
@@ -341,7 +341,7 @@
         "dataLinkUrl": null
       }
     },
-    "timestamp": 1796596008078
+    "timestamp": 1796688338102
   },
   "ORCL": {
     "rawPayload": {
@@ -354,7 +354,7 @@
         "dataLinkUrl": null
       }
     },
-    "timestamp": 1796596008085
+    "timestamp": 1796688338105
   },
   "MELI": {
     "rawPayload": {
@@ -367,7 +367,7 @@
         "dataLinkUrl": null
       }
     },
-    "timestamp": 1796596008096
+    "timestamp": 1796688338111
   },
   "BABA": {
     "rawPayload": {
@@ -380,7 +380,7 @@
         "dataLinkUrl": null
       }
     },
-    "timestamp": 1796596008093
+    "timestamp": 1796688338109
   },
   "PAGS": {
     "rawPayload": {
@@ -393,7 +393,7 @@
         "dataLinkUrl": null
       }
     },
-    "timestamp": 1796596008091
+    "timestamp": 1796688338108
   },
   "DIS": {
     "rawPayload": {

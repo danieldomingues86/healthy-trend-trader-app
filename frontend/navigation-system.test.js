@@ -45,7 +45,7 @@ test('NavigationSystemModel: PREDEFINIÇÃO FAST preserva 100% dos módulos', ()
 
   assert.equal(integrity.isValid, true);
   assert.equal(tree.preset, 'fast');
-  assert.deepEqual(tree.quickAccess.map(i => i.id), ['dailyupdate', 'today', 'newtrade', 'journal', 'watchlist', 'charts', 'habits', 'marketreading']);
+  assert.deepEqual(tree.quickAccess.map(i => i.id), ['dailyupdate', 'marketreading', 'today', 'newtrade', 'journal', 'watchlist', 'charts', 'habits']);
   assert.equal(integrity.totalModules, integrity.representedCount);
 });
 
@@ -57,7 +57,7 @@ test('NavigationSystemModel: PREDEFINIÇÃO TRADER_FOCUS preserva 100% dos módu
 
   assert.equal(integrity.isValid, true);
   assert.equal(tree.preset, 'trader_focus');
-  assert.deepEqual(tree.quickAccess.map(i => i.id), ['dailyupdate', 'today', 'newtrade', 'watchlist', 'charts', 'positions', 'journal', 'habits', 'marketreading']);
+  assert.deepEqual(tree.quickAccess.map(i => i.id), ['dailyupdate', 'marketreading', 'today', 'newtrade', 'watchlist', 'charts', 'positions', 'journal', 'habits']);
   assert.equal(integrity.totalModules, integrity.representedCount);
 });
 
@@ -78,7 +78,7 @@ test('NavigationSystemModel: Predefinições governam exclusivamente o Acesso R�
   
   // 1. Inicia com preset 'fast'
   assert.equal(model.state.preset, 'fast');
-  assert.deepEqual(model.state.quickAccess, ['dailyupdate', 'today', 'newtrade', 'journal', 'watchlist', 'charts', 'habits', 'marketreading']);
+  assert.deepEqual(model.state.quickAccess, ['dailyupdate', 'marketreading', 'today', 'newtrade', 'journal', 'watchlist', 'charts', 'habits']);
 
   // 2. Módulos pertencem estritamente às suas categorias oficiais (ex: portfolioheat em 'portfolio-risk')
   const treeFast = model.getNavigationTree();
@@ -98,7 +98,7 @@ test('NavigationSystemModel: Predefinições governam exclusivamente o Acesso R�
   // 3. Ao aplicar a predefinição 'trader_focus', Acesso Rápido e ordenação atualizam automaticamente
   model.applyPreset('trader_focus');
   assert.equal(model.state.preset, 'trader_focus');
-  assert.deepEqual(model.state.quickAccess, ['dailyupdate', 'today', 'newtrade', 'watchlist', 'charts', 'positions', 'journal', 'habits', 'marketreading']);
+  assert.deepEqual(model.state.quickAccess, ['dailyupdate', 'marketreading', 'today', 'newtrade', 'watchlist', 'charts', 'positions', 'journal', 'habits']);
 
   // REGRA DE NÃO DUPLICAÇÃO em trader_focus
   const treeFocus = model.getNavigationTree();
@@ -131,7 +131,7 @@ test('NavigationSystemModel: persistência em mock storage e restauração de es
 
   assert.equal(model2.state.style, 'tiles');
   assert.equal(model2.state.preset, 'full');
-  assert.deepEqual(model2.state.quickAccess, ['dailyupdate', 'today', 'newtrade', 'journal', 'watchlist', 'charts', 'habits', 'marketreading']);
+  assert.deepEqual(model2.state.quickAccess, ['dailyupdate', 'marketreading', 'today', 'newtrade', 'journal', 'watchlist', 'charts', 'habits']);
   assert.ok(model2.isCategoryCollapsed('mindset'));
 });
 
@@ -451,5 +451,5 @@ test('NavigationSystemModel: Minha Leitura de Mercado está presente em MODULES 
   // No Acesso Rápido
   assert.ok(tree.quickAccess.some(i => i.id === 'marketreading'), 'marketreading deve estar presente no Acesso Rápido');
   const index = tree.quickAccess.findIndex(i => i.id === 'marketreading');
-  assert.equal(index, 7, 'marketreading deve ficar exatamente na posição 8 (índice 7) logo após Hábitos');
+  assert.equal(index, 1, 'marketreading deve ficar exatamente na posição 2 (índice 1) logo após Atualização Diária');
 });

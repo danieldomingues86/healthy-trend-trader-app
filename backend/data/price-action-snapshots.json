@@ -1,6 +1,6 @@
 {
   "version": "1.1.0",
-  "updatedAt": "2026-12-06T22:27:38.132Z",
+  "updatedAt": "2026-12-09T11:47:31.623Z",
   "bySymbol": {
     "WEGE3": {
       "2026-12-04": {
@@ -77,8 +77,46 @@
         "pivotsCount": 19,
         "barsAnalyzed": 90,
         "fingerprint": "WEGE3:90:2026-04-22:2026-08-27:50.25",
-        "evaluatedAt": "2026-12-06T22:27:37.613Z",
-        "recordedAt": "2026-12-06T22:27:37.679Z"
+        "evaluatedAt": "2026-12-09T11:47:31.462Z",
+        "recordedAt": "2026-12-09T11:47:31.556Z"
+      },
+      "2026-12-08": {
+        "symbol": "WEGE3",
+        "date": "2026-12-08",
+        "timeframe": "1D",
+        "status": "OK",
+        "score": 53,
+        "classification": "Fraco",
+        "phase": "DETERIORACAO",
+        "phaseLabel": "Deterioração",
+        "confidenceLevel": "HIGH",
+        "confidenceScore": 100,
+        "dimensionScores": {
+          "structure": 52,
+          "organization": 56,
+          "regularity": 82,
+          "pullbackQuality": 40,
+          "phase": 18
+        },
+        "evidences": {
+          "positive": [
+            "Suporte do último pivô de fundo preservado dentro da lateralização.",
+            "Avanços médios (+9.85%) superam as correções (-8.04%).",
+            "Amplitudes diárias regulares, sem excesso de barras anômalas ou whipsaws.",
+            "Contração saudável de amplitude nos últimos 5 pregões em relação ao impulso prévio."
+          ],
+          "negative": [
+            "Topos e fundos sem direcionalidade definida (estrutura lateral).",
+            "Movimento recente sem continuidade clara (vai-e-vem de curto prazo).",
+            "Retração violou a estrutura prévia (profundidade de 112.32%), perdendo o suporte do fundo anterior.",
+            "Fase atual de Deterioração: perda de estrutura de alta ou dominância de topos e fundos descendentes."
+          ]
+        },
+        "pivotsCount": 16,
+        "barsAnalyzed": 90,
+        "fingerprint": "WEGE3:90:2026-07-30:2026-12-08:49.23",
+        "evaluatedAt": "2026-12-09T11:47:31.271Z",
+        "recordedAt": "2026-12-09T11:47:31.314Z"
       }
     },
     "BPAC11": {
@@ -115,8 +153,8 @@
         "pivotsCount": 21,
         "barsAnalyzed": 90,
         "fingerprint": "BPAC11:90:2026-05-28:2026-10-02:66.02",
-        "evaluatedAt": "2026-12-06T22:26:45.763Z",
-        "recordedAt": "2026-12-06T22:26:45.815Z"
+        "evaluatedAt": "2026-12-09T11:46:43.414Z",
+        "recordedAt": "2026-12-09T11:46:43.446Z"
       }
     },
     "VALE3": {
@@ -155,6 +193,43 @@
         "fingerprint": "VALE3:90:2026-07-28:2026-12-04:58.4",
         "evaluatedAt": "2026-12-06T22:27:37.923Z",
         "recordedAt": "2026-12-06T22:27:37.959Z"
+      },
+      "2026-12-08": {
+        "symbol": "VALE3",
+        "date": "2026-12-08",
+        "timeframe": "1D",
+        "status": "OK",
+        "score": 52,
+        "classification": "Fraco",
+        "phase": "DETERIORACAO",
+        "phaseLabel": "Deterioração",
+        "confidenceLevel": "HIGH",
+        "confidenceScore": 100,
+        "dimensionScores": {
+          "structure": 42,
+          "organization": 32,
+          "regularity": 90,
+          "pullbackQuality": 67,
+          "phase": 18
+        },
+        "evidences": {
+          "positive": [
+            "Amplitudes diárias regulares, sem excesso de barras anômalas ou whipsaws.",
+            "Contração saudável de amplitude nos últimos 5 pregões em relação ao impulso prévio."
+          ],
+          "negative": [
+            "Sequência de pivôs mostra enfraquecimento estrutural e perda de simetria compradora.",
+            "Avanços e correções com amplitudes equivalentes, indicando baixa progressão líquida.",
+            "Continuidade direcional de baixa nos últimos 20 pregões (pressão vendedora persistente).",
+            "Pullback relativamente profundo (55.47%), exigindo maior cautela na retomada.",
+            "Fase atual de Deterioração: perda de estrutura de alta ou dominância de topos e fundos descendentes."
+          ]
+        },
+        "pivotsCount": 19,
+        "barsAnalyzed": 90,
+        "fingerprint": "VALE3:90:2026-07-30:2026-12-08:58.6",
+        "evaluatedAt": "2026-12-09T11:47:31.612Z",
+        "recordedAt": "2026-12-09T11:47:31.615Z"
       }
     },
     "PETR4": {
@@ -193,6 +268,42 @@
         "fingerprint": "PETR4:90:2026-07-28:2026-12-04:41.78",
         "evaluatedAt": "2026-12-06T22:27:37.852Z",
         "recordedAt": "2026-12-06T22:27:37.917Z"
+      },
+      "2026-12-08": {
+        "symbol": "PETR4",
+        "date": "2026-12-08",
+        "timeframe": "1D",
+        "status": "OK",
+        "score": 38,
+        "classification": "Deteriorando",
+        "phase": "DETERIORACAO",
+        "phaseLabel": "Deterioração",
+        "confidenceLevel": "HIGH",
+        "confidenceScore": 100,
+        "dimensionScores": {
+          "structure": 4,
+          "organization": 50,
+          "regularity": 84,
+          "pullbackQuality": 40,
+          "phase": 18
+        },
+        "evidences": {
+          "positive": [
+            "Candles com baixa sobreposição (33%), demonstrando deslocamento limpo.",
+            "Contração saudável de amplitude nos últimos 5 pregões em relação ao impulso prévio."
+          ],
+          "negative": [
+            "Estrutura descendente (3 topos mais baixos e 2 fundos mais baixos) com perda do último fundo estrutural.",
+            "Avanços e correções com amplitudes equivalentes, indicando baixa progressão líquida.",
+            "Retração violou a estrutura prévia (profundidade de 104.26%), perdendo o suporte do fundo anterior.",
+            "Fase atual de Deterioração: perda de estrutura de alta ou dominância de topos e fundos descendentes."
+          ]
+        },
+        "pivotsCount": 19,
+        "barsAnalyzed": 90,
+        "fingerprint": "PETR4:90:2026-07-30:2026-12-08:40.59",
+        "evaluatedAt": "2026-12-09T11:47:31.584Z",
+        "recordedAt": "2026-12-09T11:47:31.605Z"
       }
     },
     "ITUB4": {
@@ -233,6 +344,44 @@
         "fingerprint": "ITUB4:90:2026-07-28:2026-12-04:40.81",
         "evaluatedAt": "2026-12-06T22:27:37.969Z",
         "recordedAt": "2026-12-06T22:27:38.132Z"
+      },
+      "2026-12-08": {
+        "symbol": "ITUB4",
+        "date": "2026-12-08",
+        "timeframe": "1D",
+        "status": "OK",
+        "score": 57,
+        "classification": "Fraco",
+        "phase": "DETERIORACAO",
+        "phaseLabel": "Deterioração",
+        "confidenceLevel": "HIGH",
+        "confidenceScore": 100,
+        "dimensionScores": {
+          "structure": 52,
+          "organization": 64,
+          "regularity": 96,
+          "pullbackQuality": 40,
+          "phase": 18
+        },
+        "evidences": {
+          "positive": [
+            "Suporte do último pivô de fundo preservado dentro da lateralização.",
+            "Avanços médios (+9.99%) superam as correções (-8.48%).",
+            "Candles com baixa sobreposição (29%), demonstrando deslocamento limpo.",
+            "Amplitudes diárias regulares, sem excesso de barras anômalas ou whipsaws.",
+            "Contração saudável de amplitude nos últimos 5 pregões em relação ao impulso prévio."
+          ],
+          "negative": [
+            "Topos e fundos sem direcionalidade definida (estrutura lateral).",
+            "Retração violou a estrutura prévia (profundidade de 107.05%), perdendo o suporte do fundo anterior.",
+            "Fase atual de Deterioração: perda de estrutura de alta ou dominância de topos e fundos descendentes."
+          ]
+        },
+        "pivotsCount": 17,
+        "barsAnalyzed": 90,
+        "fingerprint": "ITUB4:90:2026-07-30:2026-12-08:39.14",
+        "evaluatedAt": "2026-12-09T11:47:31.621Z",
+        "recordedAt": "2026-12-09T11:47:31.623Z"
       }
     },
     "BBAS3": {
@@ -307,8 +456,8 @@
         "pivotsCount": 9,
         "barsAnalyzed": 30,
         "fingerprint": "BGAR39:30:2025-09-22:2026-11-03:70.98",
-        "evaluatedAt": "2026-12-06T22:27:32.077Z",
-        "recordedAt": "2026-12-06T22:27:32.162Z"
+        "evaluatedAt": "2026-12-09T11:47:26.596Z",
+        "recordedAt": "2026-12-09T11:47:26.611Z"
       }
     },
     "HGLG11": {
@@ -347,6 +496,43 @@
         "fingerprint": "HGLG11:90:2026-07-28:2026-12-04:142.8",
         "evaluatedAt": "2026-12-06T22:27:37.457Z",
         "recordedAt": "2026-12-06T22:27:37.599Z"
+      },
+      "2026-12-08": {
+        "symbol": "HGLG11",
+        "date": "2026-12-08",
+        "timeframe": "1D",
+        "status": "OK",
+        "score": 49,
+        "classification": "Fraco",
+        "phase": "DETERIORACAO",
+        "phaseLabel": "Deterioração",
+        "confidenceLevel": "HIGH",
+        "confidenceScore": 100,
+        "dimensionScores": {
+          "structure": 42,
+          "organization": 50,
+          "regularity": 72,
+          "pullbackQuality": 53,
+          "phase": 18
+        },
+        "evidences": {
+          "positive": [
+            "Candles com baixa sobreposição (36%), demonstrando deslocamento limpo.",
+            "Contração saudável de amplitude nos últimos 5 pregões em relação ao impulso prévio."
+          ],
+          "negative": [
+            "Sequência de pivôs mostra enfraquecimento estrutural e perda de simetria compradora.",
+            "Avanços e correções com amplitudes equivalentes, indicando baixa progressão líquida.",
+            "Excesso de pavios em relação ao corpo dos candles (corpo médio de 35%).",
+            "Retração excessiva (95.48%), anulando grande parte do impulso anterior.",
+            "Fase atual de Deterioração: perda de estrutura de alta ou dominância de topos e fundos descendentes."
+          ]
+        },
+        "pivotsCount": 26,
+        "barsAnalyzed": 90,
+        "fingerprint": "HGLG11:90:2026-07-30:2026-12-08:141.6",
+        "evaluatedAt": "2026-12-09T11:47:31.370Z",
+        "recordedAt": "2026-12-09T11:47:31.422Z"
       }
     }
   }

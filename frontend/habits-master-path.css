@@ -1,0 +1,326 @@
+/* Caminho do Mestre — Banner Panorâmico (Fiel à Referência Visual) */
+#habits .habit-shell {
+  gap: 16px;
+}
+
+#habits .habit-master-banner {
+  order: 0;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(210px, 270px) 1fr auto;
+  align-items: center;
+  gap: 20px;
+  min-height: 146px;
+  height: 152px;
+  padding: 16px 26px;
+  border-radius: 18px;
+  border: 1px solid rgba(212, 175, 55, 0.24);
+  background: linear-gradient(90deg, #0a0f0e 0%, #0d1513 30%, #0d1513 70%, #090d0c 100%);
+  box-shadow: 0 14px 34px rgba(8, 13, 11, 0.22);
+  color: #f8faf9;
+  overflow: hidden;
+}
+
+#habits .habit-master-art {
+  position: absolute;
+  left: 44%;
+  top: 0;
+  transform: translateX(-50%);
+  width: clamp(460px, 40vw, 560px);
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  pointer-events: none;
+  z-index: 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.85) 16%, #000 32%, #000 72%, rgba(0, 0, 0, 0.85) 88%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.85) 16%, #000 32%, #000 72%, rgba(0, 0, 0, 0.85) 88%, transparent 100%);
+}
+
+#habits .habit-master-banner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(9, 13, 12, 0.92) 0%, rgba(9, 13, 12, 0.35) 24%, rgba(9, 13, 12, 0) 42%, rgba(9, 13, 12, 0) 62%, rgba(9, 13, 12, 0.86) 80%, rgba(9, 13, 12, 0.96) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+#habits .habit-master-intro,
+#habits .habit-master-spacer,
+#habits .habit-master-right {
+  position: relative;
+  z-index: 2;
+}
+
+#habits .habit-master-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #d6b665;
+}
+
+#habits .habit-master-eyebrow::before {
+  content: '';
+  width: 22px;
+  height: 1.5px;
+  border-radius: 99px;
+  background: #d6b665;
+}
+
+#habits .habit-master-intro h1 {
+  margin: 6px 0 0;
+  font: 800 clamp(22px, 2vw, 28px)/1.12 inherit;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+}
+
+#habits .habit-master-right {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+#habits .habit-master-lore {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 300px;
+}
+
+#habits .habit-master-emblem {
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, rgba(212, 175, 55, 0.16), rgba(15, 20, 18, 0.85));
+  border: 1.5px solid rgba(229, 193, 88, 0.65);
+  color: #e9c462;
+  box-shadow: 0 0 18px rgba(212, 175, 55, 0.18);
+}
+
+#habits .habit-master-lore-copy h2 {
+  margin: 0 0 4px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #e9c462;
+}
+
+#habits .habit-master-lore-copy p {
+  margin: 0;
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: rgba(236, 241, 238, 0.86);
+}
+
+#habits .habit-master-levels {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 225px;
+  padding-left: 20px;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+#habits .habit-master-level-label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #e9c462;
+  margin-bottom: 9px;
+}
+
+#habits .habit-master-track-wrap {
+  position: relative;
+  width: 100%;
+}
+
+#habits .habit-master-track-rail {
+  position: absolute;
+  top: 8px;
+  left: 16px;
+  right: 16px;
+  height: 1.5px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+#habits .habit-master-stages {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+
+#habits .habit-master-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 5px;
+}
+
+#habits .habit-master-node {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 9px;
+  font-weight: 900;
+  border: 1.5px solid rgba(255, 255, 255, 0.34);
+  background: #121816;
+  color: transparent;
+}
+
+#habits .habit-master-stage.completed .habit-master-node {
+  border-color: #22c55e;
+  background: #16a34a;
+  color: #ffffff;
+}
+
+#habits .habit-master-stage.current .habit-master-node {
+  border-color: #f3d278;
+  background: linear-gradient(135deg, #c99b3a, #f1cf70);
+  color: #111111;
+  box-shadow: 0 0 0 3px rgba(229, 193, 88, 0.25), 0 0 12px rgba(229, 193, 88, 0.5);
+}
+
+#habits .habit-master-stage-label {
+  font-size: 8.5px;
+  font-weight: 600;
+  color: rgba(226, 232, 229, 0.56);
+  line-height: 1.1;
+}
+
+#habits .habit-master-stage.completed .habit-master-stage-label {
+  color: #86efac;
+}
+
+#habits .habit-master-stage.current .habit-master-stage-label {
+  color: #f6dc8d;
+  font-weight: 800;
+}
+
+#habits .habit-master-caption {
+  margin: 7px 0 0;
+  font-size: 9.5px;
+  line-height: 1.35;
+  color: rgba(220, 228, 224, 0.72);
+  max-width: 230px;
+}
+
+/* Enhanced Ninja Summary Cards (preserve existing 3-card metrics & layout) */
+#habits .habit-summary {
+  margin-top: 0;
+}
+
+#habits .habit-summary-card {
+  position: relative;
+  padding: 20px 21px 18px 88px !important;
+}
+
+#habits .habit-summary-card::before {
+  content: none !important;
+  display: none !important;
+}
+
+#habits .habit-summary-icon {
+  position: absolute;
+  left: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+#habits .habit-summary-icon.consistency {
+  background: rgba(22, 163, 74, 0.12);
+  color: #16a34a;
+}
+
+#habits .habit-summary-icon.tracked {
+  background: rgba(212, 162, 58, 0.16);
+  color: #b45309;
+  border: 1px solid rgba(212, 162, 58, 0.34);
+}
+
+#habits .habit-summary-icon.completed {
+  background: #16a34a;
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(22, 163, 74, 0.24);
+}
+
+html[data-theme="black"] body[data-theme="black"] #habits .habit-summary-icon.consistency {
+  background: rgba(34, 197, 94, 0.16);
+  color: #4ade80;
+}
+
+html[data-theme="black"] body[data-theme="black"] #habits .habit-summary-icon.tracked {
+  background: rgba(229, 193, 88, 0.16);
+  color: #f3d278;
+  border-color: rgba(229, 193, 88, 0.32);
+}
+
+html[data-theme="black"] body[data-theme="black"] #habits .habit-summary-icon.completed {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+@media (max-width: 1260px) {
+  #habits .habit-master-banner {
+    grid-template-columns: minmax(180px, 220px) 1fr auto;
+    padding: 14px 20px;
+    gap: 14px;
+  }
+
+  #habits .habit-master-lore {
+    max-width: 245px;
+  }
+
+  #habits .habit-master-levels {
+    min-width: 205px;
+    padding-left: 16px;
+  }
+}
+
+@media (max-width: 1020px) {
+  #habits .habit-master-banner {
+    grid-template-columns: 1fr;
+    height: auto;
+    min-height: 150px;
+    padding: 18px;
+    gap: 16px;
+  }
+
+  #habits .habit-master-art {
+    left: 50%;
+    width: 100%;
+    opacity: 0.42;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  #habits .habit-master-right {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  #habits .habit-master-levels {
+    padding-left: 0;
+    border-left: 0;
+    width: 100%;
+  }
+}

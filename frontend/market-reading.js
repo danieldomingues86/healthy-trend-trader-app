@@ -264,12 +264,15 @@
               <h4 class="mre-prompt-badge-title">${q.title}</h4>
             </div>
           </div>
-          <textarea
-            class="mre-prompt-textarea"
-            data-prompt-key="${q.key}"
-            placeholder="${escapeHtml(q.hint)}"
-            rows="2"
-          >${escapeHtml(val)}</textarea>
+          <div class="mre-answer-box">
+            <span class="mre-answer-label">MINHA LEITURA DO MERCADO</span>
+            <textarea
+              class="mre-prompt-textarea"
+              data-prompt-key="${q.key}"
+              placeholder="${escapeHtml(q.hint)}"
+              rows="2"
+            >${escapeHtml(val)}</textarea>
+          </div>
         </div>
       `;
     }).join('');
@@ -278,11 +281,14 @@
     const freeLetterVal = current.freeLetter || (current.marketScenario ? model.composeFullLetter(current) : '');
     const freeLetterHtml = `
       <div class="mre-free-letter-container">
-        <textarea
-          class="mre-free-letter-textarea"
-          data-free-letter
-          placeholder="Escreva livremente sua carta para si mesmo sobre o mercado..."
-        >${escapeHtml(freeLetterVal)}</textarea>
+        <div class="mre-answer-box mre-answer-box-free">
+          <span class="mre-answer-label">MINHA LEITURA DO MERCADO</span>
+          <textarea
+            class="mre-free-letter-textarea"
+            data-free-letter
+            placeholder="Escreva livremente sua carta para si mesmo sobre o mercado..."
+          >${escapeHtml(freeLetterVal)}</textarea>
+        </div>
       </div>
     `;
 

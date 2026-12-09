@@ -7,12 +7,16 @@ body:has(#fundamentals.active) .main {
   background: #f4f5ef;
 }
 
+body:has(#fundamentals.active) .content {
+  padding-top: 8px !important;
+}
+
 #fundamentals {
   box-sizing: border-box;
   width: 100%;
   max-width: none;
   margin: 0;
-  padding: 24px clamp(24px, 3vw, 48px) 52px;
+  padding: 4px clamp(24px, 3vw, 48px) 52px;
 }
 
 #fundamentals.page.active {
@@ -21,7 +25,7 @@ body:has(#fundamentals.active) .main {
   width: 100%;
   max-width: none;
   margin: 0;
-  padding: 24px clamp(24px, 3vw, 48px) 52px;
+  padding: 4px clamp(24px, 3vw, 48px) 52px;
 }
 
 .fund-shell {

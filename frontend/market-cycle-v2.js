@@ -167,7 +167,7 @@
       sublabel: 'Alta + baixa volatilidade',
       direction: 'UP',
       volatility: 'QUIET',
-      color: '#10b981',
+      color: '#16a34a',
       badgeClass: 'regime-up-quiet',
       icon: 'arrow-up'
     },
@@ -179,7 +179,7 @@
       sublabel: 'Alta + alta volatilidade',
       direction: 'UP',
       volatility: 'VOLATILE',
-      color: '#f59e0b',
+      color: '#047857',
       badgeClass: 'regime-up-volatile',
       icon: 'arrow-up-right'
     },
@@ -191,7 +191,7 @@
       sublabel: 'Lateral + baixa volatilidade',
       direction: 'SIDEWAYS',
       volatility: 'QUIET',
-      color: '#3b82f6',
+      color: '#facc15',
       badgeClass: 'regime-sideways-quiet',
       icon: 'arrow-left-right'
     },
@@ -203,7 +203,7 @@
       sublabel: 'Lateral + alta volatilidade',
       direction: 'SIDEWAYS',
       volatility: 'VOLATILE',
-      color: '#f97316',
+      color: '#d97706',
       badgeClass: 'regime-sideways-volatile',
       icon: 'zigzag'
     },
@@ -215,7 +215,7 @@
       sublabel: 'Baixa + baixa volatilidade',
       direction: 'DOWN',
       volatility: 'QUIET',
-      color: '#6b7280',
+      color: '#f87171',
       badgeClass: 'regime-down-quiet',
       icon: 'arrow-down-right'
     },
@@ -227,7 +227,7 @@
       sublabel: 'Baixa + alta volatilidade',
       direction: 'DOWN',
       volatility: 'VOLATILE',
-      color: '#ef4444',
+      color: '#dc2626',
       badgeClass: 'regime-down-volatile',
       icon: 'arrow-down'
     }
@@ -967,12 +967,9 @@
         <div class="mre-timeline-legend">
           <span class="mre-legend-title">${t('Legenda dos Regimes:', 'Regime Legend:')}</span>
           <div class="mre-legend-items-row">
-            <span class="mre-legend-item"><span class="mre-dot" style="background:#10b981;"></span> Up – Quiet</span>
-            <span class="mre-legend-item"><span class="mre-dot" style="background:#f59e0b;"></span> Up – Volatile</span>
-            <span class="mre-legend-item"><span class="mre-dot" style="background:#3b82f6;"></span> Sideways – Quiet</span>
-            <span class="mre-legend-item"><span class="mre-dot" style="background:#f97316;"></span> Sideways – Volatile</span>
-            <span class="mre-legend-item"><span class="mre-dot" style="background:#6b7280;"></span> Down – Quiet</span>
-            <span class="mre-legend-item"><span class="mre-dot" style="background:#ef4444;"></span> Down – Volatile</span>
+            ${Object.values(REGIME_METADATA).map(r => `
+              <span class="mre-legend-item"><span class="mre-dot" style="background:${r.color};"></span> ${esc(r.label)}</span>
+            `).join('')}
           </div>
         </div>
       </div>
