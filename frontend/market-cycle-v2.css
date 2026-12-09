@@ -54,29 +54,62 @@ body:has(#marketcycle.active) {
 /* ==========================================================================
    1. HERO BANNER CINEMATOGRÁFICO COM O TOURO & STATUS DO MERCADO
    ========================================================================== */
+.mre-hero-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .mre-hero-banner {
   position: relative;
   width: 100%;
-  min-height: 135px;
+  min-height: 210px;
+  height: clamp(198px, 13.8vw, 228px);
   border-radius: 20px;
-  background: url('../assets/market-cycle-hero-art-v3.jpg') right center / cover no-repeat, #071710;
-  border: 1px solid rgba(34, 197, 94, 0.25);
-  padding: 28px 36px;
-  box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.65), 0 0 1px 1px rgba(34, 197, 94, 0.15);
+  background-color: #08090c;
+  background-position: right center;
+  background-size: auto 100%;
+  background-repeat: no-repeat;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  padding: 26px 36px;
+  box-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.55);
   overflow: hidden;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 24px;
+  justify-content: flex-start;
+  gap: clamp(20px, 2.8vw, 48px);
   box-sizing: border-box;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.mre-hero-banner.regime-hero-bull {
+  background-color: #020c07;
+  background-image: url('../assets/market-cycle-hero-candles-up.jpg?v=20261209-4');
+  border-color: rgba(34, 197, 94, 0.38);
+  box-shadow: 0 18px 42px -10px rgba(5, 46, 22, 0.45), inset 0 1px 0 rgba(74, 222, 128, 0.16);
+}
+
+.mre-hero-banner.regime-hero-bear {
+  background-color: #090203;
+  background-image: url('../assets/market-cycle-hero-candles-down.jpg?v=20261209-4');
+  border-color: rgba(239, 68, 68, 0.42);
+  box-shadow: 0 18px 42px -10px rgba(69, 10, 10, 0.48), inset 0 1px 0 rgba(248, 113, 113, 0.16);
+}
+
+.mre-hero-banner.regime-hero-sideways {
+  background-color: #090b0f;
+  background-image: url('../assets/market-cycle-hero-sideways.jpg?v=20261209-4');
+  border-color: rgba(148, 163, 184, 0.34);
+  box-shadow: 0 18px 42px -10px rgba(15, 23, 42, 0.42), inset 0 1px 0 rgba(226, 232, 240, 0.14);
 }
 
 .mre-hero-banner::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(6, 19, 13, 0.95) 0%, rgba(6, 19, 13, 0.8) 42%, rgba(6, 19, 13, 0.15) 100%);
+  background: linear-gradient(90deg, rgba(6, 7, 9, 0.92) 0%, rgba(6, 7, 9, 0.72) 28%, rgba(6, 7, 9, 0.18) 54%, transparent 72%);
   pointer-events: none;
+  z-index: 0;
 }
 
 .mre-hero-content {
@@ -84,34 +117,149 @@ body:has(#marketcycle.active) {
   z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
+  max-width: min(440px, 38%);
+  flex-shrink: 0;
+  padding-left: 18px;
+  border-left: 2px solid rgba(212, 175, 55, 0.65);
 }
 
-.mre-title-row {
+.mre-hero-discipline {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
+  margin-right: clamp(24px, 4vw, 80px);
+  max-width: 470px;
 }
 
-.mre-header-icon {
+.mre-hero-discipline-icon {
+  flex: 0 0 54px;
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(127, 29, 29, 0.28);
+  box-shadow: 0 0 24px rgba(239, 68, 68, 0.22);
+}
+
+.mre-hero-discipline.is-sideways .mre-hero-discipline-icon {
+  background: rgba(30, 41, 59, 0.52);
+  box-shadow: 0 0 20px rgba(148, 163, 184, 0.16);
+}
+
+.mre-hero-discipline-icon svg {
+  width: 44px;
+  height: 44px;
+}
+
+.mre-hero-discipline-copy {
   display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mre-hero-discipline-lead {
+  font-size: clamp(14px, 1.1vw, 17px);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: 0.03em;
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+}
+
+.mre-hero-discipline-pill {
+  display: inline-flex;
   align-items: center;
-  filter: drop-shadow(0 0 10px rgba(16, 185, 129, 0.55));
+  width: fit-content;
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: clamp(13px, 1.05vw, 16px);
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  color: #fbbf24;
+  background: linear-gradient(135deg, rgba(127, 29, 29, 0.72), rgba(69, 10, 10, 0.88));
+  border: 1px solid rgba(245, 158, 11, 0.55);
+  box-shadow: 0 6px 20px rgba(185, 28, 28, 0.28);
+}
+
+.mre-hero-discipline.is-sideways .mre-hero-discipline-pill {
+  color: #f5cd65;
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.82), rgba(15, 23, 42, 0.92));
+  border-color: rgba(245, 205, 101, 0.42);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.28);
+}
+
+.mre-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #e2e8f0;
+}
+
+.mre-hero-eyebrow-line {
+  display: inline-block;
+  width: 44px;
+  height: 1.5px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #f2d47c, transparent);
 }
 
 .mre-title {
   margin: 0;
-  font-size: 28px;
+  font-size: clamp(32px, 2.7vw, 42px);
   font-weight: 800;
-  color: #ecfdf5 !important;
+  color: #ffffff !important;
   letter-spacing: -0.025em;
+  line-height: 1.08;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
 }
 
 .mre-subtitle {
   margin: 0;
-  font-size: 14px;
-  color: #94a3b8;
+  font-size: 14.5px;
+  color: rgba(241, 245, 249, 0.88) !important;
   font-weight: 400;
+  line-height: 1.45;
+}
+
+.mre-hero-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 4px;
+}
+
+@media (max-width: 960px) {
+  .mre-hero-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    height: auto;
+    min-height: 155px;
+    padding: 22px 24px;
+    gap: 14px;
+    background-position: right bottom;
+    background-size: auto 75%;
+  }
+
+  .mre-hero-content {
+    max-width: 100%;
+  }
+
+  .mre-hero-discipline {
+    margin-right: 0;
+    max-width: 100%;
+  }
+
+  .mre-hero-status-bar {
+    justify-content: flex-start;
+  }
 }
 
 .mre-header-controls {

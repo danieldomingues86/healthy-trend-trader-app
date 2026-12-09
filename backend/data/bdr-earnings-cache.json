@@ -15,7 +15,7 @@
         }
       }
     },
-    "timestamp": 1796816859663
+    "timestamp": 1796850167603
   },
   "MSTR": {
     "rawPayload": {
@@ -85,7 +85,7 @@
         }
       }
     },
-    "timestamp": 1796808911593
+    "timestamp": 1796831850759
   },
   "DXYZ": {
     "rawPayload": {
@@ -160,7 +160,7 @@
         "dataLinkUrl": null
       }
     },
-    "timestamp": 1796816850464
+    "timestamp": 1796850158779
   },
   "TSLA": {
     "rawPayload": {
@@ -173,7 +173,7 @@
         "dataLinkUrl": null
       }
     },
-    "timestamp": 1796808911603
+    "timestamp": 1796831850761
   },
   "WMT": {
     "rawPayload": {
@@ -310,7 +310,7 @@
         "dataLinkUrl": null
       }
     },
-    "timestamp": 1796816799256
+    "timestamp": 1796850080439
   },
   "V": {
     "rawPayload": {

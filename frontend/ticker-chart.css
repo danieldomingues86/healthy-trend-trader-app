@@ -879,6 +879,16 @@ body:has(#charts.page.active) #marketFocusGuard {
   border-color: #0f172a;
 }
 
+select.chart-zoom-period-select {
+  cursor: pointer;
+  padding-right: 8px;
+}
+
+body[data-theme="black"] select.chart-zoom-period-select option {
+  background: #18181b;
+  color: #ffffff;
+}
+
 .chart-register-analysis-btn {
   border-color: color-mix(in srgb, var(--mint, #10b981) 55%, #cbd5e1);
   background: color-mix(in srgb, var(--mint, #10b981) 10%, #fff);

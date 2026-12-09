@@ -354,22 +354,39 @@ async function queryStats(filters = {}, options = {}) {
       .filter((r) => (!search || r.symbol.includes(search) || String(r.setupLabel || '').toUpperCase().includes(search)));
   }
 
+  const SORT_EXTRACTORS = {
+    SYMBOL: { type: 'text', get: (r) => String(r.symbol || '') },
+    SETUP: { type: 'text', get: (r) => String(r.setupLabel || r.setupKey || '') },
+    REGIME: { type: 'text', get: (r) => String(r.marketRegime || '') },
+    WIN_RATE: { type: 'num', get: (r) => r.winRate },
+    TRADES: { type: 'num', get: (r) => r.totalTrades },
+    AVG_WIN: { type: 'num', get: (r) => r.avgWinR },
+    AVG_LOSS: { type: 'num', get: (r) => r.avgLossR },
+    EXPECTANCY: { type: 'num', get: (r) => r.expectancyR },
+    PROFIT_FACTOR: { type: 'num', get: (r) => r.profitFactor },
+    CONFIDENCE: { type: 'num', get: (r) => r.totalTrades }
+  };
+
+  const sortMatch = sortBy.match(/^([A-Z_]+)_(ASC|DESC)$/);
+  const sortField = sortMatch && SORT_EXTRACTORS[sortMatch[1]] ? sortMatch[1] : 'EXPECTANCY';
+  const sortDir = sortMatch && sortMatch[2] === 'ASC' ? 1 : -1;
+  const extractor = SORT_EXTRACTORS[sortField];
+
   rows.sort((a, b) => {
-    const numVal = (v) => (v === null || v === undefined || !Number.isFinite(Number(v)) ? -999999 : Number(v));
-    if (sortBy === 'WIN_RATE_DESC') {
-      return (numVal(b.winRate) - numVal(a.winRate)) || (b.totalTrades - a.totalTrades) || a.symbol.localeCompare(b.symbol);
+    let cmp = 0;
+    if (extractor.type === 'text') {
+      cmp = extractor.get(a).localeCompare(extractor.get(b)) * sortDir;
+    } else {
+      const av = extractor.get(a);
+      const bv = extractor.get(b);
+      const aValid = av !== null && av !== undefined && Number.isFinite(Number(av));
+      const bValid = bv !== null && bv !== undefined && Number.isFinite(Number(bv));
+      if (!aValid && !bValid) cmp = 0;
+      else if (!aValid) cmp = 1;
+      else if (!bValid) cmp = -1;
+      else cmp = (Number(av) - Number(bv)) * sortDir;
     }
-    if (sortBy === 'TRADES_DESC') {
-      return (b.totalTrades - a.totalTrades) || (numVal(b.expectancyR) - numVal(a.expectancyR)) || a.symbol.localeCompare(b.symbol);
-    }
-    if (sortBy === 'PROFIT_FACTOR_DESC') {
-      return (numVal(b.profitFactor) - numVal(a.profitFactor)) || (b.totalTrades - a.totalTrades) || a.symbol.localeCompare(b.symbol);
-    }
-    if (sortBy === 'SYMBOL_ASC') {
-      return a.symbol.localeCompare(b.symbol) || a.setupKey.localeCompare(b.setupKey);
-    }
-    // EXPECTANCY_DESC (default)
-    return (numVal(b.expectancyR) - numVal(a.expectancyR)) || (b.totalTrades - a.totalTrades) || a.symbol.localeCompare(b.symbol);
+    return cmp || (b.totalTrades - a.totalTrades) || a.symbol.localeCompare(b.symbol) || a.setupKey.localeCompare(b.setupKey);
   });
 
   const total = rows.length;

@@ -314,6 +314,53 @@
     `;
   }
 
+  const SORT_COLUMNS = [
+    { key: 'SYMBOL', label: 'ATIVO', defaultDir: 'ASC', center: false },
+    { key: 'SETUP', label: 'SETUP', defaultDir: 'ASC', center: false },
+    { key: 'REGIME', label: 'REGIME', defaultDir: 'ASC', center: true },
+    { key: 'WIN_RATE', label: 'TAXA DE ACERTO', defaultDir: 'DESC', center: true },
+    { key: 'TRADES', label: 'OPERAÇÕES', defaultDir: 'DESC', center: true },
+    { key: 'AVG_WIN', label: 'GANHO MÉDIO', defaultDir: 'DESC', center: true },
+    { key: 'AVG_LOSS', label: 'PERDA MÉDIA', defaultDir: 'DESC', center: true },
+    { key: 'EXPECTANCY', label: 'EXPECTATIVA', defaultDir: 'DESC', center: true },
+    { key: 'PROFIT_FACTOR', label: 'PROFIT FACTOR', defaultDir: 'DESC', center: true },
+    { key: 'CONFIDENCE', label: 'CONFIANÇA / STATUS', defaultDir: 'DESC', center: true }
+  ];
+
+  function parseSortState(sortBy) {
+    const match = String(sortBy || 'WIN_RATE_DESC').trim().toUpperCase().match(/^([A-Z_]+)_(ASC|DESC)$/);
+    return {
+      col: match ? match[1] : 'WIN_RATE',
+      dir: match ? match[2] : 'DESC'
+    };
+  }
+
+  function renderSortableHeader(col) {
+    const active = parseSortState(state.filters.sortBy);
+    const isActive = active.col === col.key;
+    const arrow = isActive ? (active.dir === 'ASC' ? '▲' : '▼') : '⇅';
+    const ariaSort = isActive ? (active.dir === 'ASC' ? 'ascending' : 'descending') : 'none';
+    const nextHint = isActive && active.dir === 'DESC' ? 'crescente' : 'decrescente';
+    return `
+      <th class="${col.center ? 'col-center' : ''}" aria-sort="${ariaSort}">
+        <button type="button" class="ast-sort-btn ${isActive ? 'is-active' : ''}" data-sort-col="${col.key}" title="Ordenar por ${col.label} (${nextHint})">
+          <span>${col.label}</span>
+          <span class="ast-sort-arrow" aria-hidden="true">${arrow}</span>
+        </button>
+      </th>
+    `;
+  }
+
+  function renderCustomSortOptionIfNeeded() {
+    const presets = new Set(['WIN_RATE_DESC', 'EXPECTANCY_DESC', 'PROFIT_FACTOR_DESC', 'TRADES_DESC', 'SYMBOL_ASC']);
+    const current = String(state.filters.sortBy || 'WIN_RATE_DESC').toUpperCase();
+    if (presets.has(current)) return '';
+    const { col, dir } = parseSortState(current);
+    const meta = SORT_COLUMNS.find((item) => item.key === col);
+    if (!meta) return '';
+    return `<option value="${current}" selected>${meta.label} (${dir === 'ASC' ? '↑' : '↓'})</option>`;
+  }
+
   function render() {
     const container = document.getElementById('assetSetupStatsRoot');
     if (!container) return;
@@ -420,6 +467,7 @@
               <option value="PROFIT_FACTOR_DESC" ${state.filters.sortBy === 'PROFIT_FACTOR_DESC' ? 'selected' : ''}>Maior Profit Factor</option>
               <option value="TRADES_DESC" ${state.filters.sortBy === 'TRADES_DESC' ? 'selected' : ''}>Maior Amostra (Trades)</option>
               <option value="SYMBOL_ASC" ${state.filters.sortBy === 'SYMBOL_ASC' ? 'selected' : ''}>Ativo (A–Z)</option>
+              ${renderCustomSortOptionIfNeeded()}
             </select>
           </div>
 
@@ -448,16 +496,7 @@
               <table class="ast-table" aria-label="Estatísticas históricas por ativo e setup">
                 <thead>
                   <tr>
-                    <th>ATIVO</th>
-                    <th>SETUP</th>
-                    <th class="col-center">REGIME</th>
-                    <th class="col-center">TAXA DE ACERTO</th>
-                    <th class="col-center">OPERAÇÕES</th>
-                    <th class="col-center">GANHO MÉDIO</th>
-                    <th class="col-center">PERDA MÉDIA</th>
-                    <th class="col-center">EXPECTATIVA</th>
-                    <th class="col-center">PROFIT FACTOR</th>
-                    <th class="col-center">CONFIANÇA / STATUS</th>
+                    ${SORT_COLUMNS.map(renderSortableHeader).join('')}
                     <th class="col-center">PERÍODO &amp; ATUALIZAÇÃO</th>
                     <th class="col-center">DETALHE</th>
                   </tr>
@@ -498,6 +537,21 @@
     bindSelect('astFilterMarket', 'market');
     bindSelect('astFilterSort', 'sortBy');
     bindSelect('astFilterMinTrades', 'minTrades', true);
+
+    container.querySelectorAll('.ast-sort-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const colKey = btn.getAttribute('data-sort-col');
+        const colMeta = SORT_COLUMNS.find((item) => item.key === colKey);
+        if (!colMeta) return;
+        const active = parseSortState(state.filters.sortBy);
+        const nextDir = active.col === colKey
+          ? (active.dir === 'DESC' ? 'ASC' : 'DESC')
+          : colMeta.defaultDir;
+        state.filters.sortBy = `${colKey}_${nextDir}`;
+        state.page = 1;
+        loadPage();
+      });
+    });
 
     const searchEl = container.querySelector('#astFilterSearch');
     if (searchEl) {

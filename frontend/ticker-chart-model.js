@@ -1952,6 +1952,59 @@
     return Boolean(getQuickAccessIndex(rawSymbol));
   }
 
+  function getIsoWeekBucketKey(dateStr) {
+    const clean = String(dateStr || '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(clean)) return clean;
+    const d = new Date(`${clean}T00:00:00Z`);
+    if (Number.isNaN(d.getTime())) return clean;
+    const dayNum = d.getUTCDay() || 7;
+    d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+    const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+    const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+    return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+  }
+
+  function aggregateOhlcByTimeframe(ohlc, timeframe = '1D') {
+    const list = Array.isArray(ohlc) ? ohlc : [];
+    const tf = String(timeframe || '1D').toUpperCase();
+    if (tf === '1D' || list.length === 0) return list.slice();
+
+    const buckets = new Map();
+    for (const bar of list) {
+      if (!bar || bar.time === undefined || bar.time === null) continue;
+      const dateStr = String(bar.time).slice(0, 10);
+      const key = tf === '1M'
+        ? (/^\d{4}-\d{2}/.test(dateStr) ? dateStr.slice(0, 7) : dateStr)
+        : getIsoWeekBucketKey(dateStr);
+
+      const open = Number(bar.open);
+      const high = Number(bar.high);
+      const low = Number(bar.low);
+      const close = Number(bar.close);
+      const volume = Number(bar.volume) || 0;
+      if (![open, high, low, close].every(Number.isFinite)) continue;
+
+      const existing = buckets.get(key);
+      if (!existing) {
+        buckets.set(key, {
+          time: bar.time,
+          open,
+          high,
+          low,
+          close,
+          volume
+        });
+      } else {
+        existing.time = bar.time;
+        if (high > existing.high) existing.high = high;
+        if (low < existing.low) existing.low = low;
+        existing.close = close;
+        existing.volume += volume;
+      }
+    }
+    return Array.from(buckets.values());
+  }
+
   function getQuickAccessIndexGroups() {
     return QUICK_ACCESS_INDEX_GROUPS;
   }
@@ -1967,6 +2020,7 @@
     getQuickAccessIndex,
     isQuickAccessIndex,
     getQuickAccessIndexGroups,
+    aggregateOhlcByTimeframe,
     getTodayIsoDate,
     getNowTimeFormatted,
     isWeekend,
