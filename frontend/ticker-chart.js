@@ -17,7 +17,10 @@
   let ema9Series = null;
   let ema30Series = null;
   let sma7Series = null;
+  let sma20Series = null;
   let sma200Series = null;
+  let keltnerUpperSeries = null;
+  let keltnerLowerSeries = null;
   let ema21Series = null;
   let ema50Series = null;
   let ema200Series = null;
@@ -198,6 +201,8 @@
         const parsed = JSON.parse(raw);
         return Object.assign({
           sma7: true,
+          sma20: false,
+          keltner: false,
           sma200: true,
           stochastic: true,
           volume: true,
@@ -207,7 +212,7 @@
         }, parsed);
       }
     } catch (e) {}
-    return { sma7: true, sma200: true, stochastic: true, volume: true, ema10: true, ema72: true, ifr2: true };
+    return { sma7: true, sma20: false, keltner: false, sma200: true, stochastic: true, volume: true, ema10: true, ema72: true, ifr2: true };
   }
 
   function applyStrategyDefaultIndicatorProfile(strategy) {
@@ -465,6 +470,19 @@
     } else if (isSma200Vis && chartInstance && tickerData?.ohlc) {
       ensureSma200Series();
     }
+    const isSma20Vis = !!indicatorPrefs.sma20;
+    if (sma20Series) {
+      sma20Series.applyOptions({ visible: isSma20Vis });
+    } else if (isSma20Vis && chartInstance && tickerData?.ohlc) {
+      ensureSma20Series();
+    }
+    const isKeltnerVis = !!indicatorPrefs.keltner;
+    if (keltnerUpperSeries && keltnerLowerSeries) {
+      keltnerUpperSeries.applyOptions({ visible: isKeltnerVis });
+      keltnerLowerSeries.applyOptions({ visible: isKeltnerVis });
+    } else if (isKeltnerVis && chartInstance && tickerData?.ohlc) {
+      ensureKeltnerSeries();
+    }
     if (ema10Series && ema10Series !== sma7Series) ema10Series.applyOptions({ visible: false });
     if (ema72Series && ema72Series !== sma200Series) ema72Series.applyOptions({ visible: false });
     if (ema9Series && ema9Series !== sma7Series) ema9Series.applyOptions({ visible: false });
@@ -519,6 +537,86 @@
       time: c.time,
       value: rawSma[idx]
     })).filter(p => Number.isFinite(p.value));
+  }
+
+  function calculateKeltnerBandsFromOhlc(ohlc, period = 20, multiplier = 2.0) {
+    if (!Array.isArray(ohlc) || ohlc.length < period) return { upper: [], lower: [] };
+    const smaPts = calculateSmaSeriesFromCloses(ohlc, period);
+    const smaByTime = new Map(smaPts.map(p => [p.time, p.value]));
+    const tr = new Array(ohlc.length).fill(null);
+    for (let i = 0; i < ohlc.length; i++) {
+      const h = Number(ohlc[i].high);
+      const l = Number(ohlc[i].low);
+      if (!Number.isFinite(h) || !Number.isFinite(l)) continue;
+      if (i === 0) {
+        tr[i] = h - l;
+      } else {
+        const pc = Number(ohlc[i - 1].close);
+        tr[i] = Number.isFinite(pc) ? Math.max(h - l, Math.abs(h - pc), Math.abs(l - pc)) : (h - l);
+      }
+    }
+    const upper = [];
+    const lower = [];
+    let atrSum = 0;
+    for (let i = 0; i < ohlc.length; i++) {
+      atrSum += Number(tr[i]) || 0;
+      if (i >= period) atrSum -= Number(tr[i - period]) || 0;
+      if (i >= period - 1) {
+        const atrVal = atrSum / period;
+        const mid = smaByTime.get(ohlc[i].time);
+        if (Number.isFinite(mid) && Number.isFinite(atrVal)) {
+          upper.push({ time: ohlc[i].time, value: Number((mid + multiplier * atrVal).toFixed(4)) });
+          lower.push({ time: ohlc[i].time, value: Number((mid - multiplier * atrVal).toFixed(4)) });
+        }
+      }
+    }
+    return { upper, lower };
+  }
+
+  function ensureSma20Series(sourceData) {
+    const d = sourceData || tickerData;
+    if (!chartInstance || !d?.ohlc) return;
+    if (!sma20Series) {
+      sma20Series = chartInstance.addLineSeries({
+        color: '#8b5cf6',
+        lineWidth: 2,
+        title: 'SMA 20',
+        visible: !!indicatorPrefs.sma20
+      });
+    }
+    const smaData = calculateSmaSeriesFromCloses(d.ohlc, 20);
+    if (smaData && smaData.length) {
+      sma20Series.setData(smaData);
+    }
+    sma20Series.applyOptions({ visible: !!indicatorPrefs.sma20 });
+  }
+
+  function ensureKeltnerSeries(sourceData) {
+    const d = sourceData || tickerData;
+    if (!chartInstance || !d?.ohlc) return;
+    if (!keltnerUpperSeries) {
+      keltnerUpperSeries = chartInstance.addLineSeries({
+        color: '#ec4899',
+        lineWidth: 1,
+        lineStyle: 2,
+        title: 'Keltner +',
+        visible: !!indicatorPrefs.keltner
+      });
+    }
+    if (!keltnerLowerSeries) {
+      keltnerLowerSeries = chartInstance.addLineSeries({
+        color: '#ec4899',
+        lineWidth: 1,
+        lineStyle: 2,
+        title: 'Keltner -',
+        visible: !!indicatorPrefs.keltner
+      });
+    }
+    const bands = calculateKeltnerBandsFromOhlc(d.ohlc, 20, 2.0);
+    if (bands.upper.length) keltnerUpperSeries.setData(bands.upper);
+    if (bands.lower.length) keltnerLowerSeries.setData(bands.lower);
+    keltnerUpperSeries.applyOptions({ visible: !!indicatorPrefs.keltner });
+    keltnerLowerSeries.applyOptions({ visible: !!indicatorPrefs.keltner });
   }
 
   function ensureSma7Series(sourceData) {
@@ -1643,6 +1741,20 @@
                         <span>SMA 7 (Curta / Rastreio)</span>
                       </div>
                       <input type="checkbox" id="chkIndSma7" ${(indicatorPrefs.sma7 ?? indicatorPrefs.ema10) ? 'checked' : ''} />
+                    </label>
+                    <label class="chart-indicator-item">
+                      <div class="chart-indicator-left">
+                        <span class="indicator-color-dot" style="background: #8b5cf6;"></span>
+                        <span>SMA 20 (Intermediária)</span>
+                      </div>
+                      <input type="checkbox" id="chkIndSma20" ${indicatorPrefs.sma20 ? 'checked' : ''} />
+                    </label>
+                    <label class="chart-indicator-item">
+                      <div class="chart-indicator-left">
+                        <span class="indicator-color-dot" style="background: #ec4899;"></span>
+                        <span>Canal de Keltner (SMA 20)</span>
+                      </div>
+                      <input type="checkbox" id="chkIndKeltner" ${indicatorPrefs.keltner ? 'checked' : ''} />
                     </label>
                     <label class="chart-indicator-item">
                       <div class="chart-indicator-left">
@@ -2790,6 +2902,10 @@
     ema9Series = null;
     ema30Series = null;
     sma7Series = null;
+    sma20Series = null;
+    sma200Series = null;
+    keltnerUpperSeries = null;
+    keltnerLowerSeries = null;
     volumeSeries = null;
     candleSeries = null;
     lineSeries = null;
@@ -2882,6 +2998,13 @@
     }
     ema72Series = sma200Series;
     ema30Series = sma200Series;
+
+    if (indicatorPrefs.sma20) {
+      ensureSma20Series(data);
+    }
+    if (indicatorPrefs.keltner) {
+      ensureKeltnerSeries(data);
+    }
 
     // EMA 21 Line (se ativada pelo usuário)
     if (indicatorPrefs.ema21) {
@@ -3258,6 +3381,8 @@
     }
 
     const chkSma7 = document.getElementById('chkIndSma7') || document.getElementById('chkIndEma10');
+    const chkSma20 = document.getElementById('chkIndSma20');
+    const chkKeltner = document.getElementById('chkIndKeltner');
     const chkSma200 = document.getElementById('chkIndSma200') || document.getElementById('chkIndEma72');
     const chkStoch = document.getElementById('chkIndStoch') || document.getElementById('chkIndIfr2');
     const chkVol = document.getElementById('chkIndVolume');
@@ -3266,6 +3391,20 @@
       chkSma7.onchange = () => {
         indicatorPrefs.sma7 = chkSma7.checked;
         indicatorPrefs.ema10 = chkSma7.checked;
+        saveIndicatorPrefs(indicatorPrefs);
+        applyIndicatorVisibility();
+      };
+    }
+    if (chkSma20) {
+      chkSma20.onchange = () => {
+        indicatorPrefs.sma20 = chkSma20.checked;
+        saveIndicatorPrefs(indicatorPrefs);
+        applyIndicatorVisibility();
+      };
+    }
+    if (chkKeltner) {
+      chkKeltner.onchange = () => {
+        indicatorPrefs.keltner = chkKeltner.checked;
         saveIndicatorPrefs(indicatorPrefs);
         applyIndicatorVisibility();
       };

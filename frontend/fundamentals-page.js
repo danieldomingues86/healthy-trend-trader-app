@@ -192,7 +192,6 @@
       <div class="fund-shell">
         <header class="fund-head">
           <div class="fund-head-copy">
-            <div class="eyebrow">${copy('Análise de Mercado · Inteligência Fundamentalista', 'Market Analysis · Fundamental Intelligence')}</div>
             <h1>${copy('Análise Fundamentalista', 'Fundamental Analysis')}</h1>
             <p>${copy('Qualidade financeira auditável em 6 dimensões para reforçar o Edge do seu Trading Rubric — Ações B3 e BDRs Internacionais.', 'Auditable 6-dimension financial quality to strengthen your Trading Rubric edge — B3 Stocks & International BDRs.')}</p>
           </div>

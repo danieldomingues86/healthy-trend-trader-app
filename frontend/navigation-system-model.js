@@ -697,7 +697,7 @@
       labelEn: 'Fast',
       desc: 'Acesso ultrarrápido às ferramentas mais frequentes (Atualização Diária, Dashboard, Novo Trade, Diário, Watchlist, Gráficos, Hábitos, Leitura de Mercado), com categorias organizadas para fluxo ágil.',
       descEn: 'Lightning-fast access to most frequent tools with streamlined categories.',
-      quickAccess: ['dailyupdate', 'today', 'newtrade', 'journal', 'watchlist', 'charts', 'habits', 'marketreading'],
+      quickAccess: ['dailyupdate', 'marketreading', 'today', 'newtrade', 'journal', 'watchlist', 'charts', 'habits'],
       categoryOrder: ['market-analysis', 'market-intelligence', 'daily', 'portfolio-risk', 'training-recovery', 'simulators', 'data-performance', 'mindset', 'resources'],
       collapsedCategories: [...ALL_CATEGORY_IDS]
     },
@@ -707,7 +707,7 @@
       labelEn: 'Trader Focus',
       desc: 'Organização estritamente orientada à execução do pregão, enfatizando Operação, Risco, Mercado e Treinamento.',
       descEn: 'Strict execution-focused hierarchy emphasizing Daily Trading, Risk, Market and Training.',
-      quickAccess: ['dailyupdate', 'today', 'newtrade', 'watchlist', 'charts', 'positions', 'journal', 'habits', 'marketreading'],
+      quickAccess: ['dailyupdate', 'marketreading', 'today', 'newtrade', 'watchlist', 'charts', 'positions', 'journal', 'habits'],
       categoryOrder: ['market-analysis', 'market-intelligence', 'daily', 'portfolio-risk', 'training-recovery', 'data-performance', 'simulators', 'mindset', 'resources'],
       collapsedCategories: [...ALL_CATEGORY_IDS]
     },
@@ -717,7 +717,7 @@
       labelEn: 'Professional / Full',
       desc: 'Visão integral de todas as dimensões da plataforma: Operação, Treinamento, Mercado, Simuladores, Risco, Performance e Mindset.',
       descEn: 'Complete structured view of all platform pillars.',
-      quickAccess: ['dailyupdate', 'today', 'newtrade', 'journal', 'watchlist', 'charts', 'habits', 'marketreading'],
+      quickAccess: ['dailyupdate', 'marketreading', 'today', 'newtrade', 'journal', 'watchlist', 'charts', 'habits'],
       categoryOrder: ['market-analysis', 'market-intelligence', 'daily', 'training-recovery', 'simulators', 'portfolio-risk', 'data-performance', 'mindset', 'resources'],
       collapsedCategories: [...ALL_CATEGORY_IDS]
     }
@@ -777,9 +777,9 @@
         if (!state.quickAccess.includes('habits')) {
           state.quickAccess.push('habits');
         }
-        if (!state.quickAccess.includes('marketreading')) {
-          state.quickAccess.push('marketreading');
-        }
+        state.quickAccess = state.quickAccess.filter(id => id !== 'marketreading');
+        const dailyIdx = state.quickAccess.indexOf('dailyupdate');
+        state.quickAccess.splice(dailyIdx >= 0 ? dailyIdx + 1 : 0, 0, 'marketreading');
       }
 
       // Map modules by ID
@@ -950,6 +950,9 @@
           if (!this.state.quickAccess.includes('habits')) {
             this.state.quickAccess.push('habits');
           }
+          this.state.quickAccess = this.state.quickAccess.filter(id => id !== 'marketreading');
+          const dailyIdx = this.state.quickAccess.indexOf('dailyupdate');
+          this.state.quickAccess.splice(dailyIdx >= 0 ? dailyIdx + 1 : 0, 0, 'marketreading');
         }
         // Estado inicial obrigatório: todos os menus expansíveis sempre recolhidos por padrão na inicialização (apenas Acesso Rápido visível)
         this.state.collapsedCategories = this.getAllCategoryIds();

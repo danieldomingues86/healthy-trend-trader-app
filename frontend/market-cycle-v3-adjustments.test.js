@@ -95,12 +95,12 @@ function createMockEnvironment() {
 
 test('Ajustes V3: Cores oficiais canônicas dos 6 regimes são idênticas entre backend, model e visual', () => {
   const EXPECTED_COLORS = {
-    UP_QUIET: '#10b981',
-    UP_VOLATILE: '#f59e0b',
-    SIDEWAYS_QUIET: '#3b82f6',
-    SIDEWAYS_VOLATILE: '#f97316',
-    DOWN_QUIET: '#6b7280',
-    DOWN_VOLATILE: '#ef4444'
+    UP_QUIET: '#16a34a',
+    UP_VOLATILE: '#047857',
+    SIDEWAYS_QUIET: '#facc15',
+    SIDEWAYS_VOLATILE: '#d97706',
+    DOWN_QUIET: '#f87171',
+    DOWN_VOLATILE: '#dc2626'
   };
 
   for (const [key, expectedColor] of Object.entries(EXPECTED_COLORS)) {
@@ -160,9 +160,9 @@ test('Ajustes V3: Linha do Tempo SVG e Tooltip têm alinhamento 1:1 sem deslocam
   assert.ok(env.rootElement.innerHTML.includes('mre-ribbon-svg'), 'Linha do tempo renderizada via SVG padronizado');
   assert.ok(env.rootElement.innerHTML.includes('viewBox="0 0 1200 14"'), 'Linha do tempo SVG possui exata proporção geométrica 1200x14');
 
-  // Verifica que a data 2026-06-09 foi colorida como #3b82f6 (Sideways - Quiet) e NÃO verde
+  // Verifica que a data 2026-06-09 foi colorida como #facc15 (Sideways - Quiet) e NÃO verde
   assert.ok(
-    env.rootElement.innerHTML.includes('fill="#3b82f6"'),
+    env.rootElement.innerHTML.includes('fill="#facc15"'),
     'Linha do tempo contém o segmento azul (#3b82f6) para Sideways - Quiet'
   );
 

@@ -625,12 +625,12 @@
       }
     }
 
-    // Projeta posição normalizada (nx, ny) para coordenadas reais do palco com margens respiráveis
+    // Projeta posição normalizada (nx, ny) para coordenadas reais do palco aproveitando toda a área útil
     getNodeScreenPos(node) {
-      const padX = Math.max(66, this.width * 0.08);
-      const padY = Math.max(64, this.height * 0.11);
-      const usableW = Math.max(200, this.width - padX * 2);
-      const usableH = Math.max(200, this.height - padY * 2);
+      const padX = Math.max(76, this.width * 0.068);
+      const padY = Math.max(68, this.height * 0.088);
+      const usableW = Math.max(240, this.width - padX * 2);
+      const usableH = Math.max(220, this.height - padY * 2);
 
       const offset = this.nodeOffsets[node.id] || { dx: 0, dy: 0 };
       const baseX = padX + node.nx * usableW + offset.dx;
@@ -645,7 +645,7 @@
     }
 
     getScaledRadius(node) {
-      const responsiveFactor = Math.max(0.76, Math.min(1.08, Math.min(this.width / 920, this.height / 580)));
+      const responsiveFactor = Math.max(0.90, Math.min(1.48, Math.min(this.width / 820, this.height / 520)));
       return node.radius * responsiveFactor * this.scale;
     }
 
@@ -889,13 +889,18 @@
     drawOrbitalGuides(ctx, w, h) {
       const cx = w * 0.49 + this.panX * 0.25;
       const cy = h * 0.50 + this.panY * 0.25;
+      const isWhite = typeof document !== 'undefined' && document.body?.getAttribute('data-theme') === 'white';
 
       ctx.save();
       [0.24, 0.42, 0.62].forEach((ratio, i) => {
         ctx.beginPath();
         ctx.ellipse(cx, cy, w * ratio * this.scale, h * ratio * 0.84 * this.scale, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = i === 1 ? 'rgba(212, 175, 55, 0.055)' : 'rgba(167, 243, 208, 0.04)';
-        ctx.lineWidth = 1;
+        if (isWhite) {
+          ctx.strokeStyle = i === 1 ? 'rgba(180, 130, 30, 0.14)' : 'rgba(15, 23, 42, 0.08)';
+        } else {
+          ctx.strokeStyle = i === 1 ? 'rgba(212, 175, 55, 0.10)' : 'rgba(167, 243, 208, 0.07)';
+        }
+        ctx.lineWidth = 1.1;
         ctx.setLineDash(i === 2 ? [4, 8] : []);
         ctx.stroke();
       });
@@ -920,20 +925,21 @@
       const p1 = this.getNodeScreenPos(src);
       const p2 = this.getNodeScreenPos(tgt);
       const cp = this.getCurveControlPoint(p1, p2, idx);
+      const isWhite = typeof document !== 'undefined' && document.body?.getAttribute('data-theme') === 'white';
 
       const baseColor = conn.type === 'allocation'
-        ? '#f3d58d'
+        ? (isWhite ? '#b45309' : '#f3d58d')
         : conn.type === 'correlation'
-          ? '#a855f7'
-          : '#10b981';
+          ? (isWhite ? '#7c3aed' : '#a855f7')
+          : (isWhite ? '#059669' : '#10b981');
 
-      const alpha = opts.highlighted ? 0.72 : opts.muted ? 0.07 : 0.24;
-      const lineWidth = opts.highlighted ? 2.1 : conn.type === 'allocation' ? 1.35 : 1.05;
+      const alpha = opts.highlighted ? 0.92 : opts.muted ? (isWhite ? 0.14 : 0.10) : (isWhite ? 0.62 : 0.48);
+      const lineWidth = opts.highlighted ? 3.0 : conn.type === 'allocation' ? 2.2 : 1.75;
 
       ctx.save();
       const grad = ctx.createLinearGradient(p1.x, p1.y, p2.x, p2.y);
       grad.addColorStop(0, hexToRgba(src.color || baseColor, alpha));
-      grad.addColorStop(0.5, hexToRgba(baseColor, Math.min(0.85, alpha * 1.25)));
+      grad.addColorStop(0.5, hexToRgba(baseColor, Math.min(0.95, alpha * 1.25)));
       grad.addColorStop(1, hexToRgba(tgt.color || baseColor, alpha));
 
       ctx.beginPath();
@@ -942,7 +948,7 @@
       ctx.strokeStyle = grad;
       ctx.lineWidth = lineWidth;
       if (conn.type === 'correlation' && !opts.highlighted) {
-        ctx.setLineDash([4, 5]);
+        ctx.setLineDash([6, 5]);
       }
       ctx.stroke();
       ctx.setLineDash([]);
@@ -1256,52 +1262,75 @@
     }
 
     drawNodeLabels(ctx, x, y, r, node, opts) {
+      const isWhite = typeof document !== 'undefined' && document.body?.getAttribute('data-theme') === 'white';
       ctx.save();
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
       if (node.tier === 'primary') {
         // Eyebrow badge dentro do topo da esfera
-        ctx.font = `800 ${Math.max(8, Math.round(9 * this.scale))}px Inter, system-ui, sans-serif`;
-        ctx.fillStyle = hexToRgba(node.accentColor || '#f3d58d', 0.95);
-        ctx.fillText(node.badge, x, y - r * 0.40);
+        const badgeSize = Math.max(10.5, Math.min(12.5, Math.round(r * 0.165)));
+        ctx.font = `800 ${badgeSize}px Inter, system-ui, sans-serif`;
+        ctx.fillStyle = hexToRgba(node.accentColor || '#f3d58d', 0.98);
+        ctx.fillText(node.badge, x, y - r * 0.42);
 
         // Título estrutural central
-        ctx.font = `800 ${Math.max(10.5, Math.round(12 * this.scale))}px Inter, system-ui, sans-serif`;
+        const titleSize = Math.max(13.5, Math.min(16.5, Math.round(r * 0.215)));
+        ctx.font = `800 ${titleSize}px Inter, system-ui, sans-serif`;
         ctx.fillStyle = '#ffffff';
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
-        ctx.shadowBlur = 6;
-        ctx.fillText(node.label, x, y - r * 0.05);
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.88)';
+        ctx.shadowBlur = 7;
+        ctx.fillText(node.label, x, y - r * 0.04);
 
         // Valor / Estado estrutural
-        ctx.font = `700 ${Math.max(9.5, Math.round(10.5 * this.scale))}px Inter, system-ui, sans-serif`;
-        ctx.fillStyle = node.dataStatus === 'live' ? '#f3d58d' : '#a7c4b5';
-        const valText = node.displayValue.length > 18 ? node.displayValue.slice(0, 17) + '…' : node.displayValue;
-        ctx.fillText(valText, x, y + r * 0.28);
+        const valSize = Math.max(12.5, Math.min(15, Math.round(r * 0.19)));
+        ctx.font = `700 ${valSize}px Inter, system-ui, sans-serif`;
+        ctx.fillStyle = node.dataStatus === 'live' ? '#f3d58d' : '#cbd5e1';
+        const valText = node.displayValue.length > 22 ? node.displayValue.slice(0, 21) + '…' : node.displayValue;
+        ctx.fillText(valText, x, y + r * 0.30);
 
         // Legenda de janela fora da esfera (abaixo)
-        ctx.shadowBlur = 5;
-        ctx.font = `600 ${Math.max(9, Math.round(10 * this.scale))}px Inter, system-ui, sans-serif`;
-        ctx.fillStyle = opts.isSelected || opts.isHovered ? '#ffffff' : 'rgba(182, 210, 196, 0.85)';
-        ctx.fillText(node.metricCaption, x, y + r + 15);
+        const capSize = Math.max(12, Math.min(13.5, Math.round(12.5 * this.scale)));
+        ctx.font = `600 ${capSize}px Inter, system-ui, sans-serif`;
+        if (isWhite) {
+          ctx.shadowColor = 'rgba(255, 255, 255, 0.9)';
+          ctx.shadowBlur = 4;
+          ctx.fillStyle = opts.isSelected || opts.isHovered ? '#0f172a' : '#334155';
+        } else {
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
+          ctx.shadowBlur = 6;
+          ctx.fillStyle = opts.isSelected || opts.isHovered ? '#ffffff' : 'rgba(203, 213, 225, 0.92)';
+        }
+        ctx.fillText(node.metricCaption, x, y + r + 18);
       } else {
         // Satélite de tendência histórica (21 pregões)
-        ctx.font = `800 ${Math.max(8.5, Math.round(9.5 * this.scale))}px Inter, system-ui, sans-serif`;
+        const satTitleSize = Math.max(11.5, Math.min(13.5, Math.round(r * 0.31)));
+        ctx.font = `800 ${satTitleSize}px Inter, system-ui, sans-serif`;
         ctx.fillStyle = '#ffffff';
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
-        ctx.shadowBlur = 4;
-        ctx.fillText(node.label, x, y - r * 0.26);
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
+        ctx.shadowBlur = 5;
+        ctx.fillText(node.label, x, y - r * 0.28);
 
-        ctx.font = `700 ${Math.max(8, Math.round(8.5 * this.scale))}px Inter, system-ui, sans-serif`;
-        ctx.fillStyle = hexToRgba(node.accentColor || '#cbd5e1', 0.9);
-        ctx.fillText(node.displayValue, x, y + r * 0.02);
+        const satValSize = Math.max(11, Math.min(12.5, Math.round(r * 0.27)));
+        ctx.font = `700 ${satValSize}px Inter, system-ui, sans-serif`;
+        ctx.fillStyle = hexToRgba(node.accentColor || '#e2e8f0', 0.95);
+        ctx.fillText(node.displayValue, x, y + r * 0.04);
 
-        ctx.font = `600 ${Math.max(8, Math.round(8.5 * this.scale))}px Inter, system-ui, sans-serif`;
-        ctx.fillStyle = opts.isSelected || opts.isHovered ? '#ffffff' : 'rgba(155, 184, 170, 0.88)';
-        const satCap = node.metricCaption && node.metricCaption.length > 22
-          ? `${node.metricCaption.slice(0, 21)}…`
+        const satCapSize = Math.max(11, Math.min(12.5, Math.round(11.5 * this.scale)));
+        ctx.font = `600 ${satCapSize}px Inter, system-ui, sans-serif`;
+        if (isWhite) {
+          ctx.shadowColor = 'rgba(255, 255, 255, 0.9)';
+          ctx.shadowBlur = 4;
+          ctx.fillStyle = opts.isSelected || opts.isHovered ? '#0f172a' : '#475569';
+        } else {
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
+          ctx.shadowBlur = 5;
+          ctx.fillStyle = opts.isSelected || opts.isHovered ? '#ffffff' : 'rgba(203, 213, 225, 0.92)';
+        }
+        const satCap = node.metricCaption && node.metricCaption.length > 24
+          ? `${node.metricCaption.slice(0, 23)}…`
           : (node.metricCaption || '21p');
-        ctx.fillText(satCap, x, y + r + 12);
+        ctx.fillText(satCap, x, y + r + 16);
       }
 
       ctx.restore();
@@ -3383,7 +3412,7 @@
                 ` : ''}
 
                 <!-- CANAIS DE TRANSMISSÃO E ESFERAS CONECTADAS -->
-                <div style="margin-top:10px;padding:10px 12px;background:rgba(2,9,7,0.45);border-radius:8px;border:1px solid rgba(167,243,208,0.08);">
+                <div class="ci-subcard" style="margin-top:10px;padding:10px 12px;">
                   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
                     <div class="ci-conn-section-title" style="margin:0;font-size:11px;">
                       🔗 Mercados & Esferas Conectadas (${(ev.affectedSpheres || []).length}):
@@ -3411,7 +3440,7 @@
                 ` : ''}
 
                 <!-- RODAPÉ DE PROVENIÊNCIA -->
-                <div class="ci-macro-meta-foot" style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(167,243,208,0.06);font-size:10px;color:#688578;flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap;">
+                <div class="ci-macro-meta-foot" style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(148,163,184,0.16);font-size:12px;flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap;">
                   <span><strong>Fonte Oficial:</strong> ${esc(ev.source || 'Calendário Institucional')}</span>
                   ${ev.hasHistoricalPlaybook ? `
                     <button type="button" class="ci-link-btn" data-open-playbook="${esc(ev.playbookId || '')}" style="font-size:10px;padding:0;">
@@ -3558,7 +3587,7 @@
               </div>
 
               ${normComp.some(c => Number.isFinite(c.normalizedRangePositionPct)) ? `
-                <div style="background:rgba(2,9,7,0.45);padding:10px 14px;border-radius:8px;border:1px solid rgba(167,243,208,0.08);">
+                <div class="ci-subcard" style="padding:10px 14px;">
                   <div class="ci-conn-section-title" style="margin-top:0;">Posição na Faixa de 21p (Normalizada 0% a 100%)</div>
                   <div class="ci-macro-norm-list">
                     ${normComp.map(item => `
@@ -4319,7 +4348,7 @@
               ${positionsList.length ? `
                 <div style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;padding-right:4px;">
                   ${positionsList.map(pos => `
-                    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:rgba(2,9,7,0.45);border-radius:6px;border:1px solid rgba(167,243,208,0.06);">
+                    <div class="ci-subcard" style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;">
                       <div>
                         <strong style="color:#ffffff;font-size:12.5px;">${esc(pos.symbol || pos.ticker)}</strong>
                         <span style="font-size:10px;color:#94a3b8;margin-left:6px;">${esc(pos.accountName || pos.strategy || 'Trend Following')}</span>
@@ -4612,7 +4641,7 @@
               <!-- COLUNA 2: FUNDAMENTAÇÃO E METODOLOGIA -->
               <div class="ci-modal-col">
                 <div class="ci-conn-section-title" style="margin-top:0;">Fundamentação Estrutural</div>
-                <div style="background:rgba(2,9,7,0.55);padding:14px 16px;border-radius:8px;border:1px solid rgba(167,243,208,0.08);line-height:1.6;font-size:13px;color:#cfe0d6;">
+                <div class="ci-subcard ci-subcard-prose" style="padding:14px 16px;line-height:1.6;font-size:14px;">
                   ${esc(conn.explanation)}
                 </div>
                 <div class="ci-epistemic-box" style="margin-top:10px;font-size:11px;">

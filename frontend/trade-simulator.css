@@ -3220,7 +3220,7 @@ body[data-theme="black"] .sim-snapshot-vision-card .summary-check-row {
 
 @media (max-width: 1100px) {
   .sim-compare-expl-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -5348,7 +5348,7 @@ body[data-theme="black"] .sim-snapshot-vision-card .summary-check-row {
     gap: 16px;
   }
   .sim-mass-preflight-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 8px;
   }
 }
@@ -6473,7 +6473,7 @@ body[data-theme="black"] .sim-snapshot-vision-card .summary-check-row {
 .sim-research-comp-metrics,
 .sim-research-metrics-row {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -8706,7 +8706,7 @@ body.gold-theme .sim-btn-header-secondary.sim-btn-header-danger:hover {
 
 .sim-extreme-event-detail-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px 12px;
   background: rgba(255, 255, 255, 0.72);
   border: 1px solid rgba(245, 158, 11, 0.28);
@@ -9495,7 +9495,7 @@ body.gold-theme .sim-extreme-cal-chip {
 /* 2. Novo Seletor de Metodologia Simplificado (Seção 2) */
 .sim-methodology-selector-bar {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
   margin-bottom: 16px;
 }
@@ -11710,7 +11710,7 @@ body[data-theme="pigeon"] .sim-rubric-intelligence-card {
 
 .sim-wp-segmented {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
   padding: 4px;
   border-radius: 12px;
@@ -12057,7 +12057,7 @@ body[data-theme="pigeon"] .sim-rubric-intelligence-card {
 
 @media (max-width: 1380px) {
   .sim-wp-kpi-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -12072,4 +12072,227 @@ body[data-theme="pigeon"] .sim-rubric-intelligence-card {
   .sim-wp-kpi-grid {
     grid-template-columns: 1fr;
   }
+}
+
+
+/* ==========================================================================
+   EXPERIMENTO ISOLADO: SMA 200 + SMA 20 + ESTOCÁSTICO LENTO (8)
+   ========================================================================== */
+.sim-method-card-btn.mode-sma200-stoch .sim-method-icon {
+  background: #ede9fe;
+  color: #5b21b6;
+}
+.sim-method-card-btn.mode-sma200-stoch:hover:not(.active) {
+  border-color: #7c3aed !important;
+  background: #f5f3ff !important;
+  transform: translateY(-2px) !important;
+}
+.sim-method-card-btn.mode-sma200-stoch.active {
+  background: linear-gradient(135deg, #4c1d95 0%, #7c3aed 100%) !important;
+  border: 2px solid #4c1d95 !important;
+  color: #ffffff !important;
+  box-shadow: 0 10px 26px rgba(76, 29, 149, 0.32) !important;
+}
+.sim-method-card-btn.mode-sma200-stoch.active .sim-method-title {
+  color: #ffffff !important;
+}
+.sim-method-card-btn.mode-sma200-stoch.active .sim-method-icon {
+  background: rgba(237, 233, 254, 0.25) !important;
+  color: #ede9fe !important;
+}
+.sim-method-card-btn.mode-sma200-stoch.active .sim-method-active-dot {
+  background: #c4b5fd !important;
+  box-shadow: 0 0 0 4px rgba(196, 181, 253, 0.35) !important;
+}
+
+.env-sma200-hero {
+  background: linear-gradient(135deg, #2e1065 0%, #4c1d95 55%, #6d28d9 100%);
+  color: #ffffff;
+}
+.sim-sma200-exp-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+}
+.sim-sma200-exp-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 20px 24px;
+  background: var(--card, #ffffff);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 18px;
+}
+.sim-sma200-exp-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ede9fe;
+  color: #5b21b6;
+  margin-bottom: 8px;
+}
+.sim-sma200-exp-title {
+  margin: 0 0 6px 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text, #0f172a);
+}
+.sim-sma200-exp-sub {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--muted, #475569);
+  max-width: 780px;
+}
+.sim-sma200-exp-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.sim-sma200-exp-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  padding: 16px 20px;
+  background: var(--card, #ffffff);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 16px;
+}
+.sim-sma200-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted, #475569);
+}
+.sim-sma200-field select,
+.sim-sma200-field input {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border, #cbd5e1);
+  background: var(--bg, #ffffff);
+  color: var(--text, #0f172a);
+  font-size: 13.5px;
+}
+.sim-sma200-assumptions {
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: rgba(124, 58, 237, 0.06);
+  border: 1px solid rgba(124, 58, 237, 0.2);
+  font-size: 12.5px;
+  color: var(--text, #1e293b);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.sim-sma200-error {
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: rgba(220, 38, 38, 0.1);
+  border: 1px solid rgba(220, 38, 38, 0.35);
+  color: #b91c1c;
+  font-size: 13px;
+  font-weight: 600;
+}
+.sim-sma200-empty {
+  padding: 32px 24px;
+  text-align: center;
+  background: var(--card, #ffffff);
+  border: 1px dashed var(--border, #cbd5e1);
+  border-radius: 16px;
+  color: var(--muted, #475569);
+  font-size: 14px;
+}
+.sim-sma200-subtabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sim-sma200-tab {
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border, #cbd5e1);
+  background: var(--card, #ffffff);
+  color: var(--text, #334155);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sim-sma200-tab.active {
+  background: #5b21b6;
+  border-color: #5b21b6;
+  color: #ffffff;
+}
+.sim-sma200-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+.sim-sma200-kpi {
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--card, #ffffff);
+  border: 1px solid var(--border, #e2e8f0);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sim-sma200-kpi span {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted, #64748b);
+}
+.sim-sma200-kpi strong {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text, #0f172a);
+}
+.sim-sma200-kpi strong.pos, .sim-sma200-table td.pos { color: #16a34a; }
+.sim-sma200-kpi strong.neg, .sim-sma200-table td.neg { color: #dc2626; }
+.sim-sma200-kpi small {
+  font-size: 11.5px;
+  color: var(--muted, #64748b);
+}
+.sim-sma200-breakdowns {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.sim-sma200-table-card {
+  padding: 18px 20px;
+  background: var(--card, #ffffff);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 16px;
+  overflow-x: auto;
+}
+.sim-sma200-table-card h4 {
+  margin: 0 0 12px 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text, #0f172a);
+}
+.sim-sma200-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.sim-sma200-table th,
+.sim-sma200-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border, #e2e8f0);
+  text-align: left;
+  white-space: nowrap;
+}
+.sim-sma200-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted, #64748b);
 }
