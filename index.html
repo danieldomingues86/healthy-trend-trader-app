@@ -41,12 +41,12 @@
 <link rel="stylesheet" href="frontend/forecast-simulator.css" />
 <link rel="stylesheet" href="frontend/navigation-hub-support.css?v=20260927-recursos-compact-1" />
 <link rel="stylesheet" href="frontend/weekly-review.css?v=20260922-grading-abcd-1" />
-<link rel="stylesheet" href="frontend/market-cycle-v2.css?v=20260923-regime-width-1" />
+<link rel="stylesheet" href="frontend/market-cycle-v2.css?v=20261209-4" />
 <link rel="stylesheet" href="frontend/daily-routine.css" />
 <link rel="stylesheet" href="frontend/emerging-leaders.css" />
 <link rel="stylesheet" href="frontend/opportunity-radar.css?v=20261127-fix-1" />
   <link rel="stylesheet" href="frontend/asset-setup-stats.css?v=20261204-2" />
-<link rel="stylesheet" href="frontend/watchlist.css" />
+<link rel="stylesheet" href="frontend/watchlist.css?v=20261209-black-1" />
 <link rel="stylesheet" href="frontend/sidebar-navigation.css?v=20261121-2" />
 <link rel="stylesheet" href="frontend/asset-blacklist.css?v=20260924-fullscreen-1" />
 <link rel="stylesheet" href="frontend/courage-challenge.css" />
@@ -71,7 +71,7 @@
 <link rel="stylesheet" href="frontend/storm-alert.css?v=20261109-capital-efficiency-1" />
 <link rel="stylesheet" href="frontend/strategy-workspace.css?v=20261109-capital-efficiency-2" />
 <link rel="stylesheet" href="frontend/strategy-configuration-center.css?v=20261109-capital-efficiency-1" />
-<link rel="stylesheet" href="frontend/market-reading.css?v=20261204-4" />
+<link rel="stylesheet" href="frontend/market-reading.css?v=20261209-2" />
 
 <script src="frontend/instrument-catalog.js?v=20261106-remove-forex-1"></script>
 <script src="frontend/setup-triggers-catalog.js?v=20261026-inside-bar-stop-1"></script>
@@ -265,17 +265,9 @@ body:has(#habits.active) .content .market-focus-guard .secondary{padding:9px 13p
 @media(max-width:980px){body:has(#habits.active) .content{padding:14px 22px 34px}#habits .habit-bottom{grid-template-columns:1fr}#habits .habit-workspace-head>div:last-child{grid-template-columns:1fr;gap:10px;max-width:370px}#habits.habit-artistic-page:before{display:none}}
 @media(max-width:700px){body:has(#habits.active) .content{padding:12px 14px 28px}body:has(#habits.active) .market-focus-guard{align-items:flex-start;padding:13px}.market-focus-actions{gap:7px}#habits .habit-workspace{padding:18px 13px}#habits .habit-workspace-head{flex-direction:column;gap:13px}#habits .habit-workspace-head h2{font-size:24px}#habits .habit-summary{grid-template-columns:1fr}#habits .habit-hero{align-items:flex-start;padding:16px}#habits .habit-form{grid-template-columns:1fr}#habits .habit-summary-card{min-height:100px}}
 
-/* Minha Leitura de Mercado — Ninja Premium Black & Gold (+ White Mode) */
-body:has(#marketreading.active){--mr-bg:#07080b;background:#07080b}
-body:has(#marketreading.active) .main{min-height:100vh;background-color:#07080b;background-image:linear-gradient(180deg,rgba(7,8,11,.62) 0%,rgba(7,8,11,.14) 24%,rgba(7,8,11,.04) 55%,rgba(7,8,11,.35) 100%),url('assets/market-reading/market-reading-ninja-scene.jpg');background-position:left bottom;background-size:cover;background-attachment:scroll;background-repeat:no-repeat}
-body:has(#marketreading.active) .topbar{background:rgba(10,11,15,.78);border-bottom:1px solid rgba(212,175,55,.22);backdrop-filter:blur(16px)}
-body:has(#marketreading.active) .topbar .crumb{color:#a1a1aa}
-body:has(#marketreading.active) .topbar .crumb b{color:#e5c158}
-body[data-theme="white"]:has(#marketreading.active){--mr-bg:#f7f3ea;background:#f7f3ea}
-body[data-theme="white"]:has(#marketreading.active) .main{background-color:#f7f3ea;background-image:linear-gradient(180deg,rgba(250,247,240,.28) 0%,rgba(250,247,240,.04) 24%,rgba(247,243,234,.04) 76%,rgba(247,243,234,.18) 100%),url('assets/market-reading/market-reading-zen-white.jpg');background-position:center center;background-size:cover;background-attachment:scroll;background-repeat:no-repeat}
-body[data-theme="white"]:has(#marketreading.active) .topbar{background:rgba(255,254,250,.84);border-bottom:1px solid rgba(184,134,45,.2)}
-body[data-theme="white"]:has(#marketreading.active) .topbar .crumb{color:#64748b}
-body[data-theme="white"]:has(#marketreading.active) .topbar .crumb b{color:#9a6f18}
+/* Minha Leitura de Mercado — Arte exclusivamente na área de conteúdo */
+body:has(#marketreading.active) .main,
+body[data-theme="white"]:has(#marketreading.active) .main{min-height:100vh;background-image:linear-gradient(180deg,rgba(255,252,245,.18) 0%,rgba(255,252,245,0) 22%,rgba(255,252,245,0) 85%,rgba(16,37,29,.12) 100%),url('assets/market-reading/market-reading-ninja-horizon.jpg');background-position:left center;background-size:cover;background-attachment:scroll;background-repeat:no-repeat}
 body:has(#marketreading.active) .content{position:relative;max-width:none!important;width:100%!important;margin:0!important;padding:12px clamp(18px,2vw,40px) 42px!important}
 #marketreading.page{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
 
@@ -6737,7 +6729,7 @@ go=function(id, ...args){goWithAboutPage(id, ...args);if(id==='about')renderAbou
 <script src="frontend/market-reading.js?v=20261204-2"></script>
 <script src="frontend/correlation-intelligence-model.js?v=20261203-corr-1"></script>
 <script src="frontend/correlation-intelligence.js?v=20261203-corr-modal-2"></script>
-<link rel="stylesheet" href="frontend/ninja-theme-complete.css?v=20261209-1" />
+<link rel="stylesheet" href="frontend/ninja-theme-complete.css?v=20261209-6" />
 <link rel="stylesheet" href="frontend/ninja-design-system.css?v=20261206-7" />
 <link rel="stylesheet" href="frontend/habits-master-path.css?v=20261208-2" />
 </body></html>

@@ -1243,3 +1243,579 @@ body:has(#watchlist.active) #marketFocusGuard {
     max-width: 100%;
   }
 }
+
+/* --------------------------------------------------------------------------
+   8. ELEMENTOS ADICIONAIS DE CARD E HERO (White + Black Base)
+   -------------------------------------------------------------------------- */
+.wl-hero-icon-box {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  border-radius: 12px;
+  background: #eaf8ef;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  display: grid;
+  place-items: center;
+}
+
+.wl-quote-icon {
+  display: inline-block;
+  color: #10b981;
+  font-size: 14px;
+  line-height: 1;
+  margin-right: 4px;
+}
+
+.wl-quote-text {
+  margin: 4px 0 0;
+  color: inherit;
+}
+
+.wl-sparkline-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 6px 12px;
+  border-radius: 8px;
+}
+
+.wl-sparkline-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.wl-emerging-score-val {
+  color: #059669;
+}
+
+.wl-opp-sector {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+  white-space: nowrap;
+}
+
+.wl-rs-pill {
+  font-weight: 800;
+}
+
+.wl-evolution-tag {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.wl-evolution-tag.amadurecendo {
+  background: #eaf8ef;
+  border: 1px solid #a7f3d0;
+  color: #059669;
+}
+.wl-evolution-tag.estavel {
+  background: #fefce8;
+  border: 1px solid #fef08a;
+  color: #d97706;
+}
+.wl-evolution-tag.deteriorando {
+  background: #fff1f2;
+  border: 1px solid #fecdd3;
+  color: #e11d48;
+}
+
+.wl-reasons-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wl-section-mini-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.wl-pill-reasons-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.wl-reason-pill {
+  font-size: 11px;
+  font-weight: 600;
+  color: #334155;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+
+/* --------------------------------------------------------------------------
+   9. BLACK THEME (Premium Dark Workspace — Ninja Swing Trade)
+   -------------------------------------------------------------------------- */
+html[data-theme="black"] body[data-theme="black"] #watchlist {
+  color: var(--text, #ffffff);
+}
+
+/* Hero Banner */
+html[data-theme="black"] body[data-theme="black"] .wl-hero {
+  background: linear-gradient(135deg, #16181a 0%, #111315 55%, #121c18 100%);
+  border-color: #2a2d32;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-hero-icon-box,
+html[data-theme="black"] body[data-theme="black"] .wl-hero-icon-badge {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.34);
+  color: #34d399;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-hero-icon-box svg {
+  stroke: #34d399;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-hero-title {
+  color: #ffffff;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-hero-subtitle {
+  color: #a1a1aa;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-hero-center-art {
+  opacity: 0.72;
+  mask-image: linear-gradient(to right, transparent 0%, black 22%, black 78%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 22%, black 78%, transparent 100%);
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-hero-center-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #131517 0%, rgba(19, 21, 23, 0.35) 22%, rgba(17, 19, 21, 0.18) 50%, rgba(18, 28, 24, 0.45) 78%, #121c18 100%),
+    linear-gradient(180deg, rgba(17, 19, 21, 0.45) 0%, rgba(17, 19, 21, 0.12) 50%, rgba(17, 19, 21, 0.55) 100%);
+  pointer-events: none;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-hero-art-img {
+  filter: brightness(0.76) contrast(1.1) saturate(0.95);
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-quote-card {
+  background: rgba(24, 24, 27, 0.9);
+  border-color: #2e3138;
+  border-left: 3px solid #10b981;
+  color: #d4d4d8;
+  backdrop-filter: blur(8px);
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-quote-icon {
+  color: #34d399;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-quote-text {
+  color: #e4e4e7;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-quote-author {
+  color: #34d399;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-btn-add {
+  background: #10b981;
+  border-color: #059669;
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-btn-add:hover {
+  background: #059669;
+  box-shadow: 0 8px 22px rgba(16, 185, 129, 0.38);
+}
+
+/* Control & Filter Bar */
+html[data-theme="black"] body[data-theme="black"] .wl-control-bar {
+  background: #18181b;
+  border-color: #2a2a2e;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-search-icon {
+  color: #71717a;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-search-input,
+html[data-theme="black"] body[data-theme="black"] .wl-select {
+  background: #111113;
+  border-color: #2e2e34;
+  color: #f4f4f5;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-search-input::placeholder {
+  color: #71717a;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-search-input:focus,
+html[data-theme="black"] body[data-theme="black"] .wl-select:focus {
+  border-color: #10b981;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-toggle-btn {
+  background: #1f1f23;
+  border-color: #2e2e34;
+  color: #a1a1aa;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-toggle-btn:hover {
+  background: #27272b;
+  border-color: #3f3f46;
+  color: #ffffff;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-toggle-btn.active {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.45);
+  color: #34d399;
+}
+
+/* Cards View */
+html[data-theme="black"] body[data-theme="black"] .wl-opp-card {
+  background: #18181b;
+  border-color: #2a2a2e;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-opp-card:hover {
+  border-color: #3f3f46;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-opp-ticker,
+html[data-theme="black"] body[data-theme="black"] .wl-opp-price {
+  color: #ffffff;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-opp-name,
+html[data-theme="black"] body[data-theme="black"] .wl-origin-tag,
+html[data-theme="black"] body[data-theme="black"] .wl-progress-header,
+html[data-theme="black"] body[data-theme="black"] .wl-section-mini-title {
+  color: #a1a1aa;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-opp-change.up {
+  color: #4ade80;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-opp-change.down {
+  color: #f87171;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-opp-sector {
+  background: #27272b;
+  border-color: #3f3f46;
+  color: #d4d4d8;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-sparkline-strip {
+  background: #131316;
+  border-color: #27272b;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-sparkline-label {
+  color: #a1a1aa;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-metric-cell {
+  background: #131316;
+  border-color: #27272b;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-metric-title {
+  color: #8b8b95;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-metric-val {
+  color: #f4f4f5;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-emerging-score-val {
+  color: #4ade80;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-reason-pill {
+  background: #1f1f23;
+  border-color: #2e2e34;
+  color: #d4d4d8;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-progress-count {
+  color: #4ade80;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-progress-bar-bg {
+  background: #27272b;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-card-footer {
+  border-top-color: #27272b;
+}
+
+/* Action Buttons (Cards & Table) */
+html[data-theme="black"] body[data-theme="black"] .wl-btn-remove {
+  background: #1f1f23;
+  border-color: rgba(239, 68, 68, 0.3);
+  color: #f87171;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-btn-remove:hover {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(248, 113, 113, 0.55);
+  color: #fca5a5;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-btn-inspect {
+  background: #27272b;
+  border-color: #3f3f46;
+  color: #e4e4e7;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-btn-inspect:hover {
+  background: #323238;
+  border-color: #52525b;
+  color: #ffffff;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-btn-trade {
+  background: #10b981;
+  border-color: #059669;
+  color: #ffffff;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-btn-trade:hover {
+  background: #059669;
+}
+
+/* Status, Sector, RS & Evolution Badges */
+html[data-theme="black"] body[data-theme="black"] .wl-status-badge.status-ready,
+html[data-theme="black"] body[data-theme="black"] .wl-evo-badge.amadurecendo,
+html[data-theme="black"] body[data-theme="black"] .wl-evolution-tag.amadurecendo,
+html[data-theme="black"] body[data-theme="black"] .wl-rs-badge,
+html[data-theme="black"] body[data-theme="black"] .wl-sector-badge.sector-tech {
+  background: rgba(34, 197, 94, 0.14);
+  border-color: rgba(74, 222, 128, 0.34);
+  color: #4ade80;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-status-badge.status-setup-proximo,
+html[data-theme="black"] body[data-theme="black"] .wl-sector-badge.sector-indust {
+  background: rgba(59, 130, 246, 0.15);
+  border-color: rgba(96, 165, 250, 0.34);
+  color: #60a5fa;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-status-badge.status-desenvolvendo,
+html[data-theme="black"] body[data-theme="black"] .wl-evo-badge.estavel,
+html[data-theme="black"] body[data-theme="black"] .wl-evolution-tag.estavel,
+html[data-theme="black"] body[data-theme="black"] .wl-sector-badge.sector-fin {
+  background: rgba(245, 158, 11, 0.15);
+  border-color: rgba(251, 191, 36, 0.34);
+  color: #fbbf24;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-status-badge.status-observando,
+html[data-theme="black"] body[data-theme="black"] .wl-sector-badge.sector-default {
+  background: #27272b;
+  border-color: #3f3f46;
+  color: #d4d4d8;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-evo-badge.deteriorando,
+html[data-theme="black"] body[data-theme="black"] .wl-evolution-tag.deteriorando,
+html[data-theme="black"] body[data-theme="black"] .wl-sector-badge.sector-consumer {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: rgba(248, 113, 113, 0.34);
+  color: #f87171;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-sector-badge.sector-energy {
+  background: rgba(168, 85, 247, 0.15);
+  border-color: rgba(192, 132, 252, 0.34);
+  color: #c084fc;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-sector-badge.sector-health {
+  background: rgba(20, 184, 166, 0.15);
+  border-color: rgba(45, 212, 191, 0.34);
+  color: #2dd4bf;
+}
+
+/* Table View */
+html[data-theme="black"] body[data-theme="black"] .wl-table-container {
+  background: #18181b;
+  border-color: #2a2a2e;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-table thead tr {
+  background: #141416;
+  border-bottom-color: #2a2a2e;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-table th {
+  color: #a1a1aa;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-table td {
+  border-bottom-color: #222226;
+  color: #e4e4e7;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-table tbody tr:hover td {
+  background: #1f1f23;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-table-ticker,
+html[data-theme="black"] body[data-theme="black"] .wl-table-price {
+  color: #ffffff;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-table-company,
+html[data-theme="black"] body[data-theme="black"] .wl-origin-label,
+html[data-theme="black"] body[data-theme="black"] .wl-dist-val {
+  color: #a1a1aa;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-cond-ratio.all-met { color: #4ade80; }
+html[data-theme="black"] body[data-theme="black"] .wl-cond-ratio.partial-met { color: #fbbf24; }
+html[data-theme="black"] body[data-theme="black"] .wl-cond-ratio.few-met { color: #f87171; }
+
+/* Pipeline Footer */
+html[data-theme="black"] body[data-theme="black"] .wl-pipeline-title {
+  color: #34d399;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-pipeline-step {
+  background: #18181b;
+  border-color: #2a2a2e;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-pipeline-step.active {
+  background: rgba(16, 185, 129, 0.08);
+  border-color: #10b981;
+  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.14);
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-step-num {
+  background: #27272b;
+  color: #a1a1aa;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-pipeline-step:nth-child(n+3) .wl-step-num {
+  background: #27272b;
+  color: #a1a1aa;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-step-name {
+  color: #ffffff;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-step-desc {
+  color: #a1a1aa;
+}
+
+/* Drawer & Modals */
+html[data-theme="black"] body[data-theme="black"] .wl-drawer-backdrop,
+html[data-theme="black"] body[data-theme="black"] .wl-modal-backdrop {
+  background: rgba(8, 10, 14, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-drawer,
+html[data-theme="black"] body[data-theme="black"] .wl-modal {
+  background: #18181b;
+  border-color: #2a2a2e;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-drawer-header,
+html[data-theme="black"] body[data-theme="black"] .wl-modal-header,
+html[data-theme="black"] body[data-theme="black"] .wl-modal-footer {
+  background: #141416;
+  border-color: #2a2a2e;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-drawer-ticker,
+html[data-theme="black"] body[data-theme="black"] .wl-modal-title,
+html[data-theme="black"] body[data-theme="black"] .wl-drawer-card-title {
+  color: #ffffff;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-drawer-name,
+html[data-theme="black"] body[data-theme="black"] .wl-form-label {
+  color: #a1a1aa;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-drawer-close {
+  background: #1f1f23;
+  border-color: #2e2e34;
+  color: #a1a1aa;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-drawer-close:hover {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(248, 113, 113, 0.45);
+  color: #f87171;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-drawer-tabs {
+  background: #18181b;
+  border-bottom-color: #2a2a2e;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-drawer-tab {
+  color: #a1a1aa;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-drawer-tab.active {
+  color: #34d399;
+  border-bottom-color: #10b981;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-drawer-body {
+  background: #111113;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-drawer-card {
+  background: #18181b;
+  border-color: #2a2a2e;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-form-input,
+html[data-theme="black"] body[data-theme="black"] .wl-thesis-textarea {
+  background: #111113;
+  border-color: #3f3f46;
+  color: #f4f4f5;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-btn-secondary {
+  background: #27272b;
+  border-color: #3f3f46;
+  color: #e4e4e7;
+}
+
+html[data-theme="black"] body[data-theme="black"] .wl-btn-primary {
+  background: #10b981;
+  border-color: #059669;
+  color: #ffffff;
+}

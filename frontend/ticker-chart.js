@@ -4,6 +4,8 @@
   const defaultTicker = 'PETR4';
   let currentTicker = defaultTicker;
   let tickerData = null;
+  let activeChartData = null;
+  let currentTimeframe = '1D';
   let searchUniverse = [];
   let chartInstance = null;
   let ifrChartInstance = null;
@@ -441,9 +443,59 @@
     });
   }
 
+  function getChartDataForTimeframe(rawData, timeframe) {
+    if (!rawData || !Array.isArray(rawData.ohlc)) return rawData;
+    const tf = String(timeframe || '1D').toUpperCase();
+    if (tf === '1D') return rawData;
+    const aggregated = window.TickerChartModel && typeof window.TickerChartModel.aggregateOhlcByTimeframe === 'function'
+      ? window.TickerChartModel.aggregateOhlcByTimeframe(rawData.ohlc, tf)
+      : rawData.ohlc;
+    return {
+      ...rawData,
+      ohlc: aggregated,
+      indicators: null
+    };
+  }
+
+  function applyZoomPeriodMonths(months) {
+    const viewData = activeChartData || tickerData;
+    if (!chartInstance || !viewData?.ohlc?.length) return;
+    const ohlc = viewData.ohlc;
+    const totalBars = ohlc.length;
+    const m = Number(months);
+    if (!Number.isFinite(m) || m <= 0) {
+      resetChartZoom();
+      return;
+    }
+    const lastBar = ohlc[totalBars - 1];
+    const lastTime = lastBar?.time;
+    let fromIdx = -1;
+    if (typeof lastTime === 'string' && /^\d{4}-\d{2}-\d{2}/.test(lastTime)) {
+      const ref = new Date(`${lastTime.slice(0, 10)}T00:00:00Z`);
+      if (!Number.isNaN(ref.getTime())) {
+        ref.setUTCMonth(ref.getUTCMonth() - m);
+        const cutoff = ref.toISOString().slice(0, 10);
+        fromIdx = ohlc.findIndex((bar) => String(bar.time || '').slice(0, 10) >= cutoff);
+      }
+    }
+    if (fromIdx < 0) {
+      const approxPerMonth = currentTimeframe === '1M' ? 1 : (currentTimeframe === '1W' ? 4.3 : 21);
+      fromIdx = Math.max(0, totalBars - Math.round(m * approxPerMonth));
+    }
+    chartInstance.timeScale().setVisibleLogicalRange({
+      from: Math.max(0, fromIdx),
+      to: totalBars + 4
+    });
+  }
+
   function resetChartZoom() {
-    if (!chartInstance || !tickerData?.ohlc?.length) return;
-    const totalBars = tickerData.ohlc.length;
+    const viewData = activeChartData || tickerData;
+    if (!chartInstance || !viewData?.ohlc?.length) return;
+    if (chartSettings.zoomMonths) {
+      applyZoomPeriodMonths(chartSettings.zoomMonths);
+      return;
+    }
+    const totalBars = viewData.ohlc.length;
     // Exibe aproximadamente 75 barras recentes (~3.5 meses de pregões)
     // Zoom muito mais próximo para enxergar com clareza candles e médias
     const barsToShow = Math.min(totalBars, 75);
@@ -573,30 +625,49 @@
     return { upper, lower };
   }
 
+  const SMA_SLOPE_UP_COLOR = '#16a34a';
+  const SMA_SLOPE_DOWN_COLOR = '#dc2626';
+  const KELTNER_GRAY_COLOR = 'rgba(100, 116, 139, 0.72)';
+
+  function setSlopeColoredSmaData(series, rawData) {
+    if (!series || !Array.isArray(rawData) || !rawData.length) return;
+    const colored = rawData.map((pt, idx) => {
+      const val = Number(pt.value);
+      const prevVal = idx > 0 ? Number(rawData[idx - 1].value) : (rawData.length > 1 ? Number(rawData[1].value) : val);
+      const isRising = idx > 0 ? val >= prevVal : prevVal >= val;
+      return {
+        time: pt.time,
+        value: pt.value,
+        color: isRising ? SMA_SLOPE_UP_COLOR : SMA_SLOPE_DOWN_COLOR
+      };
+    });
+    series.setData(colored);
+    const lastColor = colored[colored.length - 1]?.color || SMA_SLOPE_UP_COLOR;
+    series.applyOptions({ color: lastColor });
+  }
+
   function ensureSma20Series(sourceData) {
-    const d = sourceData || tickerData;
+    const d = sourceData || activeChartData || tickerData;
     if (!chartInstance || !d?.ohlc) return;
     if (!sma20Series) {
       sma20Series = chartInstance.addLineSeries({
-        color: '#8b5cf6',
-        lineWidth: 2,
+        color: SMA_SLOPE_UP_COLOR,
+        lineWidth: 1.5,
         title: 'SMA 20',
         visible: !!indicatorPrefs.sma20
       });
     }
     const smaData = calculateSmaSeriesFromCloses(d.ohlc, 20);
-    if (smaData && smaData.length) {
-      sma20Series.setData(smaData);
-    }
+    setSlopeColoredSmaData(sma20Series, smaData);
     sma20Series.applyOptions({ visible: !!indicatorPrefs.sma20 });
   }
 
   function ensureKeltnerSeries(sourceData) {
-    const d = sourceData || tickerData;
+    const d = sourceData || activeChartData || tickerData;
     if (!chartInstance || !d?.ohlc) return;
     if (!keltnerUpperSeries) {
       keltnerUpperSeries = chartInstance.addLineSeries({
-        color: '#ec4899',
+        color: KELTNER_GRAY_COLOR,
         lineWidth: 1,
         lineStyle: 2,
         title: 'Keltner +',
@@ -605,7 +676,7 @@
     }
     if (!keltnerLowerSeries) {
       keltnerLowerSeries = chartInstance.addLineSeries({
-        color: '#ec4899',
+        color: KELTNER_GRAY_COLOR,
         lineWidth: 1,
         lineStyle: 2,
         title: 'Keltner -',
@@ -620,12 +691,12 @@
   }
 
   function ensureSma7Series(sourceData) {
-    const d = sourceData || tickerData;
+    const d = sourceData || activeChartData || tickerData;
     if (!chartInstance || !d?.ohlc) return;
     if (!sma7Series) {
       sma7Series = chartInstance.addLineSeries({
-        color: '#0d9488',
-        lineWidth: 2,
+        color: SMA_SLOPE_UP_COLOR,
+        lineWidth: 1.5,
         title: 'SMA 7',
         visible: !!(indicatorPrefs.sma7 ?? indicatorPrefs.ema10)
       });
@@ -633,19 +704,17 @@
     const smaData = (d.indicators?.sma7 && d.indicators.sma7.length)
       ? d.indicators.sma7
       : calculateSmaSeriesFromCloses(d.ohlc, 7);
-    if (smaData && smaData.length) {
-      sma7Series.setData(smaData);
-    }
+    setSlopeColoredSmaData(sma7Series, smaData);
     sma7Series.applyOptions({ visible: !!(indicatorPrefs.sma7 ?? indicatorPrefs.ema10) });
   }
 
   function ensureSma200Series(sourceData) {
-    const d = sourceData || tickerData;
+    const d = sourceData || activeChartData || tickerData;
     if (!chartInstance || !d?.ohlc) return;
     if (!sma200Series) {
       sma200Series = chartInstance.addLineSeries({
-        color: '#d97706',
-        lineWidth: 2,
+        color: SMA_SLOPE_UP_COLOR,
+        lineWidth: 3.5,
         title: 'SMA 200',
         visible: !!(indicatorPrefs.sma200 ?? indicatorPrefs.ema72)
       });
@@ -653,9 +722,7 @@
     const smaData = (d.indicators?.sma200 && d.indicators.sma200.length)
       ? d.indicators.sma200
       : calculateSmaSeriesFromCloses(d.ohlc, 200);
-    if (smaData && smaData.length) {
-      sma200Series.setData(smaData);
-    }
+    setSlopeColoredSmaData(sma200Series, smaData);
     sma200Series.applyOptions({ visible: !!(indicatorPrefs.sma200 ?? indicatorPrefs.ema72) });
   }
 
@@ -1717,11 +1784,12 @@
         <div class="ticker-chart-card">
           <div class="ticker-chart-toolbar">
             <div class="chart-toolbar-left">
-              <div class="chart-timeframe-badge">D</div>
-              <div class="chart-timeframe-select-wrap" title="O NINJA SWING TRADE opera estritamente no gráfico Diário para eliminar o ruído intraday.">
-                <span>Diário (oficial)</span>
-                ${ICONS.chevronDown}
-              </div>
+              <div class="chart-timeframe-badge" id="chartTimeframeBadge">${currentTimeframe === '1W' ? 'S' : currentTimeframe === '1M' ? 'M' : 'D'}</div>
+              <select class="chart-timeframe-select-wrap" id="selChartTimeframe" aria-label="Tempo gráfico" title="Alternar tempo gráfico do gráfico (Diário oficial, Semanal ou Mensal)">
+                <option value="1D" ${currentTimeframe === '1D' ? 'selected' : ''}>Diário (oficial)</option>
+                <option value="1W" ${currentTimeframe === '1W' ? 'selected' : ''}>Semanal</option>
+                <option value="1M" ${currentTimeframe === '1M' ? 'selected' : ''}>Mensal</option>
+              </select>
 
               <!-- INDICADORES POPOVER -->
               <div class="chart-toolbar-btn-wrap">
@@ -1795,6 +1863,25 @@
                   <span aria-hidden="true">📸</span>
                   Registrar no Diário
                 </button>
+              </div>
+
+              <!-- LINHAS DE GRADE (1 CLIQUE) -->
+              <div class="chart-toolbar-btn-wrap">
+                <button class="chart-toolbar-btn ${chartSettings.grid !== 'hidden' ? 'is-active' : ''}" id="btnToggleChartGrid" type="button" aria-pressed="${chartSettings.grid !== 'hidden'}" title="Mostrar ou ocultar linhas de grade">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+                  Linhas de Grade
+                </button>
+              </div>
+
+              <!-- PERÍODO / ZOOM DE CANDLES -->
+              <div class="chart-toolbar-btn-wrap">
+                <select class="chart-toolbar-btn chart-zoom-period-select" id="selChartZoomPeriod" aria-label="Período de candles visível" title="Selecionar período de candles (zoom)">
+                  <option value="" ${!chartSettings.zoomMonths ? 'selected' : ''}>Período: Padrão</option>
+                  <option value="1" ${String(chartSettings.zoomMonths) === '1' ? 'selected' : ''}>1 mês</option>
+                  <option value="3" ${String(chartSettings.zoomMonths) === '3' ? 'selected' : ''}>3 meses</option>
+                  <option value="6" ${String(chartSettings.zoomMonths) === '6' ? 'selected' : ''}>6 meses</option>
+                  <option value="12" ${String(chartSettings.zoomMonths) === '12' ? 'selected' : ''}>1 ano</option>
+                </select>
               </div>
 
               <!-- CONFIGURAÇÕES POPOVER -->
@@ -2681,8 +2768,8 @@
     if (!wrapper) return;
     if (visible) {
       wrapper.style.display = 'flex';
-      if (!ifrChartInstance && tickerData) {
-        initIfr2Oscillator(tickerData);
+      if (!ifrChartInstance && (activeChartData || tickerData)) {
+        initIfr2Oscillator(activeChartData || tickerData);
       } else if (ifrChartInstance) {
         const subContainer = document.getElementById('ifr2SubChartContainer');
         if (subContainer) {
@@ -2870,7 +2957,9 @@
   }
 
   // Inicializa o Lightweight Charts
-  function initLightweightChart(data) {
+  function initLightweightChart(rawData) {
+    const data = getChartDataForTimeframe(rawData, currentTimeframe);
+    activeChartData = data;
     const container = document.getElementById('lightweightChartContainer');
     if (!container || !window.LightweightCharts) return;
 
@@ -2968,34 +3057,30 @@
     // SMA 7 Line (Média Móvel Simples 7 - Curta / Rastreio)
     const isSma7Vis = !!(indicatorPrefs.sma7 ?? indicatorPrefs.ema10);
     sma7Series = chartInstance.addLineSeries({
-      color: '#0d9488',
-      lineWidth: 2,
+      color: SMA_SLOPE_UP_COLOR,
+      lineWidth: 1.5,
       title: 'SMA 7',
       visible: isSma7Vis
     });
     const sma7Data = (data.indicators?.sma7 && data.indicators.sma7.length)
       ? data.indicators.sma7
       : calculateSmaSeriesFromCloses(data.ohlc, 7);
-    if (sma7Data && sma7Data.length) {
-      sma7Series.setData(sma7Data);
-    }
+    setSlopeColoredSmaData(sma7Series, sma7Data);
     ema10Series = sma7Series;
     ema9Series = sma7Series;
 
     // SMA 200 Line (Média Móvel Simples 200 - Longa / Estrutural)
     const isSma200Vis = !!(indicatorPrefs.sma200 ?? indicatorPrefs.ema72);
     sma200Series = chartInstance.addLineSeries({
-      color: '#d97706',
-      lineWidth: 2,
+      color: SMA_SLOPE_UP_COLOR,
+      lineWidth: 3.5,
       title: 'SMA 200',
       visible: isSma200Vis
     });
     const sma200Data = (data.indicators?.sma200 && data.indicators.sma200.length)
       ? data.indicators.sma200
       : calculateSmaSeriesFromCloses(data.ohlc, 200);
-    if (sma200Data && sma200Data.length) {
-      sma200Series.setData(sma200Data);
-    }
+    setSlopeColoredSmaData(sma200Series, sma200Data);
     ema72Series = sma200Series;
     ema30Series = sma200Series;
 
@@ -3446,8 +3531,47 @@
     const selType = document.getElementById('selChartType');
     const selGrid = document.getElementById('selChartGrid');
     const selScale = document.getElementById('selChartScale');
+    const btnToggleGrid = document.getElementById('btnToggleChartGrid');
+    const syncGridUi = () => {
+      const visible = chartSettings.grid !== 'hidden';
+      if (selGrid) selGrid.value = chartSettings.grid;
+      if (btnToggleGrid) {
+        btnToggleGrid.classList.toggle('is-active', visible);
+        btnToggleGrid.setAttribute('aria-pressed', String(visible));
+      }
+    };
     if (selType) selType.onchange = () => { chartSettings.type = selType.value; saveChartSettings(chartSettings); applyChartSettings(); };
-    if (selGrid) selGrid.onchange = () => { chartSettings.grid = selGrid.value; saveChartSettings(chartSettings); applyChartSettings(); };
+    if (selGrid) selGrid.onchange = () => { chartSettings.grid = selGrid.value; saveChartSettings(chartSettings); applyChartSettings(); syncGridUi(); };
+    if (btnToggleGrid) {
+      btnToggleGrid.onclick = () => {
+        chartSettings.grid = chartSettings.grid === 'hidden' ? 'smooth' : 'hidden';
+        saveChartSettings(chartSettings);
+        applyChartSettings();
+        syncGridUi();
+      };
+    }
+    const selZoomPeriod = document.getElementById('selChartZoomPeriod');
+    if (selZoomPeriod) {
+      selZoomPeriod.onchange = () => {
+        const val = selZoomPeriod.value;
+        chartSettings.zoomMonths = val ? Number(val) : null;
+        saveChartSettings(chartSettings);
+        applyZoomPeriodMonths(chartSettings.zoomMonths);
+      };
+    }
+    const selTimeframe = document.getElementById('selChartTimeframe');
+    if (selTimeframe) {
+      selTimeframe.onchange = () => {
+        currentTimeframe = selTimeframe.value || '1D';
+        const tfBadge = document.getElementById('chartTimeframeBadge');
+        if (tfBadge) {
+          tfBadge.textContent = currentTimeframe === '1W' ? 'S' : currentTimeframe === '1M' ? 'M' : 'D';
+        }
+        if (tickerData) {
+          initLightweightChart(tickerData);
+        }
+      };
+    }
     if (selScale) selScale.onchange = () => { chartSettings.scale = selScale.value; saveChartSettings(chartSettings); applyChartSettings(); };
 
     const btnResetZoomSettings = document.getElementById('btnResetChartZoomFromSettings');

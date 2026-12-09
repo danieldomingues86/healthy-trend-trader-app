@@ -1,6 +1,6 @@
 {
   "version": "1.1.0",
-  "updatedAt": "2026-12-09T11:47:31.623Z",
+  "updatedAt": "2026-12-09T21:02:38.753Z",
   "bySymbol": {
     "WEGE3": {
       "2026-12-04": {
@@ -77,8 +77,8 @@
         "pivotsCount": 19,
         "barsAnalyzed": 90,
         "fingerprint": "WEGE3:90:2026-04-22:2026-08-27:50.25",
-        "evaluatedAt": "2026-12-09T11:47:31.462Z",
-        "recordedAt": "2026-12-09T11:47:31.556Z"
+        "evaluatedAt": "2026-12-09T21:02:38.670Z",
+        "recordedAt": "2026-12-09T21:02:38.677Z"
       },
       "2026-12-08": {
         "symbol": "WEGE3",
@@ -115,8 +115,8 @@
         "pivotsCount": 16,
         "barsAnalyzed": 90,
         "fingerprint": "WEGE3:90:2026-07-30:2026-12-08:49.23",
-        "evaluatedAt": "2026-12-09T11:47:31.271Z",
-        "recordedAt": "2026-12-09T11:47:31.314Z"
+        "evaluatedAt": "2026-12-09T21:02:38.627Z",
+        "recordedAt": "2026-12-09T21:02:38.639Z"
       }
     },
     "BPAC11": {
@@ -153,8 +153,8 @@
         "pivotsCount": 21,
         "barsAnalyzed": 90,
         "fingerprint": "BPAC11:90:2026-05-28:2026-10-02:66.02",
-        "evaluatedAt": "2026-12-09T11:46:43.414Z",
-        "recordedAt": "2026-12-09T11:46:43.446Z"
+        "evaluatedAt": "2026-12-09T21:01:28.832Z",
+        "recordedAt": "2026-12-09T21:01:28.894Z"
       }
     },
     "VALE3": {
@@ -228,8 +228,8 @@
         "pivotsCount": 19,
         "barsAnalyzed": 90,
         "fingerprint": "VALE3:90:2026-07-30:2026-12-08:58.6",
-        "evaluatedAt": "2026-12-09T11:47:31.612Z",
-        "recordedAt": "2026-12-09T11:47:31.615Z"
+        "evaluatedAt": "2026-12-09T21:02:38.719Z",
+        "recordedAt": "2026-12-09T21:02:38.726Z"
       }
     },
     "PETR4": {
@@ -302,8 +302,8 @@
         "pivotsCount": 19,
         "barsAnalyzed": 90,
         "fingerprint": "PETR4:90:2026-07-30:2026-12-08:40.59",
-        "evaluatedAt": "2026-12-09T11:47:31.584Z",
-        "recordedAt": "2026-12-09T11:47:31.605Z"
+        "evaluatedAt": "2026-12-09T21:02:38.707Z",
+        "recordedAt": "2026-12-09T21:02:38.709Z"
       }
     },
     "ITUB4": {
@@ -380,8 +380,8 @@
         "pivotsCount": 17,
         "barsAnalyzed": 90,
         "fingerprint": "ITUB4:90:2026-07-30:2026-12-08:39.14",
-        "evaluatedAt": "2026-12-09T11:47:31.621Z",
-        "recordedAt": "2026-12-09T11:47:31.623Z"
+        "evaluatedAt": "2026-12-09T21:02:38.739Z",
+        "recordedAt": "2026-12-09T21:02:38.753Z"
       }
     },
     "BBAS3": {
@@ -417,6 +417,40 @@
         "fingerprint": "BBAS3:90:2026-07-28:2026-12-04:15.33",
         "evaluatedAt": "2026-12-06T22:27:09.636Z",
         "recordedAt": "2026-12-06T22:27:09.657Z"
+      },
+      "2026-12-08": {
+        "symbol": "BBAS3",
+        "date": "2026-12-08",
+        "timeframe": "1D",
+        "status": "OK",
+        "score": 46,
+        "classification": "Fraco",
+        "phase": "DETERIORACAO",
+        "phaseLabel": "Deterioração",
+        "confidenceLevel": "HIGH",
+        "confidenceScore": 100,
+        "dimensionScores": {
+          "structure": 42,
+          "organization": 42,
+          "regularity": 78,
+          "pullbackQuality": 38,
+          "phase": 18
+        },
+        "evidences": {
+          "positive": [],
+          "negative": [
+            "Sequência de pivôs mostra enfraquecimento estrutural e perda de simetria compradora.",
+            "Avanços e correções com amplitudes equivalentes, indicando baixa progressão líquida.",
+            "Movimento recente sem continuidade clara (vai-e-vem de curto prazo).",
+            "Retração excessiva (83.62%), anulando grande parte do impulso anterior.",
+            "Fase atual de Deterioração: perda de estrutura de alta ou dominância de topos e fundos descendentes."
+          ]
+        },
+        "pivotsCount": 15,
+        "barsAnalyzed": 90,
+        "fingerprint": "BBAS3:90:2026-07-30:2026-12-08:16.16",
+        "evaluatedAt": "2026-12-09T21:02:09.086Z",
+        "recordedAt": "2026-12-09T21:02:09.129Z"
       }
     },
     "BGAR39": {
@@ -456,8 +490,8 @@
         "pivotsCount": 9,
         "barsAnalyzed": 30,
         "fingerprint": "BGAR39:30:2025-09-22:2026-11-03:70.98",
-        "evaluatedAt": "2026-12-09T11:47:26.596Z",
-        "recordedAt": "2026-12-09T11:47:26.611Z"
+        "evaluatedAt": "2026-12-09T21:02:34.287Z",
+        "recordedAt": "2026-12-09T21:02:34.308Z"
       }
     },
     "HGLG11": {
@@ -531,8 +565,8 @@
         "pivotsCount": 26,
         "barsAnalyzed": 90,
         "fingerprint": "HGLG11:90:2026-07-30:2026-12-08:141.6",
-        "evaluatedAt": "2026-12-09T11:47:31.370Z",
-        "recordedAt": "2026-12-09T11:47:31.422Z"
+        "evaluatedAt": "2026-12-09T21:02:38.654Z",
+        "recordedAt": "2026-12-09T21:02:38.659Z"
       }
     }
   }

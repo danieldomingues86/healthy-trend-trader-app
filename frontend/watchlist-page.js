@@ -792,8 +792,8 @@
         </div>
 
         <!-- SPARKLINE MINI CHART -->
-        <div class="wl-sparkline-strip" style="display:flex; justify-content:space-between; align-items:center; background:#F8FAFC; border:1px solid #E2E8F0; padding:6px 12px; border-radius:8px;">
-          <span style="font-size:11px; color:#64748b;">Ação do Preço</span>
+        <div class="wl-sparkline-strip">
+          <span class="wl-sparkline-label">Ação do Preço</span>
           ${renderSparklineSvg(opp.ticker, isUp)}
         </div>
 
@@ -822,7 +822,7 @@
           <div class="wl-metric-cell">
             <span class="wl-metric-title">Emerging Score</span>
             <div class="wl-metric-val">
-              <span class="wl-emerging-score-val" style="color:#059669;">${Math.round(opp.snapshot?.emergingScore || current.emergingScore || 88)}/100</span>
+              <span class="wl-emerging-score-val">${Math.round(opp.snapshot?.emergingScore || current.emergingScore || 88)}/100</span>
             </div>
           </div>
         </div>

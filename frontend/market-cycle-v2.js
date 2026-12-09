@@ -512,8 +512,16 @@
   /**
    * 1. Hero Banner Superior com Identificação, Arte Celestial e Status do Mercado
    */
-  function renderHeroBanner(benchmarkInfo, dataDate, freshness = null) {
+  function resolveHeroTone(regimeId) {
+    const id = String(regimeId || '').toUpperCase();
+    if (id.startsWith('UP_')) return 'bull';
+    if (id.startsWith('DOWN_')) return 'bear';
+    return 'sideways';
+  }
+
+  function renderHeroBanner(benchmarkInfo, dataDate, freshness = null, activeRegime = 'SIDEWAYS_QUIET') {
     const marketStatus = getMarketOperatingStatus(benchmarkInfo.market);
+    const heroTone = resolveHeroTone(activeRegime);
     const normalizedDataDate = normalizeIsoDate(dataDate);
     const expectedClosedDate = normalizeIsoDate(freshness?.expectedClosedDate);
     const isStale = Boolean(
@@ -547,16 +555,54 @@
       ? t('Pregão em andamento. O Ciclo de Mercado utiliza exclusivamente candles diários consolidados (último pregão fechado).', 'Trading session in progress. Market Cycle uses exclusively consolidated daily candles (last closed session).')
       : t('Status de operação da bolsa de referência.', 'Operating status of the reference exchange.');
 
-    return `<div class="mre-hero-banner" role="banner">
-      <div class="mre-hero-content">
-        <div class="mre-title-row">
-          <span class="mre-header-icon">${svgIcons['chart-title']}</span>
+    const disciplineCalloutHtml = heroTone === 'bear'
+      ? `<div class="mre-hero-discipline is-bear" role="note" aria-label="${t('Alerta de disciplina em mercado de baixa', 'Bear market discipline reminder')}">
+          <span class="mre-hero-discipline-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <circle cx="24" cy="24" r="20" stroke="#ef4444" stroke-width="2.6"/>
+              <path d="M16 18v12M24 14v20M32 19v10" stroke="#f87171" stroke-width="2.2" stroke-linecap="round"/>
+              <rect x="14.2" y="21" width="3.6" height="7" rx="0.8" fill="#ef4444"/>
+              <rect x="22.2" y="17" width="3.6" height="10" rx="0.8" fill="#ef4444"/>
+              <rect x="30.2" y="21" width="3.6" height="6" rx="0.8" fill="#ef4444"/>
+              <path d="M10 38L38 10" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <div class="mre-hero-discipline-copy">
+            <div class="mre-hero-discipline-lead">${t('ÀS VEZES O MELHOR TRADE É FICAR DE FORA.', 'SOMETIMES THE BEST TRADE IS STAYING OUT.')}</div>
+            <div class="mre-hero-discipline-pill">${t('NÃO OPERAR, É OPERAR.', 'NOT TRADING IS TRADING.')}</div>
+          </div>
+        </div>`
+      : heroTone === 'sideways'
+        ? `<div class="mre-hero-discipline is-sideways" role="note" aria-label="${t('Cautela em mercado lateral', 'Sideways market caution')}">
+            <span class="mre-hero-discipline-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none">
+                <circle cx="24" cy="24" r="20" stroke="#94a3b8" stroke-width="2.4"/>
+                <path d="M14 19h20M14 29h20" stroke="#cbd5e1" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 3"/>
+                <path d="M16 24h16" stroke="#f5cd65" stroke-width="2.6" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <div class="mre-hero-discipline-copy">
+              <div class="mre-hero-discipline-lead">${t('MERCADO EM EQUILÍBRIO LATERAL.', 'SIDEWAYS RANGE EQUILIBRIUM.')}</div>
+              <div class="mre-hero-discipline-pill">${t('CAUTELA E PACIÊNCIA ATÉ A PRÓXIMA DIREÇÃO.', 'CAUTION & PATIENCE UNTIL THE NEXT DIRECTION.')}</div>
+            </div>
+          </div>`
+        : '';
+
+    return `<div class="mre-hero-stack">
+      <div class="mre-hero-banner regime-hero-${heroTone}" role="banner">
+        <div class="mre-hero-content">
+          <div class="mre-hero-eyebrow">
+            <span>${t('REGIME DE MERCADO', 'MARKET REGIME')}</span>
+            <i class="mre-hero-eyebrow-line" aria-hidden="true"></i>
+          </div>
           <h1 class="mre-title">${t('Ciclo de Mercado', 'Market Cycle')}</h1>
+          <p class="mre-subtitle">${t('Entenda o regime atual e opere a favor do mercado.', 'Understand the current regime and trade with the market.')}</p>
         </div>
-        <p class="mre-subtitle">${t('Regime de mercado atual, histórico e performance do seu sistema', 'Current market regime, history and performance of your system')}</p>
+        ${disciplineCalloutHtml}
       </div>
 
-      <div class="mre-header-controls">
+      <div class="mre-hero-status-bar">
+        <div class="mre-header-controls">
         ${isStale ? `
           <div class="mre-badge-stale" role="status" data-stale-badge title="${esc(staleTooltipParts.join(' • '))}">
             ${svgIcons['alert-triangle']}
@@ -583,6 +629,7 @@
           <span>${state.loading ? t('Atualizando...', 'Refreshing...') : t('Atualizar', 'Refresh')}</span>
         </button>
       </div>
+    </div>
     </div>`;
   }
 
@@ -1502,10 +1549,11 @@
 
     const isUp = (currentRegime.direction || cycle.direction || '').toUpperCase() === 'UP';
     const activeRegime = cycle?.state === 'healthy' || (cycle?.state ? false : isUp) ? 'healthy' : 'defensive';
+    const heroRegimeKey = currentRegime?.regime || currentRegime?.direction || activeRegime;
 
-    root.innerHTML = `<div class="mre-workspace mcv2-page regime-${activeRegime}" data-current-benchmark="${esc(benchmarkInfo.id)}" data-market-regime="${activeRegime}">
+    root.innerHTML = `<div class="mre-workspace mcv2-page regime-${activeRegime}" data-current-benchmark="${esc(benchmarkInfo.id)}" data-market-regime="${esc(heroRegimeKey)}">
       <div class="mre-shell">
-        ${renderHeroBanner(benchmarkInfo, dataDate, freshness)}
+        ${renderHeroBanner(benchmarkInfo, dataDate, freshness, heroRegimeKey)}
 
         ${renderBenchmarkSelector(benchmarkInfo)}
 

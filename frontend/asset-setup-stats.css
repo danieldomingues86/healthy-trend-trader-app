@@ -177,6 +177,43 @@
 
 .ast-table .col-center { text-align: center; }
 
+.ast-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 2px 4px;
+  margin: -2px -4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.ast-sort-btn:hover {
+  color: var(--ink, #0f172a);
+  background: rgba(148, 163, 184, 0.14);
+}
+
+.ast-sort-btn.is-active {
+  color: var(--good, #15803d);
+}
+
+.ast-sort-arrow {
+  font-size: 9.5px;
+  line-height: 1;
+  opacity: 0.55;
+}
+
+.ast-sort-btn.is-active .ast-sort-arrow {
+  opacity: 1;
+}
+
 .ast-symbol-btn {
   display: inline-flex;
   flex-direction: column;

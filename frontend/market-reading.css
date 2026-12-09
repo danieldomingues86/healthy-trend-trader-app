@@ -4,20 +4,20 @@
    ========================================================================== */
 
 .market-reading-page {
-  --mre-text-primary: #f8fafc;
-  --mre-text-muted: #cbd5e1;
-  --mre-gold: #d4af37;
-  --mre-gold-bright: #f3dc99;
+  --mre-text-primary: #25251f;
+  --mre-text-muted: #4b493f;
+  --mre-gold: #d6a52d;
+  --mre-gold-bright: #f2d47c;
   --mre-gold-deep: #9a6f18;
-  --mre-gold-border: rgba(212, 175, 55, 0.32);
-  --mre-card-bg: rgba(252, 250, 245, 0.97);
-  --mre-card-border: rgba(212, 175, 55, 0.34);
-  --mre-card-text: #18181b;
-  --mre-card-subtext: #52525b;
-  --mre-quote-bg: rgba(12, 13, 17, 0.72);
-  --mre-quote-text: #f5f1e6;
-  --mre-modal-bg: #101216;
-  --mre-modal-text: #f8fafc;
+  --mre-gold-border: rgba(214, 165, 45, 0.34);
+  --mre-card-bg: rgba(255, 252, 245, 0.96);
+  --mre-card-border: rgba(214, 165, 45, 0.34);
+  --mre-card-text: #25251f;
+  --mre-card-subtext: #5b574b;
+  --mre-quote-bg: rgba(255, 252, 245, 0.94);
+  --mre-quote-text: #25251f;
+  --mre-modal-bg: #fffcf5;
+  --mre-modal-text: #25251f;
   position: relative;
   width: 100%;
   max-width: 2200px;
@@ -28,20 +28,36 @@
 }
 
 body[data-theme="white"] .market-reading-page {
-  --mre-text-primary: #18181b;
-  --mre-text-muted: #52525b;
-  --mre-gold: #b8862d;
-  --mre-gold-bright: #e5c158;
-  --mre-gold-deep: #855c12;
-  --mre-gold-border: rgba(184, 134, 45, 0.28);
-  --mre-card-bg: #ffffff;
-  --mre-card-border: rgba(184, 134, 45, 0.25);
-  --mre-card-text: #18181b;
-  --mre-card-subtext: #64748b;
-  --mre-quote-bg: rgba(255, 253, 248, 0.92);
-  --mre-quote-text: #27272a;
-  --mre-modal-bg: #ffffff;
-  --mre-modal-text: #18181b;
+  --mre-text-primary: #25251f;
+  --mre-text-muted: #4b493f;
+  --mre-gold: #d6a52d;
+  --mre-gold-bright: #f2d47c;
+  --mre-gold-deep: #9a6f18;
+  --mre-gold-border: rgba(214, 165, 45, 0.34);
+  --mre-card-bg: rgba(255, 252, 245, 0.97);
+  --mre-card-border: rgba(214, 165, 45, 0.32);
+  --mre-card-text: #25251f;
+  --mre-card-subtext: #5b574b;
+  --mre-quote-bg: rgba(255, 252, 245, 0.94);
+  --mre-quote-text: #25251f;
+  --mre-modal-bg: #fffcf5;
+  --mre-modal-text: #25251f;
+}
+
+/* Superfície da área de conteúdo transparente para manter a ilustração visível (sem alterar Sidebar/Topbar do sistema) */
+html[data-theme] body[data-theme]:has(#marketreading.active) .main {
+  min-height: 100vh !important;
+  background-image:
+    linear-gradient(180deg, rgba(255, 252, 245, 0.14) 0%, rgba(255, 252, 245, 0) 20%, rgba(255, 252, 245, 0) 84%, rgba(16, 37, 29, 0.12) 100%),
+    url('../assets/market-reading/market-reading-ninja-horizon.jpg') !important;
+  background-position: left center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+}
+
+html[data-theme] body[data-theme]:has(#marketreading.active) .content {
+  background: transparent !important;
+  background-color: transparent !important;
 }
 
 /* ==========================================================================
@@ -49,9 +65,9 @@ body[data-theme="white"] .market-reading-page {
    ========================================================================== */
 .mre-header {
   display: grid;
-  grid-template-columns: clamp(240px, 21vw, 390px) minmax(560px, 1.75fr) minmax(370px, 0.95fr);
+  grid-template-columns: clamp(350px, 29vw, 510px) minmax(460px, 1.35fr) minmax(330px, 0.9fr);
   align-items: center;
-  gap: clamp(18px, 2vw, 32px);
+  gap: clamp(14px, 1.5vw, 24px);
   margin-bottom: 18px;
   padding-bottom: 4px;
 }
@@ -61,7 +77,7 @@ body[data-theme="white"] .market-reading-page {
   display: flex;
   align-items: center;
   gap: 16px;
-  margin-left: -18px;
+  margin-left: 0;
 }
 
 .mre-header-icon {
@@ -93,27 +109,27 @@ body[data-theme="white"] .mre-header-icon {
 .mre-header-titles h1 {
   font-size: clamp(28px, 2.2vw, 38px);
   font-weight: 800;
-  color: #ffffff;
+  color: #171713;
   margin: 0 0 4px;
   letter-spacing: -0.025em;
   line-height: 1.1;
-  text-shadow: 0 3px 18px rgba(0, 0, 0, 0.88), 0 1px 4px rgba(0, 0, 0, 0.9);
+  text-shadow: 0 2px 14px rgba(255, 252, 245, 0.88);
 }
 
 .mre-header-titles h1 span {
-  background: linear-gradient(135deg, #fef3c7 0%, #e5c158 48%, #b8862d 100%);
+  background: linear-gradient(135deg, #9a6f18 0%, #d6a52d 55%, #7c560d 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 body[data-theme="white"] .mre-header-titles h1 {
-  color: #18181b;
-  text-shadow: none;
+  color: #171713;
+  text-shadow: 0 2px 14px rgba(255, 252, 245, 0.9);
 }
 
 body[data-theme="white"] .mre-header-titles h1 span {
-  background: linear-gradient(135deg, #9a6f18 0%, #c8962e 55%, #7c560d 100%);
+  background: linear-gradient(135deg, #9a6f18 0%, #d6a52d 55%, #7c560d 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -121,10 +137,10 @@ body[data-theme="white"] .mre-header-titles h1 span {
 
 .mre-header-titles p {
   font-size: clamp(13.5px, 0.95vw, 15.5px);
-  color: #f1f5f9;
+  color: #25251f;
   margin: 0;
   line-height: 1.35;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9), 0 1px 3px rgba(0, 0, 0, 0.9);
+  text-shadow: 0 1px 10px rgba(255, 252, 245, 0.95);
 }
 
 body[data-theme="white"] .mre-header-titles p {
@@ -166,13 +182,9 @@ body[data-theme="white"] .mre-header-quote {
   font-family: Georgia, serif;
   font-size: 30px;
   font-weight: 700;
-  color: var(--mre-gold-bright);
+  color: var(--mre-gold);
   line-height: 0.85;
   flex-shrink: 0;
-}
-
-body[data-theme="white"] .mre-quote-mark {
-  color: var(--mre-gold);
 }
 
 .mre-quote-text {
@@ -181,7 +193,7 @@ body[data-theme="white"] .mre-quote-mark {
   font-style: italic;
   color: var(--mre-quote-text);
   line-height: 1.48;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+  text-shadow: none;
 }
 
 body[data-theme="white"] .mre-quote-text {
@@ -193,8 +205,8 @@ body[data-theme="white"] .mre-quote-text {
    ========================================================================== */
 .mre-main-grid {
   display: grid;
-  grid-template-columns: clamp(240px, 21vw, 390px) minmax(560px, 1.75fr) minmax(370px, 0.95fr);
-  gap: clamp(18px, 2vw, 32px);
+  grid-template-columns: clamp(350px, 29vw, 510px) minmax(460px, 1.35fr) minmax(330px, 0.9fr);
+  gap: clamp(14px, 1.5vw, 24px);
   align-items: stretch;
 }
 
@@ -987,23 +999,24 @@ body[data-theme="white"] .mre-history-card {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: rgba(14, 15, 19, 0.88);
-  border: 1px solid rgba(212, 175, 55, 0.36);
+  background: #fffcf5;
+  border: 1px solid rgba(214, 165, 45, 0.36);
   border-radius: 999px;
   padding: 13px 18px;
-  color: #f3e8c8;
+  color: #25251f;
   font-weight: 600;
   font-size: 13px;
   white-space: nowrap;
   cursor: pointer;
   transition: all 0.2s ease;
   font-family: inherit;
+  box-shadow: 0 4px 12px rgba(23, 23, 19, 0.08);
 }
 
 .mre-btn-new:hover {
-  background: rgba(212, 175, 55, 0.14);
-  border-color: #e5c158;
-  color: #ffffff;
+  background: #f7f0de;
+  border-color: #d6a52d;
+  color: #171713;
 }
 
 body[data-theme="white"] .mre-btn-new {
@@ -1091,14 +1104,14 @@ body[data-theme="white"] .mre-modal-overlay {
 /* ==========================================================================
    7. Responsividade e Adaptação a Telas Menores
    ========================================================================== */
-@media (max-width: 1360px) {
+@media (max-width: 1440px) {
   .mre-header,
   .mre-main-grid {
-    grid-template-columns: 195px minmax(480px, 1.5fr) minmax(340px, 380px);
-    gap: 18px;
+    grid-template-columns: clamp(280px, 26vw, 370px) minmax(440px, 1.35fr) minmax(320px, 360px);
+    gap: 16px;
   }
   .mre-header-left {
-    margin-left: -16px;
+    margin-left: 0;
   }
   .mre-notebook-pen {
     right: 4px;
