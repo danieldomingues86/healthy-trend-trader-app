@@ -1990,10 +1990,10 @@ body[data-theme="black"] select.chart-zoom-period-select option {
   background: #059669;
 }
 
-/* 5. DETAILED ANALYSIS WIDGETS (ROW 2 - 4 CARDS) */
+/* 5. DETAILED ANALYSIS WIDGETS (ROW 2 - 3 CARDS) */
 .detailed-widgets-row {
   display: grid;
-  grid-template-columns: 1.35fr 1.15fr 0.85fr 1fr;
+  grid-template-columns: 1.35fr 1.15fr 0.85fr;
   gap: 16px;
   margin-bottom: 24px;
   align-items: stretch;

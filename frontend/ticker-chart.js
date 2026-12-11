@@ -789,23 +789,52 @@
     }
   }
 
+  function isDarkTheme() {
+    const t = document.documentElement.getAttribute('data-theme') || document.body.getAttribute('data-theme');
+    return t === 'black' || t === 'gold';
+  }
+
   function applyChartSettings() {
     if (!chartInstance) return;
-    const isGold = document.documentElement.getAttribute('data-theme') === 'gold';
-    let gridColor = isGold ? 'rgba(255, 255, 255, 0.05)' : '#f1f5f9';
+    const isDark = isDarkTheme();
+    const chartBg = isDark ? '#111111' : '#ffffff';
+    const textColor = isDark ? '#a1a1aa' : '#475569';
+    let gridColor = isDark ? 'rgba(255, 255, 255, 0.06)' : '#f1f5f9';
     if (chartSettings.grid === 'hidden') {
       gridColor = 'transparent';
     }
     chartInstance.applyOptions({
+      layout: {
+        background: { type: 'solid', color: chartBg },
+        textColor: textColor
+      },
       grid: {
         vertLines: { color: gridColor },
         horzLines: { color: gridColor }
       },
       rightPriceScale: {
+        borderColor: gridColor,
         mode: chartSettings.scale === 'log' ? 1 : 0,
         scaleMargins: { top: 0.08, bottom: 0.24 }
+      },
+      timeScale: {
+        borderColor: gridColor
       }
     });
+    if (ifrChartInstance) {
+      ifrChartInstance.applyOptions({
+        layout: {
+          background: { type: 'solid', color: chartBg },
+          textColor: textColor
+        },
+        grid: {
+          vertLines: { color: gridColor },
+          horzLines: { color: gridColor }
+        },
+        rightPriceScale: { borderColor: gridColor },
+        timeScale: { borderColor: gridColor }
+      });
+    }
 
     if (volumeSeries) {
       volumeSeries.priceScale().applyOptions({
@@ -1143,11 +1172,9 @@
             <div class="summary-check-row"><div class="summary-check-left"><span class="summary-check-icon">${ICONS.relativeStrength}</span><span>Força Relativa</span></div><div class="summary-check-right"><span class="vision-status good">...</span></div></div>
             <div class="summary-check-row"><div class="summary-check-left"><span class="summary-check-icon">${ICONS.marketCycle}</span><span>Ciclo de Mercado</span></div><div class="summary-check-right"><span class="vision-status good">...</span></div></div>
             <div class="summary-check-row"><div class="summary-check-left"><span class="summary-check-icon">${ICONS.trend}</span><span>Tendência</span></div><div class="summary-check-right"><span class="vision-status good">...</span></div></div>
-            <div class="summary-check-row"><div class="summary-check-left"><span class="summary-check-icon">${ICONS.structure}</span><span>Estrutura</span></div><div class="summary-check-right"><span class="vision-status good">...</span></div></div>
             <div class="summary-check-row"><div class="summary-check-left"><span class="summary-check-icon">${ICONS.trigger}</span><span>Gatilho</span></div><div class="summary-check-right"><span class="vision-status good">...</span></div></div>
             <div class="summary-check-row"><div class="summary-check-left"><span class="summary-check-icon">${ICONS.volatility}</span><span>Volatilidade</span></div><div class="summary-check-right"><span class="vision-status good">...</span></div></div>
             <div class="summary-check-row"><div class="summary-check-left"><span class="summary-check-icon">${ICONS.fundamentals}</span><span>Fundamentos</span></div><div class="summary-check-right"><span class="vision-status good">...</span></div></div>
-            <div class="summary-check-row"><div class="summary-check-left"><span class="summary-check-icon">${ICONS.context}</span><span>Contexto</span></div><div class="summary-check-right"><span class="vision-status good">...</span></div></div>
             <div class="summary-check-row"><div class="summary-check-left"><span class="summary-check-icon">${ICONS.liquidity}</span><span>Liquidez</span></div><div class="summary-check-right"><span class="vision-status good">...</span></div></div>
             <div class="summary-check-row"><div class="summary-check-left"><span class="summary-check-icon">${ICONS.trades}</span><span>Negócios por dia</span></div><div class="summary-check-right"><span class="vision-status good">...</span></div></div>
           </div>
@@ -2020,14 +2047,6 @@
             </div>
             <div class="summary-check-row">
               <div class="summary-check-left">
-                <span class="summary-check-icon">${ICONS.structure}</span> Estrutura
-              </div>
-              <div class="summary-check-right">
-                <span class="vision-status ${structureStatus}">● ${escapeHtml(tickerData.structure.formula || tickerData.structure.condition || tickerData.structure.label)}</span>
-              </div>
-            </div>
-            <div class="summary-check-row">
-              <div class="summary-check-left">
                 <span class="summary-check-icon">${ICONS.trigger}</span> Gatilho
               </div>
               <div class="summary-check-right">
@@ -2051,14 +2070,6 @@
               </div>
               <div class="summary-check-right">
                 <span class="vision-status ${fundStatus}">● ${escapeHtml(fundEvaluation)}</span>
-              </div>
-            </div>
-            <div class="summary-check-row">
-              <div class="summary-check-left">
-                <span class="summary-check-icon">${ICONS.context}</span> Contexto
-              </div>
-              <div class="summary-check-right">
-                <span class="vision-status ${contextStatus}">● ${escapeHtml(tickerData.context?.title || 'Contexto')}</span>
               </div>
             </div>
             <div class="summary-check-row" id="visionLiquidityRow" title="${escapeHtml(liqTooltip)}">
@@ -2429,31 +2440,6 @@
             </div>
           </div>
           `}
-        </div>
-
-        <!-- Contexto -->
-        <div class="detailed-card">
-          <div class="detailed-card-head">
-            <div class="detailed-card-head-left">
-              <div class="card-icon-container card-icon-container--context">${ICONS.context}</div>
-              <div class="detailed-card-title">Contexto</div>
-            </div>
-          </div>
-          <div class="context-content">
-            <div class="context-top-block">
-              <div class="context-title-row">
-                <div class="context-sub-icon">${ICONS.compass}</div>
-                <div class="context-title">${escapeHtml(tickerData.context.title)}</div>
-              </div>
-              <div class="context-desc">${escapeHtml(tickerData.context.description)}</div>
-            </div>
-            <div class="context-checklist">
-              <div><span class="check-icon-circle">${ICONS.checkCircle}</span> <span>Preço acima da EMA 10</span></div>
-              <div><span class="check-icon-circle">${ICONS.checkCircle}</span> <span>EMA 10 > EMA 20 > EMA 50</span></div>
-              <div><span class="check-icon-circle">${ICONS.checkCircle}</span> <span>Rumo às máximas históricas</span></div>
-              <div><span class="check-icon-circle">${ICONS.checkCircle}</span> <span>Líder do setor</span></div>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -2834,10 +2820,10 @@
 
     if (!kSeriesData.length) return;
 
-    const isDark = document.body.getAttribute('data-theme') === 'gold';
-    const chartBg = isDark ? '#181612' : '#ffffff';
-    const textColor = isDark ? '#c9b99a' : '#64748b';
-    const gridColor = isDark ? 'rgba(212, 175, 55, 0.08)' : 'rgba(0, 0, 0, 0.04)';
+    const isDark = isDarkTheme();
+    const chartBg = isDark ? '#111111' : '#ffffff';
+    const textColor = isDark ? '#a1a1aa' : '#64748b';
+    const gridColor = isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.04)';
 
     ifrChartInstance = window.LightweightCharts.createChart(subContainer, {
       width: subContainer.clientWidth || (wrapper.clientWidth - 20) || 800,
@@ -2999,10 +2985,10 @@
     candleSeries = null;
     lineSeries = null;
 
-    const isGold = document.documentElement.getAttribute('data-theme') === 'gold';
-    const chartBg = isGold ? '#0f1715' : '#ffffff';
-    const textColor = isGold ? '#e2e8f0' : '#475569';
-    const gridColor = isGold ? 'rgba(255, 255, 255, 0.05)' : '#f1f5f9';
+    const isDark = isDarkTheme();
+    const chartBg = isDark ? '#111111' : '#ffffff';
+    const textColor = isDark ? '#a1a1aa' : '#475569';
+    const gridColor = isDark ? 'rgba(255, 255, 255, 0.06)' : '#f1f5f9';
 
     const initialHeight = (container && container.clientHeight > 0) ? container.clientHeight : 520;
 

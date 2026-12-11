@@ -1141,6 +1141,14 @@ const server = http.createServer(async (request, response) => {
       return send(response, 200, detail);
     }
 
+    if (url.pathname === '/api/asset-setup-stats/trades' && request.method === 'GET') {
+      const symbolParam = url.searchParams.get('symbol') || url.searchParams.get('ticker');
+      const setupParam = url.searchParams.get('setupKey') || url.searchParams.get('setup');
+      const regimeParam = url.searchParams.get('marketRegime') || url.searchParams.get('regime') || 'POSITIVE';
+      const payload = await assetSetupStats.getAssetSetupTrades(symbolParam, setupParam, regimeParam);
+      return send(response, 200, payload);
+    }
+
     if (url.pathname === '/api/asset-setup-stats/job-status' && request.method === 'GET') {
       return send(response, 200, assetSetupStats.getJobStatus());
     }

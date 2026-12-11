@@ -107,9 +107,56 @@ test('Stage 3: rotas HTTP e navegação da tela Estatísticas dos Ativos estão 
 
   assert.match(serverSrc, /\/api\/asset-setup-stats/);
   assert.match(serverSrc, /\/api\/asset-setup-stats\/asset/);
+  assert.match(serverSrc, /\/api\/asset-setup-stats\/trades/);
   assert.match(serverSrc, /\/api\/asset-setup-stats\/refresh/);
   assert.match(htmlSrc, /id="assetstats"/);
   assert.match(htmlSrc, /frontend\/asset-setup-stats\.js/);
   assert.match(htmlSrc, /frontend\/asset-setup-stats\.css/);
   assert.match(navModelSrc, /id: 'assetstats'/);
+});
+
+test('Stage 3: getAssetSetupTrades retorna todos os trades computados para o ativo, setup e regime selecionados', async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ast-trades-'));
+  const storePath = path.join(tmpDir, 'stats.json');
+  const candles = [];
+  const start = new Date('2025-01-02T00:00:00Z');
+  for (let i = 0; i < 60; i += 1) {
+    const d = new Date(start.getTime() + i * 86400000);
+    const iso = d.toISOString().slice(0, 10);
+    const base = 20 + i * 0.15;
+    if (i === 28) {
+      // Candle mãe (inside bar na barra 29)
+      candles.push({ time: iso, open: base, high: base + 2, low: base - 1, close: base + 1.5, trades: 1200 });
+    } else if (i === 29) {
+      candles.push({ time: iso, open: base + 0.3, high: base + 1.5, low: base - 0.5, close: base + 1.0, trades: 1200 });
+    } else if (i === 30) {
+      // Rompe a máxima da inside bar (base+1.5) e depois cai abaixo do stop (base-1) no pregão seguinte
+      candles.push({ time: iso, open: base + 1.0, high: base + 2.2, low: base + 0.8, close: base + 1.8, trades: 1200 });
+    } else if (i === 31) {
+      candles.push({ time: iso, open: base + 1.0, high: base + 1.1, low: base - 2.0, close: base - 1.5, trades: 1200 });
+    } else {
+      candles.push({ time: iso, open: base, high: base + 1.2, low: base - 0.8, close: base + 0.6, trades: 1200 });
+    }
+  }
+  const historyMap = new Map([['TEST3', candles]]);
+  const benchmarkRegimeMap = { IBOV: new Map(candles.map((c) => [c.time, 'POSITIVE'])) };
+
+  try {
+    const res = await Service.getAssetSetupTrades('TEST3', 'INSIDE_BAR', 'POSITIVE', {
+      storePath,
+      historyMap,
+      benchmarkRegimeMap
+    });
+    assert.equal(res.symbol, 'TEST3');
+    assert.equal(res.setupKey, 'INSIDE_BAR');
+    assert.equal(res.marketRegime, 'POSITIVE');
+    assert.ok(Array.isArray(res.trades));
+    assert.ok(res.trades.length >= 1, 'Deve retornar ao menos 1 trade computado para INSIDE_BAR');
+    assert.ok(res.trades[0].signalDate && res.trades[0].entryDate && res.trades[0].exitDate);
+    assert.ok(Number.isFinite(res.trades[0].entryPrice) && Number.isFinite(res.trades[0].exitPrice));
+    assert.ok(Number.isFinite(res.trades[0].resultR));
+  } finally {
+    Store.invalidateLocalCache(storePath);
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
 });

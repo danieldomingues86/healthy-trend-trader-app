@@ -81,6 +81,21 @@
     return Number(val).toFixed(2).replace('.', ',');
   }
 
+  function fmtPrice(val) {
+    if (val === null || val === undefined || !Number.isFinite(Number(val))) return '—';
+    return `R$ ${Number(val).toFixed(2).replace('.', ',')}`;
+  }
+
+  function fmtExitReason(reason) {
+    const map = {
+      CONDUCAO_SMA7: 'Condução SMA 7',
+      STOP_BREAKEVEN_RUNNER: 'Stop Breakeven (Runner)',
+      STOP_INICIAL: 'Stop Inicial',
+      STOP_INICIAL_MESMO_PREGAO: 'Stop Mesmo Pregão'
+    };
+    return map[reason] || esc(reason || '—');
+  }
+
   async function apiGet(path) {
     if (root.healthyTrendApi && typeof root.healthyTrendApi.request === 'function') {
       return root.healthyTrendApi.request(path, { method: 'GET' });
@@ -179,24 +194,32 @@
     }
   }
 
-  async function openDetail(symbol, highlightSetup = null) {
+  async function openDetail(symbol, highlightSetup = null, marketRegime = null) {
     const sym = String(symbol || '').trim().toUpperCase();
     if (!sym) return;
+    const setupKey = highlightSetup ? String(highlightSetup).toUpperCase() : null;
+    const regime = marketRegime
+      ? String(marketRegime).toUpperCase()
+      : (state.filters.marketRegime === 'BOTH' ? 'POSITIVE' : (state.filters.marketRegime || 'POSITIVE'));
     state.detailModal = {
       open: true,
       loading: true,
       symbol: sym,
-      highlightSetup: highlightSetup ? String(highlightSetup).toUpperCase() : null,
+      highlightSetup: setupKey,
+      marketRegime: regime,
       data: null,
       error: null
     };
     render();
 
     try {
-      const data = await apiGet(`/api/asset-setup-stats/asset?symbol=${encodeURIComponent(sym)}`);
+      const url = setupKey
+        ? `/api/asset-setup-stats/trades?symbol=${encodeURIComponent(sym)}&setupKey=${encodeURIComponent(setupKey)}&marketRegime=${encodeURIComponent(regime)}`
+        : `/api/asset-setup-stats/asset?symbol=${encodeURIComponent(sym)}`;
+      const data = await apiGet(url);
       state.detailModal.data = data;
     } catch (err) {
-      state.detailModal.error = err.message || 'Erro ao carregar detalhes do ativo.';
+      state.detailModal.error = err.message || 'Erro ao carregar trades do ativo.';
     } finally {
       state.detailModal.loading = false;
       render();
@@ -233,11 +256,94 @@
     const m = state.detailModal;
     if (!m.open) return '';
 
+    const isTradesView = Boolean(m.data && Array.isArray(m.data.trades)) || Boolean(m.highlightSetup);
+    let eyebrowText = 'ESTATÍSTICAS HISTÓRICAS PERSISTIDAS';
+    let titleText = `${esc(m.symbol)} · Comparativo por Setup e Regime`;
+
+    if (isTradesView) {
+      const setupLabel = m.data?.setupLabel || m.highlightSetup || '';
+      const regimeLabel = m.data?.marketRegimeLabel || (m.marketRegime === 'POSITIVE' ? 'Ciclo de Mercado Positivo (Radar)' : m.marketRegime === 'DEFENSIVE' ? 'Ciclo em Defesa' : 'Visão Geral');
+      eyebrowText = `TRADES COMPUTADOS · ${esc(regimeLabel)}`;
+      titleText = `${esc(m.symbol)} · ${esc(setupLabel)}`;
+    }
+
     let bodyHtml = '';
     if (m.loading) {
-      bodyHtml = '<div class="ast-modal-empty">Carregando estatísticas persistidas de ' + esc(m.symbol) + '…</div>';
+      bodyHtml = '<div class="ast-modal-empty">Carregando trades computados de ' + esc(m.symbol) + '…</div>';
     } else if (m.error) {
       bodyHtml = `<div class="ast-modal-empty is-error">${esc(m.error)}</div>`;
+    } else if (m.data && Array.isArray(m.data.trades)) {
+      const stat = m.data.stat;
+      const trades = m.data.trades;
+      const summaryHtml = stat ? `
+        <div class="ast-trades-summary">
+          <div><small>Taxa de Acerto</small><strong>${stat.totalTrades > 0 ? fmtPct(stat.winRatePct) : '—'}</strong></div>
+          <div><small>Operações</small><strong>${stat.totalTrades} <small>(${stat.winningTrades}G / ${stat.losingTrades}L)</small></strong></div>
+          <div><small>Expectativa</small><strong class="${(stat.expectancyR ?? 0) >= 0 ? 'is-pos' : 'is-neg'}">${fmtR(stat.expectancyR)}</strong></div>
+          <div><small>Profit Factor</small><strong>${fmtPf(stat.profitFactor)}</strong></div>
+          <div><small>Ganho Médio</small><strong class="is-pos">${fmtR(stat.avgWinR)}</strong></div>
+          <div><small>Perda Média</small><strong class="is-neg">${stat.avgLossR != null ? '-' + Math.abs(stat.avgLossR).toFixed(2).replace('.', ',') + 'R' : '—'}</strong></div>
+        </div>
+      ` : '';
+
+      if (trades.length === 0) {
+        bodyHtml = `
+          ${summaryHtml}
+          <div class="ast-modal-empty">
+            <strong>Nenhum trade encerrado encontrado para este setup e regime.</strong>
+            <p>Não há operações históricas computadas no cache diário para ${esc(m.symbol)} (${esc(m.data.setupLabel)}).</p>
+          </div>
+        `;
+      } else {
+        const tradeRows = trades.map((t) => {
+          const isWin = Number(t.resultR) > 0;
+          const isLoss = Number(t.resultR) < 0;
+          const rClass = isWin ? 'is-pos' : (isLoss ? 'is-neg' : '');
+          const pctStr = t.returnPct != null ? `${t.returnPct >= 0 ? '+' : ''}${Number(t.returnPct).toFixed(2).replace('.', ',')}%` : '—';
+          const reasonClass = t.exitReason === 'CONDUCAO_SMA7'
+            ? 'is-good'
+            : (t.exitReason === 'STOP_BREAKEVEN_RUNNER' ? 'is-neutral' : 'is-bad');
+          return `
+            <tr>
+              <td class="col-center font-numeric">#${t.tradeNumber}</td>
+              <td class="col-center font-numeric">${fmtDateBr(t.signalDate)}</td>
+              <td class="font-numeric">
+                <strong>${fmtPrice(t.entryPrice)}</strong>
+                <div class="ast-sub-cell">${fmtDateBr(t.entryDate)}</div>
+              </td>
+              <td class="font-numeric">${fmtPrice(t.stopLoss)}</td>
+              <td class="font-numeric">
+                <strong>${fmtPrice(t.exitPrice)}</strong>
+                <div class="ast-sub-cell">${fmtDateBr(t.exitDate)}</div>
+              </td>
+              <td class="col-center"><span class="ast-badge ${reasonClass}">${fmtExitReason(t.exitReason)}</span></td>
+              <td class="col-center font-numeric ${rClass}"><strong>${fmtR(t.resultR)}</strong></td>
+              <td class="col-center font-numeric ${rClass}">${pctStr}</td>
+            </tr>
+          `;
+        }).join('');
+
+        bodyHtml = `
+          ${summaryHtml}
+          <div class="ast-trades-table-wrap">
+            <table class="ast-table ast-trades-table">
+              <thead>
+                <tr>
+                  <th class="col-center">#</th>
+                  <th class="col-center">DATA SINAL</th>
+                  <th>ENTRADA</th>
+                  <th>STOP INICIAL</th>
+                  <th>SAÍDA</th>
+                  <th class="col-center">MOTIVO SAÍDA</th>
+                  <th class="col-center">RESULTADO (R)</th>
+                  <th class="col-center">RETORNO %</th>
+                </tr>
+              </thead>
+              <tbody>${tradeRows}</tbody>
+            </table>
+          </div>
+        `;
+      }
     } else if (!m.data || !m.data.hasData) {
       bodyHtml = `
         <div class="ast-modal-empty">
@@ -297,11 +403,11 @@
 
     return `
       <div class="ast-modal-backdrop" id="astDetailBackdrop">
-        <div class="ast-modal-dialog" role="dialog" aria-modal="true" aria-label="Detalhes estatísticos de ${esc(m.symbol)}">
+        <div class="ast-modal-dialog" role="dialog" aria-modal="true" aria-label="Trades computados de ${esc(m.symbol)}">
           <div class="ast-modal-head">
             <div>
-              <div class="ast-eyebrow">ESTATÍSTICAS HISTÓRICAS PERSISTIDAS</div>
-              <h3>${esc(m.symbol)} · Comparativo por Setup e Regime</h3>
+              <div class="ast-eyebrow">${eyebrowText}</div>
+              <h3>${titleText}</h3>
             </div>
             <div class="ast-modal-actions">
               <button type="button" class="ast-btn-secondary" id="astOpenChartBtn">Abrir Gráfico Diário →</button>
@@ -380,7 +486,7 @@
       return `
         <tr data-ast-symbol="${esc(row.symbol)}" data-ast-setup="${esc(row.setupKey)}">
           <td>
-            <button type="button" class="ast-symbol-btn" data-open-detail="${esc(row.symbol)}" data-open-setup="${esc(row.setupKey)}">
+            <button type="button" class="ast-symbol-btn" data-open-detail="${esc(row.symbol)}" data-open-setup="${esc(row.setupKey)}" data-open-regime="${esc(row.marketRegime)}">
               <strong>${esc(row.symbol)}</strong>
               <small>${esc(row.market)}</small>
             </button>
@@ -402,7 +508,7 @@
             <div class="ast-sub-cell">Atualizado: ${fmtDateTimeBr(row.calculatedAt)}</div>
           </td>
           <td class="col-center">
-            <button type="button" class="ast-btn-detail" data-open-detail="${esc(row.symbol)}" data-open-setup="${esc(row.setupKey)}">
+            <button type="button" class="ast-btn-detail" data-open-detail="${esc(row.symbol)}" data-open-setup="${esc(row.setupKey)}" data-open-regime="${esc(row.marketRegime)}">
               Detalhes
             </button>
           </td>
@@ -575,7 +681,11 @@
 
     container.querySelectorAll('[data-open-detail]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        openDetail(btn.getAttribute('data-open-detail'), btn.getAttribute('data-open-setup'));
+        openDetail(
+          btn.getAttribute('data-open-detail'),
+          btn.getAttribute('data-open-setup'),
+          btn.getAttribute('data-open-regime')
+        );
       });
     });
 
@@ -604,12 +714,12 @@
     triggerBackgroundRefresh
   };
 
-  root.openAssetSetupStatsDetail = function (symbol, setupKey) {
+  root.openAssetSetupStatsDetail = function (symbol, setupKey, marketRegime) {
     if (typeof root.go === 'function') {
       root.go('assetstats');
     }
     setTimeout(() => {
-      openDetail(symbol, setupKey);
+      openDetail(symbol, setupKey, marketRegime);
     }, 80);
   };
 
