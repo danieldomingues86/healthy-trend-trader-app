@@ -3,6 +3,7 @@
 const Model = require('../../frontend/asset-setup-stats-model');
 const Store = require('./asset-setup-stats-store');
 const Engine = require('./asset-setup-stats-engine');
+const tickerChart = require('./ticker-chart');
 
 /**
  * Serviço de consulta rápida de estatísticas persistidas por ativo, setup e regime.
@@ -81,6 +82,73 @@ async function getAssetStatisticsDetail(rawSymbol, options = {}) {
     hasData: res.items.length > 0,
     setups: Object.values(bySetup),
     jobStatus: Engine.getJobStatus()
+  };
+}
+
+async function getAssetSetupTrades(rawSymbol, rawSetupKey, rawMarketRegime, options = {}) {
+  const symbol = Model.normalizeSymbol(rawSymbol);
+  const setupKey = Model.normalizeSetupKey(rawSetupKey);
+  const marketRegime = Model.normalizeMarketRegime(rawMarketRegime || Model.MARKET_REGIMES.POSITIVE);
+
+  if (!symbol) {
+    const err = new Error('Parâmetro symbol é obrigatório.');
+    err.statusCode = 400;
+    throw err;
+  }
+  if (!setupKey) {
+    const err = new Error('Parâmetro setupKey é obrigatório e deve ser um setup oficial.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const ruleVersion = String(options.ruleVersion || Model.RULE_VERSION);
+  const key = Model.buildCompositeKey({ symbol, setupKey, marketRegime, ruleVersion });
+  const batch = await Store.getStatsBatch(
+    [{ symbol, setupKey, marketRegime, ruleVersion }],
+    { storePath: options.storePath, ruleVersion }
+  );
+  const persistedStat = batch.get(key) || null;
+
+  const historyMap = options.historyMap instanceof Map
+    ? options.historyMap
+    : tickerChart.loadB3History();
+  const candles = historyMap.get(symbol) || [];
+
+  let trades = [];
+  let computedStat = null;
+  if (candles.length >= 30) {
+    const benchmarkRegimeMap = options.benchmarkRegimeMap || Engine.buildBenchmarkRegimeByDateMap(historyMap);
+    const bt = Engine.backtestAssetSetups(symbol, candles, { benchmarkRegimeMap, ruleVersion });
+    const rawTrades = bt.tradesBySetupAndRegime?.[setupKey]?.[marketRegime] || [];
+    trades = rawTrades
+      .slice()
+      .sort((a, b) => String(b.entryDate || '').localeCompare(String(a.entryDate || '')))
+      .map((t, idx) => {
+        const entry = Number(t.entryPrice);
+        const exit = Number(t.exitPrice);
+        const returnPct = Number.isFinite(entry) && entry > 0 && Number.isFinite(exit)
+          ? Number((((exit - entry) / entry) * 100).toFixed(2))
+          : null;
+        return {
+          ...t,
+          tradeNumber: rawTrades.length - idx,
+          returnPct,
+          outcome: Number(t.resultR) > 0 ? 'WIN' : (Number(t.resultR) < 0 ? 'LOSS' : 'BREAKEVEN')
+        };
+      });
+    computedStat = bt.records.find((r) => r.setupKey === setupKey && r.marketRegime === marketRegime) || null;
+  }
+
+  return {
+    symbol,
+    setupKey,
+    setupLabel: Model.getSetupLabel(setupKey),
+    marketRegime,
+    marketRegimeLabel: Model.MARKET_REGIME_LABELS[marketRegime] || marketRegime,
+    ruleVersion,
+    stat: persistedStat || computedStat,
+    totalTrades: trades.length,
+    trades
   };
 }
 
@@ -168,6 +236,7 @@ function getJobStatus() {
 module.exports = {
   listStatistics,
   getAssetStatisticsDetail,
+  getAssetSetupTrades,
   lookupForRadarItems,
   triggerRefresh,
   getJobStatus
