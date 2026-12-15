@@ -150,7 +150,7 @@
     let html = '<div class="courage-challenge-shell compact-viewport">';
 
     // 1. HERO COMPACTO COM IMAGEM DE FUNDO
-    html += '<header class="courage-compact-hero">';
+    html += '<header class="courage-compact-hero yy-hero-surface" data-yy-scene="tradertraining" data-yy-overlay="left">';
     html += '  <div class="courage-compact-hero-controls">';
     html += '    <span class="courage-hero-status-tag ' + statusPillClass + '">' + statusPillLabel + '</span>';
     html += '    <button type="button" class="courage-detachment-toggle-pill ' + (isDetached ? 'active' : '') + '" onclick="CourageChallengePage.toggleDetachmentMode(' + !isDetached + ')" title="Clique para alternar o Modo Desapego">';

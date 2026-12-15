@@ -29,19 +29,30 @@
         button.insertAdjacentHTML('afterbegin', `<div class="settings-menu-preview preview-${i}" aria-hidden="true"><div class="mini-nav">${'<em></em>'.repeat(6)}</div><div class="mini-content">${'<em></em>'.repeat(6)}</div></div>`);
       }
     });
-    heading(page.querySelector('.theme-settings-card'), 'theme');
+    const themeCard = page.querySelector('.theme-settings-card');
+    heading(themeCard, 'theme');
+    const themeHead = themeCard?.querySelector('.card-head');
+    if (themeHead && !themeHead.querySelector('.yy-settings-emblem')) {
+      themeHead.insertAdjacentHTML(
+        'beforeend',
+        `<span class="yy-settings-emblem" title="${t('Luz & Sombra — Uma única identidade','Light & Shadow — One single identity')}" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/><path d="M12 2a10 10 0 0 1 0 20 5 5 0 0 1 0-10 5 5 0 0 0 0-10Z" fill="currentColor"/><circle cx="12" cy="7" r="1.5" fill="currentColor"/><circle cx="12" cy="17" r="1.5" fill="var(--surface, #18181b)"/></svg></span>`
+      );
+    }
     page.querySelectorAll('[data-theme-choice]').forEach(button => {
       const choice = button.dataset.themeChoice === 'white' ? 'white' : 'black';
       const isWhite = choice === 'white';
-      const title = isWhite ? 'White Mode' : 'Black Mode';
+      const title = isWhite ? t('Luz · White Mode', 'Light · White Mode') : t('Sombra · Black Mode', 'Shadow · Black Mode');
       const desc = isWhite
-        ? t('Limpo, minimalista<br>e moderno.','Clean, minimalist<br>and modern.')
-        : t('Fosco, profundo<br>e sofisticado.','Matte, deep<br>and sophisticated.');
+        ? t('Amanhecer, clareza,<br>amplitude e serenidade.','Dawn, clarity,<br>openness and serenity.')
+        : t('Noite, lua, profundidade<br>e disciplina.','Night, moon, depth<br>and discipline.');
       const previewSvg = isWhite ? 'assets/brand/ninja-symbol-light.svg' : 'assets/brand/ninja-symbol-dark.svg';
+      const modeIcon = isWhite
+        ? '<svg class="yy-choice-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'
+        : '<svg class="yy-choice-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
       const swatches = isWhite
         ? '<i class="swatch-white-1"></i><i class="swatch-white-2"></i><i class="swatch-white-3"></i>'
         : '<i class="swatch-black-1"></i><i class="swatch-black-2"></i><i class="swatch-black-3"></i>';
-      button.innerHTML = `<div class="settings-theme-preview ${isWhite ? 'is-white' : 'is-black'}" aria-hidden="true"><img src="${previewSvg}" alt="" style="width:38px;height:38px;object-fit:contain;"></div><span class="settings-theme-copy"><b>${title}</b><small>${desc}</small><span class="settings-swatches">${swatches}</span></span>`;
+      button.innerHTML = `<div class="settings-theme-preview ${isWhite ? 'is-white' : 'is-black'}" aria-hidden="true"><img src="${previewSvg}" alt="" style="width:38px;height:38px;object-fit:contain;"></div><span class="settings-theme-copy"><b>${modeIcon}<span>${title}</span></b><small>${desc}</small><span class="settings-swatches">${swatches}</span></span>`;
     });
     heading(page.querySelector('.language-settings-card'), 'globe');
     page.querySelectorAll('[data-language-choice]').forEach(button => {

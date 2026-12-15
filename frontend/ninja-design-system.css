@@ -1077,9 +1077,40 @@ html[data-theme="black"] body[data-theme="black"] #today .desktop-stat-card,
 html[data-theme="black"] body[data-theme="black"] #today .dashboard-widget,
 html[data-theme="black"] body[data-theme="black"] #today .desktop-telemetry-bar {
   background: #18181b !important;
+  background-image: none !important;
   border-color: #2a2a2e !important;
   color: #ffffff !important;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #today .dashboard-widget::before,
+html[data-theme="black"] body[data-theme="black"] #today .dashboard-widget::after,
+html[data-theme="white"] body[data-theme="white"] #today .dashboard-widget::before,
+html[data-theme="white"] body[data-theme="white"] #today .dashboard-widget::after,
+html[data-theme="black"] body[data-theme="black"] #today .desktop-widget-art::before,
+html[data-theme="white"] body[data-theme="white"] #today .desktop-widget-art::before {
+  display: none !important;
+  background: none !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #today .desktop-widget-art,
+html[data-theme="white"] body[data-theme="white"] #today .desktop-widget-art {
+  filter: none !important;
+  mix-blend-mode: normal !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #today .desktop-widget-art svg {
+  color: rgba(255, 255, 255, 0.16) !important;
+  fill: rgba(255, 255, 255, 0.04) !important;
+  stroke: rgba(255, 255, 255, 0.14) !important;
+  filter: grayscale(1) !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #today .desktop-widget-art svg {
+  color: rgba(17, 17, 17, 0.14) !important;
+  fill: rgba(17, 17, 17, 0.04) !important;
+  stroke: rgba(17, 17, 17, 0.12) !important;
+  filter: grayscale(1) !important;
 }
 
 html[data-theme="white"] body[data-theme="white"] #today .desktop-cockpit-shell,
@@ -1975,10 +2006,388 @@ html[data-theme="white"] body[data-theme="white"] .navigation-hub-trigger {
 
 /* ── 16. WIDGET GALLERY, PA-RUBRIC-BOX, GRADE-C STAGE, RISK POLICY & POSITIONS ─ */
 
-/* 1. Widget Gallery ("Personalizar Painel") monochrome decorative previews */
-html[data-theme="white"] body[data-theme="white"] .widget-gallery-card:not([data-widget-id="storm-alert"]) svg,
-html[data-theme="black"] body[data-theme="black"] .widget-gallery-card:not([data-widget-id="storm-alert"]) svg {
-  filter: grayscale(1) contrast(1.1) !important;
+/* 1. Widget Gallery ("Personalizar Painel") monochrome decorative previews & zero green remnants */
+html[data-theme="white"] body[data-theme="white"] .widget-gallery-card svg,
+html[data-theme="black"] body[data-theme="black"] .widget-gallery-card svg {
+  filter: grayscale(1) contrast(1.08) !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] .widget-gallery-card .widget-gallery-art,
+html[data-theme="black"] body[data-theme="black"] .widget-gallery-card .widget-gallery-art {
+  filter: none !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] .widget-gallery-card .widget-gallery-art::before,
+html[data-theme="black"] body[data-theme="black"] .widget-gallery-card .widget-gallery-art::before {
+  background: none !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] .widget-gallery-card[data-widget-id="storm-alert"] .widget-gallery-art,
+html[data-theme="black"] body[data-theme="black"] .widget-gallery-card[data-widget-id="storm-alert"] .widget-gallery-art {
+  width: 40% !important;
+  right: 8px !important;
+  opacity: 0.72 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] .widget-gallery-card[data-widget-id="storm-alert"] p,
+html[data-theme="black"] body[data-theme="black"] .widget-gallery-card[data-widget-id="storm-alert"] p {
+  max-width: 56% !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] .widget-gallery-intro::before {
+  background: #f4f4f5 !important;
+  color: #18181b !important;
+  border: 1px solid #e4e4e7 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .widget-gallery-intro::before {
+  background: #27272a !important;
+  color: #f4f4f5 !important;
+  border: 1px solid #3f3f46 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] .widget-gallery > header .eyebrow,
+html[data-theme="white"] body[data-theme="white"] .widget-gallery-category {
+  color: #71717a !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .widget-gallery > header .eyebrow,
+html[data-theme="black"] body[data-theme="black"] .widget-gallery-category {
+  color: #a1a1aa !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] .widget-gallery-filter.active {
+  background: #111111 !important;
+  border-color: #111111 !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .widget-gallery-filter.active {
+  background: #ffffff !important;
+  border-color: #ffffff !important;
+  color: #111111 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="black"] body[data-theme="black"]:has(#settings.active) .topbar .crumb,
+html[data-theme="black"] body[data-theme="black"]:has(#settings.active) .crumb {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: #a1a1aa !important;
+  text-shadow: none !important;
+}
+
+html[data-theme="black"] body[data-theme="black"]:has(#settings.active) .topbar .crumb b,
+html[data-theme="black"] body[data-theme="black"]:has(#settings.active) .crumb b {
+  color: #ffffff !important;
+}
+
+html[data-theme="white"] body[data-theme="white"]:has(#settings.active) .topbar .crumb,
+html[data-theme="white"] body[data-theme="white"]:has(#settings.active) .crumb {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: #71717a !important;
+  text-shadow: none !important;
+}
+
+html[data-theme="white"] body[data-theme="white"]:has(#settings.active) .topbar .crumb b,
+html[data-theme="white"] body[data-theme="white"]:has(#settings.active) .crumb b {
+  color: #111111 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #deservingdiary .dd-form-card,
+html[data-theme="black"] body[data-theme="black"] #deservingdiary .dd-card,
+html[data-theme="black"] body[data-theme="black"] #deservingdiary .dd-stat-card,
+html[data-theme="black"] body[data-theme="black"] #deservingdiary .dd-timeline-card,
+html[data-theme="black"] body[data-theme="black"] #deservingdiary .dd-entry-card,
+html[data-theme="black"] body[data-theme="black"] #deservingdiary .dd-quote-card,
+html[data-theme="black"] body[data-theme="black"] #deservingdiary .dd-history-card,
+html[data-theme="black"] body[data-theme="black"] #deservingdiary .dd-panel,
+html[data-theme="black"] body[data-theme="black"] #deservingdiary .dd-empty-state,
+html[data-theme="black"] body[data-theme="black"] #deservingdiary .dd-insight-box,
+html[data-theme="black"] body[data-theme="black"] #deservingdiary .dd-filter-bar,
+html[data-theme="black"] body[data-theme="black"] #deservingdiary .dd-mood-box,
+html[data-theme="black"] body[data-theme="black"] #deservingdiary .card {
+  background: #18181b !important;
+  background-color: #18181b !important;
+  border-color: #2a2a2e !important;
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #deservingdiary input,
+html[data-theme="black"] body[data-theme="black"] #deservingdiary select,
+html[data-theme="black"] body[data-theme="black"] #deservingdiary textarea,
+html[data-theme="black"] body[data-theme="black"] #deservingdiary .dd-input-text,
+html[data-theme="black"] body[data-theme="black"] #deservingdiary .dd-input-date,
+html[data-theme="black"] body[data-theme="black"] #deservingdiary .dd-select,
+html[data-theme="black"] body[data-theme="black"] #deservingdiary .dd-textarea {
+  background: #111111 !important;
+  background-color: #111111 !important;
+  border-color: #3f3f46 !important;
+  color: #ffffff !important;
+  color-scheme: dark !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #deservingdiary input::placeholder,
+html[data-theme="black"] body[data-theme="black"] #deservingdiary textarea::placeholder,
+html[data-theme="black"] body[data-theme="black"] #deservingdiary .dd-textarea::placeholder {
+  color: #71717a !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #deservingdiary h1,
+html[data-theme="black"] body[data-theme="black"] #deservingdiary h2,
+html[data-theme="black"] body[data-theme="black"] #deservingdiary h3,
+html[data-theme="black"] body[data-theme="black"] #deservingdiary h4,
+html[data-theme="black"] body[data-theme="black"] #deservingdiary label,
+html[data-theme="black"] body[data-theme="black"] #deservingdiary .dd-card-title {
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #deservingdiary p,
+html[data-theme="black"] body[data-theme="black"] #deservingdiary small,
+html[data-theme="black"] body[data-theme="black"] #deservingdiary .dd-meta {
+  color: #a1a1aa !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #deservingdiary .dd-hero-banner::before {
+  background: linear-gradient(
+    90deg,
+    rgba(14, 14, 18, 0.72) 0%,
+    rgba(14, 14, 18, 0.36) 48%,
+    rgba(14, 14, 18, 0.08) 100%
+  ) !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #deservingdiary .dd-hero-banner::before {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(255, 255, 255, 0.38) 48%,
+    rgba(255, 255, 255, 0.04) 100%
+  ) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .sidebar .sidebar-cat-label,
+html[data-theme="black"] body[data-theme="black"] .sidebar .sidebar-cat-arrow,
+html[data-theme="black"] body[data-theme="black"] .sidebar .sidebar-group-label,
+html[data-theme="black"] body[data-theme="black"] .sidebar .sidebar-category-header {
+  color: #a1a1aa !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .sidebar .sidebar-category-header:hover .sidebar-cat-label,
+html[data-theme="black"] body[data-theme="black"] .sidebar .sidebar-category-header:hover .sidebar-cat-arrow,
+html[data-theme="black"] body[data-theme="black"] .sidebar .sidebar-category-header.flyout-open .sidebar-cat-label,
+html[data-theme="black"] body[data-theme="black"] .sidebar .sidebar-category-header.flyout-open .sidebar-cat-arrow,
+html[data-theme="black"] body[data-theme="black"] .sidebar .sidebar-category-group.parent-active .sidebar-category-header .sidebar-cat-label,
+html[data-theme="black"] body[data-theme="black"] .sidebar .sidebar-category-group.parent-active .sidebar-category-header .sidebar-cat-arrow,
+html[data-theme="black"] body[data-theme="black"] .sidebar .sidebar-category-group.is-expanded .sidebar-category-header .sidebar-cat-label {
+  color: #ffffff !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] .sidebar .sidebar-cat-label,
+html[data-theme="white"] body[data-theme="white"] .sidebar .sidebar-cat-arrow,
+html[data-theme="white"] body[data-theme="white"] .sidebar .sidebar-group-label,
+html[data-theme="white"] body[data-theme="white"] .sidebar .sidebar-category-header {
+  color: #71717a !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] .sidebar .sidebar-category-header:hover .sidebar-cat-label,
+html[data-theme="white"] body[data-theme="white"] .sidebar .sidebar-category-header:hover .sidebar-cat-arrow,
+html[data-theme="white"] body[data-theme="white"] .sidebar .sidebar-category-header.flyout-open .sidebar-cat-label,
+html[data-theme="white"] body[data-theme="white"] .sidebar .sidebar-category-header.flyout-open .sidebar-cat-arrow,
+html[data-theme="white"] body[data-theme="white"] .sidebar .sidebar-category-group.parent-active .sidebar-category-header .sidebar-cat-label,
+html[data-theme="white"] body[data-theme="white"] .sidebar .sidebar-category-group.parent-active .sidebar-category-header .sidebar-cat-arrow,
+html[data-theme="white"] body[data-theme="white"] .sidebar .sidebar-category-group.is-expanded .sidebar-category-header .sidebar-cat-label {
+  color: #111111 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .sidebar .sidebar-category-header:hover,
+html[data-theme="black"] body[data-theme="black"] .sidebar .sidebar-category-header.flyout-open,
+html[data-theme="black"] body[data-theme="black"] .sidebar .sidebar-category-group.parent-active .sidebar-category-header {
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] .sidebar .sidebar-category-header:hover,
+html[data-theme="white"] body[data-theme="white"] .sidebar .sidebar-category-header.flyout-open,
+html[data-theme="white"] body[data-theme="white"] .sidebar .sidebar-category-group.parent-active .sidebar-category-header {
+  background: rgba(17, 17, 17, 0.05) !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #analytics .truth-tab-btn.active {
+  background: #111111 !important;
+  border-color: #111111 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #analytics .truth-tab-btn.active {
+  background: #ffffff !important;
+  border-color: #ffffff !important;
+  color: #111111 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #analytics .truth-hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.80) 44%, rgba(255, 255, 255, 0.22) 100%),
+    url('../assets/truth-mirror-hero.jpg') right center / cover no-repeat !important;
+  border-color: #e4e4e7 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #analytics .truth-hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, rgba(17, 17, 17, 0.94) 0%, rgba(17, 17, 17, 0.78) 44%, rgba(17, 17, 17, 0.22) 100%),
+    url('../assets/truth-mirror-hero.jpg') right center / cover no-repeat !important;
+  border-color: #2a2a2e !important;
+}
+
+/* 4. Dados & Performance — Patrimônio (#dashboard), Painel da Verdade (#analytics), Uso da Plataforma (#platformaccess) e Registro de Eventos (#eventplaybook) em Black Mode */
+html[data-theme="black"] body[data-theme="black"] #dashboard .card,
+html[data-theme="black"] body[data-theme="black"] #dashboard [class*="wealth-"][class*="card"],
+html[data-theme="black"] body[data-theme="black"] #dashboard .wealth-panel,
+html[data-theme="black"] body[data-theme="black"] #dashboard .wealth-tabs,
+html[data-theme="black"] body[data-theme="black"] #dashboard .ror-wealth-summary-card,
+html[data-theme="black"] body[data-theme="black"] #dashboard .ror-mini-kpi,
+html[data-theme="black"] body[data-theme="black"] #dashboard [class*="truth-"],
+html[data-theme="black"] body[data-theme="black"] #dashboard [class*="exposure-"],
+html[data-theme="black"] body[data-theme="black"] #dashboard [class*="policy-box"] {
+  background: #18181b !important;
+  background-image: none !important;
+  border-color: #2a2a2e !important;
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #dashboard [class*="wealth-tile"],
+html[data-theme="black"] body[data-theme="black"] #dashboard [class*="wealth-metric"],
+html[data-theme="black"] body[data-theme="black"] #dashboard .ror-wealth-summary-card > div > div,
+html[data-theme="black"] body[data-theme="black"] #dashboard select,
+html[data-theme="black"] body[data-theme="black"] #dashboard input {
+  background: #111111 !important;
+  background-image: none !important;
+  border-color: #2a2a2e !important;
+  color: #ffffff !important;
+  color-scheme: dark !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #dashboard h1,
+html[data-theme="black"] body[data-theme="black"] #dashboard h2,
+html[data-theme="black"] body[data-theme="black"] #dashboard h3,
+html[data-theme="black"] body[data-theme="black"] #dashboard strong:not(.good):not(.bad):not(.warn):not(.positive):not(.negative) {
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #dashboard p,
+html[data-theme="black"] body[data-theme="black"] #dashboard small,
+html[data-theme="black"] body[data-theme="black"] #dashboard .muted {
+  color: #a1a1aa !important;
+}
+
+/* Painel da Verdade (#analytics) em Black Mode */
+html[data-theme="black"] body[data-theme="black"] #analytics .truth-tabs-bar,
+html[data-theme="black"] body[data-theme="black"] #analytics .truth-filter-bar,
+html[data-theme="black"] body[data-theme="black"] #analytics .truth-kpi-card,
+html[data-theme="black"] body[data-theme="black"] #analytics .truth-chart-card,
+html[data-theme="black"] body[data-theme="black"] #analytics .truth-card,
+html[data-theme="black"] body[data-theme="black"] #analytics .truth-table-wrap,
+html[data-theme="black"] body[data-theme="black"] #analytics .truth-table,
+html[data-theme="black"] body[data-theme="black"] #analytics .truth-table th,
+html[data-theme="black"] body[data-theme="black"] #analytics .card {
+  background: #18181b !important;
+  background-color: #18181b !important;
+  border-color: #2a2a2e !important;
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #analytics select,
+html[data-theme="black"] body[data-theme="black"] #analytics input,
+html[data-theme="black"] body[data-theme="black"] #analytics .truth-action-btn,
+html[data-theme="black"] body[data-theme="black"] #analytics .truth-btn {
+  background: #111111 !important;
+  background-color: #111111 !important;
+  border-color: #3f3f46 !important;
+  color: #ffffff !important;
+  color-scheme: dark !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #analytics .truth-tab-btn:not(.active) {
+  color: #a1a1aa !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #analytics .truth-tab-btn:not(.active):hover {
+  background: #27272a !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #analytics .truth-kpi-value:not(.positive):not(.negative):not(.good):not(.bad),
+html[data-theme="black"] body[data-theme="black"] #analytics h2,
+html[data-theme="black"] body[data-theme="black"] #analytics h3,
+html[data-theme="black"] body[data-theme="black"] #analytics td {
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #analytics .truth-kpi-label,
+html[data-theme="black"] body[data-theme="black"] #analytics .truth-kpi-sub,
+html[data-theme="black"] body[data-theme="black"] #analytics p,
+html[data-theme="black"] body[data-theme="black"] #analytics small {
+  color: #a1a1aa !important;
+}
+
+/* Uso da Plataforma (#platformaccess) em Black Mode */
+html[data-theme="black"] body[data-theme="black"] #platformaccess .platform-access-page > .hero {
+  background: linear-gradient(135deg, #18181b, #111111) !important;
+  border: 1px solid #2a2a2e !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #platformaccess .platform-access-panel {
+  background: #18181b !important;
+  border-color: #2a2a2e !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #platformaccess .platform-access-metric,
+html[data-theme="black"] body[data-theme="black"] #platformaccess .platform-access-day {
+  background: #111111 !important;
+  border: 1px solid #2a2a2e !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #platformaccess .platform-access-metric small,
+html[data-theme="black"] body[data-theme="black"] #platformaccess .platform-access-day small,
+html[data-theme="black"] body[data-theme="black"] #platformaccess .platform-access-day span {
+  color: #a1a1aa !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #platformaccess .platform-access-metric b,
+html[data-theme="black"] body[data-theme="black"] #platformaccess .platform-access-day b {
+  color: #ffffff !important;
+}
+
+/* Registro de Eventos (#eventplaybook) em Black Mode */
+html[data-theme="black"] body[data-theme="black"] #eventplaybook input,
+html[data-theme="black"] body[data-theme="black"] #eventplaybook select,
+html[data-theme="black"] body[data-theme="black"] #eventplaybook .ep-filter-select,
+html[data-theme="black"] body[data-theme="black"] #eventplaybook .ep-filter-clear-btn,
+html[data-theme="black"] body[data-theme="black"] #eventplaybook .ep-btn-secondary {
+  background: #111111 !important;
+  background-color: #111111 !important;
+  border-color: #3f3f46 !important;
+  color: #ffffff !important;
+  color-scheme: dark !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #eventplaybook [class*="ep-empty"],
+html[data-theme="black"] body[data-theme="black"] #eventplaybook [class*="ep-evidence-empty"],
+html[data-theme="black"] body[data-theme="black"] #eventplaybook .ep-badge-impact-pill,
+html[data-theme="black"] body[data-theme="black"] #eventplaybook .ep-event-badge,
+html[data-theme="black"] body[data-theme="black"] #eventplaybook [class*="ep-impact-"] {
+  background: #18181b !important;
+  background-color: #18181b !important;
+  border-color: #2a2a2e !important;
+  color: #e4e4e7 !important;
 }
 
 /* 2. #newtrade .pa-rubric-box (override inline dark green styles) & .workbench-rubric-stage[class*="grade-"] */
