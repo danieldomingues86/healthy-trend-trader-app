@@ -292,9 +292,9 @@
 
     // 1. HERO CINEMATOGRÁFICO DO FORÇA VERDE (PRIMEIRA DOBRA OBRIGATÓRIA)
     const heroSpotlightMarkup = !materialsLibraryOnly ? `
-      <section class="materials-hero-cinematic materials-hero-spotlight forca-verde-flagship" aria-label="Destaque Editorial — Livro Força Verde">
-        <!-- Backdrop Panorâmico Oficial Limpo com Iluminação Cinematográfica (Ambientação Pura sem livro no fundo) -->
-        <div class="hero-cinematic-bg" style="background-image: url('assets/forca-verde-ambient-backdrop.jpg');"></div>
+      <section class="materials-hero-cinematic materials-hero-spotlight forca-verde-flagship yy-hero-surface" data-yy-scene="materials" data-yy-overlay="none" aria-label="Destaque Editorial — Livro Força Verde">
+        <!-- Backdrop Panorâmico Oficial controlado pela camada compartilhada Luz & Sombra -->
+        <div class="hero-cinematic-bg"></div>
         <div class="hero-cinematic-vignette"></div>
 
         <div class="hero-cinematic-body">

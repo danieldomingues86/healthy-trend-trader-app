@@ -1,0 +1,459 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   NINJA SWING TRADE — YIN YANG EXPERIENCE (ETAPA 02/07)
+   Camada atmosférica aditiva Luz (white) & Sombra (black) + Acesso Rápido.
+   NÃO cria novos valores de data-theme; estende exclusivamente black e white.
+   Tokens de imagem preparados conforme Matriz Definitiva (16 assets únicos).
+   Integração visual das telas será feita apenas nas Etapas 03, 04 e 05.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. ATMOSFERA SOMBRA (data-theme="black") ─────────────────────────────── */
+html[data-theme="black"],
+body[data-theme="black"] {
+  --yy-mode: "sombra";
+  --yy-transition: 350ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Overlays e superfícies atmosféricas */
+  --yy-overlay-scene: linear-gradient(
+    90deg,
+    rgba(10, 10, 14, 0.08) 0%,
+    rgba(10, 10, 14, 0.14) 24%,
+    rgba(14, 14, 18, 0.34) 52%,
+    rgba(10, 10, 14, 0.42) 100%
+  );
+  --yy-overlay-hero: linear-gradient(
+    90deg,
+    rgba(17, 17, 17, 0.94) 0%,
+    rgba(17, 17, 17, 0.78) 38%,
+    rgba(17, 17, 17, 0.28) 68%,
+    rgba(17, 17, 17, 0.08) 100%
+  );
+  --yy-overlay-hero-center: radial-gradient(
+    circle at 50% 42%,
+    rgba(17, 17, 17, 0.10) 0%,
+    rgba(10, 10, 14, 0.44) 82%
+  );
+  --yy-overlay-hero-right: linear-gradient(
+    270deg,
+    rgba(17, 17, 17, 0.94) 0%,
+    rgba(17, 17, 17, 0.78) 38%,
+    rgba(17, 17, 17, 0.28) 68%,
+    rgba(17, 17, 17, 0.08) 100%
+  );
+  --yy-overlay-hero-bottom: linear-gradient(
+    0deg,
+    rgba(17, 17, 17, 0.90) 0%,
+    rgba(17, 17, 17, 0.42) 48%,
+    rgba(17, 17, 17, 0.06) 100%
+  );
+  --yy-overlay-soft: linear-gradient(
+    180deg,
+    rgba(17, 17, 17, 0.10) 0%,
+    rgba(17, 17, 17, 0.24) 100%
+  );
+  --yy-fallback-bg: radial-gradient(
+    circle at 72% 28%,
+    rgba(39, 39, 46, 0.92) 0%,
+    rgba(17, 17, 20, 0.98) 58%,
+    #0e0e11 100%
+  );
+  --yy-frost-bg: rgba(24, 24, 27, 0.88);
+  --yy-frost-border: rgba(255, 255, 255, 0.10);
+  --yy-glow-ambient: rgba(200, 212, 232, 0.08);
+  --yy-shadow-ambient: 0 22px 54px rgba(0, 0, 0, 0.52);
+
+  /* Caminhos definitivos dos 8 assets de Sombra (Etapa 01/07) */
+  --yy-asset-zen: url('../assets/zen/zen-sombra.jpg');
+  --yy-asset-market-reading: url('../assets/market-reading/market-reading-sombra.jpg');
+  --yy-asset-habits-hero: url('../assets/habits/habits-hero-sombra.jpg');
+  --yy-asset-mindset-hero: url('../assets/mindset/mindset-hero-sombra.jpg');
+  --yy-asset-materials-hero: url('../assets/materials/materials-hero-sombra.jpg');
+  --yy-asset-mission-hero: url('../assets/mission/mission-hero-sombra.jpg');
+  --yy-asset-training-hero: url('../assets/training/training-hero-sombra.jpg');
+  --yy-asset-deserving-hero: url('../assets/deserving-diary/deserving-hero-sombra.jpg');
+}
+
+/* ── 2. ATMOSFERA LUZ (data-theme="white") ────────────────────────────────── */
+html[data-theme="white"],
+body[data-theme="white"] {
+  --yy-mode: "luz";
+  --yy-transition: 350ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Overlays e superfícies atmosféricas */
+  --yy-overlay-scene: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 0%,
+    rgba(255, 255, 255, 0.08) 24%,
+    rgba(250, 249, 246, 0.24) 52%,
+    rgba(255, 255, 255, 0.32) 100%
+  );
+  --yy-overlay-hero: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(255, 255, 255, 0.84) 38%,
+    rgba(255, 255, 255, 0.34) 68%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  --yy-overlay-hero-center: radial-gradient(
+    circle at 50% 42%,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(248, 247, 244, 0.36) 82%
+  );
+  --yy-overlay-hero-right: linear-gradient(
+    270deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(255, 255, 255, 0.84) 38%,
+    rgba(255, 255, 255, 0.34) 68%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  --yy-overlay-hero-bottom: linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(255, 255, 255, 0.42) 48%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  --yy-overlay-soft: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.06) 0%,
+    rgba(255, 255, 255, 0.18) 100%
+  );
+  --yy-fallback-bg: radial-gradient(
+    circle at 72% 28%,
+    rgba(248, 244, 236, 0.98) 0%,
+    rgba(243, 244, 246, 0.96) 58%,
+    #ffffff 100%
+  );
+  --yy-frost-bg: rgba(255, 255, 255, 0.90);
+  --yy-frost-border: rgba(17, 17, 17, 0.08);
+  --yy-glow-ambient: rgba(255, 248, 232, 0.45);
+  --yy-shadow-ambient: 0 18px 46px rgba(17, 24, 39, 0.07);
+
+  /* Caminhos definitivos dos 8 assets de Luz (Etapa 01/07) */
+  --yy-asset-zen: url('../assets/zen/zen-luz.jpg');
+  --yy-asset-market-reading: url('../assets/market-reading/market-reading-luz.jpg');
+  --yy-asset-habits-hero: url('../assets/habits/habits-hero-luz.jpg');
+  --yy-asset-mindset-hero: url('../assets/mindset/mindset-hero-luz.jpg');
+  --yy-asset-materials-hero: url('../assets/materials/materials-hero-luz.jpg');
+  --yy-asset-mission-hero: url('../assets/mission/mission-hero-luz.jpg');
+  --yy-asset-training-hero: url('../assets/training/training-hero-luz.jpg');
+  --yy-asset-deserving-hero: url('../assets/deserving-diary/deserving-hero-luz.jpg');
+}
+
+/* ── 3. ARQUITETURA REUTILIZÁVEL DE HEROES, BANNERS E CENÁRIOS (ETAPA 04/07) ─ */
+.yy-hero-surface,
+.yy-scene-surface,
+.yy-banner-surface {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--surface, var(--bg));
+  background-image: var(--yy-fallback-bg);
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: var(--yy-scene-position, center center);
+  aspect-ratio: var(--yy-scene-aspect, auto);
+  transition:
+    background-color var(--yy-transition),
+    border-color var(--yy-transition),
+    box-shadow var(--yy-transition);
+}
+
+.yy-aspect-16-9 { --yy-scene-aspect: 16 / 9; }
+.yy-aspect-21-9 { --yy-scene-aspect: 21 / 9; }
+.yy-aspect-3-1  { --yy-scene-aspect: 3 / 1; }
+
+/* Camada de mídia dedicada: preserva proporção real (nunca estica) e ponto focal */
+.yy-scene-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--yy-scene-position, center center);
+  transform: scale(var(--yy-scene-scale, 1));
+  transform-origin: var(--yy-scene-position, center center);
+  filter: none !important;
+  image-rendering: auto;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 280ms cubic-bezier(0.4, 0, 0.2, 1), object-position 240ms ease;
+}
+
+.yy-hero-surface[data-yy-state="loaded"] > .yy-scene-media,
+.yy-scene-surface[data-yy-state="loaded"] > .yy-scene-media,
+.yy-banner-surface[data-yy-state="loaded"] > .yy-scene-media {
+  opacity: 1;
+}
+
+/* Fallback elegante: nunca exibe ícone de imagem quebrada */
+.yy-hero-surface[data-yy-state="fallback"] > .yy-scene-media,
+.yy-scene-surface[data-yy-state="fallback"] > .yy-scene-media,
+.yy-banner-surface[data-yy-state="fallback"] > .yy-scene-media {
+  display: none;
+  opacity: 0;
+}
+
+/* Conteúdo funcional protegido acima da arte */
+.yy-scene-content {
+  position: relative;
+  z-index: 2;
+}
+
+/* Overlays aplicados somente quando necessários para legibilidade (opt-in) */
+.yy-hero-surface[data-yy-overlay]:not([data-yy-overlay="none"])::after,
+.yy-scene-surface[data-yy-overlay]:not([data-yy-overlay="none"])::after,
+.yy-banner-surface[data-yy-overlay]:not([data-yy-overlay="none"])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+[data-yy-overlay="left"]::after   { background: var(--yy-overlay-hero); }
+[data-yy-overlay="right"]::after  { background: var(--yy-overlay-hero-right); }
+[data-yy-overlay="center"]::after { background: var(--yy-overlay-hero-center); }
+[data-yy-overlay="bottom"]::after { background: var(--yy-overlay-hero-bottom); }
+[data-yy-overlay="soft"]::after   { background: var(--yy-overlay-soft); }
+
+/* Limites responsivos sem sacrificar o protagonista (desktop / widescreen / ultrawide / mobile) */
+@media (min-width: 1440px) {
+  .yy-hero-surface { min-height: var(--yy-scene-min-height, 260px); }
+  .yy-banner-surface { min-height: var(--yy-scene-min-height, 200px); }
+}
+
+@media (min-width: 1920px) {
+  .yy-hero-surface {
+    max-width: 100%;
+    min-height: var(--yy-scene-min-height, 300px);
+  }
+  .yy-banner-surface { min-height: var(--yy-scene-min-height, 220px); }
+}
+
+@media (max-width: 768px) {
+  .yy-hero-surface,
+  .yy-scene-surface,
+  .yy-banner-surface {
+    background-position: var(--yy-scene-position-mobile, var(--yy-scene-position, center center));
+  }
+  .yy-scene-media {
+    object-position: var(--yy-scene-position-mobile, var(--yy-scene-position, center center));
+    transform-origin: var(--yy-scene-position-mobile, var(--yy-scene-position, center center));
+  }
+  .yy-aspect-21-9,
+  .yy-aspect-3-1 {
+    --yy-scene-aspect: 16 / 9;
+  }
+}
+
+/* ── 4. SELETOR RÁPIDO LUZ / SOMBRA NA TOPBAR ────────────────────────────── */
+.yy-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    transform 180ms ease;
+}
+
+.yy-theme-toggle:hover {
+  background: var(--hover-surface);
+  border-color: var(--border-strong);
+}
+
+.yy-theme-toggle:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.yy-theme-toggle-emblem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  opacity: 0.78;
+  flex-shrink: 0;
+  transition: transform 320ms cubic-bezier(0.4, 0, 0.2, 1), opacity 220ms ease;
+}
+
+.yy-theme-toggle-emblem svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+html[data-theme="white"] .yy-theme-toggle-emblem,
+body[data-theme="white"] .yy-theme-toggle-emblem {
+  transform: rotate(180deg);
+}
+
+.yy-theme-toggle:hover .yy-theme-toggle-emblem {
+  opacity: 1;
+}
+
+.yy-theme-toggle-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.yy-theme-toggle-icon svg {
+  position: absolute;
+  inset: 0;
+  width: 15px;
+  height: 15px;
+  display: block;
+  transition: transform 280ms cubic-bezier(0.4, 0, 0.2, 1), opacity 220ms ease;
+}
+
+/* Transição suave entre Sol (Luz/white) e Lua (Sombra/black) */
+html[data-theme="black"] .yy-theme-toggle .yy-icon-sun,
+body[data-theme="black"] .yy-theme-toggle .yy-icon-sun {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.6);
+  pointer-events: none;
+}
+
+html[data-theme="white"] .yy-theme-toggle .yy-icon-sun,
+body[data-theme="white"] .yy-theme-toggle .yy-icon-sun {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+html[data-theme="white"] .yy-theme-toggle .yy-icon-moon,
+body[data-theme="white"] .yy-theme-toggle .yy-icon-moon {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.6);
+  pointer-events: none;
+}
+
+html[data-theme="black"] .yy-theme-toggle .yy-icon-moon,
+body[data-theme="black"] .yy-theme-toggle .yy-icon-moon {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+html[data-theme="black"] .yy-theme-toggle .yy-label-luz,
+body[data-theme="black"] .yy-theme-toggle .yy-label-luz {
+  display: none;
+}
+
+html[data-theme="white"] .yy-theme-toggle .yy-label-sombra,
+body[data-theme="white"] .yy-theme-toggle .yy-label-sombra {
+  display: none;
+}
+
+/* ── 5. DETALHES YIN YANG NO SELETOR DE CONFIGURAÇÕES ─────────────────────── */
+.yy-settings-emblem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  opacity: 0.85;
+  flex-shrink: 0;
+  transition: transform 320ms cubic-bezier(0.4, 0, 0.2, 1), opacity 220ms ease;
+}
+
+html[data-theme="white"] .yy-settings-emblem,
+body[data-theme="white"] .yy-settings-emblem {
+  transform: rotate(180deg);
+}
+
+#settings .settings-theme-copy b {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#settings .yy-choice-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  opacity: 0.9;
+}
+
+/* ── 6. TRANSIÇÃO GLOBAL SUAVE (SEM FLASH NO BOOTSTRAP) ───────────────────── */
+html.yy-theme-transitioning body,
+html.yy-theme-transitioning .app,
+html.yy-theme-transitioning .sidebar,
+html.yy-theme-transitioning .topbar,
+html.yy-theme-transitioning .card,
+html.yy-theme-transitioning .pill,
+html.yy-theme-transitioning .yy-theme-toggle,
+html.yy-theme-transitioning .yy-settings-emblem,
+html.yy-theme-transitioning .settings-theme-preview {
+  transition:
+    background-color 280ms cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 280ms cubic-bezier(0.4, 0, 0.2, 1),
+    color 240ms cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 280ms cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+/* Adaptação compacta para layouts top/tiles e telas estreitas */
+body[data-navigation-layout="top"] .yy-theme-toggle,
+body[data-navigation-layout="tiles"] .yy-theme-toggle {
+  height: 32px;
+  padding: 0 10px;
+}
+
+@media (max-width: 980px) {
+  .yy-theme-toggle {
+    height: 34px;
+    padding: 0 9px;
+    gap: 5px;
+  }
+  .yy-theme-toggle-label {
+    display: none !important;
+  }
+}
+
+/* ── 7. ACESSIBILIDADE: PREFERS-REDUCED-MOTION ────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .yy-hero-surface,
+  .yy-scene-surface,
+  .yy-banner-surface,
+  .yy-scene-media,
+  .yy-theme-toggle,
+  .yy-theme-toggle-emblem,
+  .yy-theme-toggle-icon svg,
+  .yy-settings-emblem,
+  html.yy-theme-transitioning body,
+  html.yy-theme-transitioning .app,
+  html.yy-theme-transitioning .sidebar,
+  html.yy-theme-transitioning .topbar,
+  html.yy-theme-transitioning .card,
+  html.yy-theme-transitioning .pill,
+  html.yy-theme-transitioning .yy-theme-toggle,
+  html.yy-theme-transitioning .yy-settings-emblem,
+  html.yy-theme-transitioning .settings-theme-preview {
+    transition: none !important;
+  }
+}

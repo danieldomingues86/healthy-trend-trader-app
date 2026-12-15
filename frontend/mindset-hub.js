@@ -262,7 +262,7 @@
     root.innerHTML = `
       <div class="mindset-hub">
         <!-- 1. HERO — MENTE DE TRADER -->
-        <header class="mindset-hero">
+        <header class="mindset-hero yy-hero-surface" data-yy-scene="mindset" data-yy-overlay="none">
           <div class="mindset-hero-overlay"></div>
           <div class="mindset-hero-copy">
             <div class="mindset-hero-kicker">MENTALIDADE</div>

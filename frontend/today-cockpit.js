@@ -92,10 +92,27 @@
     const snap = typeof window.portfolioHeatSnapshot === 'function' ? window.portfolioHeatSnapshot() : null;
     const allPos = operationalState?.positions || [];
     const realPos = allPos.filter((p) => p.mode === 'real');
-    const closedReal = realPos.filter((p) => operationMetrics(p).closed);
-    const tradesCount = closedReal.length;
-    const currentHeatVal = heat();
-    const currentLimit = heatLimit();
+    const syncTrades = Array.isArray(window.synchronizedTrades) ? window.synchronizedTrades : [];
+    const closedSync = syncTrades.filter((t) => t && String(t.status || '').toLowerCase() === 'closed');
+    const initialCapital = typeof window.getOperationalEquity === 'function' ? window.getOperationalEquity() : 100000;
+    const overview = (window.TruthPanelModel && typeof window.TruthPanelModel.calculateOverview === 'function')
+      ? window.TruthPanelModel.calculateOverview(closedSync, initialCapital)
+      : null;
+
+    const tradesCount = overview ? overview.totalTrades : closedSync.length;
+    const winRateStr = overview && overview.totalTrades > 0
+      ? overview.winRatePct.toFixed(1).replace('.', ',') + '% de acerto'
+      : 'Sem trades encerrados';
+    const totalRVal = overview ? Number(overview.totalR || 0) : 0;
+    const totalRStr = overview && overview.totalTrades > 0
+      ? (totalRVal >= 0 ? '+' : '') + totalRVal.toFixed(2).replace('.', ',') + 'R'
+      : '0,00R';
+    const netProfitVal = overview ? Number(overview.netProfit || 0) : 0;
+    const netProfitStr = overview && overview.totalTrades > 0
+      ? netProfitVal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })
+      : 'R$ 0';
+    const netProfitClass = netProfitVal >= 0 ? 'positive' : 'negative';
+
     const fin = (typeof window !== 'undefined' && window.healthyTrendFinancials) || (typeof window !== 'undefined' && window.DailyUpdateHub?.model) || null;
     const patrimonio = (fin && typeof fin.getConsolidatedRealWealth === 'function')
       ? fin.getConsolidatedRealWealth()
@@ -110,56 +127,49 @@
                   if (Number.isFinite(w) && w > 0) return w;
                 }
               } catch (_) {}
-              return 1014295.73;
+              return null;
             })());
     const patrimonioStr = patrimonio != null
       ? patrimonio.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })
-      : 'R$ 1.014.296';
-    const bestR = closedReal.length
-      ? Math.max(...closedReal.map((p) => { const m = operationMetrics(p); return m.rMultiple ?? 0; }))
-      : null;
-    const bestRStr = bestR != null && bestR > 0 ? bestR.toFixed(1) + 'R' : '5,2R';
-    const heatClass = currentHeatVal >= currentLimit ? 'critical' : currentHeatVal >= currentLimit * 0.8 ? 'warn' : 'good';
-    
-    let bestTradeTicker = 'PETR4';
-    let bestTradeCompany = 'Petrobras PN';
-    let bestTradeDays = 18;
-    let bestTradeEntryDate = '12/06/2026';
-    let bestTradeExitDate = '30/06/2026';
-    let bestTradePctReturn = '+28,4%';
+      : '—';
 
-    if (closedReal.length) {
-      let maxR = -Infinity;
-      closedReal.forEach((p) => {
-        const m = operationMetrics(p);
-        const rVal = Number(m.rMultiple) || 0;
-        if (rVal > maxR) {
-          maxR = rVal;
-          if (p.asset) {
-            bestTradeTicker = p.asset;
-            bestTradeCompany = p.company || (p.asset === 'PETR4' ? 'Petrobras PN' : (p.asset + ' SA'));
-          }
-          if (p.entryDate) {
-            const d1 = new Date(p.entryDate);
-            if (!isNaN(d1)) bestTradeEntryDate = d1.toLocaleDateString('pt-BR');
-          }
-          if (p.exitDate) {
-            const d2 = new Date(p.exitDate);
-            if (!isNaN(d2)) bestTradeExitDate = d2.toLocaleDateString('pt-BR');
-          }
-          if (p.entryDate && p.exitDate) {
-            const d1 = new Date(p.entryDate);
-            const d2 = new Date(p.exitDate);
-            const diff = Math.round(Math.abs((d2 - d1) / (1000 * 60 * 60 * 24)));
-            if (diff > 0) bestTradeDays = diff;
-          }
-          if (p.entryPrice && p.exitPrice) {
-            const pct = ((Number(p.exitPrice) - Number(p.entryPrice)) / Number(p.entryPrice)) * 100;
-            bestTradePctReturn = (pct >= 0 ? '+' : '') + pct.toFixed(1).replace('.', ',') + '%';
+    let bestR = -Infinity;
+    let bestTradeTicker = '—';
+    let bestTradeCompany = 'Nenhum trade encerrado';
+    let bestTradeDays = null;
+
+    const tradeSource = closedSync.length ? closedSync : realPos.filter((p) => operationMetrics(p).closed);
+    tradeSource.forEach((t) => {
+      const m = !t.ticker && typeof operationMetrics === 'function' ? operationMetrics(t) : null;
+      const meta = t.metadata && typeof t.metadata === 'object' ? t.metadata : {};
+      const riskAmt = Number(t.risk_amount ?? t.riskAmount ?? meta.riskAmount ?? 0);
+      const pnlVal = Number(t.pnl ?? t.net_profit ?? t.netProfit ?? t.result ?? meta.netProfit ?? 0);
+      const rVal = Number(
+        t.r_multiple ?? t.rMultiple ?? meta.rMultiple ?? (m ? m.rMultiple : null) ?? (riskAmt > 0 ? pnlVal / riskAmt : 0)
+      );
+      if (Number.isFinite(rVal) && rVal > bestR) {
+        bestR = rVal;
+        bestTradeTicker = t.ticker || t.asset || '—';
+        bestTradeCompany = t.company || meta.company || bestTradeTicker;
+        const dStart = t.entry_date || t.entryDate || t.created_at;
+        const dEnd = t.exit_date || t.exitDate || t.closed_at;
+        if (dStart && dEnd) {
+          const d1 = new Date(dStart);
+          const d2 = new Date(dEnd);
+          if (!isNaN(d1) && !isNaN(d2)) {
+            bestTradeDays = Math.max(1, Math.round(Math.abs((d2 - d1) / (1000 * 60 * 60 * 24))));
           }
         }
-      });
-    }
+      }
+    });
+
+    const hasBestTrade = Number.isFinite(bestR) && bestR > -Infinity;
+    const bestRStr = hasBestTrade
+      ? (bestR >= 0 ? '+' : '') + bestR.toFixed(1).replace('.', ',') + 'R'
+      : '—';
+    const bestTradePill = hasBestTrade
+      ? (bestTradeTicker + (bestTradeDays != null ? ' · ' + bestTradeDays + ' dias' : ''))
+      : 'Sem histórico';
 
     return [
       '<div class="desktop-stat-item stat-patrimonio">',
@@ -169,7 +179,7 @@
         '</div>',
         '<div class="desktop-stat-value-row">',
           '<strong class="desktop-stat-value">' + patrimonioStr + '</strong>',
-          '<span class="desktop-stat-pill positive">+2,4% no mês</span>',
+          '<span class="desktop-stat-pill positive">' + realPos.length + ' ativa(s)</span>',
         '</div>',
         '<div class="desktop-stat-chart">',
           '<svg class="stat-sparkline theme-stat-sparkline" viewBox="0 0 100 20" preserveAspectRatio="none"><path fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" d="M2 16 L18 14 L34 18 L50 9 L66 12 L82 5 L98 3"/></svg>',
@@ -177,23 +187,23 @@
       '</div>',
       '<div class="desktop-stat-item stat-trades">',
         '<div class="desktop-stat-head">',
-          '<span class="desktop-stat-label">Trades no Ano</span>',
+          '<span class="desktop-stat-label">Trades Encerrados</span>',
         '</div>',
         '<div class="desktop-stat-value-row">',
-          '<strong class="desktop-stat-value">' + (tradesCount || '37') + '</strong>',
+          '<strong class="desktop-stat-value">' + tradesCount + '</strong>',
         '</div>',
         '<div class="desktop-stat-chart-bars">',
           '<svg class="stat-bars theme-stat-bars" viewBox="0 0 46 16" aria-hidden="true"><rect x="2" y="10" width="4" height="6" rx="1" fill="#10b981" opacity="0.4"/><rect x="9" y="6" width="4" height="10" rx="1" fill="#10b981" opacity="0.7"/><rect x="16" y="3" width="4" height="13" rx="1" fill="#10b981"/><rect x="23" y="8" width="4" height="8" rx="1" fill="#10b981" opacity="0.5"/><rect x="30" y="2" width="4" height="14" rx="1" fill="#10b981"/><rect x="37" y="5" width="4" height="11" rx="1" fill="#10b981" opacity="0.8"/></svg>',
-          '<span class="desktop-stat-sub">' + (tradesCount ? (realPos.length + ' ativa(s)') : '55% de acerto') + '</span>',
+          '<span class="desktop-stat-sub">' + winRateStr + '</span>',
         '</div>',
       '</div>',
       '<div class="desktop-stat-item stat-resultado">',
         '<div class="desktop-stat-head">',
-          '<span class="desktop-stat-label">Resultado no Ano</span>',
+          '<span class="desktop-stat-label">Resultado Acumulado</span>',
         '</div>',
         '<div class="desktop-stat-value-row">',
-          '<strong class="desktop-stat-value">3,81R</strong>',
-          '<span class="desktop-stat-pill positive">+12,4%</span>',
+          '<strong class="desktop-stat-value">' + totalRStr + '</strong>',
+          '<span class="desktop-stat-pill ' + netProfitClass + '">' + netProfitStr + '</span>',
         '</div>',
         '<div class="desktop-stat-chart-bars">',
           '<svg class="stat-bars theme-stat-bars" viewBox="0 0 60 16" aria-hidden="true"><rect x="2" y="12" width="4" height="4" rx="1" fill="#10b981" opacity="0.3"/><rect x="9" y="10" width="4" height="6" rx="1" fill="#10b981" opacity="0.45"/><rect x="16" y="8" width="4" height="8" rx="1" fill="#10b981" opacity="0.6"/><rect x="23" y="6" width="4" height="10" rx="1" fill="#10b981" opacity="0.75"/><rect x="30" y="4" width="4" height="12" rx="1" fill="#10b981" opacity="0.9"/><rect x="37" y="2" width="4" height="14" rx="1" fill="#10b981"/><rect x="44" y="1" width="4" height="15" rx="1" fill="#34d399"/></svg>',
@@ -205,12 +215,12 @@
           '<span class="desktop-stat-label">Maior Trade</span>',
         '</div>',
         '<div class="desktop-stat-value-row">',
-          '<strong class="desktop-stat-value">+' + bestRStr.replace('+', '') + '</strong>',
-          '<span class="desktop-stat-pill positive">' + bestTradeTicker + ' · ' + bestTradeDays + ' dias</span>',
+          '<strong class="desktop-stat-value">' + bestRStr + '</strong>',
+          '<span class="desktop-stat-pill positive">' + bestTradePill + '</span>',
         '</div>',
         '<div class="desktop-stat-chart">',
           '<svg class="stat-sparkline theme-stat-sparkline" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" d="M2 17 L14 15 L26 17 L38 11 L50 13 L62 9 L74 10 L86 5 L98 2"/></svg>',
-          '<span class="desktop-stat-sub">' + bestTradeCompany + ' · Retorno Máximo</span>',
+          '<span class="desktop-stat-sub">' + bestTradeCompany + (hasBestTrade ? ' · Retorno Máximo' : '') + '</span>',
         '</div>',
       '</div>'
     ].join('');

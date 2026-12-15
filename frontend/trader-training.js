@@ -226,7 +226,7 @@
 
   function renderHero() {
     return `
-      <section class="tt-hero" aria-label="Treinamento Trader">
+      <section class="tt-hero" data-yy-scene="tradertraining" data-yy-target-img=".tt-hero-bg" data-yy-overlay="none" aria-label="Treinamento Trader">
         <img
           src="assets/trader-training-hero-v1.jpg"
           alt="Arqueiro treinando mira nas montanhas"

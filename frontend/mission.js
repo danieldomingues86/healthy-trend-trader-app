@@ -180,7 +180,7 @@
     const html = `
       <div class="mission-shell ${isRebuild ? 'is-rebuild-mode' : 'is-standard-mode'}">
         <!-- Hero Artístico da Montanha com Soldado e Trilha -->
-        <section class="mission-hero-panorama ${isRebuild ? 'theme-rebuild-hero' : ''}" aria-label="Jornada da Missão" onclick="window.handleSelectWaypoint(null)">
+        <section class="mission-hero-panorama yy-hero-surface ${isRebuild ? 'theme-rebuild-hero' : ''}" data-yy-scene="mission" data-yy-overlay="none" aria-label="Jornada da Missão" onclick="window.handleSelectWaypoint(null)">
           <!-- Overlay de Leitura Independente e Contraste Uniforme -->
           <div class="mission-hero-readability-overlay" aria-hidden="true"></div>
 

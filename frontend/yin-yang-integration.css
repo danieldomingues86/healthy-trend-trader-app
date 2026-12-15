@@ -1,0 +1,122 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   NINJA SWING TRADE — YIN YANG INTEGRATION (ETAPA 06/07)
+   Aplica os assets e a atmosfera Luz (white) & Sombra (black) nas 8 telas
+   priorizadas usando exclusivamente os tokens e o componente compartilhado
+   criados nas Etapas 02–04 (sem duplicação e sem alterar telas densas).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. TRADER ZEN (#zen) — CENÁRIO FULL-VIEWPORT ──────────────────────────── */
+html[data-theme="black"] body[data-theme="black"]:has(#zen.active),
+html[data-theme="white"] body[data-theme="white"]:has(#zen.active),
+html[data-theme="black"] body:has(#zen.active),
+html[data-theme="white"] body:has(#zen.active) {
+  background-image: var(--yy-overlay-hero-center), var(--yy-asset-zen) !important;
+  background-position: center 35% !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+  background-attachment: fixed !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #zen,
+html[data-theme="white"] body[data-theme="white"] #zen,
+html[data-theme="black"] #zen,
+html[data-theme="white"] #zen {
+  --zen-card-image: var(--yy-asset-zen);
+  background-image: var(--yy-overlay-hero-center), var(--yy-asset-zen) !important;
+  background-position: center 35% !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+}
+
+/* ── 2. LEITURA DE MERCADO (#marketreading) — FUNDO CONTÍNUO DE .main ──────── */
+html[data-theme="black"] body[data-theme="black"]:has(#marketreading.active) .main,
+html[data-theme="white"] body[data-theme="white"]:has(#marketreading.active) .main {
+  min-height: 100vh !important;
+  background-color: var(--bg) !important;
+  background-image: var(--yy-overlay-scene), var(--yy-asset-market-reading) !important;
+  background-position: left center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+  background-attachment: scroll !important;
+}
+
+/* ── 3. HÁBITOS (#habits) — HERO HORIZONTAL NO TOPO + SUPERFÍCIES SÓLIDAS ──── */
+html[data-theme="black"] body[data-theme="black"]:has(#habits.active) .main,
+html[data-theme="white"] body[data-theme="white"]:has(#habits.active) .main {
+  background-image: none !important;
+  background-color: var(--bg) !important;
+  background-attachment: scroll !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #habits .habit-hero,
+html[data-theme="white"] body[data-theme="white"] #habits .habit-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background-image: var(--yy-overlay-soft), var(--yy-asset-habits-hero) !important;
+  background-position: center 48% !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #habits .habit-hero > *,
+html[data-theme="white"] body[data-theme="white"] #habits .habit-hero > * {
+  position: relative;
+  z-index: 2;
+}
+
+html[data-theme="black"] body[data-theme="black"] #habits .habit-hero::after,
+html[data-theme="white"] body[data-theme="white"] #habits .habit-hero::after {
+  display: none !important;
+}
+
+/* ── 4. HEROES INTEGRADOS VIA [data-yy-scene] (CAMADA COMPARTILHADA) ───────── */
+.yy-hero-surface > :not(.yy-scene-media):not(.tt-hero-bg):not(.hero-cinematic-bg):not(.mindset-hero-overlay):not(.mission-hero-readability-overlay):not(.hero-cinematic-vignette),
+.yy-banner-surface > :not(.yy-scene-media) {
+  position: relative;
+  z-index: 2;
+}
+
+/* Remove o fundo verde legado da Loja do Trader quando gerenciado pelo componente */
+#materials .materials-hero-cinematic.yy-hero-surface .hero-cinematic-bg {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Garante contraste limpo sobre os Heroes nos dois temas sem alterar semântica */
+#mindset .mindset-hero.yy-hero-surface,
+#mission .mission-hero-panorama.yy-hero-surface,
+#materials .materials-hero-cinematic.yy-hero-surface,
+#tradertraining .courage-compact-hero.yy-hero-surface,
+#deservingdiary .dd-hero-banner.yy-banner-surface {
+  background-color: var(--surface);
+  box-shadow: var(--yy-shadow-ambient);
+}
+
+/* Remove fundos legados quando a mídia Luz/Sombra compartilhada está carregada */
+#mindset .mindset-hero.yy-hero-surface[data-yy-state="loaded"],
+#mission .mission-hero-panorama.yy-hero-surface[data-yy-state="loaded"],
+#materials .materials-hero-cinematic.yy-hero-surface[data-yy-state="loaded"],
+#tradertraining .courage-compact-hero.yy-hero-surface[data-yy-state="loaded"],
+#deservingdiary .dd-hero-banner.yy-banner-surface[data-yy-state="loaded"] {
+  background-image: none !important;
+}
+
+/* ── 5. DETALHES ATMOSFÉRICOS DISCRETOS NA NAVEGAÇÃO E CABEÇALHOS ─────────── */
+html[data-theme="black"] .topbar {
+  box-shadow: inset 0 -1px 0 var(--yy-frost-border);
+}
+
+html[data-theme="white"] .topbar {
+  box-shadow: inset 0 -1px 0 var(--yy-frost-border);
+}
+
+/* Respeita prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  #zen,
+  body:has(#zen.active),
+  body:has(#marketreading.active) .main,
+  #habits .hero {
+    transition: none !important;
+  }
+}

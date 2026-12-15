@@ -153,7 +153,7 @@
 
     rootEl.innerHTML = `
       <!-- 1. Hero Banner Superior (4K Crisp Vector + Panoramic Artwork) -->
-      <header class="dd-hero-banner" role="banner">
+      <header class="dd-hero-banner yy-banner-surface" data-yy-scene="deservingdiary" data-yy-overlay="none" role="banner">
         <div class="dd-hero-left">
           <div class="dd-hero-eyebrow">Treinamento do Trader · Psicologia do Lucro</div>
           <h1 class="dd-hero-title">Diário do <span>Merecimento</span></h1>
