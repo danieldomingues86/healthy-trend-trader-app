@@ -61,6 +61,7 @@
     { symbol: 'DISB34', name: 'Walt Disney', market: 'BDR' },
     { symbol: 'PAGS34', name: 'PagSeguro', market: 'BDR' },
     { symbol: 'CHVX34', name: 'Chevron', market: 'BDR' },
+    { symbol: 'ANTH34', name: 'Anthropic', market: 'BDR' },
     { symbol: 'HGLG11', name: 'CSHG Logística', market: 'FII' },
     { symbol: 'KNRI11', name: 'Kinea Renda Imobiliária', market: 'FII' },
     { symbol: 'VISC11', name: 'Vinci Shopping Centers', market: 'FII' },

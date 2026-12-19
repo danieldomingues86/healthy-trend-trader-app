@@ -279,6 +279,52 @@
           </div>
         </div>
       </div>
+
+      ${typeof Model.calculateScenarioComparison === 'function' ? (() => {
+        const cmp = Model.calculateScenarioComparison(trades, initialCapital);
+        const sc1 = cmp.scenarios.CENARIO_01_CONTRACAO_RETOMADA;
+        const sc2 = cmp.scenarios.CENARIO_02_ROMPIMENTO_EXPANSAO;
+        const legIfr2 = cmp.legacy.LEGADO_IFR2;
+        const legUncl = cmp.legacy.NAO_CLASSIFICADO_LEGADO;
+        const fmtRVal = v => `${Number(v) >= 0 ? '+' : ''}${Number(v || 0).toFixed(2).replace('.', ',')}R`;
+        const renderScenarioCol = (sc, tone) => `
+          <div class="truth-card" data-scenario-card="${sc.id}" style="border-left: 3px solid ${tone};">
+            <div class="truth-card-head">
+              <div>
+                <h3>${safe(sc.label)}</h3>
+                <span>${safe(sc.classification)} · Amostra: <strong>${sc.sampleSize} ${sc.sampleSize === 1 ? 'operação' : 'operações'}</strong></span>
+              </div>
+              <span class="truth-badge">${sc.winRatePct.toFixed(1)}% acerto</span>
+            </div>
+            ${sc.sampleWarning ? `<div style="margin:6px 0 10px;padding:6px 10px;border-radius:8px;font-size:11.5px;background:rgba(245,158,11,0.12);color:var(--tp-text-main);border:1px solid rgba(245,158,11,0.3);">${safe(sc.sampleWarning)}</div>` : ''}
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px;">
+              <div><small style="font-size:10.5px;color:var(--tp-text-sub);text-transform:uppercase;font-weight:700;">Expectancy</small><div style="font-size:15px;font-weight:800;">${fmtMoney(sc.expectancyAmount)} (${fmtRVal(sc.expectancyR)})</div></div>
+              <div><small style="font-size:10.5px;color:var(--tp-text-sub);text-transform:uppercase;font-weight:700;">Profit Factor</small><div style="font-size:15px;font-weight:800;">${sc.profitFactor >= 999 ? '∞' : sc.profitFactor.toFixed(2)}</div></div>
+              <div><small style="font-size:10.5px;color:var(--tp-text-sub);text-transform:uppercase;font-weight:700;">Drawdown Máx.</small><div style="font-size:15px;font-weight:800;">${fmtMoney(sc.maxDrawdownAmount)} (${sc.maxDrawdownPct.toFixed(1)}%)</div></div>
+              <div><small style="font-size:10.5px;color:var(--tp-text-sub);text-transform:uppercase;font-weight:700;">Média / Mediana</small><div style="font-size:13.5px;font-weight:700;">${fmtMoney(sc.avgResult)} / ${fmtMoney(sc.medianResult)}</div></div>
+              <div><small style="font-size:10.5px;color:var(--tp-text-sub);text-transform:uppercase;font-weight:700;">R Médio / Mediano</small><div style="font-size:13.5px;font-weight:700;">${fmtRVal(sc.avgR)} / ${fmtRVal(sc.medianR)}</div></div>
+              <div><small style="font-size:10.5px;color:var(--tp-text-sub);text-transform:uppercase;font-weight:700;">MAE / MFE (R)</small><div style="font-size:13.5px;font-weight:700;">${sc.avgMaeR != null ? fmtRVal(sc.avgMaeR) : '—'} / ${sc.avgMfeR != null ? fmtRVal(sc.avgMfeR) : '—'}</div></div>
+            </div>
+          </div>
+        `;
+        return `
+          <div class="truth-section-divider" style="margin-top:18px;">
+            <h3 style="margin:0 0 10px;font-size:15px;font-weight:800;">Comparativo por Cenário — Método Ouro</h3>
+            <div class="truth-charts-grid">
+              ${renderScenarioCol(sc1, '#0ea5e9')}
+              ${renderScenarioCol(sc2, '#10b981')}
+            </div>
+            ${(legIfr2.totalTrades > 0 || legUncl.totalTrades > 0) ? `
+              <div style="margin-top:10px;padding:10px 14px;border-radius:10px;font-size:12px;background:rgba(148,163,184,0.1);border:1px solid rgba(148,163,184,0.25);color:var(--tp-text-sub);">
+                <strong>Histórico legado separado (não misturado aos 2 cenários ativos):</strong>
+                ${legIfr2.totalTrades} operação(ões) em <em>Legado · IFR2/FR2</em> ·
+                ${legUncl.totalTrades} operação(ões) em <em>Legado · Sem Classificação</em> ·
+                Total reconciliado: <strong>${cmp.reconciliation.totalClosedTrades}</strong> trades.
+              </div>
+            ` : ''}
+          </div>
+        `;
+      })() : ''}
     `;
   }
 
@@ -835,13 +881,13 @@
 
   function exportCsv(filteredTrades) {
     const rows = [
-      ['Fechamento', 'Ativo', 'Estratégia', 'Setup', 'Direção', 'Grau', 'Conta', 'Ciclo de Mercado', 'Resultado (R$)', 'Resultado (R)'],
+      ['Fechamento', 'Ativo', 'Cenário Operacional', 'Setup', 'Direção', 'Grau', 'Conta', 'Ciclo de Mercado', 'Resultado (R$)', 'Resultado (R)'],
       ...filteredTrades.map(t => {
         const norm = Model.normalizeTrade(t);
         return [
           norm.exitDate || norm.closedAt?.toISOString?.() || '',
           norm.symbol,
-          norm.strategyType,
+          norm.scenarioLabel || norm.strategyType,
           norm.setup,
           norm.direction,
           norm.grade,
@@ -968,11 +1014,14 @@
             </div>
 
             <div class="truth-filter-group">
-              <label>Estratégia</label>
+              <label>Cenário Operacional</label>
               <select class="truth-filter-select" data-truth-filter="strategy">
-                <option value="ALL" ${panelFilters.strategy === 'ALL' ? 'selected' : ''}>Todas as estratégias</option>
-                <option value="TREND_FOLLOWING" ${panelFilters.strategy === 'TREND_FOLLOWING' ? 'selected' : ''}>Trend Following</option>
-                <option value="VOLATILITY_TRADING" ${panelFilters.strategy === 'VOLATILITY_TRADING' ? 'selected' : ''}>Volatility Trading</option>
+                <option value="ALL" ${panelFilters.strategy === 'ALL' ? 'selected' : ''}>Todos os cenários</option>
+                <option value="ACTIVE_SCENARIOS" ${panelFilters.strategy === 'ACTIVE_SCENARIOS' ? 'selected' : ''}>Apenas Cenários Ativos (01 + 02)</option>
+                <option value="CENARIO_01_CONTRACAO_RETOMADA" ${panelFilters.strategy === 'CENARIO_01_CONTRACAO_RETOMADA' ? 'selected' : ''}>Cenário 01 — Contração e Retomada (Volatilidade)</option>
+                <option value="CENARIO_02_ROMPIMENTO_EXPANSAO" ${panelFilters.strategy === 'CENARIO_02_ROMPIMENTO_EXPANSAO' ? 'selected' : ''}>Cenário 02 — Rompimento e Expansão (Tendência)</option>
+                <option value="LEGADO_IFR2" ${panelFilters.strategy === 'LEGADO_IFR2' ? 'selected' : ''}>Legado · IFR2/FR2 (Histórico)</option>
+                <option value="NAO_CLASSIFICADO_LEGADO" ${panelFilters.strategy === 'NAO_CLASSIFICADO_LEGADO' ? 'selected' : ''}>Legado · Sem Classificação</option>
               </select>
             </div>
 

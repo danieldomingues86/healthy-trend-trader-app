@@ -65,20 +65,97 @@
     }
   });
 
+  const HIERARCHY_GUIDE = Object.freeze([
+    Object.freeze({
+      step: 1,
+      id: 'STRUCTURE',
+      title: 'Estrutura (SMA 200 e SMA 20)',
+      indicator: 'SMA 200 · SMA 20',
+      summary: 'Avalie primeiro a direção estrutural predominante e o alinhamento entre SMA 20 e SMA 200.'
+    }),
+    Object.freeze({
+      step: 2,
+      id: 'TRACKING',
+      title: 'Tracking (SMA 20)',
+      indicator: 'SMA 20',
+      summary: 'Use a SMA 20 como linha de acompanhamento dinâmico do preço dentro da estrutura.'
+    }),
+    Object.freeze({
+      step: 3,
+      id: 'OSCILLATION',
+      title: 'Oscilação (Banda de Keltner)',
+      indicator: 'Keltner · SMA 20 ± 2×ATR(20)',
+      summary: 'Diferencie contração dentro da banda (Cenário 01) de rompimento/expansão (Cenário 02).'
+    })
+  ]);
+
+  const BAND_INTERPRETATION_DISCLAIMER =
+    'Toque ou rompimento da Banda de Keltner evidencia oscilação (contração ou expansão) e não declara oportunidade confirmada automaticamente.';
+
+  function evaluateMarketHierarchy(context = {}) {
+    const ctx = context && typeof context === 'object' ? context : {};
+    const alignment = String(ctx.structureAlignment || 'INSUFFICIENT_DATA').toUpperCase();
+    const bandState = String(ctx.bandState || 'INDETERMINADO').toUpperCase();
+
+    let structureLabel = 'Estrutura em verificação (SMA 20 / SMA 200)';
+    if (alignment === 'BULLISH_ALIGNED') {
+      structureLabel = 'Estrutura altista alinhada (Preço > SMA 20 > SMA 200)';
+    } else if (alignment === 'BEARISH_ALIGNED') {
+      structureLabel = 'Estrutura baixista alinhada (Preço < SMA 20 < SMA 200)';
+    } else if (alignment === 'TRANSITION') {
+      structureLabel = 'Estrutura em transição entre SMA 20 e SMA 200';
+    }
+
+    let trackingLabel = 'SMA 20 acompanhando a trajetória do preço';
+    if (typeof ctx.aboveSma20 === 'boolean') {
+      trackingLabel = ctx.aboveSma20
+        ? 'Preço sustentado acima da SMA 20 (tracking comprador)'
+        : 'Preço abaixo da SMA 20 (tracking defensivo / retração)';
+    }
+
+    let oscillationState = 'INDETERMINADO';
+    let oscillationLabel = 'Avalie contração dentro da banda vs rompimento/expansão';
+    let associatedScenario = null;
+    if (bandState === 'CONTRACAO_DENTRO_BANDA') {
+      oscillationState = 'CONTRACAO_DENTRO_BANDA';
+      oscillationLabel = 'Contração dentro da Banda de Keltner (observar Cenário 01 — Contração e Retomada)';
+      associatedScenario = 'CENARIO_01_CONTRACAO_RETOMADA';
+    } else if (bandState === 'EXPANSAO_ACIMA_BANDA' || bandState === 'EXPANSAO_ABAIXO_BANDA') {
+      oscillationState = bandState;
+      oscillationLabel = bandState === 'EXPANSAO_ACIMA_BANDA'
+        ? 'Rompimento/expansão acima da Banda de Keltner (avaliar Cenário 02 — Rompimento e Expansão)'
+        : 'Rompimento/expansão abaixo da Banda de Keltner (movimento de expansão baixista)';
+      associatedScenario = 'CENARIO_02_ROMPIMENTO_EXPANSAO';
+    }
+
+    return {
+      hierarchy: HIERARCHY_GUIDE,
+      structureAlignment: alignment,
+      structureLabel,
+      trackingLabel,
+      oscillationState,
+      oscillationLabel,
+      associatedScenario,
+      isConfirmedOpportunity: false,
+      requiresTriggerConfirmation: true,
+      disclaimer: BAND_INTERPRETATION_DISCLAIMER
+    };
+  }
+
   const PROMPT_QUESTIONS = Object.freeze([
     {
       key: 'marketScenario',
       num: 1,
       icon: 'chart-bar',
       title: 'O que estou vendo no mercado?',
-      hint: 'Descreva aqui o cenário atual, os principais movimentos e o que mais chama a sua atenção...'
+      hint: 'Comece pela estrutura das SMA 20 e SMA 200, observe o tracking na SMA 20 e identifique se o preço está em contração dentro da Banda de Keltner ou em rompimento/expansão...'
     },
     {
       key: 'volatilityInstability',
       num: 2,
       icon: 'trending-up',
       title: 'Qual é o nível de volatilidade e instabilidade?',
-      hint: 'Como está o comportamento dos ativos? O mercado está mais estável, volátil ou errático?...'
+      hint: 'A Banda de Keltner está em contração limpa ao redor da SMA 20 ou em expansão acelerada? O movimento está fluido ou errático?...'
     },
     {
       key: 'behaviorPosture',
@@ -325,6 +402,8 @@
 
   return {
     COMMITMENTS,
+    HIERARCHY_GUIDE,
+    BAND_INTERPRETATION_DISCLAIMER,
     PROMPT_QUESTIONS,
     DAYS_OF_WEEK_BR,
     MONTHS_BR,
@@ -333,6 +412,7 @@
     formatDateBr,
     formatShortDateBr,
     getCommitmentInfo,
+    evaluateMarketHierarchy,
     normalizeReading,
     createBlankReading,
     composeFullLetter,

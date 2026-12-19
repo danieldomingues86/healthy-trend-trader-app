@@ -388,8 +388,17 @@
 
         <!-- Main Workspace Grid: Left Decor | Center Notebook | Right Panel -->
         <main class="mre-main-grid">
-          <!-- Coluna 1: Espaço visual aberto para o cenário artístico contínuo à esquerda -->
-          <aside class="mre-decor-column" aria-hidden="true"></aside>
+          <!-- Coluna 1: Arte oficial aprovada (Trader de costas com tablet de candles sobre tapete preto e dourado) -->
+          <aside class="mre-decor-column" aria-hidden="true">
+            <div class="mre-decor-art-frame">
+              <img
+                class="mre-decor-art-img"
+                src="assets/market-reading/market-reading-trader-tablet.jpg?v=20261216-1"
+                alt=""
+                decoding="async"
+              />
+            </div>
+          </aside>
 
           <!-- Coluna 2: Caderno Central (Couro, Espiral Metálica, Folha Pautada Bege, Caneta de Luxo) -->
           <section class="mre-notebook-container" aria-label="Caderno de Leitura">
@@ -431,8 +440,31 @@
             </div>
           </section>
 
-          <!-- Coluna 3: Painel Lateral Direito (Compromisso Operacional, Leituras Anteriores, Botões de Ação) -->
+          <!-- Coluna 3: Painel Lateral Direito (Leitura Hierárquica, Compromisso Operacional, Leituras Anteriores) -->
           <aside class="mre-sidebar-panel" aria-label="Compromisso e Histórico">
+            <!-- Card 0: Hierarquia Técnica do Método Ouro (Estrutura -> Tracking -> Oscilação) -->
+            <div class="mre-hierarchy-card" aria-label="Leitura Hierárquica Método Ouro">
+              <div class="mre-card-header">
+                <span class="mre-card-icon-target">${icons.layers}</span>
+                <h3>Leitura Hierárquica</h3>
+              </div>
+              <p class="mre-card-subtitle">Estrutura (SMA 200 / SMA 20) → Tracking (SMA 20) → Oscilação (Keltner)</p>
+              <ol class="mre-hierarchy-list">
+                ${(model.HIERARCHY_GUIDE || []).map(item => `
+                  <li class="mre-hierarchy-step">
+                    <span class="mre-hierarchy-num">${item.step}</span>
+                    <div>
+                      <strong>${escapeHtml(item.title)}</strong>
+                      <small>${escapeHtml(item.summary)}</small>
+                    </div>
+                  </li>
+                `).join('')}
+              </ol>
+              <div class="mre-hierarchy-disclaimer">
+                ${escapeHtml(model.BAND_INTERPRETATION_DISCLAIMER || 'Toque ou rompimento da Banda de Keltner evidencia oscilação e não confirma oportunidade automaticamente.')}
+              </div>
+            </div>
+
             <!-- Card 1: Meu Compromisso Operacional -->
             <div class="mre-commitment-card">
               <div class="mre-card-header">

@@ -55,6 +55,7 @@ const BDR_MAP = {
   DISB34: { symbol: 'DIS', exchange: 'NYSE', name: 'The Walt Disney Company' },
   PAGS34: { symbol: 'PAGS', exchange: 'NYSE', name: 'PagSeguro Digital' },
   CHVX34: { symbol: 'CVX', exchange: 'NYSE', name: 'Chevron Corporation' },
+  ANTH34: { symbol: 'ANT', exchange: 'NASDAQ', name: 'Anthropic PBC' },
 
   // Mapeamentos adicionais frequentes de BDRs da B3
   VISA34: { symbol: 'V', exchange: 'NYSE', name: 'Visa Inc.' },

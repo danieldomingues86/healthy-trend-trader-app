@@ -105,7 +105,8 @@ const BDR_CATALOG = [
   ['JNJB34', 'Johnson & Johnson', 'Saúde', 'JNJ', 'NYSE'],
   ['DISB34', 'Walt Disney', 'Comunicação', 'DIS', 'NYSE'],
   ['PAGS34', 'PagSeguro', 'Financeiro', 'PAGS', 'NYSE'],
-  ['CHVX34', 'Chevron', 'Petróleo e Gás', 'CVX', 'NYSE']
+  ['CHVX34', 'Chevron', 'Petróleo e Gás', 'CVX', 'NYSE'],
+  ['ANTH34', 'Anthropic', 'Tecnologia', 'ANT', 'NASDAQ']
 ];
 const BDR_SYMBOLS = BDR_CATALOG.map(([symbol]) => symbol);
 const BDR_ORIGINALS = {
@@ -117,9 +118,9 @@ const BDR_ORIGINALS = {
   JPMC34:['JPM','NYSE'],AVGO34:['AVGO','NASDAQ'],BOAC34:['BAC','NYSE'],C2OI34:['COIN','NASDAQ'],
   COCA34:['KO','NYSE'],BERK34:['BRK.B','NYSE'],BKNG34:['BKNG','NASDAQ'],S2GM34:['SGML','NASDAQ'],
   NIKE34:['NKE','NYSE'],WALM34:['WMT','NYSE'],JNJB34:['JNJ','NYSE'],DISB34:['DIS','NYSE'],
-  PAGS34:['PAGS','NYSE'],CHVX34:['CVX','NYSE']
+  PAGS34:['PAGS','NYSE'],CHVX34:['CVX','NYSE'],ANTH34:['ANT','NASDAQ']
 };
-const BDR_CATALOG_VERSION = 5;
+const BDR_CATALOG_VERSION = 6;
 
 const STOCK_UNITS_ENDING_IN_11 = new Set([
   'ALUP11', 'BIDI11', 'BPAC11', 'CPLE11', 'ENGI11', 'IGTI11', 'KLBN11', 'MODL11',
@@ -306,8 +307,11 @@ function marketCycleSeries(history) {
 }
 function returns(history) {
   const closes = history.map((item) => item.adjustedClose ?? item.close).filter(Number.isFinite);
+  if (closes.length < 2) return { m1: null, m3: null };
   const latest = closes.at(-1);
-  return { m1: percent(latest, closes.at(-22)), m3: percent(latest, closes.at(-64)) };
+  const ref1M = closes.length >= 22 ? closes.at(-22) : closes[0];
+  const ref3M = closes.length >= 64 ? closes.at(-64) : closes[0];
+  return { m1: percent(latest, ref1M), m3: percent(latest, ref3M) };
 }
 function rank(items) {
   const sorted = [...items].sort((a, b) => b.relativeScore - a.relativeScore);
@@ -1522,4 +1526,4 @@ async function resolveMarketCycle(cache, market = 'stock_b3', options = {}) {
   return marketCycleFor(cache, 'stock_b3');
 }
 
-module.exports = { fetchHistory, fetchBenchmarkHistory, fetchHistories, readCache, refreshMarketData, refreshIfDue, refreshClassStrength, refreshLiveScanQuotes, marketDataStatus, scoreCycle, marketCycleSeries, calculateEmaSeries, returns, relativeTrend, templateReading, scanMetrics, rank, overviewFrom, assetClassForSymbol, classMeta, classStrengthFromCache, classStrengthWeeklyFromCache, classifyAsset, historyRangeFor, mergeLiveQuote, historyDate, hasCurrentHistoricalClose, previousBusinessDay, expectedClosingDate, marketCycleFor, resolveMarketCycle, getStocksDataAsOf };
+module.exports = { BDR_CATALOG, BDR_ORIGINALS, BDR_CATALOG_VERSION, fetchHistory, fetchBenchmarkHistory, fetchHistories, readCache, refreshMarketData, refreshIfDue, refreshClassStrength, refreshLiveScanQuotes, marketDataStatus, scoreCycle, marketCycleSeries, calculateEmaSeries, returns, relativeTrend, templateReading, scanMetrics, rank, overviewFrom, assetClassForSymbol, classMeta, classStrengthFromCache, classStrengthWeeklyFromCache, classifyAsset, historyRangeFor, mergeLiveQuote, historyDate, hasCurrentHistoricalClose, previousBusinessDay, expectedClosingDate, marketCycleFor, resolveMarketCycle, getStocksDataAsOf };

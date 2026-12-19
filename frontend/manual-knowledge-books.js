@@ -2899,9 +2899,13 @@
           }
         ],
         "tip": "Quando sentir raiva ou euforia excessiva após um trade, feche a plataforma e faça uma pausa consciente no módulo Trader Zen.",
-        "toolRoute": "mindset",
-        "toolLabel": "Abrir Mentalidade & Zen →",
+        "toolRoute": "mentalbiases",
+        "toolLabel": "Abrir Vieses & Armadilhas Mentais →",
         "relatedLinks": [
+          {
+            "label": "Vieses & Armadilhas Mentais (Ferramenta)",
+            "route": "mentalbiases"
+          },
           {
             "label": "Mentalidade (Ferramenta)",
             "route": "mindset"
@@ -2936,9 +2940,13 @@
           }
         ],
         "tip": "Quando sentir raiva ou euforia excessiva após um trade, feche a plataforma e faça uma pausa consciente no módulo Trader Zen.",
-        "toolRoute": "mindset",
-        "toolLabel": "Abrir Mentalidade & Zen →",
+        "toolRoute": "mentalbiases",
+        "toolLabel": "Abrir Vieses & Armadilhas Mentais →",
         "relatedLinks": [
+          {
+            "label": "Vieses & Armadilhas Mentais (Ferramenta)",
+            "route": "mentalbiases"
+          },
           {
             "label": "Mentalidade (Ferramenta)",
             "route": "mindset"

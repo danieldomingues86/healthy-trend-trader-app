@@ -24,10 +24,19 @@
   const icon = name => `<svg class="ei-icon" viewBox="0 0 24 24" aria-hidden="true">${icons[name] || icons.brain}</svg>`;
   const confidenceLabel = value => ({ high: t('Alta', 'High'), medium: t('Média', 'Medium'), low: t('Baixa', 'Low') })[value];
   let period = '90', sessions = [], sourceStatus = '', analysis, requestId = 0, accessState = 'idle', usageMode = 'days', showAllPatterns = false, tradesReady = true, dataReady = true;
+  const MIGRATED_PSYCHOLOGY_TABS = ['emotions', 'biases', 'behaviors'];
   let activePsychologyTab = (function () {
-    try { return sessionStorage.getItem('healthyTrendPsychologyTab') || 'emotions'; } catch (_) { return 'emotions'; }
+    try {
+      const stored = sessionStorage.getItem('healthyTrendPsychologyTab') || 'analyzer';
+      return MIGRATED_PSYCHOLOGY_TABS.includes(stored) ? 'analyzer' : stored;
+    } catch (_) { return 'analyzer'; }
   })();
   window.selectPsychologyTab = function (tab) {
+    // Emoções, Vieses e Comportamentos foram migrados para Mentalidade › Vieses & Armadilhas Mentais.
+    if (MIGRATED_PSYCHOLOGY_TABS.includes(tab)) {
+      if (typeof window.openMentalBiases === 'function') { window.openMentalBiases(tab); return; }
+      if (typeof window.go === 'function') { window.go('mentalbiases'); return; }
+    }
     activePsychologyTab = tab;
     try { sessionStorage.setItem('healthyTrendPsychologyTab', tab); } catch (_) {}
     render();
@@ -36,267 +45,6 @@
   Object.assign(patternTitles, { 'anxiety-monitoring': 'Anxiety and monitoring area visits', 'market-calm-execution': 'Healthy market, calm and execution', 'trade-count-plan': 'Trade count and plan adherence' });
   Object.assign(patternTitles, { 'declared-anxiety-execution': 'Recorded anxiety and execution quality', 'declared-calm-execution': 'Recorded calm and execution quality', 'declared-confidence-execution': 'Recorded confidence and execution quality' });
   const patternTitle = p => en() ? patternTitles[p.id] || p.title : p.title;
-
-  const emotionsList = [
-    {
-      id: '01',
-      badgeClass: 'num-01',
-      name: 'Medo',
-      icon: '😨',
-      img: 'assets/emotion-medo.jpg',
-      desc: 'Paralisia ou hesitação',
-      trigger: 'Perda recente, tamanho de lote excessivo ou medo de devolver lucros acumulados.',
-      signals: [
-        'Hesitação para puxar o gatilho',
-        'Apertar o stop cedo demais',
-        'Paralisia diante de setups A+'
-      ],
-      antidote: [
-        'Diminuir o tamanho da posição',
-        'Focar em executar 100 trades de processo',
-        'Aceitar a perda como custo operacional'
-      ]
-    },
-    {
-      id: '02',
-      badgeClass: 'num-02',
-      name: 'Ansiedade',
-      icon: '😟',
-      img: 'assets/emotion-ansiedade.jpg',
-      desc: 'Incerteza e agitação',
-      trigger: 'Ficar olhando cotações tick a tick ou operar com tamanho acima do suportado.',
-      signals: [
-        'Taquicardia e inquietação física',
-        'Checar celular compulsivamente',
-        'Dificuldade para aguardar o candle'
-      ],
-      antidote: [
-        'Afastar-se da tela após enviar a ordem',
-        'Deixar os stops na corretora (não mexer)',
-        '3 min de respiração consciente no Zen'
-      ]
-    },
-    {
-      id: '03',
-      badgeClass: 'num-03',
-      name: 'Euforia',
-      icon: '🥳',
-      img: 'assets/emotion-euforia.jpg',
-      desc: 'Falsa invencibilidade',
-      trigger: 'Sequência de 3 ou mais trades vencedores gerando excesso de confiança.',
-      signals: [
-        'Aumento arbitrário de lote',
-        'Desdém pelo risco e stop loss',
-        'Sensação de "dominar o mercado"'
-      ],
-      antidote: [
-        'Pausa obrigatória de 30 minutos',
-        'Manter o Position Sizing invariável',
-        'Reconhecer a variância estatística'
-      ]
-    },
-    {
-      id: '04',
-      badgeClass: 'num-04',
-      name: 'Ganância',
-      icon: '🤑',
-      img: 'assets/emotion-ganancia.jpg',
-      desc: 'Ambição descontrolada',
-      trigger: 'Lucro expressivo na tela superando as expectativas do planejamento.',
-      signals: [
-        'Ignorar a realização parcial técnica',
-        'Mudar alvos no meio da operação',
-        'Querer "o trade da vida"'
-      ],
-      antidote: [
-        'Executar venda parcial no alvo técnico',
-        'Conduzir restante com stop no breakeven',
-        'Proteger o capital acumulado'
-      ]
-    },
-    {
-      id: '05',
-      badgeClass: 'num-05',
-      name: 'Frustração',
-      icon: '😤',
-      img: 'assets/emotion-frustracao.jpg',
-      desc: 'Revolta contra o mercado',
-      trigger: 'Ser violinado (stop acionado e logo depois o preço atinge o alvo planejado).',
-      signals: [
-        'Sentimento de injustiça e raiva',
-        'Vontade de operar por vingança',
-        'Discutir mentalmente com o gráfico'
-      ],
-      antidote: [
-        'Intervalo de 15 min longe do terminal',
-        'Aceitar o ruído estatístico inerente',
-        'Lembrar: o stop protegeu seu capital'
-      ]
-    },
-    {
-      id: '06',
-      badgeClass: 'num-06',
-      name: 'Impaciência',
-      icon: '⌛',
-      img: 'assets/emotion-impaciencia.jpg',
-      desc: 'Pressa e falta de foco',
-      trigger: 'Mercado lateral, sem tendência ou sem setups claros por dias seguidos.',
-      signals: [
-        'Buscar operações em papéis ilíquidos',
-        'Forçar entradas em setups Grade D',
-        'Operar apenas pelo tédio de estar fora'
-      ],
-      antidote: [
-        'Estar em caixa também é uma posição',
-        'Desligar o terminal e ler Trader Wisdom',
-        'Preservar capital para tendências reais'
-      ]
-    }
-  ];
-
-  const biasesList = [
-    {
-      id: '01',
-      badgeClass: 'num-01',
-      name: 'Loss Aversion',
-      ptName: '(Aversão à Perda)',
-      img: 'assets/bias-loss-aversion.jpg',
-      icon: '📉',
-      desc: 'Viés evolutivo de sofrimento',
-      trap: 'A dor psicológica de perder R$ 1.000 é duas vezes maior que o prazer de ganhar R$ 1.000.',
-      impact: 'Segurar posições perdedoras na esperança de voltar ao zero, transformando pequenas perdas em grandes catástrofes.',
-      defense: [
-        'Tratar o stop loss como custo fixo de empresa',
-        'O primeiro prejuízo é sempre o menor prejuízo',
-        'Ordem OCO enviada direto para a corretora'
-      ]
-    },
-    {
-      id: '02',
-      badgeClass: 'num-02',
-      name: 'FOMO',
-      ptName: '(Fear of Missing Out)',
-      img: 'assets/bias-fomo.jpg',
-      icon: '🏃',
-      desc: 'Medo de ficar de fora',
-      trap: 'Ver um ativo disparando sem você e sentir urgência imediata de entrar na euforia.',
-      impact: 'Comprar no topo de candles esticados longe das médias com risco/retorno desfavorável.',
-      defense: [
-        'Nunca comprar após 3 candles de alta longe da MM20',
-        'Se perdeu o movimento, aguardar contração',
-        'O mercado abre todos os dias com novas chances'
-      ]
-    },
-    {
-      id: '03',
-      badgeClass: 'num-03',
-      name: 'Overconfidence',
-      ptName: '(Excesso de Confiança)',
-      img: 'assets/bias-overconfidence.jpg',
-      icon: '👑',
-      desc: 'Ilusão de maestria',
-      trap: 'Acreditar que os ganhos recentes derivam de genialidade pessoal e não de um mercado em tendência.',
-      impact: 'Aumentar o percentual de risco por trade e ignorar filtros de qualidade do Rubric.',
-      defense: [
-        'Position Sizing invariável por Grade de setup',
-        'Respeitar o teto de 6 posições simultâneas',
-        'Humildade estatística perante a variância'
-      ]
-    },
-    {
-      id: '04',
-      badgeClass: 'num-04',
-      name: 'Recency Bias',
-      ptName: '(Viés de Recência)',
-      img: 'assets/bias-recency-bias.jpg',
-      icon: '🔄',
-      desc: 'Miopia do último pregão',
-      trap: 'Julgar a qualidade do seu método com base nos últimos 2 ou 3 trades recentes.',
-      impact: 'Abandonar um sistema lucrativo durante um drawdown natural ou mudar de estratégia toda semana.',
-      defense: [
-        'Avaliar consistência em blocos de 20 trades',
-        'Foco na expectativa matemática de longo prazo',
-        'Registrar métricas no Diário do Trader'
-      ]
-    },
-    {
-      id: '05',
-      badgeClass: 'num-05',
-      name: 'Need to Be Right',
-      ptName: '(Necessidade de Estar Certo)',
-      img: 'assets/bias-need-to-be-right.jpg',
-      icon: '🎯',
-      desc: 'Ego versus Lucro',
-      trap: 'Priorizar o ego e a vaidade sobre o lucro real. Tentar provar que o mercado está errado.',
-      impact: 'Remover stops ou fazer preço médio contra a tendência para não admitir o erro da análise.',
-      defense: [
-        'Você quer estar certo ou ganhar dinheiro?',
-        'O mercado tem sempre razão soberana',
-        'Errar pequeno para vencer grande nas tendências'
-      ]
-    },
-    {
-      id: '06',
-      badgeClass: 'num-06',
-      name: 'Revenge Trading',
-      ptName: '(Operação por Vingança)',
-      img: 'assets/bias-revenge-trading.jpg',
-      icon: '⚔️',
-      desc: 'Reação emocional destrutiva',
-      trap: 'Tentar "dar o troco" no ativo ou recuperar o prejuízo no mesmo pregão após um stop doloroso.',
-      impact: 'Operações impulsivas sem setup, com lote dobrado e violação total do plano.',
-      defense: [
-        'Intervalo obrigatório de 15 min após stop',
-        'Limite máximo de 2 perdas por pregão',
-        'Fazer check-in no Meu Estado Mental'
-      ]
-    }
-  ];
-
-  const behaviorsList = [
-    {
-      title: 'Perseguir preço esticado',
-      icon: '🏃‍♂️',
-      bad: 'Comprar quando o ativo já esticou longe das médias móveis, assumindo stop longo e risco desproporcional.',
-      good: 'Aguardar contração de volatilidade ou pullback nas médias móveis de 20 períodos com gatilho claro.'
-    },
-    {
-      title: 'Aumentar risco após perda',
-      icon: '💣',
-      bad: 'Dobrar o tamanho do lote após um loss para tentar zerar o prejuízo rapidamente no mesmo dia.',
-      good: 'Em fases de drawdown, reduzir para o perfil Risk Ramp-Up (risco 0,15% e máx 3 posições) ou pausar.'
-    },
-    {
-      title: 'Sair cedo do trade vencedor',
-      icon: '✂️',
-      bad: 'Zerar a posição inteira com lucro mínimo no primeiro candle de recuo por medo de devolver.',
-      good: 'Executar a venda parcial programada no alvo técnico e conduzir o restante com stop na MM20/MM50.'
-    },
-    {
-      title: 'Interferência contínua na ordem',
-      icon: '🕹️',
-      bad: 'Ficar mexendo em ordens, cancelando stops manualmente ou mudando alvos a cada oscilação.',
-      good: 'Planejar entrada, stop e alvo antes do mercado abrir e deixar o plano agir sem interferência.'
-    },
-    {
-      title: 'Operar sem setup catalogado',
-      icon: '🎲',
-      bad: 'Entrar por "sensação", notícia em rede social, dicas de terceiros ou intuição de momento.',
-      good: 'Operar estritamente oportunidades catalogadas no Trading Rubric com Grade A+ ou Grade A.'
-    },
-    {
-      title: 'Operar por tédio ou adrenalina',
-      icon: '⌛',
-      bad: 'Abrir operações aleatórias apenas para sentir a emoção de estar no jogo ou passar o tempo.',
-      good: 'Aceitar ficar em caixa quando o mercado não oferece contexto saudável. Caixa é posição.'
-    },
-    {
-      title: 'Operar sob estresse emocional',
-      icon: '⚡',
-      bad: 'Operar sob estresse pessoal, cansaço físico, raiva ou distração familiar/profissional.',
-      good: 'Fazer o check-in no Meu Estado Mental. Se estiver agitado ou ansioso, não operar no dia.'
-    }
-  ];
 
   const habitsSections = [
     {
@@ -431,170 +179,6 @@
     const items = [[t('Ativação emocional', 'Emotional activation'), 'intensity', false, 'absolute'], [t('Aderência ao plano', 'Plan adherence'), 'adherence', true, 'percentage'], [t('Acessos registrados / dia', 'Recorded accesses / day'), 'access', null, 'relative'], [t('Qualidade da execução', 'Execution quality'), 'execution', true, 'absolute']];
     return `<section class="ei-paper ei-comparison"><h2>${t('Sua evolução entre períodos', 'Your progress between periods')}</h2><p class="ei-soft-note">${dateLabel(analysis.bounds.previousStart, true)} – ${dateLabel(analysis.bounds.previousEnd, true)} → ${dateLabel(analysis.bounds.start, true)} – ${dateLabel(analysis.bounds.end, true)}. ${t('Cada indicador usa apenas os registros em que ele foi informado.', 'Each metric only uses entries where it was recorded.')}</p><div class="ei-comparison-grid">${items.map(([label, field, better, type]) => `<article><span>${label}</span><b>${field === 'adherence' ? pct(b[field]) : format(b[field])} → ${field === 'adherence' ? pct(a[field]) : format(a[field])}</b>${delta(a[field], b[field], type, better)}</article>`).join('')}</div></section>`;
   }
-  function renderEmotionsGuide() {
-    return `
-      <div class="ei-section-header">
-        <div class="ei-section-title-wrap">
-          <h1 class="ei-section-title">Emoções do <span class="ei-accent-text">Trader</span></h1>
-          <p class="ei-section-subtitle">Identifique os gatilhos, reconheça os sinais e aplique antídotos práticos para operar com mais equilíbrio.</p>
-        </div>
-        <aside class="ei-quote-box">
-          <span class="ei-quote-mark">“</span>
-          <p class="ei-quote-text">O controle das emoções é uma vantagem competitiva.</p>
-          <span class="ei-quote-author">NINJA SWING TRADE</span>
-        </aside>
-      </div>
-
-      <div class="emotion-cards-list">
-        ${emotionsList.map(e => `
-          <article class="emotion-horizontal-card">
-            <div class="emotion-img-col">
-              <img src="${e.img}" alt="${e.name}" class="emotion-card-img" loading="lazy" />
-              <span class="emotion-badge-num ${e.badgeClass}">${e.id}</span>
-            </div>
-            <div class="emotion-title-col">
-              <div class="emotion-title-header">
-                <span class="emotion-icon">${e.icon}</span>
-                <h3 class="emotion-name">${e.name}</h3>
-              </div>
-              <span class="emotion-desc">${e.desc}</span>
-            </div>
-            <div class="emotion-trigger-col">
-              <div class="emotion-col-eyebrow">
-                <span class="eyebrow-icon">⚡</span>
-                <span>GATILHO</span>
-              </div>
-              <p class="emotion-col-text">${e.trigger}</p>
-            </div>
-            <div class="emotion-signals-col">
-              <div class="emotion-col-eyebrow">
-                <span class="eyebrow-icon">🔴</span>
-                <span>SINAIS</span>
-              </div>
-              <ul class="emotion-signals-list">
-                ${e.signals.map(s => `<li>${s}</li>`).join('')}
-              </ul>
-            </div>
-            <div class="emotion-antidote-col">
-              <div class="antidote-card-inner">
-                <div class="antidote-eyebrow">
-                  <span class="antidote-icon">🎯</span>
-                  <span>ANTÍDOTO PRÁTICO</span>
-                </div>
-                <ul class="antidote-checklist">
-                  ${e.antidote.map(a => `<li><span class="check-icon">☑</span><span>${a}</span></li>`).join('')}
-                </ul>
-              </div>
-            </div>
-          </article>
-        `).join('')}
-      </div>
-    `;
-  }
-
-  function renderBiasesGuide() {
-    return `
-      <div class="ei-section-header">
-        <div class="ei-section-title-wrap">
-          <h1 class="ei-section-title">Vieses <span class="ei-accent-text">Cognitivos</span></h1>
-          <p class="ei-section-subtitle">Armadilhas mentais evolutivas que sabotam a execução do trader e como neutralizá-las no pregão.</p>
-        </div>
-        <aside class="ei-quote-box">
-          <span class="ei-quote-mark">“</span>
-          <p class="ei-quote-text">O primeiro prejuízo é sempre o menor prejuízo.</p>
-          <span class="ei-quote-author">REGRA DE OURO</span>
-        </aside>
-      </div>
-
-      <div class="emotion-cards-list">
-        ${biasesList.map(b => `
-          <article class="emotion-horizontal-card bias-card">
-            <div class="emotion-img-col">
-              <span class="emotion-badge-num ${b.badgeClass}">${b.id}</span>
-              <img src="${b.img}" alt="${b.name}" class="emotion-card-img" />
-            </div>
-            <div class="emotion-title-col bias-title-col">
-              <h3 class="bias-card-title">
-                <span class="bias-title-primary">${b.name}</span>
-                <span class="bias-title-secondary">${b.ptName}</span>
-              </h3>
-              <span class="emotion-desc bias-card-desc">${b.desc}</span>
-            </div>
-            <div class="emotion-trigger-col bias-trap-col">
-              <div class="emotion-col-eyebrow bias-trap-eyebrow">
-                <span class="eyebrow-icon">🧠</span>
-                <span>ARMADILHA EVOLUTIVA</span>
-              </div>
-              <p class="emotion-col-text bias-trap-text">${b.trap}</p>
-            </div>
-            <div class="emotion-signals-col bias-impact-col">
-              <div class="emotion-col-eyebrow bias-impact-eyebrow">
-                <span class="eyebrow-icon">⚠️</span>
-                <span>IMPACTO NO TRADE</span>
-              </div>
-              <p class="emotion-col-text bias-impact-text">${b.impact}</p>
-            </div>
-            <div class="emotion-antidote-col bias-defense-col">
-              <div class="bias-defense-panel">
-                <div class="bias-defense-head">
-                  <span class="bias-defense-icon">🛡️</span>
-                  <span class="bias-defense-label">DEFESA SISTEMÁTICA</span>
-                </div>
-                <ul class="bias-defense-list">
-                  ${b.defense.map(rule => `
-                    <li class="bias-defense-item">
-                      <span class="bias-check-icon">✓</span>
-                      <span class="bias-rule-text">${rule}</span>
-                    </li>
-                  `).join('')}
-                </ul>
-              </div>
-            </div>
-          </article>
-        `).join('')}
-      </div>
-    `;
-  }
-
-  function renderBehaviorsGuide() {
-    return `
-      <div class="ei-section-header">
-        <div class="ei-section-title-wrap">
-          <h1 class="ei-section-title">Padrões de <span class="ei-accent-text">Comportamento</span></h1>
-          <p class="ei-section-subtitle">Mapeamento claro dos impulsos tóxicos versus a execução disciplinada do método NINJA SWING TRADE.</p>
-        </div>
-        <aside class="ei-quote-box">
-          <span class="ei-quote-mark">“</span>
-          <p class="ei-quote-text">Disciplina é a ponte entre seus objetivos e suas realizações.</p>
-          <span class="ei-quote-author">MÉTODO HEALTHY</span>
-        </aside>
-      </div>
-
-      <div class="behavior-cards-list">
-        ${behaviorsList.map(b => `
-          <article class="behavior-compare-card">
-            <div class="behavior-title-box">
-              <span class="behavior-icon">${b.icon}</span>
-              <h3 class="behavior-title">${b.title}</h3>
-            </div>
-            <div class="behavior-toxic-box">
-              <div class="behavior-box-tag toxic">
-                <span>🔴</span> COMPORTAMENTO TÓXICO
-              </div>
-              <p class="behavior-box-text">${b.bad}</p>
-            </div>
-            <div class="behavior-healthy-box">
-              <div class="behavior-box-tag healthy">
-                <span>🟢</span> PADRÃO SAUDÁVEL
-              </div>
-              <p class="behavior-box-text">${b.good}</p>
-            </div>
-          </article>
-        `).join('')}
-      </div>
-    `;
-  }
-
   function renderHabitsGuide() {
     return `
       <div class="ei-section-header">
@@ -720,28 +304,15 @@
           <button class="mindset-sub-back" type="button" onclick="go('mindset')">← Voltar para Mentalidade</button>
         </div>
         <nav class="psychology-tabs" aria-label="Abas de Psicologia do Trader">
-          <button class="psychology-tab ${activePsychologyTab === 'emotions' ? 'active' : ''}" type="button" onclick="selectPsychologyTab('emotions')">🧠 Emoções do Trader</button>
-          <button class="psychology-tab ${activePsychologyTab === 'biases' ? 'active' : ''}" type="button" onclick="selectPsychologyTab('biases')">🧩 Vieses Cognitivos</button>
-          <button class="psychology-tab ${activePsychologyTab === 'behaviors' ? 'active' : ''}" type="button" onclick="selectPsychologyTab('behaviors')">📊 Padrões de Comportamento</button>
-          <button class="psychology-tab ${activePsychologyTab === 'habits' ? 'active' : ''}" type="button" onclick="selectPsychologyTab('habits')">⚙️ Rotinas e Hábitos</button>
-          <button class="psychology-tab ${activePsychologyTab === 'mindset_success' ? 'active' : ''}" type="button" onclick="selectPsychologyTab('mindset_success')">🎯 Mindset do Sucesso</button>
           <button class="psychology-tab ${activePsychologyTab === 'analyzer' ? 'active' : ''}" type="button" onclick="selectPsychologyTab('analyzer')">📈 Analisador de Padrões</button>
+          <button class="psychology-tab ${activePsychologyTab === 'mindset_success' ? 'active' : ''}" type="button" onclick="selectPsychologyTab('mindset_success')">🎯 Mindset do Sucesso</button>
+          <button class="psychology-tab ${activePsychologyTab === 'habits' ? 'active' : ''}" type="button" onclick="selectPsychologyTab('habits')">⚙️ Rotinas e Hábitos</button>
+          <button class="psychology-tab ${activePsychologyTab === 'selfknowledge' ? 'active' : ''}" type="button" onclick="selectPsychologyTab('selfknowledge')">🧭 Autoconhecimento</button>
+          <button class="psychology-tab" type="button" onclick="go('mentalbiases')">🧩 Vieses &amp; Armadilhas Mentais →</button>
         </nav>
       </div>
     `;
 
-    if (activePsychologyTab === 'emotions') {
-      root.innerHTML = `<div class="ei-shell">${topNav}<div class="ei-main-sheet">${renderEmotionsGuide()}</div></div>`;
-      return;
-    }
-    if (activePsychologyTab === 'biases') {
-      root.innerHTML = `<div class="ei-shell">${topNav}<div class="ei-main-sheet">${renderBiasesGuide()}</div></div>`;
-      return;
-    }
-    if (activePsychologyTab === 'behaviors') {
-      root.innerHTML = `<div class="ei-shell">${topNav}<div class="ei-main-sheet">${renderBehaviorsGuide()}</div></div>`;
-      return;
-    }
     if (activePsychologyTab === 'habits') {
       root.innerHTML = `<div class="ei-shell">${topNav}<div class="ei-main-sheet">${renderHabitsGuide()}</div></div>`;
       return;

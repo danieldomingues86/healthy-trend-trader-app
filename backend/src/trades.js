@@ -12,6 +12,7 @@ const LiquidityGateModel = require('../../frontend/liquidity-gate-model');
 const FuturesContractsModel = require('../../frontend/futures-contracts-model');
 const priceAction = require('./price-action');
 const PriceActionRubricModel = require('../../frontend/price-action-rubric-model');
+const OperationalScenariosModel = require('../../frontend/operational-scenarios-model');
 let tickerChart = null;
 try {
   tickerChart = require('./ticker-chart');
@@ -54,25 +55,17 @@ function normalizePlan(payload = {}) {
   const ticker = String(payload.asset || payload.ticker || '').trim().toUpperCase();
   if (!/^[A-Z0-9.\-]{2,20}$/.test(ticker)) throw invalid('Ticker inválido.');
 
-  // Multi-Strategy: strategyType, configId, configVersion, entrySetup, rubricVersion
-  let strategyType = 'TREND_FOLLOWING';
-  const rawStrategy = payload.strategyType || payload.strategy_type || payload.strategy;
-  if (rawStrategy) {
-    const normalized = String(rawStrategy).trim().toUpperCase();
-    if (normalized === 'TREND_FOLLOWING' || normalized === 'TREND' || normalized === 'TREND-FOLLOWING') {
-      strategyType = 'TREND_FOLLOWING';
-    } else if (normalized === 'VOLATILITY_TRADING' || normalized === 'VOLATILITY' || normalized === 'VOLATILITY-TRADING') {
-      strategyType = 'VOLATILITY_TRADING';
-    } else {
-      throw invalid(`Estratégia inválida: "${rawStrategy}". As opções válidas são TREND_FOLLOWING ou VOLATILITY_TRADING.`);
-    }
+  // Método Ouro: validação estrita dos dois cenários oficiais (rejeita IFR2/FR2 em novas operações)
+  const scenarioValidation = OperationalScenariosModel.validateNewOperationInput(payload);
+  if (!scenarioValidation.valid) {
+    throw invalid(scenarioValidation.error);
   }
+  const operationalScenario = scenarioValidation.scenarioId;
+  const strategyType = operationalScenario;
+  const isScenario01 = operationalScenario === OperationalScenariosModel.SCENARIO_IDS.CONTRACAO_RETOMADA;
 
-  const isVol = strategyType === 'VOLATILITY_TRADING';
   const entry = number(payload.entry ?? payload.entryPrice, 'Preço de entrada', { minimum: 0.000001, required: true });
-  const stop = isVol
-    ? (number(payload.stop ?? payload.stopPrice, 'Stop inicial', { minimum: 0, required: false }) || 0)
-    : number(payload.stop ?? payload.stopPrice, 'Stop inicial', { minimum: 0.000001, required: true });
+  const stop = number(payload.stop ?? payload.stopPrice, 'Stop inicial', { minimum: 0.000001, required: true });
   const plannedQuantity = number(payload.suggestedQty ?? payload.plannedQuantity, 'Quantidade planejada', { minimum: 1, required: true });
   const riskPct = number(payload.executableRiskPct ?? payload.riskPct, 'Risco executável', { minimum: 0, required: true });
   const riskBudgetPct = number(payload.riskBudgetPct, 'Orçamento de risco', { minimum: 0 });
@@ -86,28 +79,26 @@ function normalizePlan(payload = {}) {
   const rawTrigger = payload.setupTrigger || payload.setup_trigger || payload.setup;
   let setupTrigger = null;
   if (rawTrigger) {
+    if (OperationalScenariosModel.isLegacyIfr2Value(rawTrigger)) {
+      throw invalid('IFR2/FR2 foi descontinuado no Método Ouro e não pode ser utilizado em novas operações.');
+    }
     setupTrigger = setupTriggers.normalizeKey(rawTrigger);
     if (!setupTrigger || !setupTriggers.isValidTrigger(setupTrigger, strategyType)) {
-      throw invalid(isVol ? 'Gatilho de entrada inválido para Volatility Trading.' : 'Gatilho de entrada inválido. Selecione um dos 5 gatilhos homologados.');
+      throw invalid('Gatilho de entrada inválido. Selecione um gatilho homologado do Método Ouro.');
     }
-    if (rawTrigger === 'VOLATILITY_SWING_IFR2') {
-      setupTrigger = 'VOLATILITY_SWING_IFR2';
-    }
-  } else if (isVol) {
-    setupTrigger = 'VOLATILITY_SWING_IFR2';
+  } else if (isScenario01) {
+    setupTrigger = '123_COMPRA';
   }
 
-  const setupLabel = setupTrigger === 'VOLATILITY_SWING_IFR2'
-    ? 'Volatility Swing — IFR2'
-    : (setupTrigger
-      ? setupTriggers.getTriggerLabel(setupTrigger)
-      : (isVol ? (payload.setup || 'Volatility Swing — IFR2') : (String(payload.setup || '').slice(0, 100) || null)));
+  const setupLabel = setupTrigger
+    ? setupTriggers.getTriggerLabel(setupTrigger)
+    : (String(payload.setup || '').slice(0, 100) || null);
 
   const strategyConfigId = (payload.strategyConfigId || payload.strategy_config_id) ? String(payload.strategyConfigId || payload.strategy_config_id).slice(0, 100) : null;
   const strategyConfigVersion = (payload.strategyConfigVersion || payload.strategy_config_version) ? String(payload.strategyConfigVersion || payload.strategy_config_version).slice(0, 50) : null;
-  const defaultRubricVersion = isVol ? 'volatility-ifr2-v1.0' : '2';
+  const defaultRubricVersion = '2';
   const rubricVersion = String(payload.rubricVersion || payload.rubric_version || payload.metadata?.gradingVersion || defaultRubricVersion).slice(0, 20);
-  const entrySetup = (payload.entrySetup ? String(payload.entrySetup).slice(0, 100) : null) || setupLabel || setupTrigger || (isVol ? 'Volatility Swing — IFR2' : 'MANUAL');
+  const entrySetup = (payload.entrySetup ? String(payload.entrySetup).slice(0, 100) : null) || setupLabel || setupTrigger || 'MANUAL';
   const exitReason = (payload.exitReason || payload.exit_reason) ? String(payload.exitReason || payload.exit_reason).slice(0, 200) : null;
   const strategyParametersSnapshot = (payload.strategyParametersSnapshot || payload.strategy_parameters_snapshot && typeof (payload.strategyParametersSnapshot || payload.strategy_parameters_snapshot) === 'object')
     ? (payload.strategyParametersSnapshot || payload.strategy_parameters_snapshot)
@@ -1578,6 +1569,7 @@ module.exports = {
   createPendingOrder,
   verifyPendingOrders,
   listPlans,
+  list: listPlans,
   executePlan,
   updateTrade,
   deleteTrade,

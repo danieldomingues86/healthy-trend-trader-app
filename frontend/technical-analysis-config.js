@@ -23,7 +23,13 @@
   const TIMEFRAME = 'Diário';
 
   const SHORT_SMA_PERIOD = 7;
+  const TRACKING_SMA_PERIOD = 20;
   const LONG_SMA_PERIOD = 200;
+  const STRUCTURE_SMA_PERIOD = LONG_SMA_PERIOD;
+
+  const KELTNER_PERIOD = TRACKING_SMA_PERIOD;
+  const KELTNER_ATR_PERIOD = 20;
+  const KELTNER_MULTIPLIER = 2.0;
 
   const STOCHASTIC_PERIOD = 8;
   const STOCHASTIC_SMOOTH_K = 3;
@@ -41,14 +47,74 @@
       color: '#10b981', // Verde / Emerald
       lineWidth: 2
     }),
+    tracking: Object.freeze({
+      type: 'SMA',
+      period: TRACKING_SMA_PERIOD,
+      role: 'Tracking',
+      label: 'SMA 20',
+      shortLabel: 'Média 20',
+      fullName: 'Média Móvel Simples de 20 períodos (Tracking / Linha Central Keltner)',
+      color: '#16a34a',
+      lineWidth: 2
+    }),
     long: Object.freeze({
       type: 'SMA',
       period: LONG_SMA_PERIOD,
+      role: 'Estrutura',
       label: 'SMA 200',
       shortLabel: 'Média 200',
       fullName: 'Média Móvel Simples de 200 períodos',
       color: '#ef4444', // Laranja / Vermelho estrutural
       lineWidth: 2
+    })
+  });
+
+  const KELTNER_CONFIG = Object.freeze({
+    id: 'KELTNER_BANDS',
+    name: 'Banda de Keltner',
+    role: 'Oscilação',
+    centerLineType: 'SMA',
+    period: KELTNER_PERIOD,
+    atrPeriod: KELTNER_ATR_PERIOD,
+    multiplier: KELTNER_MULTIPLIER,
+    volatilityMethod: 'ATR_SMA',
+    formula: 'Linha Central = SMA(close, 20); Banda Superior = SMA(close, 20) + (2.0 × ATR_SMA(20)); Banda Inferior = SMA(close, 20) - (2.0 × ATR_SMA(20))',
+    configurableParams: Object.freeze(['period', 'atrPeriod', 'multiplier']),
+    nonConfigurableParams: Object.freeze(['centerLineType', 'volatilityMethod']),
+    upperLabel: 'Keltner +',
+    middleLabel: 'SMA 20 (Centro Keltner)',
+    lowerLabel: 'Keltner -',
+    color: 'rgba(100, 116, 139, 0.72)',
+    generatesAutomaticEntry: false
+  });
+
+  const GOLDEN_METHOD_HIERARCHY = Object.freeze({
+    structure: Object.freeze({
+      id: 'SMA_200',
+      role: 'Estrutura',
+      type: 'SMA',
+      period: STRUCTURE_SMA_PERIOD,
+      label: 'SMA 200',
+      description: 'Referência estrutural; informa robustez e direção predominante do mercado.'
+    }),
+    tracking: Object.freeze({
+      id: 'SMA_20',
+      role: 'Tracking',
+      type: 'SMA',
+      period: TRACKING_SMA_PERIOD,
+      label: 'SMA 20',
+      description: 'Média de tracking; acompanha dinamicamente o movimento do preço dentro da estrutura.'
+    }),
+    oscillation: Object.freeze({
+      id: 'KELTNER_BANDS',
+      role: 'Oscilação',
+      centerLineType: KELTNER_CONFIG.centerLineType,
+      period: KELTNER_CONFIG.period,
+      atrPeriod: KELTNER_CONFIG.atrPeriod,
+      multiplier: KELTNER_CONFIG.multiplier,
+      volatilityMethod: KELTNER_CONFIG.volatilityMethod,
+      label: 'Banda de Keltner (SMA 20 ± 2×ATR 20)',
+      description: 'Envelope de expansão e contração calculado ao redor da SMA 20. Evidencia expansão/contração; não gera entrada automática isoladamente.'
     })
   });
 
@@ -441,18 +507,272 @@
     };
   }
 
+  /**
+   * Normaliza e valida parâmetros da Banda de Keltner do Método Ouro.
+   * Linha central é sempre SMA (padrão SMA 20) e volatilidade é sempre ATR_SMA.
+   */
+  function resolveKeltnerParams(options) {
+    const opts = options && typeof options === 'object' ? options : {};
+    const rawPeriod = Number(opts.period);
+    const rawAtrPeriod = Number(opts.atrPeriod);
+    const rawMultiplier = Number(opts.multiplier);
+
+    const period = Number.isFinite(rawPeriod) && rawPeriod >= 2 ? Math.floor(rawPeriod) : KELTNER_CONFIG.period;
+    const atrPeriod = Number.isFinite(rawAtrPeriod) && rawAtrPeriod >= 2 ? Math.floor(rawAtrPeriod) : KELTNER_CONFIG.atrPeriod;
+    const multiplier = Number.isFinite(rawMultiplier) && rawMultiplier > 0 ? rawMultiplier : KELTNER_CONFIG.multiplier;
+
+    return {
+      centerLineType: KELTNER_CONFIG.centerLineType,
+      volatilityMethod: KELTNER_CONFIG.volatilityMethod,
+      period,
+      atrPeriod,
+      multiplier
+    };
+  }
+
+  /**
+   * Cálculo canônico de True Range (TR) a partir de candles OHLC.
+   * TR[0] = high - low
+   * TR[i] = max(high - low, |high - prevClose|, |low - prevClose|)
+   */
+  function calculateTrueRange(candles) {
+    if (!Array.isArray(candles) || candles.length === 0) return [];
+    const tr = new Array(candles.length).fill(null);
+
+    for (let i = 0; i < candles.length; i++) {
+      const c = candles[i];
+      if (!c || typeof c !== 'object') continue;
+      const h = Number(c.high);
+      const l = Number(c.low);
+      if (!Number.isFinite(h) || !Number.isFinite(l)) continue;
+
+      if (i === 0) {
+        tr[i] = round4(Math.max(0, h - l));
+      } else {
+        const prev = candles[i - 1];
+        const prevClose = prev
+          ? Number(prev.adjustedClose != null ? prev.adjustedClose : prev.close)
+          : NaN;
+        if (Number.isFinite(prevClose)) {
+          tr[i] = round4(Math.max(h - l, Math.abs(h - prevClose), Math.abs(l - prevClose)));
+        } else {
+          tr[i] = round4(Math.max(0, h - l));
+        }
+      }
+    }
+    return tr;
+  }
+
+  /**
+   * Cálculo canônico de ATR baseado em Média Móvel Simples do True Range (ATR_SMA).
+   */
+  function calculateATR(candles, period) {
+    const p = Number.isFinite(Number(period)) && Number(period) >= 1
+      ? Math.floor(Number(period))
+      : KELTNER_CONFIG.atrPeriod;
+    const tr = calculateTrueRange(candles);
+    return calculateSMA(tr, p);
+  }
+
+  /**
+   * Cálculo canônico da Banda de Keltner (Método Ouro).
+   * - Linha central: SMA(close, period) — padrão SMA 20 (estritamente SMA, nunca EMA).
+   * - Banda superior: middle + multiplier * ATR_SMA(atrPeriod).
+   * - Banda inferior: middle - multiplier * ATR_SMA(atrPeriod).
+   */
+  function calculateKeltnerBands(candles, options) {
+    const params = resolveKeltnerParams(options);
+    const len = Array.isArray(candles) ? candles.length : 0;
+    if (len === 0) {
+      return { upper: [], middle: [], lower: [], atr: [], bandwidth: [], params };
+    }
+
+    const middle = calculateSMA(candles, params.period);
+    const atr = calculateATR(candles, params.atrPeriod);
+    const upper = new Array(len).fill(null);
+    const lower = new Array(len).fill(null);
+    const bandwidth = new Array(len).fill(null);
+
+    for (let i = 0; i < len; i++) {
+      const mid = middle[i];
+      const atrVal = atr[i];
+      if (Number.isFinite(mid) && Number.isFinite(atrVal)) {
+        const up = round4(mid + params.multiplier * atrVal);
+        const dn = round4(mid - params.multiplier * atrVal);
+        upper[i] = up;
+        lower[i] = dn;
+        bandwidth[i] = mid !== 0 ? round4(((up - dn) / Math.abs(mid)) * 100) : null;
+      }
+    }
+
+    return {
+      upper,
+      middle,
+      lower,
+      atr,
+      bandwidth,
+      params
+    };
+  }
+
+  /**
+   * Contextualiza a hierarquia Método Ouro (SMA 200 + SMA 20 + Banda de Keltner)
+   * no último candle válido (ou índice informado).
+   *
+   * REGRA IMPORTANTE:
+   * O toque ou rompimento de uma banda, isoladamente, NÃO gera entrada automática.
+   * O Keltner evidencia expansão/contração; o gatilho depende do cenário e confirmação operacional.
+   */
+  function evaluateStructureAndBandContext(candles, options) {
+    const opts = options && typeof options === 'object' ? options : {};
+    const structurePeriod = Number.isFinite(Number(opts.structurePeriod)) && Number(opts.structurePeriod) >= 2
+      ? Math.floor(Number(opts.structurePeriod))
+      : STRUCTURE_SMA_PERIOD;
+    const trackingPeriod = Number.isFinite(Number(opts.trackingPeriod)) && Number(opts.trackingPeriod) >= 2
+      ? Math.floor(Number(opts.trackingPeriod))
+      : TRACKING_SMA_PERIOD;
+    const slopeLookback = Number.isFinite(Number(opts.slopeLookback)) && Number(opts.slopeLookback) >= 1
+      ? Math.floor(Number(opts.slopeLookback))
+      : 5;
+
+    const keltner = calculateKeltnerBands(candles, {
+      period: trackingPeriod,
+      atrPeriod: opts.atrPeriod != null ? opts.atrPeriod : KELTNER_CONFIG.atrPeriod,
+      multiplier: opts.multiplier != null ? opts.multiplier : KELTNER_CONFIG.multiplier
+    });
+
+    const len = Array.isArray(candles) ? candles.length : 0;
+    const idx = Number.isInteger(opts.index) && opts.index >= 0 && opts.index < len
+      ? opts.index
+      : len - 1;
+
+    const baseNote = 'Toque ou rompimento da Banda de Keltner evidencia expansão/contração e não gera sinal automático de entrada.';
+
+    if (len === 0 || idx < 0) {
+      return {
+        index: -1,
+        price: null,
+        sma200: null,
+        sma20: null,
+        keltnerUpper: null,
+        keltnerMiddle: null,
+        keltnerLower: null,
+        atr: null,
+        bandwidthPct: null,
+        sma200Slope: null,
+        sma20Slope: null,
+        aboveSma200: false,
+        aboveSma20: false,
+        sma20AboveSma200: false,
+        structureAlignment: 'INSUFFICIENT_DATA',
+        bandState: 'INDETERMINADO',
+        isContractingInsideBand: false,
+        isExpandingOutsideBand: false,
+        isAutomaticEntrySignal: false,
+        requiresOperationalConfirmation: true,
+        note: baseNote,
+        params: Object.assign({ structurePeriod, trackingPeriod, slopeLookback }, keltner.params)
+      };
+    }
+
+    const sma200Series = calculateSMA(candles, structurePeriod);
+    const candle = candles[idx];
+    const price = Number(candle && (candle.adjustedClose != null ? candle.adjustedClose : candle.close));
+    const sma200 = sma200Series[idx];
+    const sma20 = keltner.middle[idx];
+    const kUpper = keltner.upper[idx];
+    const kLower = keltner.lower[idx];
+    const atr = keltner.atr[idx];
+    const bandwidthPct = keltner.bandwidth[idx];
+
+    const prevIdx = Math.max(0, idx - slopeLookback);
+    const prevSma200 = sma200Series[prevIdx];
+    const prevSma20 = keltner.middle[prevIdx];
+    const sma200Slope = Number.isFinite(sma200) && Number.isFinite(prevSma200)
+      ? round4(sma200 - prevSma200)
+      : null;
+    const sma20Slope = Number.isFinite(sma20) && Number.isFinite(prevSma20)
+      ? round4(sma20 - prevSma20)
+      : null;
+
+    const hasPrice = Number.isFinite(price);
+    const hasStructure = hasPrice && Number.isFinite(sma200) && Number.isFinite(sma20);
+    const aboveSma200 = hasPrice && Number.isFinite(sma200) ? price > sma200 : false;
+    const aboveSma20 = hasPrice && Number.isFinite(sma20) ? price > sma20 : false;
+    const sma20AboveSma200 = Number.isFinite(sma20) && Number.isFinite(sma200) ? sma20 > sma200 : false;
+
+    let structureAlignment = 'INSUFFICIENT_DATA';
+    if (hasStructure) {
+      if (price > sma200 && sma20 > sma200 && (sma200Slope === null || sma200Slope >= 0)) {
+        structureAlignment = 'BULLISH_ALIGNED';
+      } else if (price < sma200 && sma20 < sma200 && (sma200Slope === null || sma200Slope <= 0)) {
+        structureAlignment = 'BEARISH_ALIGNED';
+      } else {
+        structureAlignment = 'TRANSITION';
+      }
+    }
+
+    let bandState = 'INDETERMINADO';
+    if (hasPrice && Number.isFinite(kUpper) && Number.isFinite(kLower)) {
+      if (price > kUpper) {
+        bandState = 'EXPANSAO_ACIMA_BANDA';
+      } else if (price < kLower) {
+        bandState = 'EXPANSAO_ABAIXO_BANDA';
+      } else {
+        bandState = 'CONTRACAO_DENTRO_BANDA';
+      }
+    }
+
+    return {
+      index: idx,
+      price: hasPrice ? round4(price) : null,
+      sma200: Number.isFinite(sma200) ? round4(sma200) : null,
+      sma20: Number.isFinite(sma20) ? round4(sma20) : null,
+      keltnerUpper: Number.isFinite(kUpper) ? round4(kUpper) : null,
+      keltnerMiddle: Number.isFinite(sma20) ? round4(sma20) : null,
+      keltnerLower: Number.isFinite(kLower) ? round4(kLower) : null,
+      atr: Number.isFinite(atr) ? round4(atr) : null,
+      bandwidthPct: Number.isFinite(bandwidthPct) ? round4(bandwidthPct) : null,
+      sma200Slope,
+      sma20Slope,
+      aboveSma200,
+      aboveSma20,
+      sma20AboveSma200,
+      structureAlignment,
+      bandState,
+      isContractingInsideBand: bandState === 'CONTRACAO_DENTRO_BANDA',
+      isExpandingOutsideBand: bandState === 'EXPANSAO_ACIMA_BANDA' || bandState === 'EXPANSAO_ABAIXO_BANDA',
+      isAutomaticEntrySignal: false,
+      requiresOperationalConfirmation: true,
+      note: baseNote,
+      params: Object.assign({ structurePeriod, trackingPeriod, slopeLookback }, keltner.params)
+    };
+  }
+
   return Object.freeze({
     TIMEFRAME,
     SHORT_SMA_PERIOD,
+    TRACKING_SMA_PERIOD,
     LONG_SMA_PERIOD,
+    STRUCTURE_SMA_PERIOD,
+    KELTNER_PERIOD,
+    KELTNER_ATR_PERIOD,
+    KELTNER_MULTIPLIER,
     STOCHASTIC_PERIOD,
     STOCHASTIC_SMOOTH_K,
     STOCHASTIC_SMOOTH_D,
     STOCHASTIC_OVERSOLD_THRESHOLD,
     STOCHASTIC_OVERBOUGHT_THRESHOLD,
     MOVING_AVERAGES,
+    KELTNER_CONFIG,
+    GOLDEN_METHOD_HIERARCHY,
     OSCILLATOR,
     calculateSMA,
+    calculateTrueRange,
+    calculateATR,
+    calculateKeltnerBands,
+    resolveKeltnerParams,
+    evaluateStructureAndBandContext,
     calculateSlowStochastic,
     classifyDirection,
     classifyStructure,

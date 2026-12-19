@@ -448,7 +448,8 @@ async function evaluateForUser(userId, payload = {}) {
   if (Array.isArray(payload.openPositions)) {
     openPositions = payload.openPositions;
   } else if (userId) {
-    const allTrades = await trades.list(userId).catch(() => []);
+    const listFn = typeof trades.listPlans === 'function' ? trades.listPlans : trades.list;
+    const allTrades = typeof listFn === 'function' ? await listFn(userId).catch(() => []) : [];
     openPositions = (Array.isArray(allTrades) ? allTrades : [])
       .filter(t => String(t.status || '').toLowerCase() === 'open')
       .map(t => ({

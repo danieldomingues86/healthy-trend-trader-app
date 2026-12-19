@@ -172,6 +172,7 @@ const CANONICAL_TICKER_SECTORS = {
   AAPL34: 'Tecnologia da Informação',
   MSFT34: 'Tecnologia da Informação',
   NVDC34: 'Tecnologia da Informação',
+  ANTH34: 'Tecnologia da Informação',
   AMZO34: 'Consumo Cíclico',
   GOGL34: 'Serviços de Comunicação',
   GOGL35: 'Serviços de Comunicação',

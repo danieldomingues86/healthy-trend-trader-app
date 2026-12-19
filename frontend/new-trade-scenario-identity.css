@@ -1,0 +1,258 @@
+/* ==========================================================================
+   NOVO TRADE — IDENTIDADE VISUAL DINÂMICA POR CENÁRIO (SOMENTE ETAPA 1)
+   --------------------------------------------------------------------------
+   #newtrade[data-scenario="1"]  → Cenário 01 · Contração e Retomada  → AZUL
+   #newtrade[data-scenario="2"]  → Cenário 02 · Rompimento e Expansão → VERDE
+
+   Escopo estrito: aplica-se EXCLUSIVAMENTE à Etapa 1 (#tradeDataStage).
+   Cabeçalho superior, Etapa 2 (#tradeRubricStage) e Etapa 3 (#tradeSizerStage)
+   permanecem exatamente com seu visual original.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. TOKENS DO CENÁRIO — Tema White (e fallback padrão claro)
+   -------------------------------------------------------------------------- */
+#newtrade[data-scenario="1"] #tradeDataStage,
+:is(body[data-theme="white"], html[data-theme="white"] body[data-theme="white"]) #newtrade[data-scenario="1"] #tradeDataStage {
+  --nt-sc-accent: #0284c7;
+  --nt-sc-strong: #0369a1;
+  --nt-sc-text: #0c4a6e;
+  --nt-sc-label: #075985;
+  --nt-sc-stage-bg: linear-gradient(180deg, #eef7ff 0%, #f5faff 48%, #f8fbff 100%);
+  --nt-sc-surface-elevated: #ffffff;
+  --nt-sc-soft: #e8f4fe;
+  --nt-sc-soft-2: #d8eeff;
+  --nt-sc-border: rgba(2, 132, 199, 0.28);
+  --nt-sc-border-strong: rgba(2, 132, 199, 0.54);
+  --nt-sc-ring: rgba(14, 165, 233, 0.22);
+  --nt-sc-shadow: rgba(2, 132, 199, 0.13);
+  --nt-sc-input-bg: linear-gradient(180deg, #ffffff 0%, #eef7ff 100%);
+  --nt-sc-input-focus-bg: #ffffff;
+  --nt-sc-input-text: #0f172a;
+  --nt-sc-unselected-bg: rgba(255, 255, 255, 0.88);
+  --nt-sc-unselected-border: rgba(148, 163, 184, 0.34);
+  --nt-sc-unselected-text: #475569;
+  --nt-sc-unselected-tag-bg: rgba(15, 23, 42, 0.06);
+}
+
+#newtrade[data-scenario="2"] #tradeDataStage,
+:is(body[data-theme="white"], html[data-theme="white"] body[data-theme="white"]) #newtrade[data-scenario="2"] #tradeDataStage {
+  --nt-sc-accent: #059669;
+  --nt-sc-strong: #047857;
+  --nt-sc-text: #064e3b;
+  --nt-sc-label: #065f46;
+  --nt-sc-stage-bg: linear-gradient(180deg, #ecfbf3 0%, #f3fcf7 48%, #f8fdfa 100%);
+  --nt-sc-surface-elevated: #ffffff;
+  --nt-sc-soft: #e5f9ee;
+  --nt-sc-soft-2: #d1fae5;
+  --nt-sc-border: rgba(5, 150, 105, 0.28);
+  --nt-sc-border-strong: rgba(5, 150, 105, 0.54);
+  --nt-sc-ring: rgba(16, 185, 129, 0.22);
+  --nt-sc-shadow: rgba(5, 150, 105, 0.13);
+  --nt-sc-input-bg: linear-gradient(180deg, #ffffff 0%, #ecfbf3 100%);
+  --nt-sc-input-focus-bg: #ffffff;
+  --nt-sc-input-text: #0f172a;
+  --nt-sc-unselected-bg: rgba(255, 255, 255, 0.88);
+  --nt-sc-unselected-border: rgba(148, 163, 184, 0.34);
+  --nt-sc-unselected-text: #475569;
+  --nt-sc-unselected-tag-bg: rgba(15, 23, 42, 0.06);
+}
+
+/* --------------------------------------------------------------------------
+   2. TOKENS DO CENÁRIO — Tema Black (adaptado ao fundo escuro com contraste)
+   -------------------------------------------------------------------------- */
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #newtrade[data-scenario="1"] #tradeDataStage {
+  --nt-sc-accent: #38bdf8;
+  --nt-sc-strong: #7dd3fc;
+  --nt-sc-text: #e0f2fe;
+  --nt-sc-label: #93c5fd;
+  --nt-sc-stage-bg: linear-gradient(180deg, #0d1824 0%, #0f1720 55%, #11151b 100%);
+  --nt-sc-surface-elevated: #131b24;
+  --nt-sc-soft: rgba(14, 165, 233, 0.12);
+  --nt-sc-soft-2: rgba(14, 165, 233, 0.20);
+  --nt-sc-border: rgba(56, 189, 248, 0.30);
+  --nt-sc-border-strong: rgba(56, 189, 248, 0.60);
+  --nt-sc-ring: rgba(56, 189, 248, 0.26);
+  --nt-sc-shadow: rgba(2, 132, 199, 0.24);
+  --nt-sc-input-bg: linear-gradient(180deg, rgba(14, 165, 233, 0.14) 0%, #121a23 100%);
+  --nt-sc-input-focus-bg: #101c28;
+  --nt-sc-input-text: #f8fafc;
+  --nt-sc-unselected-bg: #15171b;
+  --nt-sc-unselected-border: rgba(148, 163, 184, 0.22);
+  --nt-sc-unselected-text: #94a3b8;
+  --nt-sc-unselected-tag-bg: rgba(255, 255, 255, 0.06);
+}
+
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #newtrade[data-scenario="2"] #tradeDataStage {
+  --nt-sc-accent: #34d399;
+  --nt-sc-strong: #6ee7b7;
+  --nt-sc-text: #d1fae5;
+  --nt-sc-label: #86efac;
+  --nt-sc-stage-bg: linear-gradient(180deg, #0c1b15 0%, #0e1915 55%, #111614 100%);
+  --nt-sc-surface-elevated: #121c18;
+  --nt-sc-soft: rgba(16, 185, 129, 0.12);
+  --nt-sc-soft-2: rgba(16, 185, 129, 0.20);
+  --nt-sc-border: rgba(52, 211, 153, 0.30);
+  --nt-sc-border-strong: rgba(52, 211, 153, 0.60);
+  --nt-sc-ring: rgba(52, 211, 153, 0.26);
+  --nt-sc-shadow: rgba(5, 150, 105, 0.24);
+  --nt-sc-input-bg: linear-gradient(180deg, rgba(16, 185, 129, 0.14) 0%, #111b17 100%);
+  --nt-sc-input-focus-bg: #0f1f18;
+  --nt-sc-input-text: #f8fafc;
+  --nt-sc-unselected-bg: #15171b;
+  --nt-sc-unselected-border: rgba(148, 163, 184, 0.22);
+  --nt-sc-unselected-text: #94a3b8;
+  --nt-sc-unselected-tag-bg: rgba(255, 255, 255, 0.06);
+}
+
+/* --------------------------------------------------------------------------
+   3. TRANSIÇÕES SUAVES NA ETAPA 1
+   -------------------------------------------------------------------------- */
+:is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage,
+:is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage .field input,
+:is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage .field select,
+:is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage .field textarea,
+:is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage .nt-scenario-card,
+:is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage .nt-scenario-active-pill {
+  transition: background 0.24s ease, background-color 0.24s ease, border-color 0.24s ease,
+    box-shadow 0.24s ease, color 0.24s ease;
+}
+
+/* --------------------------------------------------------------------------
+   4. FUNDO E CABEÇALHO DA ETAPA 1 (#tradeDataStage)
+   -------------------------------------------------------------------------- */
+:is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage:not(.is-blacklist-blocked) {
+  background: var(--nt-sc-stage-bg) !important;
+  border-color: var(--nt-sc-border) !important;
+  box-shadow: inset 0 3px 0 var(--nt-sc-accent), 0 10px 28px -14px var(--nt-sc-shadow) !important;
+}
+
+:is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage > .eyebrow {
+  color: var(--nt-sc-strong) !important;
+}
+
+/* Pílula identificadora do cenário na Etapa 1 */
+:is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage .nt-scenario-active-pill,
+:is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage #tradeActiveStrategyBadge {
+  background: var(--nt-sc-soft-2) !important;
+  border: 1px solid var(--nt-sc-border-strong) !important;
+  color: var(--nt-sc-strong) !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. CARDS DE SELEÇÃO DE CENÁRIO (Etapa 1) — Sem cores residuais no inativo
+   -------------------------------------------------------------------------- */
+:is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage .nt-scenario-card.is-active {
+  border-color: var(--nt-sc-accent) !important;
+  background: linear-gradient(155deg, var(--nt-sc-soft-2) 0%, var(--nt-sc-soft) 100%) !important;
+  box-shadow: 0 0 0 3px var(--nt-sc-ring), 0 6px 16px -6px var(--nt-sc-shadow) !important;
+}
+
+:is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage .nt-scenario-card.is-active .nt-scenario-code,
+:is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage .nt-scenario-card.is-active .nt-scenario-title {
+  color: var(--nt-sc-strong) !important;
+}
+
+:is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage .nt-scenario-card.is-active .nt-scenario-subtitle-tag {
+  background: var(--nt-sc-surface-elevated) !important;
+  border: 1px solid var(--nt-sc-border-strong) !important;
+  color: var(--nt-sc-strong) !important;
+}
+
+/* Card não selecionado fica neutro: elimina resíduo verde/azul do outro cenário */
+:is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage .nt-scenario-card:not(.is-active) {
+  background: var(--nt-sc-unselected-bg) !important;
+  border-color: var(--nt-sc-unselected-border) !important;
+  box-shadow: none !important;
+}
+
+:is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage .nt-scenario-card:not(.is-active) .nt-scenario-code {
+  color: var(--nt-sc-unselected-text) !important;
+}
+
+:is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage .nt-scenario-card:not(.is-active) .nt-scenario-subtitle-tag {
+  background: var(--nt-sc-unselected-tag-bg) !important;
+  border-color: transparent !important;
+  color: var(--nt-sc-unselected-text) !important;
+}
+
+:is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage .nt-scenario-card:not(.is-active):hover {
+  border-color: var(--nt-sc-border-strong) !important;
+}
+
+:is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage .nt-scenario-card:focus-visible {
+  outline: 2px solid var(--nt-sc-accent) !important;
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   6. CAMPOS DA ETAPA 1 (inputs, selects, dropdown de ativo, upload e textarea)
+   Preserva bloqueio comportamental da Asset Blacklist (:not(.is-blacklist-blocked))
+   -------------------------------------------------------------------------- */
+:is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage:not(.is-blacklist-blocked) #workbenchData .field select,
+:is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage:not(.is-blacklist-blocked) #workbenchData .field input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),
+:is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage:not(.is-blacklist-blocked) #workbenchData .field textarea {
+  background: var(--nt-sc-input-bg) !important;
+  border: 1px solid var(--nt-sc-border) !important;
+  color: var(--nt-sc-input-text) !important;
+}
+
+:is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage:not(.is-blacklist-blocked) #workbenchData .field select:hover,
+:is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage:not(.is-blacklist-blocked) #workbenchData .field input:not([type="file"]):not([type="checkbox"]):not([type="radio"]):hover,
+:is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage:not(.is-blacklist-blocked) #workbenchData .field textarea:hover {
+  border-color: var(--nt-sc-border-strong) !important;
+}
+
+:is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage:not(.is-blacklist-blocked) #workbenchData .field select:focus,
+:is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage:not(.is-blacklist-blocked) #workbenchData .field input:not([type="file"]):not([type="checkbox"]):not([type="radio"]):focus,
+:is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage:not(.is-blacklist-blocked) #workbenchData .field textarea:focus {
+  background: var(--nt-sc-input-focus-bg) !important;
+  border-color: var(--nt-sc-accent) !important;
+  box-shadow: 0 0 0 3px var(--nt-sc-ring) !important;
+  outline: none !important;
+}
+
+:is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage .field label {
+  color: var(--nt-sc-label) !important;
+}
+
+:is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage .field .ticker-combo-toggle {
+  color: var(--nt-sc-strong) !important;
+}
+
+:is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage .trade-asset-field-wrap .ticker-combo-menu,
+:is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage #workbenchData .field:has(#tradeAsset) .ticker-combo-menu {
+  background: var(--nt-sc-surface-elevated) !important;
+  border-color: var(--nt-sc-border-strong) !important;
+}
+
+:is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage .trade-form-divider {
+  background: var(--nt-sc-border) !important;
+}
+
+:is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage .nt-scenario-selector {
+  margin-bottom: 18px !important;
+}
+
+:is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage:not(.is-blacklist-blocked) .trade-screenshot-section {
+  margin-top: 20px !important;
+  margin-bottom: 0 !important;
+}
+
+:is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage:not(.is-blacklist-blocked) .trade-screenshot-section,
+:is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage:not(.is-blacklist-blocked) .trade-screenshot-drop {
+  background: var(--nt-sc-soft) !important;
+  border-color: var(--nt-sc-border-strong) !important;
+}
+
+:is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage:not(.is-blacklist-blocked) .trade-screenshot-drop:hover {
+  border-color: var(--nt-sc-accent) !important;
+  box-shadow: 0 0 0 3px var(--nt-sc-ring) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage,
+  :is(body, html[data-theme] body[data-theme]) #newtrade[data-scenario] #tradeDataStage .nt-scenario-card {
+    transition: none !important;
+  }
+}

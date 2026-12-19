@@ -2,10 +2,13 @@
   const triggersCatalog = (typeof module === 'object' && module.exports)
     ? require('./setup-triggers-catalog')
     : (typeof window !== 'undefined' ? window.SetupTriggersCatalog : null);
-  const model = factory(triggersCatalog);
+  const scenariosModel = (typeof module === 'object' && module.exports)
+    ? require('./operational-scenarios-model')
+    : (typeof window !== 'undefined' ? window.OperationalScenariosModel : null);
+  const model = factory(triggersCatalog, scenariosModel);
   if (typeof module === 'object' && module.exports) module.exports = model;
   else root.JournalV2Model = model;
-}(typeof window === 'undefined' ? globalThis : window, function (setupTriggers) {
+}(typeof window === 'undefined' ? globalThis : window, function (setupTriggers, operationalScenarios) {
   'use strict';
   const KEY = 'healthy-trend-journal-v2';
   const LEGACY_KEY = 'healthy-trend-journal-book-v1';
@@ -93,15 +96,123 @@
     const close = [...events].reverse().find(event => event?.type === 'close');
     return dateKey(trade.closedAt || trade.closed_at || close?.at);
   }
+  const SCENARIO_1 = 'CENARIO_01_CONTRACAO_RETOMADA';
+  const SCENARIO_2 = 'CENARIO_02_ROMPIMENTO_EXPANSAO';
+  const LEGACY_IFR2 = 'LEGADO_IFR2';
+  const LEGACY_UNCLASSIFIED = 'NAO_CLASSIFICADO_LEGADO';
+
+  function classifyTradeScenario(trade = {}) {
+    if (operationalScenarios && typeof operationalScenarios.classifyHistoricalRecord === 'function') {
+      return operationalScenarios.classifyHistoricalRecord(trade);
+    }
+    const raw = String(
+      trade.operationalScenario ||
+      trade.operational_scenario ||
+      trade.strategyType ||
+      trade.strategy_type ||
+      trade.metadata?.operationalScenario ||
+      trade.metadata?.strategyType ||
+      ''
+    ).trim().toUpperCase();
+    const rawTrigger = String(trade.setupTrigger || trade.setup_trigger || trade.setup || '').trim().toUpperCase();
+    if (raw.includes('IFR2') || raw.includes('FR2') || rawTrigger.includes('IFR2') || rawTrigger.includes('FR2')) {
+      return {
+        scenarioId: null,
+        legacyTag: LEGACY_IFR2,
+        isLegacy: true,
+        includeInActiveStats: false,
+        displayLabel: 'Legado · IFR2 (Histórico)',
+        classification: 'Legado'
+      };
+    }
+    if (raw === SCENARIO_1 || raw === 'VOLATILITY_TRADING') {
+      return {
+        scenarioId: SCENARIO_1,
+        legacyTag: null,
+        isLegacy: false,
+        includeInActiveStats: true,
+        displayLabel: 'Cenário 01 — Contração e Retomada',
+        classification: 'Volatilidade'
+      };
+    }
+    if (raw === SCENARIO_2 || raw === 'TREND_FOLLOWING') {
+      return {
+        scenarioId: SCENARIO_2,
+        legacyTag: null,
+        isLegacy: false,
+        includeInActiveStats: true,
+        displayLabel: 'Cenário 02 — Rompimento e Expansão',
+        classification: 'Tendência'
+      };
+    }
+    return {
+      scenarioId: null,
+      legacyTag: LEGACY_UNCLASSIFIED,
+      isLegacy: true,
+      includeInActiveStats: false,
+      displayLabel: 'Legado · Sem Classificação',
+      classification: 'Legado'
+    };
+  }
+
+  function normalizeScenarioFilter(filterValue) {
+    const raw = String(filterValue || 'ALL').trim().toUpperCase();
+    if (!raw || raw === 'ALL' || raw === 'TODOS') return 'ALL';
+    if (raw === SCENARIO_1 || raw === 'CENARIO_01' || raw === 'VOLATILITY_TRADING') return SCENARIO_1;
+    if (raw === SCENARIO_2 || raw === 'CENARIO_02' || raw === 'TREND_FOLLOWING') return SCENARIO_2;
+    if (raw === LEGACY_IFR2 || raw === 'IFR2' || raw === 'LEGADO') return LEGACY_IFR2;
+    if (raw === LEGACY_UNCLASSIFIED || raw === 'SEM_CLASSIFICACAO') return LEGACY_UNCLASSIFIED;
+    return raw;
+  }
+
+  function filterTradesByScenario(trades = [], scenarioFilter = 'ALL') {
+    const list = Array.isArray(trades) ? trades : [];
+    const filter = normalizeScenarioFilter(scenarioFilter);
+    if (filter === 'ALL') return list;
+    return list.filter(trade => {
+      const cls = classifyTradeScenario(trade);
+      if (filter === SCENARIO_1 || filter === SCENARIO_2) {
+        return !cls.isLegacy && cls.scenarioId === filter;
+      }
+      if (filter === LEGACY_IFR2) return cls.legacyTag === LEGACY_IFR2;
+      if (filter === LEGACY_UNCLASSIFIED) return cls.legacyTag === LEGACY_UNCLASSIFIED;
+      return false;
+    });
+  }
+
+  function groupTradesByScenario(trades = []) {
+    const groups = {
+      [SCENARIO_1]: [],
+      [SCENARIO_2]: [],
+      [LEGACY_IFR2]: [],
+      [LEGACY_UNCLASSIFIED]: []
+    };
+    (Array.isArray(trades) ? trades : []).forEach(trade => {
+      const cls = classifyTradeScenario(trade);
+      if (!cls.isLegacy && cls.scenarioId && groups[cls.scenarioId]) {
+        groups[cls.scenarioId].push(trade);
+      } else if (cls.legacyTag === LEGACY_IFR2) {
+        groups[LEGACY_IFR2].push(trade);
+      } else {
+        groups[LEGACY_UNCLASSIFIED].push(trade);
+      }
+    });
+    return groups;
+  }
+
   function tradesForDay(date, trades, filterStrategy = null) {
     const seen = new Set();
-    const stratFilter = filterStrategy ? String(filterStrategy).trim().toUpperCase() : null;
+    const filter = normalizeScenarioFilter(filterStrategy);
     return trades.filter(trade => {
       const id = trade.id || trade.databaseId;
       if (trade.status === 'planned' || !id || seen.has(id) || (entryDate(trade) !== date && closeDate(trade) !== date)) return false;
-      if (stratFilter && stratFilter !== 'ALL') {
-        const tradeStrat = String(trade.strategyType || trade.strategy_type || trade.metadata?.strategyType || 'TREND_FOLLOWING').trim().toUpperCase();
-        if (tradeStrat !== stratFilter) return false;
+      if (filter !== 'ALL') {
+        const cls = classifyTradeScenario(trade);
+        if ((filter === SCENARIO_1 || filter === SCENARIO_2) && (cls.isLegacy || cls.scenarioId !== filter)) {
+          return false;
+        }
+        if (filter === LEGACY_IFR2 && cls.legacyTag !== LEGACY_IFR2) return false;
+        if (filter === LEGACY_UNCLASSIFIED && cls.legacyTag !== LEGACY_UNCLASSIFIED) return false;
       }
       seen.add(id); return true;
     });
@@ -111,33 +222,59 @@
     const ticker = String(data.ticker || '').trim().toUpperCase() || 'TRADE';
     const now = new Date();
     const defaultTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-    const rawStrategy = data.strategyType || data.strategy_type || 'TREND_FOLLOWING';
-    const strategyType = String(rawStrategy).toUpperCase().includes('VOLATILITY') ? 'VOLATILITY_TRADING' : 'TREND_FOLLOWING';
-    const isVol = strategyType === 'VOLATILITY_TRADING';
+
+    const rawScenarioInput = data.operationalScenario || data.operational_scenario || data.strategyType || data.strategy_type || SCENARIO_2;
+    const isPreservingLegacy = Boolean(data.preserveLegacy);
+    let operationalScenario = SCENARIO_2;
+    let legacyStrategyTag = data.legacyStrategyTag || data.legacy_strategy_tag || null;
+
+    if (isPreservingLegacy) {
+      const cls = classifyTradeScenario(data);
+      operationalScenario = cls.scenarioId;
+      legacyStrategyTag = cls.legacyTag;
+    } else if (operationalScenarios && typeof operationalScenarios.normalizeActiveScenario === 'function') {
+      operationalScenario = operationalScenarios.normalizeActiveScenario(rawScenarioInput) || SCENARIO_2;
+      legacyStrategyTag = null;
+    } else {
+      const upper = String(rawScenarioInput || '').trim().toUpperCase();
+      operationalScenario = (upper === SCENARIO_1 || upper.includes('VOLATILITY') || upper === 'CENARIO_01') ? SCENARIO_1 : SCENARIO_2;
+      legacyStrategyTag = null;
+    }
 
     const rawTrigger = data.setupTrigger || data.setup_trigger || data.setup;
-    const normalizedTrigger = rawTrigger
+    const isIfr2Trigger = !isPreservingLegacy && rawTrigger && /\bifr\s*2\b|\bfr\s*2\b|ifr2/i.test(String(rawTrigger));
+    const normalizedTrigger = (!isIfr2Trigger && rawTrigger)
       ? (setupTriggers ? setupTriggers.normalizeKey(rawTrigger) : String(rawTrigger))
       : null;
-    const triggerKey = normalizedTrigger || (isVol ? 'VOLATILITY_SWING_IFR2' : null);
-    const triggerLabel = (triggerKey === 'VOLATILITY_SWING_IFR2')
-      ? 'Volatility Swing — IFR2'
-      : ((triggerKey && setupTriggers)
-        ? setupTriggers.getTriggerLabel(triggerKey)
-        : (data.setup || (isVol ? 'Volatility Swing — IFR2' : 'Não informado')));
+    const triggerKey = normalizedTrigger || null;
+    const triggerLabel = (triggerKey && setupTriggers)
+      ? setupTriggers.getTriggerLabel(triggerKey)
+      : (!isIfr2Trigger && data.setup ? data.setup : 'Não informado');
+
+    const scenarioMeta = (operationalScenarios && operationalScenario)
+      ? operationalScenarios.getScenarioById(operationalScenario)
+      : null;
 
     return {
       id: data.id || `trade-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      strategyType,
-      strategy_type: strategyType,
+      operationalScenario,
+      operational_scenario: operationalScenario,
+      scenarioLabel: scenarioMeta ? scenarioMeta.label : (legacyStrategyTag === LEGACY_IFR2 ? 'Legado · IFR2 (Histórico)' : 'Legado · Sem Classificação'),
+      scenarioClassification: scenarioMeta ? scenarioMeta.classification : 'Legado',
+      legacyStrategyTag,
+      strategyType: operationalScenario || legacyStrategyTag || LEGACY_UNCLASSIFIED,
+      strategy_type: operationalScenario || legacyStrategyTag || LEGACY_UNCLASSIFIED,
       strategyConfigId: data.strategyConfigId || data.strategy_config_id || null,
       strategyConfigVersion: data.strategyConfigVersion || data.strategy_config_version || null,
       ticker,
       direction: data.direction === 'short' ? 'short' : 'long',
       setup: triggerLabel,
       setupTrigger: triggerKey,
+      smaStructureContext: String(data.smaStructureContext || '').trim(),
+      keltnerRelation: String(data.keltnerRelation || '').trim(),
+      triggerConfirmed: typeof data.triggerConfirmed === 'boolean' ? data.triggerConfirmed : null,
       grade: data.grade || 'A',
-      timeframe: data.timeframe || (isVol ? 'Diário' : 'Diário + 4H'),
+      timeframe: data.timeframe || 'Diário',
       entryTime: data.entryTime || defaultTime,
       whatISaw: data.whatISaw || '',
       whyIEntered: data.whyIEntered || '',
@@ -184,5 +321,5 @@
     return record.trades.length < initialLen;
   }
 
-  return { KEY, LEGACY_KEY, dateKey, today, blank, score, migrate, load, save, ensureDay, entryDate, closeDate, tradesForDay, createTrade, addTrade, removeTrade };
+  return { KEY, LEGACY_KEY, dateKey, today, blank, score, migrate, load, save, ensureDay, entryDate, closeDate, tradesForDay, classifyTradeScenario, filterTradesByScenario, groupTradesByScenario, createTrade, addTrade, removeTrade };
 }));

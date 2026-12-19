@@ -15,6 +15,7 @@
 <meta name="twitter:description" content="PRECISION. DISCIPLINE. STRATEGY. Plataforma profissional para Swing Trade." />
 <meta name="twitter:image" content="assets/brand/png/ninja-horizontal-dark.png" />
 <script src="frontend/favicon-theme-model.js?v=20261102-2"></script>
+<script src="frontend/operational-scenarios-model.js?v=20261215-metodo-ouro-ux1"></script>
 <script src="frontend/yin-yang-scene-model.js?v=20261212-7"></script>
 <script>
 (function(){
@@ -54,8 +55,9 @@
 <link rel="stylesheet" href="frontend/login-cinematic.css?v=20261115-fullscreen-4k-1" />
 <link rel="stylesheet" href="frontend/ninja-design-system.css?v=20261213-2" />
 <link rel="stylesheet" href="frontend/yin-yang-atmosphere.css?v=20261212-7" />
-<link rel="stylesheet" href="frontend/yin-yang-integration.css?v=20261212-7" />
-<link rel="stylesheet" href="frontend/mindset-hub.css" />
+<link rel="stylesheet" href="frontend/yin-yang-integration.css?v=20261217-zen-calm-1" />
+<link rel="stylesheet" href="frontend/mindset-hub.css?v=20261217-yinyang-gallery-1" />
+<link rel="stylesheet" href="frontend/mental-biases.css" />
 <link rel="stylesheet" href="frontend/mental-audio-library.css" />
 <link rel="stylesheet" href="frontend/trader-rules.css?v=20261119-premium-1" />
 <link rel="stylesheet" href="frontend/ticker-chart.css?v=20261204-idx-4" />
@@ -66,17 +68,17 @@
 <link rel="stylesheet" href="frontend/market-central.css?v=20261013-1" />
 <link rel="stylesheet" href="frontend/capital-intelligence.css?v=20261122-ci-art-v1" />
 <link rel="stylesheet" href="frontend/event-playbook.css?v=20261013-1" />
-<link rel="stylesheet" href="frontend/focus-guardian.css?v=20261203-eagle-guardian-1" />
+<link rel="stylesheet" href="frontend/focus-guardian.css?v=20261217-eagle-vivid-1" />
 <link rel="stylesheet" href="frontend/daily-wisdom.css?v=20261018-1" />
 <link rel="stylesheet" href="frontend/trade-workbench-v2.css?v=20261109-capital-efficiency-1" />
 <link rel="stylesheet" href="frontend/correlation-intelligence.css?v=20261203-corr-modal-2" />
 <link rel="stylesheet" href="frontend/system-quality-analytics.css?v=20261102-sqn-contrast-1" />
 <link rel="stylesheet" href="frontend/storm-alert.css?v=20261109-capital-efficiency-1" />
-<link rel="stylesheet" href="frontend/strategy-workspace.css?v=20261109-capital-efficiency-2" />
+<link rel="stylesheet" href="frontend/strategy-workspace.css?v=20261215-metodo-ouro-ux3" />
 <link rel="stylesheet" href="frontend/strategy-configuration-center.css?v=20261109-capital-efficiency-1" />
-<link rel="stylesheet" href="frontend/market-reading.css?v=20261209-2" />
+<link rel="stylesheet" href="frontend/market-reading.css?v=20261216-art-2" />
 
-<script src="frontend/instrument-catalog.js?v=20261106-remove-forex-1"></script>
+<script src="frontend/instrument-catalog.js?v=20261217-anth34-1"></script>
 <script src="frontend/setup-triggers-catalog.js?v=20261026-inside-bar-stop-1"></script>
 <style>
 /* Scans é uma tela de leitura comparativa: ocupa a largura total do workspace. */
@@ -269,8 +271,8 @@ body:has(#habits.active) .content .market-focus-guard .secondary{padding:9px 13p
 @media(max-width:700px){body:has(#habits.active) .content{padding:12px 14px 28px}body:has(#habits.active) .market-focus-guard{align-items:flex-start;padding:13px}.market-focus-actions{gap:7px}#habits .habit-workspace{padding:18px 13px}#habits .habit-workspace-head{flex-direction:column;gap:13px}#habits .habit-workspace-head h2{font-size:24px}#habits .habit-summary{grid-template-columns:1fr}#habits .habit-hero{align-items:flex-start;padding:16px}#habits .habit-form{grid-template-columns:1fr}#habits .habit-summary-card{min-height:100px}}
 
 /* Minha Leitura de Mercado — Arte exclusivamente na área de conteúdo */
-body:has(#marketreading.active) .main,
-body[data-theme="white"]:has(#marketreading.active) .main{min-height:100vh;background-image:linear-gradient(180deg,rgba(255,252,245,.18) 0%,rgba(255,252,245,0) 22%,rgba(255,252,245,0) 85%,rgba(16,37,29,.12) 100%),url('assets/market-reading/market-reading-ninja-horizon.jpg');background-position:left center;background-size:cover;background-attachment:scroll;background-repeat:no-repeat}
+body:has(#marketreading.active) .main{min-height:100vh;background-color:#08080a;background-image:none}
+body[data-theme="white"]:has(#marketreading.active) .main{min-height:100vh;background-color:var(--bg,#f8fafc);background-image:none}
 body:has(#marketreading.active) .content{position:relative;max-width:none!important;width:100%!important;margin:0!important;padding:12px clamp(18px,2vw,40px) 42px!important}
 #marketreading.page{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
 
@@ -775,7 +777,7 @@ body[data-theme="black"] #traderprofile .platform-access-panel{border-color:#393
   </nav></div>
 </aside>
 <main class="main">
-<header class="topbar"><div class="crumb">NINJA SWING TRADE / <b id="crumb">Dashboard</b></div><div class="top-actions"><div class="strategy-workspace-selector" id="strategyWorkspaceSelector" role="tablist" aria-label="Selecionar estratégia operacional ativa"><button type="button" class="strat-pill-btn strat-trend active" role="tab" aria-selected="true" data-strategy-target="trend_following" title="Swing Trade de Tendência — Movimentos direcionais em tendências estabelecidas"><span class="strat-pill-icon" aria-hidden="true">📈</span><span class="strat-pill-text">Trend Following</span></button><button type="button" class="strat-pill-btn strat-volatility" role="tab" aria-selected="false" data-strategy-target="volatility_trading" title="Swing Trade de Volatilidade — Mean reversion e amplitude na tendência primária"><span class="strat-pill-icon" aria-hidden="true">⚡</span><span class="strat-pill-text">Volatility Trading</span></button><button type="button" class="strat-config-quick-btn" id="stratConfigQuickBtn" title="Central de Configurações de Estratégia & Parâmetros" onclick="window.openStrategyConfigCenter?.()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg><span>Perfis</span></button></div><button type="button" class="topbar-daily-close-btn" onclick="go('dailyupdate')" title="Central de Atualização Diária"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg><span>Fechamento Diário</span></button><button type="button" class="yy-theme-toggle" id="topbarThemeToggle" data-theme-toggle aria-label="Alternar atmosfera entre Luz (White Mode) e Sombra (Black Mode)" aria-pressed="false" title="Alternar atmosfera Luz / Sombra" onclick="toggleThemeAtmosphere()"><span class="yy-theme-toggle-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.6"/><path d="M12 2a10 10 0 0 1 0 20 5 5 0 0 1 0-10 5 5 0 0 0 0-10Z" fill="currentColor"/><circle cx="12" cy="7" r="1.5" fill="currentColor"/><circle cx="12" cy="17" r="1.5" fill="var(--surface, #18181b)"/></svg></span><span class="yy-theme-toggle-icon" aria-hidden="true"><svg class="yy-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="yy-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span><span class="yy-theme-toggle-label yy-label-luz">Luz</span><span class="yy-theme-toggle-label yy-label-sombra">Sombra</span></button><div class="pill" id="currentPlanPill">Plano Atual - —</div><button class="avatar account-trigger" type="button" aria-label="Abrir menu da conta" onclick="window.setupAccountMenu?.();window.requestAnimationFrame(()=>document.getElementById('accountTrigger')?.click())">DG</button></div></header>
+<header class="topbar"><div class="crumb">NINJA SWING TRADE / <b id="crumb">Dashboard</b></div><div class="top-actions"><div class="strategy-workspace-selector" id="strategyWorkspaceSelector" role="tablist" aria-label="Selecionar cenário operacional ativo"><button type="button" class="strat-pill-btn strat-volatility" role="tab" aria-selected="false" data-strategy-target="volatility_trading" data-operational-scenario="CENARIO_01_CONTRACAO_RETOMADA" title="Cenário 01 — Contração e Retomada (Volatilidade): contração dentro da Banda de Keltner centrada na SMA 20 com gatilho 1-2-3 de compra"><span class="strat-pill-icon" aria-hidden="true">⚡</span><span class="strat-pill-text">Cenário 01 · Contração</span></button><button type="button" class="strat-pill-btn strat-trend active" role="tab" aria-selected="true" data-strategy-target="trend_following" data-operational-scenario="CENARIO_02_ROMPIMENTO_EXPANSAO" title="Cenário 02 — Rompimento e Expansão (Tendência): rompimento da Banda de Keltner na direção da estrutura predominante"><span class="strat-pill-icon" aria-hidden="true">📈</span><span class="strat-pill-text">Cenário 02 · Expansão</span></button><button type="button" class="strat-config-quick-btn" id="stratConfigQuickBtn" title="Central de Configurações de Estratégia & Parâmetros" onclick="window.openStrategyConfigCenter?.()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg><span>Perfis</span></button></div><button type="button" class="topbar-daily-close-btn" onclick="go('dailyupdate')" title="Central de Atualização Diária"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg><span>Fechamento Diário</span></button><button type="button" class="yy-theme-toggle" id="topbarThemeToggle" data-theme-toggle aria-label="Alternar atmosfera entre Luz (White Mode) e Sombra (Black Mode)" aria-pressed="false" title="Alternar atmosfera Luz / Sombra" onclick="toggleThemeAtmosphere()"><span class="yy-theme-toggle-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.6"/><path d="M12 2a10 10 0 0 1 0 20 5 5 0 0 1 0-10 5 5 0 0 0 0-10Z" fill="currentColor"/><circle cx="12" cy="7" r="1.5" fill="currentColor"/><circle cx="12" cy="17" r="1.5" fill="var(--surface, #18181b)"/></svg></span><span class="yy-theme-toggle-icon" aria-hidden="true"><svg class="yy-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="yy-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span><span class="yy-theme-toggle-label yy-label-luz">Luz</span><span class="yy-theme-toggle-label yy-label-sombra">Sombra</span></button><div class="pill" id="currentPlanPill">Plano Atual - —</div><button class="avatar account-trigger" type="button" aria-label="Abrir menu da conta" onclick="window.setupAccountMenu?.();window.requestAnimationFrame(()=>document.getElementById('accountTrigger')?.click())">DG</button></div></header>
 <div class="content">
 <div id="marketPauseBannerRoot" class="market-pause-banner-root"></div>
 <div id="marketFocusGuard" aria-live="polite"></div>
@@ -788,6 +790,7 @@ body[data-theme="black"] #traderprofile .platform-access-panel{border-color:#393
 
 <section class="page" id="traderprofile" aria-label="Testes de Perfil"></section>
 <section class="page" id="traderrules" aria-label="Regras do Trader"><div id="traderRulesRoot"></div></section>
+<section class="page" id="mentalbiases" aria-label="Vieses &amp; Armadilhas Mentais"><div id="mentalBiasesRoot"></div></section>
 <section class="page" id="platformaccess" aria-label="Uso da plataforma"></section>
 <section class="page" id="profile"></section>
 <section class="page" id="avatar"></section>
@@ -836,7 +839,7 @@ body[data-theme="black"] #traderprofile .platform-access-panel{border-color:#393
 
 <section class="page" id="positiondetail"><div id="positionDetail"></div></section>
 
-<section class="page" id="newtrade"><div class="hero"><div><div class="eyebrow">Trade planner</div><h1>Planeje antes que<br>a emoção participe.</h1></div><p>O sistema calcula o tamanho da posição, valida o contexto e mostra o impacto no risco da carteira antes da execução.</p></div><div class="grid trade-layout"><div class="card steps"><div class="step done"><span class="step-num">✓</span><div><b>Contexto</b><small>Mercado e tendência</small></div></div><div class="step active"><span class="step-num">2</span><div><b>Planejamento</b><small>Entrada, stop e risco</small></div></div><div class="step"><span class="step-num">3</span><div><b>Checklist A</b><small>Validação do método</small></div></div><div class="step"><span class="step-num">4</span><div><b>Revisão</b><small>Impacto na carteira</small></div></div></div><div class="card form-card"><h3>Planejamento da posição</h3><div class="form-grid"><div class="field"><label>Mercado</label><select><option>Ações</option><option>Futuros</option><option>BDR</option><option>FII</option><option>Cripto</option></select></div><div class="field"><label>Ativo</label><input value="WEGE3" /></div><div class="field"><label>Direção</label><select><option>Long / Compra</option><option>Short / Venda</option></select></div><div class="field"><label>Gatilho de entrada</label><select id="tradeSetup"><option value="">Selecione o gatilho...</option><option value="INSIDE_BAR" selected>Inside Bar</option><option value="PFR_COMPRA">PFR de Compra</option><option value="123_COMPRA">1-2-3 de Compra</option><option value="RBI">Barra Vermelha Ignorada (RBI)</option><option value="BREAKOUT">Breakout</option></select></div><div class="field"><label>Preço de entrada</label><input id="entry" type="number" value="48.30" step="0.01" /></div><div class="field"><label>Stop inicial</label><input id="stop" type="number" value="45.80" step="0.01" /></div><div class="field"><label>ATR (21)</label><input id="atr" type="number" value="1.72" step="0.01" /></div><div class="field"><label>Risco da conta</label><select id="riskPct"><option value="0.001">0,10%</option><option value="0.002">0,20%</option><option value="0.003">0,30%</option></select></div><div class="field full"><label>Comentários / Tese da Operação</label><textarea rows="4" placeholder="Descreva aqui a tese da sua operação. Ex.: Diário totalmente alinhado, ATR% em zona verde e contração limpa no gráfico de 4 horas. Entrada somente após confirmação do gatilho."></textarea></div></div><div class="checklist" id="checks"><label class="check"><input type="checkbox" checked/> Diário 100% saudável e médias alinhadas</label><label class="check"><input type="checkbox" checked/> Preço acima de todas as médias</label><label class="check"><input type="checkbox" checked/> Tendência sem entrelaçamento</label><label class="check"><input type="checkbox" checked/> ATR% abaixo de 2%</label><label class="check"><input type="checkbox" checked/> Contração saudável no 4H</label><label class="check"><input type="checkbox" checked/> Gatilho claro de entrada</label><label class="check"><input type="checkbox" checked/> Position size dentro das regras</label><label class="check"><input type="checkbox" checked/> Portfolio Heat permanece permitido</label></div></div><div class="summary-box"><div class="calc"><small>Position Size · 3 camadas</small><div class="big" id="qty">400 ações</div><div class="mini-layer-summary"><div class="mini-layer-row"><span>1. Risco pelo stop</span><strong id="qtyRisk">400</strong></div><div class="mini-layer-row"><span>2. Volatilidade / ATR</span><strong id="qtyVol">1.190</strong></div><div class="mini-layer-row selected"><span>3. Limite de capital</span><strong id="qtyCapital">2.100</strong></div></div><div class="calc-grid"><div><small>Risco financeiro</small><b id="riskMoney">R$ 1.000,00</b></div><div><small>Capital utilizado</small><b id="capital">R$ 19.320</b></div><div><small>Camada limitante</small><b id="limitingLayer">Risco pelo stop</b></div><div><small>ATR%</small><b id="atrpct">3,56%</b></div></div></div><div class="trade-quality-badge" id="qualityBadge"><b>A CONTEXT</b><small>Todos os critérios obrigatórios foram atendidos.</small></div><button class="primary" style="width:100%;margin-top:12px">Salvar planejamento →</button></div></div></section>
+<section class="page" id="newtrade" data-scenario="2"><div class="hero"><div><div class="eyebrow">Trade planner</div><h1>Planeje antes que<br>a emoção participe.</h1></div><p>O sistema calcula o tamanho da posição, valida o contexto e mostra o impacto no risco da carteira antes da execução.</p></div><div class="grid trade-layout"><div class="card steps"><div class="step done"><span class="step-num">✓</span><div><b>Contexto</b><small>Mercado e tendência</small></div></div><div class="step active"><span class="step-num">2</span><div><b>Planejamento</b><small>Entrada, stop e risco</small></div></div><div class="step"><span class="step-num">3</span><div><b>Checklist A</b><small>Validação do método</small></div></div><div class="step"><span class="step-num">4</span><div><b>Revisão</b><small>Impacto na carteira</small></div></div></div><div class="card form-card"><h3>Planejamento da posição</h3><div class="form-grid"><div class="field"><label>Mercado</label><select><option>Ações</option><option>Futuros</option><option>BDR</option><option>FII</option><option>Cripto</option></select></div><div class="field"><label>Ativo</label><input value="WEGE3" /></div><div class="field"><label>Direção</label><select><option>Long / Compra</option><option>Short / Venda</option></select></div><div class="field"><label>Gatilho de entrada</label><select id="tradeSetup"><option value="">Selecione o gatilho...</option><option value="INSIDE_BAR" selected>Inside Bar</option><option value="PFR_COMPRA">PFR de Compra</option><option value="123_COMPRA">1-2-3 de Compra</option><option value="RBI">Barra Vermelha Ignorada (RBI)</option><option value="BREAKOUT">Breakout</option></select></div><div class="field"><label>Preço de entrada</label><input id="entry" type="number" value="48.30" step="0.01" /></div><div class="field"><label>Stop inicial</label><input id="stop" type="number" value="45.80" step="0.01" /></div><div class="field"><label>ATR (21)</label><input id="atr" type="number" value="1.72" step="0.01" /></div><div class="field"><label>Risco da conta</label><select id="riskPct"><option value="0.001">0,10%</option><option value="0.002">0,20%</option><option value="0.003">0,30%</option></select></div><div class="field full"><label>Comentários / Tese da Operação</label><textarea rows="4" placeholder="Descreva aqui a tese da sua operação. Ex.: Diário totalmente alinhado, ATR% em zona verde e contração limpa no gráfico de 4 horas. Entrada somente após confirmação do gatilho."></textarea></div></div><div class="checklist" id="checks"><label class="check"><input type="checkbox" checked/> Diário 100% saudável e médias alinhadas</label><label class="check"><input type="checkbox" checked/> Preço acima de todas as médias</label><label class="check"><input type="checkbox" checked/> Tendência sem entrelaçamento</label><label class="check"><input type="checkbox" checked/> ATR% abaixo de 2%</label><label class="check"><input type="checkbox" checked/> Contração saudável no 4H</label><label class="check"><input type="checkbox" checked/> Gatilho claro de entrada</label><label class="check"><input type="checkbox" checked/> Position size dentro das regras</label><label class="check"><input type="checkbox" checked/> Portfolio Heat permanece permitido</label></div></div><div class="summary-box"><div class="calc"><small>Position Size · 3 camadas</small><div class="big" id="qty">400 ações</div><div class="mini-layer-summary"><div class="mini-layer-row"><span>1. Risco pelo stop</span><strong id="qtyRisk">400</strong></div><div class="mini-layer-row"><span>2. Volatilidade / ATR</span><strong id="qtyVol">1.190</strong></div><div class="mini-layer-row selected"><span>3. Limite de capital</span><strong id="qtyCapital">2.100</strong></div></div><div class="calc-grid"><div><small>Risco financeiro</small><b id="riskMoney">R$ 1.000,00</b></div><div><small>Capital utilizado</small><b id="capital">R$ 19.320</b></div><div><small>Camada limitante</small><b id="limitingLayer">Risco pelo stop</b></div><div><small>ATR%</small><b id="atrpct">3,56%</b></div></div></div><div class="trade-quality-badge" id="qualityBadge"><b>A CONTEXT</b><small>Todos os critérios obrigatórios foram atendidos.</small></div><button class="primary" style="width:100%;margin-top:12px">Salvar planejamento →</button></div></div></section>
 
 <section class="page" id="risk">
 <div class="hero"><div><div class="eyebrow">Ninja Risk Manager</div><h1>Calculadora de<br>Position Sizing.</h1></div><p>Informe apenas os dados da operação. As regras permanentes da conta são carregadas automaticamente das Configurações.</p></div>
@@ -957,8 +960,8 @@ body[data-theme="black"] #traderprofile .platform-access-panel{border-color:#393
         <button data-manual-target="manual-graderisk">▲ Risco por Grade</button>
         <button data-manual-target="manual-scalein">⤹ Scale-In (Adição)</button>
         <button data-manual-target="manual-marketpause">⏸ Modo Fora do Mercado</button>
-        <button data-manual-target="manual-dualstrategy">🌐 Arquitetura Dual Strategy</button>
-        <button data-manual-target="manual-volatilitystrategy">⚡ Volatility Swing (IFR2)</button>
+        <button data-manual-target="manual-dualstrategy">🧭 Hierarquia Método Ouro</button>
+        <button data-manual-target="manual-volatilitystrategy">🏆 Os Dois Cenários (Keltner)</button>
         <button data-manual-target="manual-faq">? Dúvidas frequentes</button>
       </div>
     </aside>
@@ -1059,12 +1062,13 @@ body[data-theme="black"] #traderprofile .platform-access-panel{border-color:#393
         <div class="section-kicker">Tela 07</div><h2>Revisão mensal</h2><p>Consolida o que aconteceu durante o mês: aderência ao plano, erros recorrentes, qualidade das decisões e ações concretas para o próximo período.</p>
       </section>
 
-      <section class="manual-section" id="manual-mindset" data-search="mentalidade trader zen biblioteca mental psicologia regras do trader sabedoria teste de perfil estado mental respiração meditação">
-        <div class="section-kicker">Mente &amp; Comportamento</div><h2>Mentalidade</h2><p>O hub central de inteligência psicológica, autorregulação e disciplina do NINJA SWING TRADE. Consolida 6 pilares indispensáveis para a consistência comportamental.</p>
+      <section class="manual-section" id="manual-mindset" data-search="mentalidade trader zen biblioteca mental psicologia regras do trader sabedoria teste de perfil vieses armadilhas mentais fomo estado mental respiração meditação">
+        <div class="section-kicker">Mente &amp; Comportamento</div><h2>Mentalidade</h2><p>O hub central de inteligência psicológica, autorregulação e disciplina do NINJA SWING TRADE. Consolida 7 pilares indispensáveis para a consistência comportamental.</p>
         <div class="manual-grid">
           <article class="manual-card"><div class="manual-icon">🧘</div><h3>Trader Zen</h3><p>Exercícios de respiração guiada com temporizador rítmico, meditações focadas, pausas conscientes e protocolos de recuperação pós-loss para desarmar o modo reativo.</p></article>
           <article class="manual-card"><div class="manual-icon">🎧</div><h3>Biblioteca Mental</h3><p>Sons ambientes de imersão (Floresta, Oceano, Chuva), afirmações positivas de longo prazo e pílulas de foco para blindar a atenção durante a sessão operacional.</p></article>
-          <article class="manual-card"><div class="manual-icon">🧠</div><h3>Psicologia do Trader</h3><p>Mapeamento de gatilhos emocionais (FOMO, Ganância, Medo, Vingança) e identificação de vieses cognitivos clássicos para prevenir desvios da política.</p></article>
+          <article class="manual-card"><div class="manual-icon">🧠</div><h3>Psicologia do Trader</h3><p>Analisador estatístico de padrões comportamentais, pilares do Mindset do Sucesso, Rotinas e Hábitos e compromissos de autoconhecimento.</p></article>
+          <article class="manual-card"><div class="manual-icon">🧩</div><h3>Vieses &amp; Armadilhas Mentais</h3><p>Acervo centralizado com FOMO, vieses cognitivos, impulsos emocionais e armadilhas comportamentais que distorcem decisões, com defesas práticas.</p></article>
           <article class="manual-card"><div class="manual-icon">📋</div><h3>Regras do Trader</h3><p>Checklists pré-trade, Regras de Ouro inegociáveis, rituais antes/durante/depois da sessão e lista visual de comportamentos proibidos ("O que NÃO fazer").</p></article>
           <article class="manual-card"><div class="manual-icon">📖</div><h3>Sabedoria do Trader</h3><p>Acervo curado com centenas de princípios, reflexões e lições de mestres como Jesse Livermore, Mark Douglas, Paul Tudor Jones e Nicolas Darvas.</p></article>
           <article class="manual-card"><div class="manual-icon">🧪</div><h3>Teste de Perfil &amp; Estado</h3><p>Diagnóstico do perfil comportamental do trader (tolerância à dor, impulsividade, paciência) e termômetro em tempo real do estado mental presente.</p></article>
@@ -1182,60 +1186,73 @@ body[data-theme="black"] #traderprofile .platform-access-panel{border-color:#393
         </div>
       </section>
 
-      <section class="card manual-section" id="manual-dualstrategy" data-search="dual strategy mundos operacionais trend following volatility trading alternar navegacao isolamento carteira consolidada">
-        <div class="section-kicker">Arquitetura de Plataforma</div><h2>Arquitetura Dual Strategy: Dois Mundos Operacionais</h2>
-        <p>O NINJA SWING TRADE opera com dois mundos operacionais complementares e independentes: <b>Trend Following</b> (Swing Trade de Tendência) e <b>Volatility Trading</b> (Swing Trade de Volatilidade / Reversão à Média). Essa dualidade permite ao trader diversificar suas fontes de alpha sem contaminar regras, setups ou estatísticas.</p>
+      <section class="card manual-section" id="manual-dualstrategy" data-search="metodo ouro hierarquia estrutura sma 200 tracking sma 20 oscilacao banda de keltner dois cenarios">
+        <div class="section-kicker">Metodologia Oficial · Método Ouro</div><h2>Hierarquia Técnica: Estrutura → Tracking → Oscilação</h2>
+        <p>O NINJA SWING TRADE interpreta o mercado a partir de uma única hierarquia técnica de três camadas e dois cenários operacionais complementares. A leitura sempre começa pela estrutura antes de observar qualquer gatilho.</p>
         <div class="manual-grid">
           <article class="manual-card">
-            <div class="manual-icon">🌐</div>
-            <h3>Active Strategy Workspace</h3>
-            <p>O usuário escolhe em qual mundo deseja navegar através da barra superior global. A escolha altera menus, telas, filtros de oportunidade e radares, mantendo a experiência focada sem criar aplicações concorrentes.</p>
+            <div class="manual-icon">1</div>
+            <h3>Estrutura — SMA 200</h3>
+            <p>A <b>SMA 200</b> informa robustez e direção estrutural predominante do mercado. Ela define o ambiente de fundo e impede operações contra a estrutura principal.</p>
           </article>
           <article class="manual-card">
-            <div class="manual-icon">🔒</div>
-            <h3>Imutabilidade do Trade</h3>
-            <p>Cada operação possui seu <code>strategy_type</code> gravado de forma imutável (TREND_FOLLOWING ou VOLATILITY_TRADING). Alternar de mundo nunca altera a classificação de um trade já registrado no histórico.</p>
+            <div class="manual-icon">2</div>
+            <h3>Tracking — SMA 20</h3>
+            <p>A <b>SMA 20</b> acompanha dinamicamente o movimento do preço dentro da estrutura e atua obrigatoriamente como a linha central da Banda de Keltner (estritamente SMA, nunca EMA).</p>
           </article>
           <article class="manual-card">
-            <div class="manual-icon">💼</div>
-            <h3>Governança Consolidada</h3>
-            <p>Enquanto os fluxos analíticos e educacionais respeitam o mundo selecionado, os módulos de Patrimônio, Portfolio Heat e Posições Abertas mantêm a visão de risco consolidada da carteira, protegendo o capital global do trader.</p>
+            <div class="manual-icon">3</div>
+            <h3>Oscilação — Banda de Keltner</h3>
+            <p>Calculada ao redor da <b>SMA 20 ± 2×ATR(20)</b>, a Banda de Keltner evidencia contração (preço dentro da banda) e expansão (rompimento da banda).</p>
           </article>
           <article class="manual-card">
             <div class="manual-icon">⚖</div>
-            <h3>Separação Metodológica</h3>
-            <p>Trend Following busca confluência de tendência, Força Relativa institucional e R-múltiplos assimétricos. Volatility Trading busca sobrevendidos pontuais dentro de tendência de alta com alocação fixa e saídas rápidas.</p>
+            <h3>Condição ≠ Confirmação</h3>
+            <p><b>Toque ou rompimento na banda NÃO é entrada automática.</b> A condição de volatilidade (contração ou expansão) apenas prepara o contexto; a entrada exige confirmação operacional do gatilho e gestão de risco.</p>
           </article>
         </div>
       </section>
 
-      <section class="card manual-section" id="manual-volatilitystrategy" data-search="volatilidade volatility swing ifr2 rsi sobrevenda sma7 sma200 saida temporal repique reversao a media capital alocado risco">
-        <div class="section-kicker">Motor Operacional</div><h2>Volatility Swing: Reversão à Média com IFR(2)</h2>
-        <p>O Volatility Swing é um motor sistemático de reversão à média de curto prazo desenhado para ativos em tendência primária saudável. O objetivo é comprar liquidações de curto prazo e vender na primeira recuperação da média rápida.</p>
+      <section class="card manual-section" id="manual-volatilitystrategy" data-search="cenario 01 contracao retomada volatilidade 1-2-3 compra cenario 02 rompimento expansao tendencia estouro banda keltner sma 20 sma 200">
+        <div class="section-kicker">Playbook Oficial · Dois Cenários</div><h2>Os Dois Cenários Operacionais do Método Ouro</h2>
+        <p>Ambos os cenários partem da mesma estrutura de mercado (SMA 200 + SMA 20 + Banda de Keltner), mas diferenciam claramente <b>contração/retomada</b> de <b>rompimento/expansão</b>.</p>
         <div class="manual-callout">
-          <b>Regra Fundamental de Volatilidade:</b>
-          <p>Reversão à média NÃO depende de Força Relativa, Líderes Emergentes ou rompimento de pivot. O edge está na assimetria matemática de sobrevenda extrema (IFR2 ≤ 10) acima da SMA(200) com saída mandatória por repique na SMA(7) ou pelo teto temporal de 7 pregões.</p>
+          <b>Regra Pedagógica Inviolável:</b>
+          <p>A confirmação operacional é diferente da condição de volatilidade. Nunca opere um simples toque ou rompimento da Banda de Keltner sem validar a estrutura das SMAs 20 e 200, o gatilho do cenário e o dimensionamento de risco em 3 camadas.</p>
         </div>
-        <div class="manual-grid">
+        <div class="manual-grid" style="grid-template-columns:repeat(auto-fit,minmax(290px,1fr));">
           <article class="manual-card">
             <div class="manual-icon">01</div>
-            <h3>Gatilho de Entrada (D0 / D1)</h3>
-            <p>Exige simultaneamente no fechamento de sinal: Candle Diário completo, Fechamento &gt; SMA(200), Fechamento &lt; SMA(7), IFR(2) ≤ 10 e Liquidity Gate aprovado (&gt; R$ 500k/dia e ≥ 200 negócios). A execução ocorre na abertura do pregão seguinte (T+1), absorvendo o gap de mercado.</p>
+            <h3>Cenário 01 — Contração e Retomada (Volatilidade)</h3>
+            <p><b>Gatilho:</b> Padrão 1-2-3 de Compra.<br>Estrutura favorável das SMAs 20 e 200 alinhadas; o preço contrai dentro da Banda de Keltner centrada na SMA 20. Identifique o padrão 1-2-3 de compra e aguarde o gatilho para buscar a retomada.</p>
+            <svg viewBox="0 0 320 150" role="img" aria-label="Exemplo visual Cenário 01: Contração na Banda de Keltner e padrão 1-2-3 de compra" style="width:100%;height:auto;margin-top:10px;border-radius:10px;background:rgba(15,23,42,0.06);border:1px solid rgba(148,163,184,0.25);">
+              <path d="M10 132 Q160 112 310 92" fill="none" stroke="#d97706" stroke-width="2.2" />
+              <path d="M10 92 Q160 72 310 48" fill="none" stroke="#16a34a" stroke-width="2" />
+              <path d="M10 64 Q160 44 310 20" fill="none" stroke="#64748b" stroke-width="1.3" stroke-dasharray="4 3" />
+              <path d="M10 120 Q160 100 310 76" fill="none" stroke="#64748b" stroke-width="1.3" stroke-dasharray="4 3" />
+              <polyline points="28,88 78,68 128,82 162,92 198,74 242,56 286,38" fill="none" stroke="#0284c7" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="128" cy="82" r="3.5" fill="#0284c7" /><text x="122" y="75" font-size="10" fill="currentColor" font-weight="700">1</text>
+              <circle cx="162" cy="92" r="3.5" fill="#0284c7" /><text x="158" y="106" font-size="10" fill="currentColor" font-weight="700">2</text>
+              <circle cx="198" cy="74" r="4" fill="#10b981" /><text x="194" y="65" font-size="10" fill="#10b981" font-weight="800">3 · Gatilho</text>
+              <text x="14" y="18" font-size="9.5" fill="#64748b" font-weight="700">Keltner (SMA 20 ± 2×ATR)</text>
+              <text x="235" y="138" font-size="9.5" fill="#d97706" font-weight="700">SMA 200 (Estrutura)</text>
+            </svg>
           </article>
           <article class="manual-card">
             <div class="manual-icon">02</div>
-            <h3>Dupla Saída (Média e Tempo)</h3>
-            <p><b>Saída por Repique:</b> Fechamento &gt;= SMA(7) no pregão (tem precedência técnica).<br><b>Saída Temporal:</b> Fechamento do 7º pregão posicionado (D7) caso a média não seja alcançada, eliminando o risco de carregar papéis que perderam o edge de reversão.</p>
-          </article>
-          <article class="manual-card">
-            <div class="manual-icon">03</div>
-            <h3>Capital Alocado vs Risco</h3>
-            <p>No Volatility Swing não há stop móvel inicial baseado em R. A posição utiliza um tamanho financeiro fixo (ex: 10% a 20% do capital total). O controle de risco é exercido pela diversificação de lotes e pela saída temporal rigorosa.</p>
-          </article>
-          <article class="manual-card">
-            <div class="manual-icon">04</div>
-            <h3>Limitações e Riscos</h3>
-            <p><b>Faca caindo:</b> Ativos em notícias negativas podem estender a queda; por isso a SMA(200) é um Hard Gate.<br><b>Risco de Cauda:</b> Gaps de abertura adversos em balanços.<br><b>Bear Markets:</b> Em mercados de baixa estrutural, a estratégia opera com frequência reduzida.</p>
+            <h3>Cenário 02 — Rompimento e Expansão (Tendência)</h3>
+            <p><b>Gatilho:</b> Estouro / Rompimento confirmado da Banda.<br>O preço rompe a Banda de Keltner demonstrando expansão do movimento. Avalie a força do rompimento, localização e estrutura predominante (SMA 20 / SMA 200) para buscar continuidade.</p>
+            <svg viewBox="0 0 320 150" role="img" aria-label="Exemplo visual Cenário 02: Rompimento da Banda de Keltner e expansão em tendência" style="width:100%;height:auto;margin-top:10px;border-radius:10px;background:rgba(15,23,42,0.06);border:1px solid rgba(148,163,184,0.25);">
+              <path d="M10 134 Q160 116 310 96" fill="none" stroke="#d97706" stroke-width="2.2" />
+              <path d="M10 98 Q160 80 310 52" fill="none" stroke="#16a34a" stroke-width="2" />
+              <path d="M10 74 Q160 56 310 28" fill="none" stroke="#64748b" stroke-width="1.3" stroke-dasharray="4 3" />
+              <path d="M10 122 Q160 104 310 76" fill="none" stroke="#64748b" stroke-width="1.3" stroke-dasharray="4 3" />
+              <polyline points="24,94 68,86 112,88 156,70 198,42 246,24 294,14" fill="none" stroke="#059669" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="198" cy="42" r="4.5" fill="#10b981" />
+              <text x="150" y="34" font-size="10" fill="#10b981" font-weight="800">Rompimento · Expansão</text>
+              <text x="14" y="18" font-size="9.5" fill="#64748b" font-weight="700">Keltner (SMA 20 ± 2×ATR)</text>
+              <text x="235" y="138" font-size="9.5" fill="#d97706" font-weight="700">SMA 200 (Estrutura)</text>
+            </svg>
           </article>
         </div>
       </section>
@@ -1253,9 +1270,9 @@ body[data-theme="black"] #traderprofile .platform-access-panel{border-color:#393
         <details><summary>Como funciona o Override Manual do Ciclo do Mercado?</summary><p>Na tela de Novo Trade ou Ciclo, o trader pode definir manualmente a fase do Ibovespa (Down, Transição ou Up) caso identifique divergências fundamentais com a regra algorítmica. O sistema exige justificativa para manter a prestação de contas.</p></details>
         <details><summary>Como é calculada a nota nos Fundamentos quando faltam dados?</summary><p>O software segue o princípio inviolável de que dado ausente não é zero. Os pesos das dimensões faltantes são redistribuídos proporcionalmente entre as dimensões conhecidas, e uma métrica explícita de Cobertura dos Dados (ex: 85%) é exibida.</p></details>
         <details><summary>Como posso exportar meu Diário para análise em LLMs (ChatGPT/Claude)?</summary><p>No Diário do Trader, clique em 'Exportar Diário' e escolha a opção 'Preparar para IA' em formato Markdown. O arquivo gerado traz contexto do pregão, execução, emoções registradas e um prompt estruturado para a IA diagnosticar seus padrões operacionais.</p></details>
-        <details><summary>Qual a diferença entre Trend Following e Volatility Trading no software?</summary><p>Trend Following busca surfar grandes tendências de alta com stops técnicos, trailing ATR e R-múltiplos assimétricos (3R a 10R). Volatility Trading busca reversões à média rápidas com IFR(2) ≤ 10 em ações acima da SMA200, com saída no toque da SMA7 ou no 7º pregão, utilizando tamanho de capital fixo em vez de stop por R.</p></details>
-        <details><summary>Como o software lida com o risco consolidado da carteira?</summary><p>Apesar de o usuário poder navegar isoladamente no mundo Trend Following ou Volatility Trading, as telas de Patrimônio, Posições Abertas e Portfolio Heat integram todos os ativos da conta. Isso garante que a exposição total somada (posições em tendência + posições de volatilidade) nunca ultrapasse o limite máximo autorizado pela sua Política de Risco.</p></details>
-        <details><summary>O que compõe o novo módulo Mentalidade?</summary><p>O módulo Mentalidade centraliza 6 submódulos essenciais: Trader Zen (respiração e foco), Biblioteca Mental (áudios e sons ambientes), Psicologia do Trader (vieses e emoções), Regras do Trader (checklists e regras de ouro), Sabedoria do Trader (grandes mestres) e Teste de Perfil Comportamental.</p></details>
+        <details><summary>Qual a diferença entre Cenário 01 e Cenário 02 no Método Ouro?</summary><p>Ambos utilizam a mesma estrutura de mercado (SMA 200 Estrutura, SMA 20 Tracking e Banda de Keltner centrada na SMA 20). O <b>Cenário 01 — Contração e Retomada (Volatilidade)</b> busca o padrão 1-2-3 de compra quando o preço contrai dentro da Banda de Keltner em estrutura favorável. O <b>Cenário 02 — Rompimento e Expansão (Tendência)</b> avalia a força e continuidade quando o preço rompe a Banda de Keltner na direção da estrutura predominante.</p></details>
+        <details><summary>Um toque ou rompimento na Banda de Keltner gera entrada automática?</summary><p>Não. A Banda de Keltner evidencia condição de volatilidade/oscilação (contração ou expansão), o que é diferente de confirmação operacional. Toda entrada exige validação da estrutura (SMA 20 e SMA 200), confirmação do gatilho do cenário e respeito à Política de Risco consolidada.</p></details>
+        <details><summary>O que compõe o novo módulo Mentalidade?</summary><p>O módulo Mentalidade centraliza 7 submódulos essenciais: Trader Zen (respiração e foco), Biblioteca Mental (áudios e sons ambientes), Psicologia do Trader (analisador de padrões e autoconhecimento), Vieses &amp; Armadilhas Mentais (FOMO, vieses cognitivos, impulsos emocionais e armadilhas), Regras do Trader (checklists e regras de ouro), Sabedoria do Trader (grandes mestres) e Teste de Perfil Comportamental.</p></details>
       </section>
       <div class="manual-empty" id="manualEmpty"><h3>Nenhum conteúdo encontrado</h3><p>Tente buscar por outro termo.</p></div>
     </main>
@@ -1327,13 +1344,13 @@ body[data-theme="black"][data-navigation-layout="tiles"] .navigation-hub-tile.pl
 @media(max-width:820px){body[data-navigation-layout="tiles"] .navigation-hub{padding:28px 20px}body[data-navigation-layout="tiles"] .navigation-hub-header{grid-template-columns:1fr;margin-bottom:23px}body[data-navigation-layout="tiles"] .navigation-hub-title{text-align:left}body[data-navigation-layout="tiles"] .navigation-hub-title .eyebrow{justify-content:flex-start}body[data-navigation-layout="tiles"] .navigation-hub-title h1{font-size:38px}body[data-navigation-layout="tiles"] .navigation-hub-title p{font-size:11px;letter-spacing:.13em}body[data-navigation-layout="tiles"] .navigation-hub-quote{justify-self:start}body[data-navigation-layout="tiles"] .navigation-hub-grid{grid-template-columns:repeat(2,minmax(0,1fr))}body[data-navigation-layout="tiles"] .navigation-hub-philosophy{text-align:left}}
 @media(max-width:520px){body[data-navigation-layout="tiles"] .navigation-hub-grid{grid-template-columns:1fr}body[data-navigation-layout="tiles"] .navigation-hub-tile{min-height:132px}body[data-navigation-layout="tiles"] .navigation-hub-title h1{font-size:31px}}
 </style>
-<script src="frontend/technical-analysis-config.js?v=20261127-tech-1"></script>
+<script src="frontend/technical-analysis-config.js?v=20261215-metodo-ouro-3"></script>
 <script src="frontend/market-cycle-model.js"></script>
 <script src="frontend/liquidity-gate-model.js"></script>
 <script src="frontend/futures-contracts-model.js?v=20261202-1"></script>
 <script src="frontend/futures-intelligence-model.js?v=20261202-1"></script>
 <script src="frontend/habits-master-path-model.js?v=20261208-1"></script>
-<script src="frontend/trading-rubrics.js?v=20261027-sizing-target-grade-1"></script>
+<script src="frontend/trading-rubrics.js?v=20261215-metodo-ouro-5"></script>
 <script>
 var __yyThemeTimer=null;
 function applyTheme(theme){const raw=String(theme||'').trim().toLowerCase();const selected=(raw==='white'||raw==='light'||raw==='healthy'||raw==='pigeon')?'white':'black';const isLight=selected==='white';const prev=document.documentElement.dataset.theme;if(prev&&prev!==selected&&document.readyState==='complete'){document.documentElement.classList.add('yy-theme-transitioning');if(__yyThemeTimer)clearTimeout(__yyThemeTimer);__yyThemeTimer=setTimeout(()=>{document.documentElement.classList.remove('yy-theme-transitioning');},360);}document.body.dataset.theme=selected;document.documentElement.dataset.theme=selected;document.querySelectorAll('[data-theme-choice]').forEach(button=>{const active=button.dataset.themeChoice===selected;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});document.querySelectorAll('[data-theme-toggle]').forEach(button=>{button.dataset.activeTheme=selected;button.setAttribute('aria-pressed',String(isLight));const nextLabel=isLight?'Alternar para Sombra (Black Mode)':'Alternar para Luz (White Mode)';button.setAttribute('aria-label',nextLabel);button.setAttribute('title',nextLabel);});try{localStorage.setItem('healthy-trend-theme',selected)}catch(error){}if(typeof updateThemeFavicon==='function')updateThemeFavicon(selected);if(document.querySelector('#manual.page.active')&&typeof renderManualBook==='function')renderManualBook();try{window.dispatchEvent(new CustomEvent('healthyTrend:themeChange',{detail:{theme:selected,atmosphere:isLight?'luz':'sombra'}}))}catch(error){}}
@@ -1344,7 +1361,7 @@ window.setWorkspaceAuthState=setWorkspaceAuthState;
 setWorkspaceAuthState(false);
 function enterWorkspace(event){if(event?.preventDefault)event.preventDefault();setWorkspaceAuthState(true);go('today');}
 const titles={today:'Dashboard',dashboard:'Patrimônio',marketcycle:'Ciclo de Mercado',relativestrength:'Força Relativa',fundamentals:'Análise Fundamentalista',positions:'Posições Abertas',closedpositions:'Posições Encerradas',positiondetail:'Gestão da posição',newtrade:'Novo Trade',risk:'Position Sizing',analytics:'Painel da Verdade',systemquality:'Qualidade Estatística do Sistema',tradeanatomy:'Anatomia dos Trades',journal:'Diário de Trader',tradelibrary:'Biblioteca de Trades',emotionalintelligence:'Inteligência Emocional',review:'Revisão Mensal',platformaccess:'Uso da Plataforma',zen:'Trader Zen',wisdom:'Sabedoria do Trader',traderprofile:'Testes de Perfil',habits:'Hábitos',materials:'Loja Trader',profile:'Meus Dados',avatar:'Avatar',plan:'Plano e uso',upgrade:'Conheça o Professional',settings:'Configurações Gerais',riskpolicy:'Política de Risco',assetblacklist:'Ativos Blacklist',portfolioheat:'Portfolio Heat',forecast:'Simulador de Previsão',manual:'Manual do software',glossary:'Glossário do método'};
-Object.assign(titles,{mindset:'Mentalidade',traderrules:'Regras do Trader'});
+Object.assign(titles,{mindset:'Mentalidade',traderrules:'Regras do Trader',mentalbiases:'Vieses & Armadilhas Mentais'});
 titles.emotionalintelligence='Analisador Emocional';titles.forecast='Simulador de Equity';titles.systemquality='Qualidade Estatística do Sistema';
 titles.mistakesbook='Erros e lições';titles.masteredlessons='Lições Dominadas';titles.commandments='Os Mandamentos do Trader';
 titles.dailyroutine='Rotina Diária';
@@ -1506,7 +1523,7 @@ window.operationalState=operationalState;
 let synchronizedTrades=[];
 window.operationalStrategyFilter='ALL';
 window.setOperationalStrategyFilter=function(strat){window.operationalStrategyFilter=strat;renderOperationalApp();};
-window.duplicateTradePlan=function(id){window.closeAllPositionMenus();const p=(operationalState?.positions||[]).concat(operationalState?.closedPositions||[]).find(x=>String(x.id)===String(id));if(!p){showToast('Operação não encontrada para duplicação.');return;}const strategy=p.strategyType||'TREND_FOLLOWING';go('newtrade');setTimeout(()=>{if(typeof selectTradeStrategy==='function')selectTradeStrategy(strategy);if(typeof window.populateTradeSetupOptions==='function')window.populateTradeSetupOptions(strategy,p.setupTrigger||p.setup);const assetEl=document.getElementById('tradeAsset');if(assetEl)assetEl.value=p.asset;const marketEl=document.getElementById('tradeMarket');if(marketEl&&p.market)marketEl.value=p.market;const entryEl=document.getElementById('entry');if(entryEl&&p.entry)entryEl.value=p.entry;const stopEl=document.getElementById('stop');if(stopEl&&p.initialStop)stopEl.value=p.initialStop;const atrEl=document.getElementById('atr');if(atrEl&&p.atr)atrEl.value=p.atr;const modeEl=document.getElementById('tradeMode');if(modeEl&&p.mode){modeEl.value=p.mode;}if(typeof window.populateTradeAccountSelect==='function'){window.populateTradeAccountSelect(p.accountId||p.account_id);}const qtyEl=document.getElementById('tradeExecutedQty');if(qtyEl&&p.initialQty)qtyEl.value=p.initialQty;const thesisEl=document.getElementById('tradeThesis');if(thesisEl)thesisEl.value=`[Duplicado de ${p.asset}] `+(p.thesis||'');if(typeof recalc==='function')recalc();showToast(`Operação duplicada preservando a estratégia ${strategy==='VOLATILITY_TRADING'?'Volatility Trading':'Trend Following'}.`);},120);};
+window.duplicateTradePlan=function(id){window.closeAllPositionMenus();const p=(operationalState?.positions||[]).concat(operationalState?.closedPositions||[]).find(x=>String(x.id)===String(id));if(!p){showToast('Operação não encontrada para duplicação.');return;}const osc=window.OperationalScenariosModel;const rawStrat=p.operationalScenario||p.operational_scenario||p.strategyType||'CENARIO_02_ROMPIMENTO_EXPANSAO';const scenarioId=osc?(osc.normalizeActiveScenario(rawStrat)||osc.SCENARIO_IDS.ROMPIMENTO_EXPANSAO):'CENARIO_02_ROMPIMENTO_EXPANSAO';const scenarioMeta=osc?osc.getScenarioById(scenarioId):null;go('newtrade');setTimeout(()=>{if(typeof selectTradeStrategy==='function')selectTradeStrategy(scenarioId);if(typeof window.populateTradeSetupOptions==='function')window.populateTradeSetupOptions(scenarioId,p.setupTrigger||p.setup);const assetEl=document.getElementById('tradeAsset');if(assetEl)assetEl.value=p.asset;const marketEl=document.getElementById('tradeMarket');if(marketEl&&p.market)marketEl.value=p.market;const entryEl=document.getElementById('entry');if(entryEl&&p.entry)entryEl.value=p.entry;const stopEl=document.getElementById('stop');if(stopEl&&p.initialStop)stopEl.value=p.initialStop;const atrEl=document.getElementById('atr');if(atrEl&&p.atr)atrEl.value=p.atr;const modeEl=document.getElementById('tradeMode');if(modeEl&&p.mode){modeEl.value=p.mode;}if(typeof window.populateTradeAccountSelect==='function'){window.populateTradeAccountSelect(p.accountId||p.account_id);}const qtyEl=document.getElementById('tradeExecutedQty');if(qtyEl&&p.initialQty)qtyEl.value=p.initialQty;const thesisEl=document.getElementById('tradeThesis');if(thesisEl)thesisEl.value=`[Duplicado de ${p.asset}] `+(p.thesis||'');if(typeof recalc==='function')recalc();showToast(`Operação duplicada preservando o ${scenarioMeta?scenarioMeta.label:'Cenário 02 — Rompimento e Expansão'}.`);},120);};
 function saveOperationalState(){}
 function positionFromDatabase(trade){const metadata=trade.metadata&&typeof trade.metadata==='object'?trade.metadata:{};const isPending=trade.status==='pending';const entry=Number(trade.execution_price??trade.entry_price??0),quantity=Number(trade.executed_quantity??trade.planned_quantity??0),stop=Number(trade.stop_price??0),openedAt=trade.executed_at||trade.created_at||new Date().toISOString();const rawEvents=Array.isArray(trade.events)?trade.events:[];const events=(rawEvents.length||isPending)?rawEvents.map(event=>({type:event.type,at:event.at,createdAt:event.createdAt||event.at,qty:Number(event.qty||0),price:Number(event.price||0),stop:Number(event.stop||0),atr:Number(event.atr||0),note:event.note||'',context:event.context||{}})):[{type:'entry',at:openedAt,createdAt:openedAt,qty:quantity,price:entry,note:'Trade registrado no workspace.'}];events.sort((a,b)=>{if(a.type==='entry'&&b.type!=='entry')return -1;if(b.type==='entry'&&a.type!=='entry')return 1;const diff=new Date(a.at)-new Date(b.at);if(diff!==0)return diff;return new Date(a.createdAt||a.at)-new Date(b.createdAt||b.at)});const entryEvent=events.find(event=>event.type==='entry')||events[0],initialStop=Number(entryEvent?.stop||stop);const priceEvents=events.filter(e=>Number(e.price)>0);const latestUpdate=priceEvents.filter(e=>e.type==='update').pop();const latestPrice=latestUpdate?latestUpdate.price:([...priceEvents].pop()?.price||entry);const stopEvents=events.filter(e=>Number(e.stop)>0);const latestStopUpdate=stopEvents.filter(e=>e.type==='update').pop();const latestStop=latestStopUpdate?latestStopUpdate.stop:(stop||initialStop);const atrEvents=events.filter(e=>Number(e.atr)>0);const latestAtrUpdate=atrEvents.filter(e=>e.type==='update').pop();const latestAtr=latestAtrUpdate?latestAtrUpdate.atr:Number(trade.atr??0);const closedAt=trade.closed_at||[...events].reverse().find(event=>event.type==='close')?.at||null;const averageEntry=Number(trade.average_entry_price||entry),totalQty=Number(trade.total_quantity||quantity),scaleIns=events.filter(e=>e.type==='scale_in');const strategyType=trade.strategy_type||trade.strategyType||metadata.strategyType||'TREND_FOLLOWING';const strategyConfigId=trade.strategy_config_id||metadata.strategyConfigId||null;const strategyConfigVersion=trade.strategy_config_version||metadata.strategyConfigVersion||null;const entrySetup=trade.entry_setup||trade.setup||null;const exitReason=trade.exit_reason||metadata.exitReason||null;const rubricVersion=trade.rubric_version||metadata.rubricVersion||null;const resolvedAccountId=trade.account_id||trade.accountId||metadata.accountId||metadata.account_id||(metadata.mode==='paper'?'paper':null);const resolvedBroker=trade.broker||metadata.broker||metadata.accountLabel||(metadata.mode==='paper'?'Paper Trading':null);return{id:trade.id,databaseId:trade.id,status:trade.status,isPending,pendingSnapshot:trade.pending_snapshot||null,discardReason:trade.discard_reason||null,verifiedAt:trade.verified_at||null,mode:metadata.mode==='paper'?'paper':'real',accountId:resolvedAccountId,account_id:resolvedAccountId,broker:resolvedBroker,strategy:strategyType,strategyType,strategy_type:strategyType,strategyConfigId,strategyConfigVersion,entrySetup,exitReason,rubricVersion,asset:trade.ticker,market:trade.market||'Ações',direction:trade.direction||'long',setup:trade.setup||'—',setupTrigger:trade.setup_trigger||metadata.setupTrigger||trade.setup||'—',entry,averageEntry,initialQty:quantity,totalQty,scaleInCount:Number(trade.scale_in_count||scaleIns.length),scaleInEnabled:trade.scale_in_enabled!==false,entries:trade.entries||[],currentPrice:latestPrice,currentStop:latestStop,initialStop,atr:latestAtr,openedAt,closedAt,thesis:metadata.thesis||'',rubricResponses:trade.rubric_responses||metadata.rubricResponses||null,marketCycle:trade.rubric_responses?.marketCycleRegime||'—',rubricScore:Number(trade.rubric_score??0),grade:trade.rubric_grade||'—',riskPct:Number(metadata.executableRiskPct??trade.risk_pct??0),riskBudgetPct:Number(metadata.riskBudgetPct??trade.risk_pct??0),limitingLayer:metadata.limitingLayer||null,limitingLayerName:metadata.limitingLayerName||null,riskProfile:metadata.riskProfile||'standard',marketFactor:Number(metadata.marketFactor??1),positionSizeFinal:quantity,initialRisk:Math.abs(entry-initialStop)*quantity,portfolioHeatAtEntry:0,rubricContributions:[],events:isPending?[]:events}}
 async function syncOperationalFromDatabase(){if(!window.healthyTrendApi?.isAuthenticated())return;try{const result=await window.healthyTrendApi.request('/api/trades');const trades=(Array.isArray(result.trades)?result.trades:[]).map(trade=>({...trade,rubric_grade:TradingRubrics.normalizeHistoricalGrade(trade.rubric_grade,trade.metadata)})),positions=trades.map(positionFromDatabase);synchronizedTrades=trades;window.synchronizedTrades=trades;operationalState.positions=positions.filter(position=>{const st=trades.find(trade=>trade.id===position.id)?.status;return st==='open'||st==='pending';});operationalState.closedPositions=positions.filter(position=>trades.find(trade=>trade.id===position.id)?.status==='closed');operationalState.drafts=trades.filter(trade=>trade.status==='planned').map(trade=>({id:trade.id,databaseId:trade.id,asset:trade.ticker,createdAt:trade.created_at}));saveOperationalState();renderOperationalApp();renderAnalyticsFromDatabase(trades);window.renderWeeklyReview?.();window.dispatchEvent(new CustomEvent('healthyTrend:tradesUpdated'))}catch(error){console.warn('Não foi possível sincronizar as posições.',error)}}
@@ -1533,27 +1550,10 @@ function recalc(){
   const stop=+document.getElementById('stop')?.value||0;
   const atr=+document.getElementById('atr')?.value||0;
   const riskPct=+document.getElementById('riskPct')?.value||0;
-  const isVol = document.getElementById('tradeStrategyType')?.value === 'VOLATILITY_TRADING';
   const set=(id,val)=>{const el=document.getElementById(id);if(el)el.textContent=val;};
 
-  if (isVol) {
-    const volPolicy = window.riskPolicyState?.volatility || {};
-    const fixedSize = Number(volPolicy.fixedCapital || 7500);
-    const q = (entry > 0) ? (roundLot(fixedSize / entry, 100) || Math.floor(fixedSize / entry) || 100) : 0;
-    set('qty', q.toLocaleString('pt-BR')+' ações');
-    set('qtyRisk', 'N/D (Saída na SMA7)');
-    set('qtyVol', q.toLocaleString('pt-BR'));
-    set('qtyCapital', q.toLocaleString('pt-BR'));
-    set('riskMoney', 'R$ 0,00 (Saída na SMA7/D7)');
-    set('capital', (q * entry).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }));
-    set('limitingLayer', 'Capital Fixo da Política (' + fixedSize.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }) + ')');
-    set('atrpct', entry ? ((atr / entry) * 100).toFixed(2).replace('.', ',') + '%' : '—');
-    document.querySelectorAll('.mini-layer-row').forEach(el => el.classList.remove('selected'));
-    const execInput = document.getElementById('tradeExecutedQty');
-    if (execInput && !execInput.dataset.userEdited) execInput.value = q;
-    return;
-  }
-
+  // Método Ouro: ambos os cenários utilizam o mesmo motor de Position Sizing em 3 camadas.
+  // A seleção de cenário nunca altera silenciosamente os parâmetros de risco.
   const profile=typeof selectedRiskProfile==='function'?selectedRiskProfile():{initialVolatilityPct:0.003,capitalPct:0.10};
   const equity=getOperationalEquity(), volatilityPct=profile.initialVolatilityPct||.003, capitalPct=profile.capitalPct||.10, lot=100;
   const stopDistance=Math.abs(entry-stop)||Infinity;
@@ -1580,99 +1580,264 @@ document.querySelectorAll('#checks input').forEach(c=>c.addEventListener('change
 // V6 — Fluxo operacional inicial: plano, execução, atualizações e peel-offs
 function setupTradePlanner(){
  const form=document.querySelector('#newtrade .form-grid');if(!form)return;
+ const osc=window.OperationalScenariosModel;
+ const SC1_ID=osc?osc.SCENARIO_IDS.CONTRACAO_RETOMADA:'CENARIO_01_CONTRACAO_RETOMADA';
+ const SC2_ID=osc?osc.SCENARIO_IDS.ROMPIMENTO_EXPANSAO:'CENARIO_02_ROMPIMENTO_EXPANSAO';
+ const sc1Meta=osc?.SCENARIO_CATALOG?.[SC1_ID]||{
+   id:SC1_ID,
+   code:'01',
+   title:'CENÁRIO 01 — CONTRAÇÃO E RETOMADA',
+   compactName:'Contração e Retomada',
+   secondaryTag:'VOLATILIDADE',
+   subtitle:'1-2-3 de Compra',
+   label:'Cenário 01 — Contração e Retomada',
+   classification:'Volatilidade',
+   compactDescription:'Em estrutura de alta (SMA 20 acima da SMA 200), o preço recua até uma região de suporte, como a Banda Inferior de Keltner ou a SMA 200, buscando retomada do movimento.',
+   compactAction:'Comprar na retomada.',
+   summary:'Comprar na retomada.'
+ };
+ const sc2Meta=osc?.SCENARIO_CATALOG?.[SC2_ID]||{
+   id:SC2_ID,
+   code:'02',
+   title:'CENÁRIO 02 — ROMPIMENTO E EXPANSÃO',
+   compactName:'Rompimento e Expansão',
+   secondaryTag:'TENDÊNCIA',
+   subtitle:'Estouro da Banda',
+   label:'Cenário 02 — Rompimento e Expansão',
+   classification:'Tendência',
+   compactDescription:'O preço rompe a Banda de Keltner, demonstrando expansão da volatilidade e força do movimento, com possibilidade de continuidade da tendência.',
+   compactAction:'Operar a expansão.',
+   summary:'Operar a expansão.'
+ };
+ const selectorCopy=osc?.NEW_TRADE_SELECTOR_COPY||{
+   title:'Qual cenário você identificou?',
+   description:'Identifique o comportamento do preço em relação à estrutura das SMAs 20 e 200 e à Banda de Keltner.'
+ };
+
  if(!document.getElementById('tradeStrategyType')){
    const stratRow=document.createElement('div');
-   stratRow.className='trade-strategy-selector-row';
+   stratRow.className='trade-strategy-selector-row nt-scenario-selector';
    stratRow.innerHTML=`
-     <label style="font-weight:700;display:flex;align-items:center;justify-content:space-between;color:var(--text,#fff);">
-       <span>Estratégia Operacional</span>
-       <span class="trade-strat-badge is-trend" id="tradeActiveStrategyBadge">Trend Following</span>
-     </label>
-     <div class="trade-strategy-segmented-control">
-        <button type="button" class="strat-select-btn is-vol" id="btnStratVol" onclick="selectTradeStrategy('VOLATILITY_TRADING')">
-          ⚡ Volatility Trading (IFR2 · Reversão à Média)
-        </button>
-        <button type="button" class="strat-select-btn is-trend is-active" id="btnStratTrend" onclick="selectTradeStrategy('TREND_FOLLOWING')">
-          🌿 Trend Following (Tendência)
-        </button>
-      </div>
-     <input type="hidden" id="tradeStrategyType" value="TREND_FOLLOWING" />
+     <div class="nt-scenario-header">
+       <div class="nt-scenario-header-text">
+         <h4 class="nt-scenario-heading">${selectorCopy.title}</h4>
+       </div>
+       <span class="trade-strat-badge is-trend nt-scenario-active-pill" id="tradeActiveStrategyBadge">Cenário 02 · Tendência</span>
+     </div>
+     <div class="nt-scenario-grid" role="group" aria-label="${selectorCopy.title}">
+       <div class="nt-scenario-card-wrap" data-scenario-wrap="01">
+         <button type="button" class="nt-scenario-card is-vol" id="btnScenario01" data-scenario="${SC1_ID}" aria-pressed="false" aria-describedby="tooltipScenario01" onclick="selectTradeStrategy('${SC1_ID}')">
+           <div class="nt-scenario-card-top">
+             <span class="nt-scenario-code">CENÁRIO 01 — ${sc1Meta.secondaryTag}</span>
+           </div>
+           <div class="nt-scenario-title-row">
+             <span class="nt-scenario-title">${sc1Meta.compactName || 'Contração e Retomada'}</span>
+           </div>
+           <span class="nt-scenario-subtitle-tag">${sc1Meta.subtitle}</span>
+         </button>
+         <button type="button" class="nt-scenario-info-btn" id="btnScenarioInfo01" aria-label="Explicação do Cenário 01 — Contração e Retomada" aria-expanded="false" aria-controls="tooltipScenario01" onclick="toggleScenarioTooltip(event, '01')" title="Ver detalhes técnicos do Cenário 01">ⓘ</button>
+         <div class="nt-scenario-tooltip" id="tooltipScenario01" role="tooltip">
+           <div class="nt-tooltip-head">
+             <strong>Cenário 01 — Contração e Retomada</strong>
+             <span class="nt-tooltip-tag is-vol">${sc1Meta.secondaryTag}</span>
+           </div>
+           <div class="nt-tooltip-body">
+             <p>${sc1Meta.compactDescription || sc1Meta.cardDescription}</p>
+             <p class="nt-tooltip-criteria"><b>Critérios técnicos:</b> SMA 20 &gt; SMA 200 · Contração na Banda de Keltner (SMA 20 ± 2×ATR) · Padrão 1-2-3 de Compra.</p>
+           </div>
+           <div class="nt-tooltip-rule is-vol">
+             <b>Regra operacional:</b> ${sc1Meta.compactAction || 'Comprar na retomada.'} Aguarde a confirmação do gatilho 1-2-3; toque na banda não é entrada automática.
+           </div>
+         </div>
+       </div>
+       <div class="nt-scenario-card-wrap" data-scenario-wrap="02">
+         <button type="button" class="nt-scenario-card is-trend is-active" id="btnScenario02" data-scenario="${SC2_ID}" aria-pressed="true" aria-describedby="tooltipScenario02" onclick="selectTradeStrategy('${SC2_ID}')">
+           <div class="nt-scenario-card-top">
+             <span class="nt-scenario-code">CENÁRIO 02 — ${sc2Meta.secondaryTag}</span>
+           </div>
+           <div class="nt-scenario-title-row">
+             <span class="nt-scenario-title">${sc2Meta.compactName || 'Rompimento e Expansão'}</span>
+           </div>
+           <span class="nt-scenario-subtitle-tag">${sc2Meta.subtitle}</span>
+         </button>
+         <button type="button" class="nt-scenario-info-btn" id="btnScenarioInfo02" aria-label="Explicação do Cenário 02 — Rompimento e Expansão" aria-expanded="false" aria-controls="tooltipScenario02" onclick="toggleScenarioTooltip(event, '02')" title="Ver detalhes técnicos do Cenário 02">ⓘ</button>
+         <div class="nt-scenario-tooltip" id="tooltipScenario02" role="tooltip">
+           <div class="nt-tooltip-head">
+             <strong>Cenário 02 — Rompimento e Expansão</strong>
+             <span class="nt-tooltip-tag is-trend">${sc2Meta.secondaryTag}</span>
+           </div>
+           <div class="nt-tooltip-body">
+             <p>${sc2Meta.compactDescription || sc2Meta.cardDescription}</p>
+             <p class="nt-tooltip-criteria"><b>Critérios técnicos:</b> Estrutura SMA 20 / SMA 200 favorável · Rompimento da Banda de Keltner (SMA 20 ± 2×ATR) · Força e localização.</p>
+           </div>
+           <div class="nt-tooltip-rule is-trend">
+             <b>Regra operacional:</b> ${sc2Meta.compactAction || 'Operar a expansão.'} Valide a confirmação do rompimento e a assimetria risco/retorno sem perseguir preço esticado.
+           </div>
+         </div>
+       </div>
+     </div>
+     <input type="hidden" id="tradeStrategyType" value="${SC2_ID}" />
+     <input type="hidden" id="tradeOperationalScenario" value="${SC2_ID}" />
    `;
    form.insertAdjacentElement('beforebegin',stratRow);
  }
- 
+
+ window.closeAllScenarioTooltips=function(){
+   document.querySelectorAll('.nt-scenario-card-wrap.is-tooltip-open').forEach(w=>w.classList.remove('is-tooltip-open'));
+   document.querySelectorAll('.nt-scenario-info-btn').forEach(b=>b.setAttribute('aria-expanded','false'));
+ };
+
+ window.toggleScenarioTooltip=function(event,code){
+   if(event){event.preventDefault();event.stopPropagation();}
+   const wrap=document.querySelector(`.nt-scenario-card-wrap[data-scenario-wrap="${code}"]`);
+   const btn=document.getElementById(`btnScenarioInfo${code}`);
+   if(!wrap)return;
+   const wasOpen=wrap.classList.contains('is-tooltip-open');
+   window.closeAllScenarioTooltips();
+   if(!wasOpen){
+     wrap.classList.add('is-tooltip-open');
+     if(btn)btn.setAttribute('aria-expanded','true');
+   }
+ };
+
+ if(!window.__ntScenarioTooltipBound){
+   window.__ntScenarioTooltipBound=true;
+   document.addEventListener('click',e=>{
+     if(!e.target.closest('.nt-scenario-info-btn')&&!e.target.closest('.nt-scenario-tooltip')){
+       window.closeAllScenarioTooltips();
+     }
+   });
+   document.addEventListener('keydown',e=>{
+     if(e.key==='Escape')window.closeAllScenarioTooltips();
+   });
+ }
+
+ function resolveScenarioMeta(raw){
+   const normalized=(osc&&typeof osc.normalizeActiveScenario==='function')
+     ?(osc.normalizeActiveScenario(raw)||SC2_ID)
+     :(String(raw||'').toUpperCase().includes('01')||String(raw||'').toUpperCase().includes('VOLATILITY')?SC1_ID:SC2_ID);
+   const isScenario01=normalized===SC1_ID;
+   return { id: normalized, isScenario01, meta: isScenario01 ? sc1Meta : sc2Meta };
+ }
+
+ window.syncNewTradeScenarioIndicators=function(raw){
+   const { id, isScenario01, meta } = resolveScenarioMeta(raw||document.getElementById('tradeOperationalScenario')?.value||document.getElementById('tradeStrategyType')?.value);
+   const newTradePage=document.getElementById('newtrade');
+   if(newTradePage){
+     newTradePage.dataset.scenario=isScenario01?'1':'2';
+     newTradePage.dataset.scenarioId=id;
+   }
+   const stage1El=document.getElementById('tradeDataStage');
+   if(stage1El){
+     stage1El.classList.toggle('is-scenario-01',isScenario01);
+     stage1El.classList.toggle('is-scenario-02',!isScenario01);
+     stage1El.classList.remove('is-volatility-mode');
+   }
+   const badge=document.getElementById('tradeActiveStrategyBadge');
+   if(badge){
+     badge.className=`trade-strat-badge ${isScenario01?'is-vol':'is-trend'} nt-scenario-active-pill`;
+     badge.textContent=`Cenário ${meta.code || (isScenario01?'01':'02')} · ${meta.classification}`;
+   }
+   const rubricChip=document.getElementById('tradeRubricScenarioBadge');
+   if(rubricChip){
+     rubricChip.className=`nt-stage-scenario-chip ${isScenario01?'is-vol':'is-trend'}`;
+     rubricChip.innerHTML=`<strong>${meta.label}</strong><span>${meta.classification} · ${meta.subtitle}</span>`;
+   }
+   const summaryChip=document.getElementById('tradeSummaryScenarioBadge');
+   if(summaryChip){
+     summaryChip.className=`nt-stage-scenario-chip ${isScenario01?'is-vol':'is-trend'}`;
+     summaryChip.innerHTML=`<strong>${meta.label} (${meta.classification})</strong><span>${meta.summary}</span>`;
+   }
+   const headEyebrow=document.querySelector('#tradingRubric .rubric-head .eyebrow');
+   if(headEyebrow){
+     headEyebrow.textContent=`Trading Rubric — ${meta.label} (${meta.classification})`;
+   }
+   return { id, isScenario01, meta };
+ };
+
  window.populateTradeSetupOptions=function(strat,preferredValue,direction){
    const setupEl=document.getElementById('tradeSetup');
    if(!setupEl||!window.SetupTriggersCatalog)return;
-   const activeStrat=strat||document.getElementById('tradeStrategyType')?.value||'TREND_FOLLOWING';
+   const { id: scenarioId, isScenario01 } = resolveScenarioMeta(strat||document.getElementById('tradeOperationalScenario')?.value||document.getElementById('tradeStrategyType')?.value);
    const activeDir=direction||document.getElementById('tradeDirection')?.value||'Long / Compra';
-   const isVol=activeStrat==='VOLATILITY_TRADING';
    const previousVal=preferredValue!==undefined?preferredValue:setupEl.value;
-   const opts=window.SetupTriggersCatalog.getTriggerOptions(activeStrat,activeDir);
+   const opts=window.SetupTriggersCatalog.getTriggerOptions(scenarioId,activeDir);
    setupEl.innerHTML='<option value="">Selecione o gatilho...</option>'+opts.map(o=>`<option value="${o.value}">${o.label}</option>`).join('');
    const mappedPrev=previousVal?(window.SetupTriggersCatalog.mapTriggerForDirection?window.SetupTriggersCatalog.mapTriggerForDirection(previousVal,activeDir):window.SetupTriggersCatalog.normalizeKey(previousVal)):null;
    const hasOpt=(val)=>Boolean(val&&opts.some(o=>o.value===val));
-   if(isVol){
-     if(hasOpt(mappedPrev)&&mappedPrev!=='INSIDE_BAR'){
-       setupEl.value=mappedPrev;
-     }else{
-       setupEl.value='IFR2';
-     }
+   if(hasOpt(mappedPrev)){
+     setupEl.value=mappedPrev;
    }else{
-     if(hasOpt(mappedPrev)){
-       setupEl.value=mappedPrev;
-     }else{
-       setupEl.value='INSIDE_BAR';
-     }
+     const preferredDefault=isScenario01
+       ?(activeDir.startsWith('Short')?'123_VENDA':'123_COMPRA')
+       :'BREAKOUT';
+     setupEl.value=hasOpt(preferredDefault)?preferredDefault:(opts[0]?.value||'');
    }
  };
 
  window.selectTradeStrategy=function(strat){
-    const isVol=strat==='VOLATILITY_TRADING';
+    const { id: scenarioId, isScenario01 } = resolveScenarioMeta(strat);
     const typeInput=document.getElementById('tradeStrategyType');
-    if(typeInput)typeInput.value=strat;
+    const scenarioInput=document.getElementById('tradeOperationalScenario');
+    if(typeInput)typeInput.value=scenarioId;
+    if(scenarioInput)scenarioInput.value=scenarioId;
     if(window.StrategyWorkspaceModel && typeof window.StrategyWorkspaceModel.setActiveStrategy === 'function'){
-      window.StrategyWorkspaceModel.setActiveStrategy(isVol ? 'volatility_trading' : 'trend_following');
+      const targetWs=isScenario01 ? 'volatility_trading' : 'trend_following';
+      if(typeof window.StrategyWorkspaceModel.getActiveStrategy!=='function' || window.StrategyWorkspaceModel.getActiveStrategy()!==targetWs){
+        window.StrategyWorkspaceModel.setActiveStrategy(targetWs);
+      }
     }
-    const btnTrend=document.getElementById('btnStratTrend');
-    const btnVol=document.getElementById('btnStratVol');
-    if(btnTrend&&btnVol){btnTrend.classList.toggle('is-active',!isVol);btnVol.classList.toggle('is-active',isVol);}
-    const badge=document.getElementById('tradeActiveStrategyBadge');
-    if(badge){badge.className=`trade-strat-badge ${isVol?'is-vol':'is-trend'}`;badge.textContent=isVol?'Volatility Trading':'Trend Following';}
+    const btnSc1=document.getElementById('btnScenario01');
+    const btnSc2=document.getElementById('btnScenario02');
+    if(btnSc1&&btnSc2){
+      btnSc1.classList.toggle('is-active',isScenario01);
+      btnSc1.setAttribute('aria-pressed',String(isScenario01));
+      btnSc2.classList.toggle('is-active',!isScenario01);
+      btnSc2.setAttribute('aria-pressed',String(!isScenario01));
+    }
+    window.syncNewTradeScenarioIndicators(scenarioId);
     const stage1=document.getElementById('tradeDataStage')||document.querySelector('.workbench-trade-data');
-    if(stage1){stage1.classList.toggle('is-volatility-mode',isVol);}
+    if(stage1){
+      stage1.classList.toggle('is-scenario-01',isScenario01);
+      stage1.classList.toggle('is-scenario-02',!isScenario01);
+      stage1.classList.remove('is-volatility-mode');
+    }
     const setupField=document.getElementById('tradeSetup')?.closest('.field');
     if(setupField)setupField.style.display='';
-    window.populateTradeSetupOptions(strat);
+    window.populateTradeSetupOptions(scenarioId);
+    // Método Ouro: seleção de cenário atualiza o checklist da Etapa 2 para o cenário escolhido,
+    // sem alterar silenciosamente stop, position sizing ou parâmetros de risco.
     const stopLabel=document.getElementById('stop')?.closest('.field')?.querySelector('label');
-    if(stopLabel)stopLabel.textContent=isVol?'Stop inicial (opcional)':'Stop inicial';
-    const checksSection=document.getElementById('checks')?.closest('.card');
-    const checksTitle=checksSection?.querySelector('h2');
-    if(checksTitle)checksTitle.textContent=isVol?'Checklist Volatility Swing':'Checklist Healthy Trend';
+    if(stopLabel)stopLabel.textContent='Stop inicial';
     const qtySmall=document.querySelector('#newtrade .calc small');
-    if(qtySmall)qtySmall.textContent=isVol?'Position Size · Capital Fixo':'Position Size · 3 camadas';
-    if(typeof rebuildRiskRubric==='function')rebuildRiskRubric(strat);
-    else if(typeof rebuildRubricCriteria==='function')rebuildRubricCriteria(strat);
+    if(qtySmall)qtySmall.textContent='Position Size · 3 camadas';
+    if(typeof rebuildRiskRubric==='function')rebuildRiskRubric();
     if(typeof recalc==='function')recalc();
     if(typeof updateTradingRubric==='function')updateTradingRubric();
     if(typeof refreshWorkbenchRiskGate==='function')refreshWorkbenchRiskGate();
   };
+ window.selectOperationalScenario=window.selectTradeStrategy;
  window.addEventListener('healthyTrend:strategyChanged',e=>{
-   if(e.detail?.strategy&&typeof selectTradeStrategy==='function'){
-     selectTradeStrategy(e.detail.strategy);
+   const incoming=e.detail?.scenarioId||e.detail?.strategy;
+   if(incoming&&typeof selectTradeStrategy==='function'){
+     const current=document.getElementById('tradeOperationalScenario')?.value||document.getElementById('tradeStrategyType')?.value;
+     const resolvedIncoming=resolveScenarioMeta(incoming).id;
+     if(resolvedIncoming!==current){
+       selectTradeStrategy(resolvedIncoming);
+     }
    }
  });
  const fields=[...form.querySelectorAll('.field')];
  const market=fields[0].querySelector('select'),asset=fields[1].querySelector('input'),direction=fields[2].querySelector('select'),setup=fields[3].querySelector('select'),thesis=form.querySelector('textarea');
  market.id='tradeMarket';asset.id='tradeAsset';direction.id='tradeDirection';setup.id='tradeSetup';thesis.id='tradeThesis';
  const setupLabel=setup.closest('.field')?.querySelector('label');if(setupLabel)setupLabel.textContent='Gatilho de entrada';
- const currentWsStrat=window.healthyTrendWorkspace?.getStrategy()||'TREND_FOLLOWING';
- window.populateTradeSetupOptions(currentWsStrat, setup.value);
+ const currentWsStrat=window.healthyTrendWorkspace?.getStrategy()||SC2_ID;
+ const initialScenario=resolveScenarioMeta(currentWsStrat).id;
+ window.selectTradeStrategy(initialScenario);
  setup.addEventListener('change',()=>{
    if(typeof updateTradingRubric==='function')updateTradingRubric();
    if(typeof refreshWorkbenchRiskGate==='function')refreshWorkbenchRiskGate();
  });
- if(currentWsStrat==='VOLATILITY_TRADING')window.selectTradeStrategy('VOLATILITY_TRADING');
   const riskField=document.getElementById('riskPct').closest('.field');
   const mode=document.createElement('div');mode.className='field';mode.id='fieldTradeMode';mode.innerHTML='<label>Ambiente</label><select id="tradeMode"><option value="real">Conta real</option><option value="paper">Paper Trading</option></select>';
   const account=document.createElement('div');account.className='field';account.id='fieldTradeAccount';account.innerHTML='<label>Conta / Corretora</label><select id="tradeAccount" aria-label="Conta onde a operação será custodiada"></select>';
@@ -1780,32 +1945,40 @@ function injectTradeFormDividers(){
 let tradePlanningScreenshot='';
 function setupPlannerChecklist(){const checks=document.getElementById('checks');if(!checks)return;checks.innerHTML='<label class="check"><input type="checkbox"/> Diário 100% saudável e médias alinhadas</label><label class="check"><input type="checkbox"/> Preço acima das médias relevantes</label><label class="check"><input type="checkbox"/> Price Action: fluido de ler ou errático?</label><label class="check"><input type="checkbox"/> ATR% abaixo de 2%</label><label class="check"><input type="checkbox"/> Contração saudável no 4H</label><label class="check"><input type="checkbox"/> Gatilho claro de entrada</label>';checks.querySelectorAll('input').forEach(input=>input.addEventListener('change',updatePlannerChecklist));updatePlannerChecklist()}
 function updatePlannerChecklist(){const inputs=[...document.querySelectorAll('#checks input')],done=inputs.length>0&&inputs.every(input=>input.checked),box=document.getElementById('aplus');if(!box)return;box.innerHTML=done?'<b>A CONTEXT</b><small>Todos os critérios obrigatórios foram atendidos.</small>':'<b>Checklist pendente</b><small>Confirme cada critério antes de classificar o contexto como A.</small>';box.style.background=done?'#e9f7ed':'#f2f0e9';box.style.color=done?'#286943':'#665b47'}
-function setupPlannerScreenshot(){const checklist=document.getElementById('checks');if(!checklist||document.getElementById('tradeScreenshotDrop'))return;const section=document.createElement('section');section.className='trade-screenshot-section';section.innerHTML='<header><div><h3>Print do planejamento</h3><p>Registre a imagem do gráfico que justificou o plano. Este anexo é opcional.</p></div></header><label class="trade-screenshot-drop" id="tradeScreenshotDrop"><input id="tradeScreenshotInput" type="file" accept="image/png,image/jpeg,image/webp"/><div><span>Arraste um print aqui ou clique para escolher uma imagem</span><small>PNG, JPG ou WEBP · opcional</small></div></label><div class="trade-screenshot-preview" id="tradeScreenshotPreview"><img id="tradeScreenshotImage" alt="Prévia do print do planejamento"/><button class="secondary" type="button" id="removeTradeScreenshot">Remover imagem</button></div>';checklist.parentElement.insertBefore(section,checklist.previousElementSibling);const input=document.getElementById('tradeScreenshotInput'),drop=document.getElementById('tradeScreenshotDrop');input.addEventListener('change',()=>processPlannerScreenshot(input.files?.[0]));['dragenter','dragover'].forEach(type=>drop.addEventListener(type,event=>{event.preventDefault();drop.classList.add('dragover')}));['dragleave','drop'].forEach(type=>drop.addEventListener(type,event=>{event.preventDefault();drop.classList.remove('dragover')}));drop.addEventListener('drop',event=>processPlannerScreenshot(event.dataTransfer.files?.[0]));document.getElementById('removeTradeScreenshot').addEventListener('click',clearPlannerScreenshot)}
+function setupPlannerScreenshot(){const checklist=document.getElementById('checks');if(!checklist||document.getElementById('tradeScreenshotDrop'))return;const section=document.createElement('section');section.className='trade-screenshot-section';section.innerHTML='<header><div><h3>Print do planejamento</h3><p>Registre a imagem do gráfico que justificou o plano. Este anexo é opcional.</p></div></header><label class="trade-screenshot-drop" id="tradeScreenshotDrop"><input id="tradeScreenshotInput" type="file" accept="image/png,image/jpeg,image/webp"/><div><span>Arraste um print aqui ou clique para escolher uma imagem</span><small>PNG, JPG ou WEBP · opcional</small></div></label><div class="trade-screenshot-preview" id="tradeScreenshotPreview"><img id="tradeScreenshotImage" alt="Prévia do print do planejamento"/><button class="secondary" type="button" id="removeTradeScreenshot">Remover imagem</button></div>';const formGrid=checklist.parentElement.querySelector('.form-grid');if(formGrid)formGrid.insertAdjacentElement('afterend',section);else checklist.parentElement.insertBefore(section,checklist);const input=document.getElementById('tradeScreenshotInput'),drop=document.getElementById('tradeScreenshotDrop');input.addEventListener('change',()=>processPlannerScreenshot(input.files?.[0]));['dragenter','dragover'].forEach(type=>drop.addEventListener(type,event=>{event.preventDefault();drop.classList.add('dragover')}));['dragleave','drop'].forEach(type=>drop.addEventListener(type,event=>{event.preventDefault();drop.classList.remove('dragover')}));drop.addEventListener('drop',event=>processPlannerScreenshot(event.dataTransfer.files?.[0]));document.getElementById('removeTradeScreenshot').addEventListener('click',clearPlannerScreenshot)}
 function processPlannerScreenshot(file){if(!file)return;if(!file.type.startsWith('image/')){showToast('Selecione uma imagem (PNG, JPG ou WEBP).');return}if(file.size>6*1024*1024){showToast('Use uma imagem de até 6 MB.');return}const reader=new FileReader();reader.onload=()=>{tradePlanningScreenshot=String(reader.result||'');const preview=document.getElementById('tradeScreenshotPreview'),image=document.getElementById('tradeScreenshotImage');image.src=tradePlanningScreenshot;preview.classList.add('has-image')};reader.readAsDataURL(file)}
 function clearPlannerScreenshot(){tradePlanningScreenshot='';const input=document.getElementById('tradeScreenshotInput'),preview=document.getElementById('tradeScreenshotPreview'),image=document.getElementById('tradeScreenshotImage');if(input)input.value='';if(image)image.removeAttribute('src');if(preview)preview.classList.remove('has-image')}
 function plannerPayload(){
   const value=id=>document.getElementById(id)?.value||'';
-  const strategyType=value('tradeStrategyType')||(window.healthyTrendWorkspace?.getStrategy()||'TREND_FOLLOWING');
-  const isVol=strategyType==='VOLATILITY_TRADING';
+  const osc=window.OperationalScenariosModel;
+  const rawScenario=value('tradeOperationalScenario')||value('tradeStrategyType')||(window.healthyTrendWorkspace?.getStrategy()||'CENARIO_02_ROMPIMENTO_EXPANSAO');
+  const operationalScenario=(osc&&typeof osc.normalizeActiveScenario==='function')
+    ?(osc.normalizeActiveScenario(rawScenario)||osc.SCENARIO_IDS.ROMPIMENTO_EXPANSAO)
+    :'CENARIO_02_ROMPIMENTO_EXPANSAO';
+  const scenarioMeta=osc?osc.getScenarioById(operationalScenario):null;
   const suggested=Number((document.getElementById('qty').textContent.match(/[\d.]+/)||['0'])[0].replace('.',''))||0;
   const rawSetup=value('tradeSetup');
   const cat=window.SetupTriggersCatalog;
-  const normalizedSetup=rawSetup?(cat?cat.normalizeKey(rawSetup):rawSetup):(isVol?'IFR2':'');
-  const setupTrigger=normalizedSetup||(isVol?'IFR2':'');
-  const setupLabel=cat?(cat.getTriggerLabel(setupTrigger,rawSetup||(isVol?'IFR2 (Volatilidade)':''))):rawSetup;
-  const volPolicy=window.riskPolicyState?.volatility||{};
-  const configId=isVol?(volPolicy.activeProfileId||'vol-ifr2-standard'):null;
+  const normalizedSetup=rawSetup?(cat?cat.normalizeKey(rawSetup):rawSetup):'';
+  const setupTrigger=normalizedSetup||'';
+  const setupLabel=cat?(cat.getTriggerLabel(setupTrigger,rawSetup||'')):rawSetup;
   const modeVal=value('tradeMode')||'real';
   const accountSelect=document.getElementById('tradeAccount');
   const accountId=modeVal==='paper'?'paper':(accountSelect?.value||null);
   const selectedOption=accountSelect?.options?.[accountSelect.selectedIndex];
   const broker=modeVal==='paper'?'Paper Trading':(selectedOption&&selectedOption.value?selectedOption.text:null);
   return{
-    strategyType,
-    strategy_type: strategyType,
-    strategyConfigId: configId,
-    strategyConfigVersion: isVol ? '1.0' : null,
-    rubricVersion: isVol ? 'volatility-ifr2-v1.0' : 'trend-v2.0',
+    operationalScenario,
+    operational_scenario: operationalScenario,
+    strategyType: operationalScenario,
+    strategy_type: operationalScenario,
+    scenarioLabel: scenarioMeta?scenarioMeta.label:operationalScenario,
+    scenarioClassification: scenarioMeta?scenarioMeta.classification:'',
+    strategyConfigId: null,
+    strategyConfigVersion: null,
+    rubricVersion: (window.TradingRubrics && typeof window.TradingRubrics.getRubricVersion === 'function')
+      ? window.TradingRubrics.getRubricVersion(operationalScenario)
+      : 'metodo-ouro-v1.0',
     asset:value('tradeAsset').trim().toUpperCase()||'ATIVO',
     market:value('tradeMarket'),
     direction:value('tradeDirection').startsWith('Short')?'short':'long',
@@ -1816,12 +1989,12 @@ function plannerPayload(){
     account_id:accountId,
     broker,
     accountLabel:broker,
-    entryDate:isVol?(value('tradeVolExecutionDate')||value('tradeEntryDate')||null):(value('tradeEntryDate')||null),
-    timeframe:isVol?'Diário':(value('tradeTimeframe')||'Diário'),
+    entryDate:value('tradeEntryDate')||null,
+    timeframe:value('tradeTimeframe')||'Diário',
     entry:Number(value('entry'))||0,
-    stop:isVol?(Number(value('stop'))||0):(Number(value('stop'))||0),
+    stop:Number(value('stop'))||0,
     atr:Number(value('atr'))||0,
-    riskPct:isVol?0:(Number(value('riskPct'))||0),
+    riskPct:Number(value('riskPct'))||0,
     thesis:value('tradeThesis'),
     suggestedQty:suggested,
     executedQty:Number(value('tradeExecutedQty'))||0,
@@ -2385,7 +2558,8 @@ const professionalPages=new Set(['analytics','systemquality','tradeanatomy','for
 const professionalLabels={analytics:['Painel da Verdade','Truth Panel'],systemquality:['Qualidade Estatística do Sistema','System Quality Analytics'],forecast:['Simulador de Equity','Equity Simulator'],marketcycle:['Ciclo de Mercado','Market Cycle'],relativestrength:['Força Relativa','Relative Strength'],journal:['Diário do Trader','Trader Journal'],tradelibrary:['Biblioteca de Trades','Playbook - Trades'],emotionalintelligence:['Inteligência Emocional','Emotional Intelligence'],review:['Revisão Mensal','Monthly Review'],platformaccess:['Uso da Plataforma','Platform usage'],zen:['Trader Zen','Trader Zen'],audiolibrary:['Biblioteca Mental','Mental Library'],wisdom:['Sabedoria do Trader','Trader Wisdom'],traderprofile:['Testes de Perfil','Profile Tests'],habits:['Rastreador de hábitos','Habit Tracker']};
 professionalPages.add('mindset');
 professionalPages.add('traderrules');
-Object.assign(professionalLabels,{mindset:['Mentalidade','Mindset'],traderrules:['Regras do Trader','Trader Rules']});
+professionalPages.add('mentalbiases');
+Object.assign(professionalLabels,{mindset:['Mentalidade','Mindset'],traderrules:['Regras do Trader','Trader Rules'],mentalbiases:['Vieses & Armadilhas Mentais','Biases & Mental Traps']});
 function professionalLabel(page){const labels=professionalLabels[page]||['Este recurso','This feature'];return subscriptionText(labels[0],labels[1])}
 function applySubscriptionAccess(){syncSubscriptionMonth();updateCurrentPlanPill();const selectedPlan=selectedSubscriptionPlan();document.querySelectorAll('.nav button[data-page],#topNavigationMenu button[data-page]').forEach(button=>{const label=button.dataset.menuLabel||button.textContent.trim(),restricted=professionalPages.has(button.dataset.page)&&!isProfessional();button.classList.toggle('plan-locked',restricted);button.setAttribute('aria-label',restricted?`${label} · ${subscriptionText('Disponível no Professional','Available in Professional')}`:label)});document.querySelectorAll('.subscription-plan').forEach(card=>card.classList.toggle('selected',card.classList.contains('professional')?selectedPlan==='professional':selectedPlan==='basic'));document.querySelectorAll('.subscription-table .subscription-check').forEach(cell=>{if(cell.textContent.trim()==='✓')cell.classList.add('comparison-icon','available')});document.querySelectorAll('.subscription-table .subscription-lock').forEach(cell=>{cell.textContent='✕';cell.classList.add('comparison-icon','unavailable')});renderTrialExpiryNotice();notifyTrialExpiryOnce()}
 function trialDaysRemaining(){return Math.max(0,Math.ceil((trialExpiresAt()-Date.now())/(24*60*60*1000)))}
@@ -2514,10 +2688,16 @@ let tradingRubricPolicy=TradingRubrics.normalizePolicy();
 function saveTradingRubricPolicy(){window.healthyTrendWorkspace?.storage.setItem(TRADING_RUBRIC_STORAGE,JSON.stringify(tradingRubricPolicy));setupTradingRubricSettings();updateTradingRubric()}
 function rubricValueLabel(value){return ({'-2':'Muito desfavorável','-1':'Desfavorável','0':'Neutro','1':'Favorável','2':'Muito favorável'})[value]||'Neutro'}
 function syncRubricRiskBaseControl(value=0){const risk=document.getElementById('riskPct');if(!risk)return;const normalized=Number(value);const options=[...TradingRubrics.riskBaseOptions(tradingRubricPolicy),...(Number.isFinite(normalized)?[normalized]:[])].filter((item,index,items)=>items.indexOf(item)===index).sort((a,b)=>a-b);risk.replaceChildren(...options.map(item=>new Option(`${numBR(item*100,2)}%`,String(item))));risk.value=String(Number.isFinite(normalized)?normalized:0);risk.disabled=true;risk.title='Calculado automaticamente pela Trading Rubric.'}
-function getActiveRubricCriteria(){const isVol=(document.getElementById('tradeStrategyType')?.value==='VOLATILITY_TRADING')||(window.StrategyWorkspaceModel&&typeof window.StrategyWorkspaceModel.getActiveStrategy==='function'&&window.StrategyWorkspaceModel.getActiveStrategy()==='volatility_trading');const strat=isVol?'VOLATILITY_TRADING':'TREND_FOLLOWING';if(typeof TradingRubrics!=='undefined'&&typeof TradingRubrics.getRubricCriteriaForStrategy==='function'){return TradingRubrics.getRubricCriteriaForStrategy(strat,tradingRubricPolicy);}return tradingRubricPolicy.criteria;}
-function rebuildRubricCriteria(strategyType){const root=document.getElementById('rubricCriteria');if(!root)return;const isVol=(strategyType==='VOLATILITY_TRADING')||(!strategyType&&document.getElementById('tradeStrategyType')?.value==='VOLATILITY_TRADING')||(window.StrategyWorkspaceModel&&typeof window.StrategyWorkspaceModel.getActiveStrategy==='function'&&window.StrategyWorkspaceModel.getActiveStrategy()==='volatility_trading');const strat=isVol?'VOLATILITY_TRADING':'TREND_FOLLOWING';const criteria=TradingRubrics.getRubricCriteriaForStrategy(strat,tradingRubricPolicy);const headEyebrow=document.querySelector('#tradingRubric .rubric-head .eyebrow');if(headEyebrow){headEyebrow.textContent=isVol?'Trading Rubric — Volatility Trading':'Trading Rubric — Trend Following';}root.innerHTML=criteria.map((criterion,index)=>`<label class="rubric-criterion"><span>${criterion.label}</span><select data-rubric-key="${criterion.key}">${[-2,-1,0,1,2].map(value=>`<option value="${value}" ${value===(index===0?2:index<5?2:1)?'selected':''}>${value>0?'+':''}${value} · ${rubricValueLabel(value)}</option>`).join('')}</select><b data-rubric-points="${criterion.key}">+0</b></label>`).join('');delete root.dataset.manualControls;if(typeof setupManualRubricControls==='function')setupManualRubricControls();root.querySelectorAll('select').forEach(select=>select.addEventListener('change',updateTradingRubric));updateTradingRubric()}
+function getActiveRubricCriteria(){
+  const activeScenario=document.getElementById('tradeOperationalScenario')?.value||document.getElementById('tradeStrategyType')?.value||'CENARIO_02_ROMPIMENTO_EXPANSAO';
+  if(typeof TradingRubrics!=='undefined'&&typeof TradingRubrics.getRubricCriteriaForStrategy==='function'){
+    return TradingRubrics.getRubricCriteriaForStrategy(activeScenario,tradingRubricPolicy);
+  }
+  return tradingRubricPolicy.criteria;
+}
+function rebuildRubricCriteria(){const root=document.getElementById('rubricCriteria');if(!root)return;const criteria=getActiveRubricCriteria();if(typeof window.syncNewTradeScenarioIndicators==='function'){window.syncNewTradeScenarioIndicators();}root.innerHTML=criteria.map((criterion,index)=>`<label class="rubric-criterion"><span>${criterion.label}</span><select data-rubric-key="${criterion.key}">${[-2,-1,0,1,2].map(value=>`<option value="${value}" ${value===(index===0?2:index<5?2:1)?'selected':''}>${value>0?'+':''}${value} · ${rubricValueLabel(value)}</option>`).join('')}</select><b data-rubric-points="${criterion.key}">+0</b></label>`).join('');delete root.dataset.manualControls;if(typeof setupManualRubricControls==='function')setupManualRubricControls();root.querySelectorAll('select').forEach(select=>select.addEventListener('change',updateTradingRubric));updateTradingRubric()}
 function setupTradingRubric(){const form=document.querySelector('#newtrade .form-card');const checklist=document.getElementById('checks');if(!form||!checklist||document.getElementById('tradingRubric'))return;const section=document.createElement('section');section.id='tradingRubric';section.className='trading-rubric';section.innerHTML=`<header class="rubric-head"><div><div class="eyebrow">Trading Rubric</div><h3>Qualidade da oportunidade</h3><p>O Grade define o Risk Budget; a Política de Risco calcula quanto pode ser executado.</p></div><div class="rubric-grade"><small>Grade</small><b id="rubricGrade">—</b></div></header><div class="rubric-score"><div><small>Rubric Score</small><b id="rubricScore">0</b></div><div><small>Orçamento de Risco pelo Grade</small><b id="rubricRisk">0,00%</b></div><div><small>Market Cycle</small><b id="rubricMarketRegime">—</b></div></div><div class="rubric-criteria" id="rubricCriteria"></div><div id="rubricNoTrade"></div>`;checklist.parentElement.insertBefore(section,checklist);[...form.querySelectorAll('.section-title')].find(title=>title.textContent.includes('Checklist Healthy Trend'))?.remove();checklist.remove();rebuildRubricCriteria();window.addEventListener('healthyTrend:strategyChanged',rebuildRubricCriteria);const risk=document.getElementById('riskPct');if(risk&&!risk.querySelector('option[value="0"]'))risk.insertAdjacentHTML('afterbegin','<option value="0">0,00%</option>');if(risk)risk.disabled=true;updateTradingRubric()}
-function currentRubricInput(){const values={};document.querySelectorAll('[data-rubric-key]').forEach(select=>values[select.dataset.rubricKey]=Number(select.value));values.marketCycleRegime=values.marketCycle>=1?'saudável':values.marketCycle<=-1?'desfavorável':'neutro';if(window.StrategyWorkspaceModel&&typeof window.StrategyWorkspaceModel.getActiveStrategy==='function'){values.strategyType=window.StrategyWorkspaceModel.getActiveStrategy()==='volatility_trading'?'VOLATILITY_TRADING':'TREND_FOLLOWING';}return values}
+function currentRubricInput(){const values={};document.querySelectorAll('[data-rubric-key]').forEach(select=>values[select.dataset.rubricKey]=Number(select.value));values.marketCycleRegime=values.marketCycle>=1?'saudável':values.marketCycle<=-1?'desfavorável':'neutro';values.operationalScenario=document.getElementById('tradeOperationalScenario')?.value||document.getElementById('tradeStrategyType')?.value||'CENARIO_02_ROMPIMENTO_EXPANSAO';return values}
 function updateTradingRubric(){if(!document.getElementById('tradingRubric'))return;const result=TradingRubrics.calculateRubric(currentRubricInput(),tradingRubricPolicy);document.getElementById('rubricScore').textContent=(result.score>0?'+':'')+result.score;document.getElementById('rubricGrade').textContent=result.grade;document.getElementById('rubricRisk').textContent=numBR(result.riskPct*100,2)+'%';document.getElementById('rubricMarketRegime').textContent=result.marketCycle||'—';result.contributions.forEach(item=>{const el=document.querySelector(`[data-rubric-points="${item.key}"]`);if(el)el.textContent=(item.points>0?'+':'')+item.points});const warning=document.getElementById('rubricNoTrade');warning.innerHTML=result.riskPct===0?'<div class="rubric-no-trade">Este Grade não libera risco-base. A oportunidade pode ser registrada, mas não deve abrir posição.</div>':'';syncRubricRiskBaseControl(result.riskPct);recalc();updateTradeFlowPresentation(result);return result}
 const plannerPayloadWithRubric=plannerPayload;
 plannerPayload=function(){const plan=plannerPayloadWithRubric();const rubric=updateTradingRubric()||TradingRubrics.calculateRubric({},tradingRubricPolicy);const sizing=TradingRubrics.calculatePositionSizing({equity:OPERATIONAL_EQUITY,entry:plan.entry,stop:plan.stop,atr:plan.atr,riskPct:rubric.riskPct,volatilityPct:.002,capitalPct:.1,lot:100});return{...plan,rubricScore:rubric.score,grade:rubric.grade,marketCycle:rubric.marketCycle,riskPct:rubric.riskPct,positionSizeFinal:sizing.quantity,initialRisk:sizing.initialRisk,rubricContributions:rubric.contributions}}
@@ -2537,12 +2717,12 @@ function tradeFlowSizing(result){const entry=Number(document.getElementById('ent
 function updateTradeFlowPresentation(result){const stage=document.getElementById('tradeRubricStage');if(!stage||!result)return;stage.classList.remove('grade-a','grade-b','grade-c','grade-d','grade-no-trade');stage.classList.add(tradeGradeClass(result.grade));const redScoreThreshold=(typeof tradingRubricPolicy!=='undefined'&&tradingRubricPolicy?.grades?.find(g=>g.grade==='C')?.minScore)||65;const yellowScoreThreshold=(typeof tradingRubricPolicy!=='undefined'&&tradingRubricPolicy?.grades?.find(g=>g.grade==='A')?.minScore)||95;const isDanger=result.grade==='D'||result.grade==='No Trade'||result.riskPct===0;const isApproved=Boolean(result.qualityAllowed||['A'].includes(result.grade));const gauge=document.getElementById('tradeRubricGauge');if(gauge){gauge.style.setProperty('--gauge-red-deg',(redScoreThreshold*1.8)+'deg');gauge.style.setProperty('--gauge-yellow-deg',(yellowScoreThreshold*1.8)+'deg');gauge.style.setProperty('--gauge',Math.max(0,Math.min(100,Math.round(result.score))));let needleColor='#eab308';if(isDanger){needleColor='#ef4444'}else if(isApproved){needleColor='#22c55e'}else{needleColor='#eab308'}gauge.style.setProperty('--needle-color',needleColor)}const gaugeGrade=document.getElementById('tradeGaugeGrade'),gaugeScore=document.getElementById('tradeGaugeScore'),gaugeMessage=document.getElementById('tradeGaugeMessage');if(gaugeGrade)gaugeGrade.textContent=result.grade;if(gaugeScore)gaugeScore.textContent=`${result.score} / 100`;if(gaugeMessage){gaugeMessage.textContent=tradeGradeMessage(result.grade);gaugeMessage.className=tradeGradeClass(result.grade)}const sizing=tradeFlowSizing(result);const realPositions=operationalState.positions.filter(position=>position.mode==='real');const currentHeat=realPositions.reduce((total,position)=>total+operationMetrics(position).riskPct,0);const portfolio=TradingRubrics.validatePortfolio({currentHeatPct:currentHeat,additionalRiskPct:sizing.initialRisk/POSITION_SIZE_CONFIG.equity*100,openPositions:realPositions.length,maximumHeatPct:POSITION_SIZE_CONFIG.heatMax,maximumPositions:POSITION_SIZE_CONFIG.maximumPositions});const quality=document.getElementById('tradeLayerQuality'),volatility=document.getElementById('tradeLayerVolatility'),portfolioLayer=document.getElementById('tradeLayerPortfolio'),final=document.getElementById('tradeFinalSize'),details=document.getElementById('tradeFinalDetails');const isCaution=['C','B'].includes(result.grade);if(quality)quality.innerHTML=`<i>1</i><h3>Qualidade da oportunidade</h3><p>Grade <b>${result.grade}</b> · Risco-base <b>${numBR(result.riskPct*100,2)}%</b><br><span class="layer-status ${isDanger?'status-danger':(isCaution?'status-caution':'status-good')}">${isDanger?'🔴 OPERAÇÃO NÃO RECOMENDADA':tradeGradeMessage(result.grade)}</span></p>`;if(volatility)volatility.innerHTML=`<i>2</i><h3>Volatilidade e stop</h3><p>Stop: ${numBR(Math.abs(Number(document.getElementById('entry')?.value)-Number(document.getElementById('stop')?.value)),2)} · ATR: ${numBR(Number(document.getElementById('atr')?.value),2)}<br>Camada limitante: <b>${sizing.limitingLayer||'—'}</b></p>`;if(portfolioLayer)portfolioLayer.innerHTML=`<i>3</i><h3>Controle do portfólio</h3><p>Heat projetado: <b>${numBR(portfolio.projectedHeatPct,2)}%</b> / ${numBR(POSITION_SIZE_CONFIG.heatMax,2)}%<br>Posições: <b>${portfolio.projectedPositions}</b> / ${POSITION_SIZE_CONFIG.maximumPositions} · ${portfolio.allowed?'Dentro dos limites':'Limite atingido'}</p>`;if(final)final.textContent=`${numBR(sizing.quantity,0)} ações`;const finalContainer=final?.closest('.final-size')||document.querySelector('.final-size');if(finalContainer)finalContainer.classList.toggle('zero-size',sizing.quantity===0||result.riskPct===0);const finalNote=sizing.quantity===0||result.riskPct===0?'A política não autorizou risco para este setup.':!portfolio.allowed?(portfolio.heatAllowed?'Limite de posições atingido.':'Limite de Portfolio Heat atingido.'):!result.qualityAllowed?`Operação fora dos critérios ideais (Grade ${result.grade})`:'✓ Dentro dos limites de risco';if(details)details.textContent=`Investimento: ${moneyBR(sizing.quantity*Number(document.getElementById('entry')?.value||0))} · Risco inicial: ${moneyBR(sizing.initialRisk)} · ${finalNote}`}
 function setupTradeFlow(){const layout=document.querySelector('#newtrade .trade-layout'),form=document.querySelector('#newtrade .form-card'),rubric=document.getElementById('tradingRubric'),summary=document.querySelector('#newtrade .summary-box');if(!layout||!form||!rubric||!summary||document.getElementById('tradeFlow'))return;layout.querySelector('.steps')?.remove();const flow=document.createElement('section');flow.id='tradeFlow';flow.className='trade-flow';flow.innerHTML=`<header class="trade-flow-head"><div class="eyebrow">Planejamento consciente</div><h2>Um fluxo em 3 etapas para um trade mais consciente</h2><p>Dados do Trade → Qualidade do Cenário → Nivelador de Risco em 3 Camadas</p><div class="trade-flow-steps"><div class="trade-flow-step active" data-trade-flow-step="1"><i>1</i><span>Dados do Trade</span></div><div class="trade-flow-step" data-trade-flow-step="2"><i>2</i><span>Qualidade do Cenário</span></div><div class="trade-flow-step" data-trade-flow-step="3"><i>3</i><span>Nivelador de Risco</span></div></div></header><section class="trade-flow-panel active" data-trade-flow-panel="1"><div id="tradeFlowData"></div><div class="trade-flow-actions"><button class="secondary" type="button" onclick="go('today')">Cancelar</button><button class="primary" type="button" onclick="setTradeFlowStep(2)">Próxima etapa →</button></div></section><section class="trade-flow-panel rubric-stage" id="tradeRubricStage" data-trade-flow-panel="2"><div class="rubric-gauge" id="tradeRubricGauge"><div><strong id="tradeGaugeGrade">—</strong><span id="tradeGaugeScore">0 / 0</span></div></div><p id="tradeGaugeMessage" style="text-align:center;font-weight:800;letter-spacing:.08em">AVALIE O CENÁRIO</p><div id="tradeFlowRubric"></div><div class="trade-flow-actions"><button class="secondary" type="button" onclick="setTradeFlowStep(1)">← Voltar</button><button class="primary" type="button" onclick="setTradeFlowStep(3)">Próxima etapa →</button></div></section><section class="trade-flow-panel three-layer-stage" data-trade-flow-panel="3"><div class="eyebrow">Nivelador de risco em 3 camadas</div><h2>Três dimensões, um Position Size final.</h2><div class="three-layers"><article class="layer-prism" id="tradeLayerQuality"></article><article class="layer-prism" id="tradeLayerVolatility"></article><article class="layer-prism" id="tradeLayerPortfolio"></article></div><div class="final-size"><small>POSITION SIZE FINAL</small><strong id="tradeFinalSize">0 ações</strong><span id="tradeFinalDetails">Preencha os dados para calcular.</span></div><div id="tradeFlowSummary"></div><div class="trade-flow-actions"><button class="secondary" type="button" onclick="setTradeFlowStep(2)">← Voltar</button></div></section>`;flow.querySelector('#tradeFlowData').append(form);flow.querySelector('#tradeFlowRubric').append(rubric);flow.querySelector('#tradeFlowSummary').append(summary);layout.replaceWith(flow);updateTradingRubric();setTradeFlowStep(1)}
 setupTradingRubric();setupTradingRubricSettings();setupTradeFlow();
-function setupTradeWorkbench(){const flow=document.getElementById('tradeFlow'),form=document.querySelector('#newtrade .form-card'),rubric=document.getElementById('tradingRubric'),summary=document.querySelector('#newtrade .summary-box');if(!flow||!form||!rubric||!summary||flow.dataset.workbench==='true')return;flow.dataset.workbench='true';flow.className='trade-workbench';flow.innerHTML=`<header class="trade-workbench-head"><div class="trade-workbench-head-left"><div class="eyebrow">Planejamento consciente</div><h2>Um fluxo em 3 etapas para um trade mais consciente</h2></div><div id="newTradeCyclePill" class="newtrade-cycle-pill" onclick="go('marketcycle')" title="Clique para ver o Ciclo de Mercado"></div></header><div class="trade-workbench-grid"><section class="workbench-card workbench-trade-data" id="tradeDataStage"><div class="eyebrow">1 · Dados do Trade</div><h3>O que vou operar?</h3><p class="workbench-stage-subtitle">Defina os parâmetros essenciais da operação antes de calcular sua posição.</p><div id="workbenchData"></div></section><section class="workbench-card workbench-rubric-stage" id="tradeRubricStage"><div class="eyebrow">2 · Avaliação da Operação</div><h3>Checklist Ninja Swing Trade</h3><p class="workbench-stage-subtitle">Avalie os critérios do checklist para determinar a qualidade da oportunidade e seu Risk Budget.</p><div class="quality-ruler-container" id="qualityRulerContainer"><div class="quality-ruler-pointer-track"><div class="quality-ruler-pointer pointer-pending" id="qualityRulerPointer" style="left:0%"><span class="pointer-score" id="tradeGaugeScore">— / 100,00</span><span class="pointer-arrow" aria-hidden="true">▼</span></div></div><div class="quality-ruler-bar" id="qualityRulerBar"><div class="ruler-zone zone-red" id="rulerZoneRed" style="width:60%"><span class="zone-label">D</span></div><div class="ruler-zone zone-yellow" id="rulerZoneYellow" style="width:20%"><span class="zone-label">C / B</span></div><div class="ruler-zone zone-green" id="rulerZoneGreen" style="width:20%"><span class="zone-label">A</span></div><div class="ruler-divider" id="rulerDividerRed" style="left:60%"></div><div class="ruler-divider" id="rulerDividerYellow" style="left:80%"></div></div><div class="quality-ruler-axis"><span class="axis-mark axis-0">0</span><span class="axis-mark axis-red" id="axisMarkRed" style="left:60%">60</span><span class="axis-mark axis-yellow" id="axisMarkYellow" style="left:80%">80</span></div></div><div class="quality-ruler-grade-display"><span class="grade-label">GRADE</span><strong class="grade-val" id="tradeGaugeGrade">—</strong></div><b class="experience-status status-pending" id="tradeGaugeMessage">○ AVALIE TODOS OS CRITÉRIOS</b><div id="workbenchRubric"></div></section><section class="workbench-card workbench-sizer is-locked" id="tradeSizerStage" aria-disabled="true"><div class="workbench-sizer-head"><div class="workbench-sizer-title-wrap"><div class="eyebrow">3 · Nivelador de Risco</div><h3>Resumo da Operação</h3><p class="workbench-stage-subtitle" id="workbenchStageSubtitle">Finalize a avaliação do Trading Rubric na Etapa 2 para desbloquear.</p></div><div class="workbench-sizer-head-actions"><span class="op-mode-badge normal" id="opModeBadge" style="display:none;" aria-hidden="true">Operação Normal</span></div></div><div class="workbench-step3-lock-banner" id="workbenchStep3LockBanner" role="alert"><div class="lock-banner-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><div class="lock-banner-content"><strong class="lock-banner-title">ETAPA 3 BLOQUEADA</strong><p class="lock-banner-msg">Finalize a avaliação do Trading Rubric na Etapa 2 para desbloquear o Nivelador de Risco.</p><small class="lock-banner-subtext">Todos os critérios obrigatórios precisam ser avaliados antes de prosseguir com o dimensionamento da operação.</small></div></div><div class="workbench-mission-active-banner" id="workbenchMissionActiveBanner" style="display:none;"><div class="mission-banner-head"><div class="mission-banner-icon-badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line><line x1="2" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22" y2="12"></line></svg></div><div class="mission-banner-title-wrap"><div class="mission-banner-eyebrow">CONTROLE DE RISCO COMPORTAMENTAL</div><h4 class="mission-banner-title" id="wbMissionTitle">MISSÃO ATIVA — LIMITE DE RISCO APLICADO</h4></div></div><p class="mission-banner-desc" id="wbMissionDesc">A qualidade do setup autoriza até 0,25%, mas sua Missão limita o risco por operação a 0,10%. O sistema utiliza o menor limite permitido e ajusta automaticamente o tamanho da posição.</p><div class="mission-banner-metrics-grid"><div class="mission-metric-pill"><span class="mission-metric-label">Budget autorizado pelo Grade</span><strong class="mission-metric-val is-grade" id="wbMissionGradeBudget">0,25%</strong></div><div class="mission-metric-pill"><span class="mission-metric-label" id="wbMissionLimitLabel">Limite de risco da Missão</span><strong class="mission-metric-val is-limit" id="wbMissionLimitVal">0,10%</strong></div><div class="mission-metric-pill is-effective"><span class="mission-metric-label">Risco efetivo da Operação</span><strong class="mission-metric-val is-effective" id="wbMissionEffectiveRisk">0,10%</strong></div></div></div><div class="workbench-sizer-body"><div class="workbench-subcol workbench-subcol-system" id="workbenchColSystem"><div class="subcol-kicker"><span class="subcol-tag">O SISTEMA</span><span class="subcol-desc">Validação de risco e dimensionamento da operação</span></div><div class="three-layers"><article class="layer-prism" id="tradeLayerQuality"></article><article class="layer-prism" id="tradeLayerVolatility"></article><article class="layer-prism" id="tradeLayerPortfolio"></article></div></div><div class="workbench-subcol-divider" aria-hidden="true"></div><div class="workbench-subcol workbench-subcol-execution" id="workbenchColExecution"><div class="subcol-kicker"><span class="subcol-tag">VOCÊ</span><span class="subcol-desc">Decisão e execução</span></div><div class="workbench-execution-top-row"><div id="workbenchExecutionMount"></div><div class="final-size"><small>POSITION SIZE FINAL</small><strong id="tradeFinalSize">0 ações</strong><span id="tradeFinalDetails">Preencha os dados para calcular.</span></div></div><div id="workbenchSummary"></div></div></div></section></div>`;flow.querySelector('#workbenchData').append(form);flow.querySelector('#workbenchRubric').append(rubric);flow.querySelector('#workbenchSummary').append(summary);if(typeof injectTradeFormDividers==='function')injectTradeFormDividers();const initStrat=document.getElementById('tradeStrategyType')?.value||(window.healthyTrendWorkspace?.getStrategy()||'TREND_FOLLOWING');if(initStrat==='VOLATILITY_TRADING')flow.querySelector('#tradeDataStage')?.classList.add('is-volatility-mode');updateTradingRubric()}
+function setupTradeWorkbench(){const flow=document.getElementById('tradeFlow'),form=document.querySelector('#newtrade .form-card'),rubric=document.getElementById('tradingRubric'),summary=document.querySelector('#newtrade .summary-box');if(!flow||!form||!rubric||!summary||flow.dataset.workbench==='true')return;flow.dataset.workbench='true';flow.className='trade-workbench';flow.innerHTML=`<header class="trade-workbench-head"><div class="trade-workbench-head-left"><div class="eyebrow">Planejamento consciente</div><h2>Um fluxo em 3 etapas para um trade mais consciente</h2></div><div id="newTradeCyclePill" class="newtrade-cycle-pill" onclick="go('marketcycle')" title="Clique para ver o Ciclo de Mercado"></div></header><div class="trade-workbench-grid"><section class="workbench-card workbench-trade-data" id="tradeDataStage"><div class="eyebrow">1 · Dados do Trade</div><h3>O que vou operar?</h3><p class="workbench-stage-subtitle">Defina o cenário operacional e os parâmetros essenciais antes de calcular sua posição.</p><div id="workbenchData"></div></section><section class="workbench-card workbench-rubric-stage" id="tradeRubricStage"><div class="eyebrow">2 · Avaliação da Operação</div><h3>Checklist Ninja Swing Trade</h3><p class="workbench-stage-subtitle">Avalie os critérios do checklist para determinar a qualidade da oportunidade e seu Risk Budget.</p><div class="nt-stage-scenario-chip is-trend" id="tradeRubricScenarioBadge"><strong>Cenário 02 — Rompimento e Expansão</strong><span>Tendência · Estouro da Banda</span></div><div class="quality-ruler-container" id="qualityRulerContainer"><div class="quality-ruler-pointer-track"><div class="quality-ruler-pointer pointer-pending" id="qualityRulerPointer" style="left:0%"><span class="pointer-score" id="tradeGaugeScore">— / 100,00</span><span class="pointer-arrow" aria-hidden="true">▼</span></div></div><div class="quality-ruler-bar" id="qualityRulerBar"><div class="ruler-zone zone-red" id="rulerZoneRed" style="width:60%"><span class="zone-label">D</span></div><div class="ruler-zone zone-yellow" id="rulerZoneYellow" style="width:20%"><span class="zone-label">C / B</span></div><div class="ruler-zone zone-green" id="rulerZoneGreen" style="width:20%"><span class="zone-label">A</span></div><div class="ruler-divider" id="rulerDividerRed" style="left:60%"></div><div class="ruler-divider" id="rulerDividerYellow" style="left:80%"></div></div><div class="quality-ruler-axis"><span class="axis-mark axis-0">0</span><span class="axis-mark axis-red" id="axisMarkRed" style="left:60%">60</span><span class="axis-mark axis-yellow" id="axisMarkYellow" style="left:80%">80</span></div></div><div class="quality-ruler-grade-display"><span class="grade-label">GRADE</span><strong class="grade-val" id="tradeGaugeGrade">—</strong></div><b class="experience-status status-pending" id="tradeGaugeMessage">○ AVALIE TODOS OS CRITÉRIOS</b><div id="workbenchRubric"></div></section><section class="workbench-card workbench-sizer is-locked" id="tradeSizerStage" aria-disabled="true"><div class="workbench-sizer-head"><div class="workbench-sizer-title-wrap"><div class="eyebrow">3 · Nivelador de Risco</div><h3>Resumo da Operação</h3><p class="workbench-stage-subtitle" id="workbenchStageSubtitle">Finalize a avaliação do Trading Rubric na Etapa 2 para desbloquear.</p><div class="nt-stage-scenario-chip is-trend" id="tradeSummaryScenarioBadge"><strong>Cenário 02 — Rompimento e Expansão (Tendência)</strong><span>Operar a expansão, buscando a continuidade.</span></div></div><div class="workbench-sizer-head-actions"><span class="op-mode-badge normal" id="opModeBadge" style="display:none;" aria-hidden="true">Operação Normal</span></div></div><div class="workbench-step3-lock-banner" id="workbenchStep3LockBanner" role="alert"><div class="lock-banner-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><div class="lock-banner-content"><strong class="lock-banner-title">ETAPA 3 BLOQUEADA</strong><p class="lock-banner-msg">Finalize a avaliação do Trading Rubric na Etapa 2 para desbloquear o Nivelador de Risco.</p><small class="lock-banner-subtext">Todos os critérios obrigatórios precisam ser avaliados antes de prosseguir com o dimensionamento da operação.</small></div></div><div class="workbench-mission-active-banner" id="workbenchMissionActiveBanner" style="display:none;"><div class="mission-banner-head"><div class="mission-banner-icon-badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line><line x1="2" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22" y2="12"></line></svg></div><div class="mission-banner-title-wrap"><div class="mission-banner-eyebrow">CONTROLE DE RISCO COMPORTAMENTAL</div><h4 class="mission-banner-title" id="wbMissionTitle">MISSÃO ATIVA — LIMITE DE RISCO APLICADO</h4></div></div><p class="mission-banner-desc" id="wbMissionDesc">A qualidade do setup autoriza até 0,25%, mas sua Missão limita o risco por operação a 0,10%. O sistema utiliza o menor limite permitido e ajusta automaticamente o tamanho da posição.</p><div class="mission-banner-metrics-grid"><div class="mission-metric-pill"><span class="mission-metric-label">Budget autorizado pelo Grade</span><strong class="mission-metric-val is-grade" id="wbMissionGradeBudget">0,25%</strong></div><div class="mission-metric-pill"><span class="mission-metric-label" id="wbMissionLimitLabel">Limite de risco da Missão</span><strong class="mission-metric-val is-limit" id="wbMissionLimitVal">0,10%</strong></div><div class="mission-metric-pill is-effective"><span class="mission-metric-label">Risco efetivo da Operação</span><strong class="mission-metric-val is-effective" id="wbMissionEffectiveRisk">0,10%</strong></div></div></div><div class="workbench-sizer-body"><div class="workbench-subcol workbench-subcol-system" id="workbenchColSystem"><div class="subcol-kicker"><span class="subcol-tag">O SISTEMA</span><span class="subcol-desc">Validação de risco e dimensionamento da operação</span></div><div class="three-layers"><article class="layer-prism" id="tradeLayerQuality"></article><article class="layer-prism" id="tradeLayerVolatility"></article><article class="layer-prism" id="tradeLayerPortfolio"></article></div></div><div class="workbench-subcol-divider" aria-hidden="true"></div><div class="workbench-subcol workbench-subcol-execution" id="workbenchColExecution"><div class="subcol-kicker"><span class="subcol-tag">VOCÊ</span><span class="subcol-desc">Decisão e execução</span></div><div class="workbench-execution-top-row"><div id="workbenchExecutionMount"></div><div class="final-size"><small>POSITION SIZE FINAL</small><strong id="tradeFinalSize">0 ações</strong><span id="tradeFinalDetails">Preencha os dados para calcular.</span></div></div><div id="workbenchSummary"></div></div></div></section></div>`;flow.querySelector('#workbenchData').append(form);flow.querySelector('#workbenchRubric').append(rubric);flow.querySelector('#workbenchSummary').append(summary);if(typeof injectTradeFormDividers==='function')injectTradeFormDividers();if(typeof window.syncNewTradeScenarioIndicators==='function')window.syncNewTradeScenarioIndicators();updateTradingRubric()}
 setupTradeWorkbench();
 function moveExecutedQuantityToRiskStage(){const input=document.getElementById('tradeExecutedQty'),sizer=document.querySelector('.workbench-sizer');const field=input?.closest('.field');if(!field||!sizer)return;field.classList.add('executed-quantity-control');field.querySelector('label').textContent='Quantidade da operação';const hint=field.querySelector('small');if(hint)hint.textContent='Sugestão calculada pelo menor limitador da política. Você pode ajustar antes de registrar o trade.';const mount=document.getElementById('workbenchExecutionMount');if(mount){mount.appendChild(field)}else{sizer.querySelector('.final-size')?.after(field)}}
 moveExecutedQuantityToRiskStage();
-const rubricExperienceLabels={trendQuality:'Contexto do Ativo (Diário)',marketCycle:'Contexto do Mercado',relativeStrength:'Força Relativa (RS)',volatility:'Volatilidade (ATR)',setupQuality:'Gatilho de Entrada',fundamentalScore:'Fundamentos',entryQuality:'Gatilho de Entrada',primaryTrend:'Tendência Primária (SMA 200)',meanReversionTrigger:'Gatilho de Sobrevenda (IFR 2)',distanceShortMa:'Afastamento da Média Curta (SMA 7)',volatilityContext:'Contexto de Volatilidade (ATR)',liquidity:'Liquidez Operacional (Liquidity Gate)',historicalEdge:'Edge Estatístico do Setup',executionExposure:'Elegibilidade e Execução'};
-const rubricExperienceIcons={marketCycle:'◌',relativeStrength:'↗',trendQuality:'⌁',setupQuality:'◇',fundamentalScore:'▦',volatility:'◔',entryQuality:'◎',primaryTrend:'📈',meanReversionTrigger:'⚡',distanceShortMa:'📏',volatilityContext:'🌊',liquidity:'💧',historicalEdge:'📊',executionExposure:'🎯'};
+const rubricExperienceLabels={structureSma20_200:'Estrutura SMA 20 / SMA 200',keltnerContraction:'Contração na Banda de Keltner (SMA 20)',trigger123Buy:'Padrão 1-2-3 de Compra, Gatilho e R/R',structureBreakoutSma20_200:'Estrutura SMA 20 / SMA 200',keltnerBreakoutExpansion:'Rompimento da Banda de Keltner e Expansão',breakoutTriggerContinuity:'Confirmação do Rompimento, Localização e R/R',trendQuality:'Estrutura SMA 20 / SMA 200',marketCycle:'Contexto do Mercado',relativeStrength:'Força Relativa (RS)',volatility:'Volatilidade (ATR)',setupQuality:'Gatilho de Entrada',fundamentalScore:'Fundamentos, Liquidez e Qualidade Geral',entryQuality:'Gatilho de Entrada'};
+const rubricExperienceIcons={structureSma20_200:'⌁',keltnerContraction:'≈',trigger123Buy:'◎',structureBreakoutSma20_200:'⌁',keltnerBreakoutExpansion:'↗',breakoutTriggerContinuity:'◇',marketCycle:'◌',relativeStrength:'↗',trendQuality:'⌁',setupQuality:'◇',fundamentalScore:'▦',volatility:'◔',entryQuality:'◎'};
 function syncQualityRulerExperience(result){
   if(!result)return;
   const stage=document.getElementById('tradeRubricStage');
@@ -2664,7 +2844,7 @@ advanceFromTradingRubricExperience=function(){document.querySelector('.workbench
 function setupManualRubricControls(){const root=document.getElementById('rubricCriteria');if(!root)return;root.querySelectorAll('.rubric-criterion').forEach(row=>{if(row.querySelector('.manual-rubric-controls'))return;const select=row.querySelector('[data-rubric-key]');const key=select?.dataset.rubricKey;if(!key)return;if(!manualRubricRatings[key]){select.value='0';}else if(MANUAL_RUBRIC_RATINGS[manualRubricRatings[key]]){select.value=String(MANUAL_RUBRIC_RATINGS[manualRubricRatings[key]].score);}select.setAttribute('aria-hidden','true');const controls=document.createElement('div');controls.className='manual-rubric-controls';controls.innerHTML=Object.entries(MANUAL_RUBRIC_RATINGS).map(([rating,meta])=>`<button type="button" data-rating="${rating}" class="${manualRubricRatings[key]===rating?'active':''}" onclick="setManualRubricRating('${key}','${rating}')">${meta.label}</button>`).join('');row.insertBefore(controls,select);});root.dataset.manualControls='true';}
 function setManualRubricRating(key,rating){if(!MANUAL_RUBRIC_RATINGS[rating])return;manualRubricRatings={...manualRubricRatings,[key]:rating};const select=document.querySelector(`[data-rubric-key="${key}"]`);if(select)select.value=String(MANUAL_RUBRIC_RATINGS[rating].score);document.querySelectorAll(`[data-rubric-key="${key}"]`).forEach(item=>item.dataset.selectedRating=rating);updateTradingRubric()}
 const currentRubricInputWithManual=currentRubricInput;
-currentRubricInput=function(){const input=currentRubricInputWithManual();const isVol=(document.getElementById('tradeStrategyType')?.value==='VOLATILITY_TRADING')||(window.StrategyWorkspaceModel&&typeof window.StrategyWorkspaceModel.getActiveStrategy==='function'&&window.StrategyWorkspaceModel.getActiveStrategy()==='volatility_trading');input.strategyType=isVol?'VOLATILITY_TRADING':'TREND_FOLLOWING';const activeCriteria=getActiveRubricCriteria();activeCriteria.forEach(criterion=>{if(!manualRubricRatings[criterion.key])delete input[criterion.key]});input.ratings={...manualRubricRatings};return input};
+currentRubricInput=function(){const input=currentRubricInputWithManual();input.operationalScenario=document.getElementById('tradeOperationalScenario')?.value||document.getElementById('tradeStrategyType')?.value||'CENARIO_02_ROMPIMENTO_EXPANSAO';const activeCriteria=getActiveRubricCriteria();activeCriteria.forEach(criterion=>{if(!manualRubricRatings[criterion.key])delete input[criterion.key]});input.ratings={...manualRubricRatings};return input};
 function renderManualRubricState(result){const state=result||TradingRubrics.calculateRubric(currentRubricInput(),tradingRubricPolicy);document.querySelectorAll('#tradingRubric .rubric-criterion').forEach(row=>{const key=row.querySelector('[data-rubric-key]')?.dataset.rubricKey;const contribution=state.contributions?.find(item=>item.key===key);const rating=manualRubricRatings[key];row.style.setProperty('--rubric-fill',`${(rating&&contribution)?Math.max(8,Number(contribution.value||0)/2*100):4}%`);row.querySelectorAll('.manual-rubric-controls button').forEach(button=>button.classList.toggle('active',button.dataset.rating===rating));const score=row.querySelector('b');if(score&&contribution)score.textContent=rating?`+${contribution.points} / ${2*contribution.weight}`:'— / '+(2*contribution.weight)});syncQualityRulerExperience(state);const footer=document.getElementById('rubricExperienceFooter');if(footer)footer.innerHTML=`<span>SCORE TOTAL <b>${numBR(state.score,2)} / 100,00</b></span><span>GRADE DO SETUP <b>${state.grade}</b></span>`}
 setupManualRubricControls();
 const updateTradingRubricWithManualRatings=updateTradingRubric;
@@ -4094,7 +4274,7 @@ const BDR_NAME_MAP = {
   JPMC34: 'JPMorgan Chase', AVGO34: 'Broadcom', BOAC34: 'Bank of America', C2OI34: 'Coinbase',
   COCA34: 'Coca-Cola', BERK34: 'Berkshire Hathaway', BKNG34: 'Booking Holdings', S2GM34: 'Sigma Lithium',
   NIKE34: 'Nike', WALM34: 'Walmart', JNJB34: 'Johnson & Johnson', DISB34: 'Walt Disney',
-  PAGS34: 'PagSeguro', CHVX34: 'Chevron'
+  PAGS34: 'PagSeguro', CHVX34: 'Chevron', ANTH34: 'Anthropic'
 };
 const FII_NAME_MAP = {
   HGLG11: 'CSHG Logística', KNIP11: 'Kinea Índices de Preços', KNCR11: 'Kinea Rendimentos Imobiliários',
@@ -4271,9 +4451,9 @@ renderMaterials();
 </script>
 <script src="frontend/materials-page-v2.js?v=20261027-store-cinematic-rebuild-1"></script>
 <script src="frontend/manual-rubric-page.js?v=20260922-grading-abcd-1"></script>
-<script src="frontend/journal-v2-model.js?v=20261026-title-audio-1"></script>
-<script src="frontend/journal-export-model.js?v=20260924-ai-1"></script>
-<script src="frontend/journal-v2.js?v=20261026-clean-top-audio-5"></script>
+<script src="frontend/journal-v2-model.js?v=20261215-metodo-ouro-7"></script>
+<script src="frontend/journal-export-model.js?v=20261215-metodo-ouro-7"></script>
+<script src="frontend/journal-v2.js?v=20261215-metodo-ouro-7"></script>
 <script src="frontend/trade-library.js"></script>
 <script src="frontend/mistakes-book-model.js?v=1"></script>
 <script src="frontend/mistakes-book.js?v=1"></script>
@@ -5248,12 +5428,24 @@ renderEffectiveRiskPolicy();
   window.restoreAutomaticMarketCycle = restoreAutomaticMarketCycle;
   window.marketCycleManualOverrides = marketCycleManualOverrides;
 
+  const getActiveOperationalScenarioId=()=>{
+    const raw=document.getElementById('tradeOperationalScenario')?.value||document.getElementById('tradeStrategyType')?.value||'CENARIO_02_ROMPIMENTO_EXPANSAO';
+    if(window.OperationalScenariosModel&&typeof window.OperationalScenariosModel.normalizeActiveScenario==='function'){
+      return window.OperationalScenariosModel.normalizeActiveScenario(raw)||window.OperationalScenariosModel.SCENARIO_IDS.ROMPIMENTO_EXPANSAO;
+    }
+    return raw;
+  };
+
   const manualKeys=()=>{
     const futuresCtx=typeof getCurrentFuturesContext==='function'?getCurrentFuturesContext():{isFutures:false};
     if(futuresCtx.isFutures){
       return (TradingRubrics.FUTURES_CRITERIA||[]).filter(item=>item.key!=='volatility').map(item=>item.key);
     }
-    return tradingRubricPolicy.criteria.filter(item=>item.key!=='marketCycle'&&item.key!=='volatility').map(item=>item.key);
+    const activeScenario=getActiveOperationalScenarioId();
+    const list=(typeof TradingRubrics.getRubricCriteriaForStrategy==='function')
+      ?TradingRubrics.getRubricCriteriaForStrategy(activeScenario,tradingRubricPolicy)
+      :tradingRubricPolicy.criteria;
+    return list.filter(item=>item.key!=='marketCycle'&&item.key!=='volatility').map(item=>item.key);
   };
 
   /* Volatilidade (ATR) é calculada e classificada automaticamente pelo sistema com base na Política de Risco */
@@ -5330,7 +5522,12 @@ renderEffectiveRiskPolicy();
     if(!isFutures){
       manualRubricRatings={...manualRubricRatings,marketCycle:cycleInfo.state};
     }
-    const activeCriteriaList=isFutures?(TradingRubrics.FUTURES_CRITERIA||tradingRubricPolicy.criteria):tradingRubricPolicy.criteria;
+    const activeScenario=getActiveOperationalScenarioId();
+    const activeCriteriaList=isFutures
+      ?(TradingRubrics.FUTURES_CRITERIA||tradingRubricPolicy.criteria)
+      :((typeof TradingRubrics.getRubricCriteriaForStrategy==='function')
+        ?TradingRubrics.getRubricCriteriaForStrategy(activeScenario,tradingRubricPolicy)
+        :tradingRubricPolicy.criteria);
     const rawDir=document.getElementById('tradeDirection')?.value||'Long / Compra';
     const isShortDir=String(rawDir).toLowerCase().includes('short')||String(rawDir).toLowerCase().includes('venda');
     const dirBadgeLabel=isShortDir?'SELL (Venda)':'BUY (Compra)';
@@ -5392,19 +5589,19 @@ renderEffectiveRiskPolicy();
         const snapshot = getMarketCycleSnapshotForMarket(cycleInfo.marketId);
 
         const ind = snapshot?.indicators || snapshot || {};
-        const above7 = typeof ind.above7 === 'boolean' ? ind.above7 : (typeof ind.above10 === 'boolean' ? ind.above10 : (typeof ind.above9 === 'boolean' ? ind.above9 : isHealthy));
-        const above200 = typeof ind.above200 === 'boolean' ? ind.above200 : (typeof ind.above30 === 'boolean' ? ind.above30 : (typeof ind.above72 === 'boolean' ? ind.above72 : isHealthy));
-        const trendOk = isHealthy && above7 && above200;
-        const trendVal = isHealthy ? 'Preço > SMA 7 > SMA 200' : (above7 && !above200 ? 'Preço entre SMA 7 e SMA 200' : !above7 && above200 ? 'Preço entre SMA 200 e SMA 7' : 'Preço ≤ SMA 7 e ≤ SMA 200');
+        const above20 = typeof ind.above20 === 'boolean' ? ind.above20 : (typeof ind.above7 === 'boolean' ? ind.above7 : isHealthy);
+        const above200 = typeof ind.above200 === 'boolean' ? ind.above200 : isHealthy;
+        const trendOk = isHealthy && above20 && above200;
+        const trendVal = isHealthy ? 'Preço > SMA 20 > SMA 200' : (above20 && !above200 ? 'Preço entre SMA 20 e SMA 200' : !above20 && above200 ? 'Preço entre SMA 200 e SMA 20' : 'Preço ≤ SMA 20 e ≤ SMA 200');
 
-        const s7Val = Number(ind.sma7 ?? ind.ema10 ?? ind.ema9);
-        const s200Val = Number(ind.sma200 ?? ind.ema30 ?? ind.ema72);
-        const structureOk = typeof ind.structure === 'boolean' ? ind.structure : (isHealthy || (s7Val && s200Val && s7Val > s200Val));
-        const structureVal = structureOk ? 'SMA 7 > SMA 200' : 'SMA 7 ≤ SMA 200';
+        const s20Val = Number(ind.sma20 ?? ind.sma7);
+        const s200Val = Number(ind.sma200);
+        const structureOk = typeof ind.structure === 'boolean' ? ind.structure : (isHealthy || (s20Val && s200Val && s20Val > s200Val));
+        const structureVal = structureOk ? 'SMA 20 > SMA 200' : 'SMA 20 ≤ SMA 200';
 
         const regimeDisplay = cycleInfo.regimeLabel || (isHealthy ? 'Up (Expansão)' : (isSideways ? 'Sideways (Lateral)' : 'Down (Defesa)'));
         const permissionVal = isHealthy ? 'Favorável (Expansão)' : (isSideways ? 'Lateral (Cautela / Defesa)' : 'Baixa (Modo Defesa)');
-        const positionSummary = isHealthy ? 'Preço acima das SMAs 7 e 200' : (above7 !== above200 ? 'Preço entre as SMAs 7 e 200' : 'Preço abaixo das SMAs 7 e 200');
+        const positionSummary = isHealthy ? 'Preço acima das SMAs 20 e 200' : (above20 !== above200 ? 'Preço entre as SMAs 20 e 200' : 'Preço abaixo das SMAs 20 e 200');
         const shortSummary = cycleInfo.benchmarkSymbol
           ? `${cycleInfo.benchmarkSymbol} · ${regimeDisplay} · ${positionSummary}`
           : positionSummary;
@@ -5416,7 +5613,7 @@ renderEffectiveRiskPolicy();
           : '';
         const subClass = isOverridden ? 'rubric-compact-summary is-override' : 'rubric-compact-summary';
 
-        const detailedTooltip = `Ciclo de Mercado (${cycleInfo.benchmarkSymbol || 'Índice'} · Diário — SMA 7 e SMA 200):
+        const detailedTooltip = `Ciclo de Mercado (${cycleInfo.benchmarkSymbol || 'Índice'} · Diário — SMA 20 e SMA 200):
 • Regime Atual: ${regimeDisplay}
 • Tendência do Índice: ${trendVal} (${trendOk ? 'OK' : 'Cautela'})
 • Estrutura do Índice: ${structureVal} (${structureOk ? 'OK' : 'Defesa'})
@@ -5427,7 +5624,7 @@ ${cycleInfo.description ? '• Status: ' + cycleInfo.description : ''}`;
         const headerPill = document.getElementById('newTradeCyclePill');
         if (headerPill) {
           headerPill.className = `newtrade-cycle-pill ${isHealthy ? 'is-healthy' : (isSideways ? 'is-sideways' : 'is-defensive')}`;
-          headerPill.innerHTML = `<span class="pill-dot">●</span> Ciclo (${cycleInfo.benchmarkSymbol || 'Mercado'}): ${regimeDisplay} <span class="pill-info" title="Sincronizado com Ciclo de Mercado (SMA 7 e SMA 200). Clique para abrir.">ⓘ</span>`;
+          headerPill.innerHTML = `<span class="pill-dot">●</span> Ciclo (${cycleInfo.benchmarkSymbol || 'Mercado'}): ${regimeDisplay} <span class="pill-info" title="Sincronizado com Ciclo de Mercado (SMA 20 e SMA 200). Clique para abrir.">ⓘ</span>`;
         }
 
         return `<div class="rubric-criterion rubric-market-permission ${isHealthy ? 'is-healthy' : (isSideways ? 'is-sideways' : 'is-defensive')}" data-rubric-key="marketCycle">
@@ -5512,8 +5709,11 @@ ${cycleInfo.description ? '• Status: ' + cycleInfo.description : ''}`;
     const futuresCtx=typeof getCurrentFuturesContext==='function'?getCurrentFuturesContext():{isFutures:false};
     const cycleInfo=getMarketCycleStateForTrade(currentMarket);
     const setupTrigger=document.getElementById('tradeSetup')?.value||null;
+    const activeScenario=getActiveOperationalScenarioId();
     return {
       ratings,
+      operationalScenario:activeScenario,
+      strategyType:activeScenario,
       market:currentMarket,
       isFutures:futuresCtx.isFutures,
       assetClass:futuresCtx.isFutures?'FUTURES':undefined,
@@ -5526,9 +5726,13 @@ ${cycleInfo.description ? '• Status: ' + cycleInfo.description : ''}`;
   workbenchStageTwoReady=function(){return manualRubricIsComplete()};
   function getWorkbenchStageOneMissingFields(){
     const missing=[];
+    const scenarioVal=document.getElementById('tradeOperationalScenario')?.value||document.getElementById('tradeStrategyType')?.value||'';
+    if(window.OperationalScenariosModel&&!window.OperationalScenariosModel.normalizeActiveScenario(scenarioVal)){
+      missing.push({id:'btnScenario01',label:'Cenário Operacional (Cenário 01 ou Cenário 02)'});
+    }
     const asset=document.getElementById('tradeAsset')?.value.trim();
     if(!asset) missing.push({id:'tradeAsset',label:'Ativo (Ticker)'});
-    const currentStrat=document.getElementById('tradeStrategyType')?.value||'TREND_FOLLOWING';
+    const currentStrat=scenarioVal||'CENARIO_02_ROMPIMENTO_EXPANSAO';
     const setup=document.getElementById('tradeSetup')?.value;
     if(!setup||(window.SetupTriggersCatalog&&!window.SetupTriggersCatalog.isValidTrigger(setup,currentStrat))){
       missing.push({id:'tradeSetup',label:'Gatilho de Entrada'});
@@ -6669,6 +6873,8 @@ go=function(id, ...args){goWithAboutPage(id, ...args);if(id==='about')renderAbou
 <script src="frontend/market-pause.js?v=20260929-1"></script>
 <script src="frontend/mindset-hub.js"></script>
 <script src="frontend/trader-rules.js"></script>
+<script src="frontend/mental-biases-model.js"></script>
+<script src="frontend/mental-biases.js"></script>
 <script src="frontend/vendor/lightweight-charts.standalone.production.js"></script>
 <script src="assets/vendor/html2canvas-1.4.1.min.js"></script>
 <script src="frontend/ticker-chart-model.js?v=20261204-idx-3"></script>
@@ -6676,10 +6882,10 @@ go=function(id, ...args){goWithAboutPage(id, ...args);if(id==='about')renderAbou
   <script src="frontend/price-action-rubric-model.js?v=20261203-pa-4"></script>
   <script src="frontend/price-action-rubric-panel.js?v=20261206-2"></script>
   <script src="frontend/ticker-chart-price-action.js?v=20261203-pa-2"></script>
-  <script src="frontend/ticker-chart.js?v=20261204-idx-4"></script>
-<link rel="stylesheet" href="frontend/trader-training.css?v=20261106-focus-banner-2" />
-<script src="frontend/trader-training-model.js?v=20261003-1"></script>
-<script src="frontend/trader-training.js?v=20261106-focus-banner-2"></script>
+  <script src="frontend/ticker-chart.js?v=20261215-metodo-ouro-6"></script>
+<link rel="stylesheet" href="frontend/trader-training.css?v=20261215-metodo-ouro-ux4" />
+<script src="frontend/trader-training-model.js?v=20261215-metodo-ouro-9"></script>
+<script src="frontend/trader-training.js?v=20261215-metodo-ouro-ux4"></script>
 <script src="frontend/rebuild-mode-model.js"></script>
 <script src="frontend/rebuild-mode.js"></script>
 <script src="frontend/mission-model.js"></script>
@@ -6704,8 +6910,8 @@ go=function(id, ...args){goWithAboutPage(id, ...args);if(id==='about')renderAbou
 <link rel="stylesheet" href="frontend/profit-celebration.css?v=20261017-1" />
 <script src="frontend/profit-celebration-model.js?v=20261017-1"></script>
 <script src="frontend/profit-celebration.js?v=20261017-1"></script>
-<script src="frontend/opportunity-radar-model.js?v=20261127-fix-1"></script>
-<script src="frontend/opportunity-radar.js?v=20261127-fix-1"></script>
+<script src="frontend/opportunity-radar-model.js?v=20261215-metodo-ouro-6"></script>
+<script src="frontend/opportunity-radar.js?v=20261215-metodo-ouro-6"></script>
   <script src="frontend/asset-setup-stats-model.js?v=20261204-2"></script>
   <script src="frontend/asset-setup-stats.js?v=20261204-3"></script>
 <link rel="stylesheet" href="frontend/risk-of-ruin.css?v=20261018-5" />
@@ -6721,8 +6927,8 @@ go=function(id, ...args){goWithAboutPage(id, ...args);if(id==='about')renderAbou
 <link rel="stylesheet" href="frontend/avatar-customizer.css?v=20261119-avatar-v2" />
 <script src="frontend/deserving-diary-model.js?v=20261021-1"></script>
 <script src="frontend/deserving-diary.js?v=20261021-1"></script>
-<script src="frontend/truth-panel-model.js?v=20261116-v3"></script>
-<script src="frontend/truth-panel.js?v=20261116-v3"></script>
+<script src="frontend/truth-panel-model.js?v=20261215-metodo-ouro-8"></script>
+<script src="frontend/truth-panel.js?v=20261215-metodo-ouro-8"></script>
 <script src="frontend/avatar-customizer-model.js?v=20261119-avatar-v2"></script>
 <script src="frontend/avatar-customizer.js?v=20261119-avatar-v2"></script>
 <script src="frontend/daily-update-model.js?v=20261202-prev-balance-sync"></script>
@@ -6730,14 +6936,15 @@ go=function(id, ...args){goWithAboutPage(id, ...args);if(id==='about')renderAbou
 <link rel="stylesheet" href="frontend/bdr-intelligence.css?v=20261127-bdr-2" />
 <script src="frontend/bdr-intelligence-model.js?v=20261127-bdr-2"></script>
 <script src="frontend/bdr-intelligence.js?v=20261127-bdr-2"></script>
-<script src="frontend/market-reading-model.js?v=20261204-2"></script>
-<script src="frontend/market-reading.js?v=20261204-2"></script>
+<script src="frontend/market-reading-model.js?v=20261215-metodo-ouro-6"></script>
+<script src="frontend/market-reading.js?v=20261216-art-1"></script>
 <script src="frontend/correlation-intelligence-model.js?v=20261203-corr-1"></script>
 <script src="frontend/correlation-intelligence.js?v=20261203-corr-modal-2"></script>
-<link rel="stylesheet" href="frontend/ninja-theme-complete.css?v=20261209-6" />
+<link rel="stylesheet" href="frontend/ninja-theme-complete.css?v=20261217-eagle-vivid-1" />
 <link rel="stylesheet" href="frontend/ninja-design-system.css?v=20261213-2" />
 <link rel="stylesheet" href="frontend/yin-yang-atmosphere.css?v=20261212-7" />
-<link rel="stylesheet" href="frontend/yin-yang-integration.css?v=20261212-7" />
-<link rel="stylesheet" href="frontend/habits-master-path.css?v=20261208-2" />
+<link rel="stylesheet" href="frontend/yin-yang-integration.css?v=20261217-zen-calm-1" />
+<link rel="stylesheet" href="frontend/habits-master-path.css?v=20261216-black-1" />
+<link rel="stylesheet" href="frontend/new-trade-scenario-identity.css?v=20261216-3" />
 </body></html>
 

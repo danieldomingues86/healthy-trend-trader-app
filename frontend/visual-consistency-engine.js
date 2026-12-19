@@ -213,6 +213,7 @@
     { id: 'zen', page: 'zen', name: 'Trader Zen', category: 'Mentalidade & Zen' },
     { id: 'emotionalintelligence', page: 'emotionalintelligence', name: 'Termômetro Emocional', category: 'Mentalidade & Zen' },
     { id: 'traderrules', page: 'traderrules', name: 'Regras de Ouro', category: 'Mentalidade & Zen' },
+  { id: 'mentalbiases', page: 'mentalbiases', name: 'Vieses & Armadilhas Mentais', category: 'Mentalidade & Zen' },
     { id: 'wisdom', page: 'wisdom', name: 'Trader Wisdom', category: 'Mentalidade & Zen' },
     { id: 'traderprofile', page: 'traderprofile', name: 'Perfil Operacional', category: 'Mentalidade & Zen' },
 

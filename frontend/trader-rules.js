@@ -297,6 +297,7 @@
             <span class="rules-kicker rules-kicker-dont">LINHA VERMELHA · ANTI-PADRÕES FATAIS</span>
             <h2>O que NÃO fazer no NINJA SWING TRADE</h2>
             <p>Comportamentos destrutivos que anulam qualquer vantagem matemática do método.</p>
+            <button class="trader-rules-back-btn" type="button" onclick="go('mentalbiases')">Estudar Vieses &amp; Armadilhas Mentais →</button>
           </div>
 
           <div class="trader-rules-dont-grid">

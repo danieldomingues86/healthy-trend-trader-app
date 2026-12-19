@@ -1,7 +1,7 @@
 {
   "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-  "updatedAt": "2026-09-24T22:20:49.684Z",
-  "totalBDRs": 34,
+  "updatedAt": "2026-12-17T22:59:55.542Z",
+  "totalBDRs": 35,
   "companies": {
     "ROXO34": {
       "ticker": "ROXO34",
@@ -58,7 +58,7 @@
       ],
       "dividendYears": 0,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "NU": {
       "ticker": "NU",
@@ -115,7 +115,7 @@
       ],
       "dividendYears": 0,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "MELI34": {
       "ticker": "MELI34",
@@ -172,7 +172,7 @@
       ],
       "dividendYears": 0,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "MELI": {
       "ticker": "MELI",
@@ -229,7 +229,7 @@
       ],
       "dividendYears": 0,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "M1TA34": {
       "ticker": "M1TA34",
@@ -286,7 +286,7 @@
       ],
       "dividendYears": 2,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "META": {
       "ticker": "META",
@@ -343,7 +343,7 @@
       ],
       "dividendYears": 2,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "NVDC34": {
       "ticker": "NVDC34",
@@ -400,7 +400,7 @@
       ],
       "dividendYears": 5,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "NVDA": {
       "ticker": "NVDA",
@@ -457,7 +457,7 @@
       ],
       "dividendYears": 5,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "TSLA34": {
       "ticker": "TSLA34",
@@ -514,7 +514,7 @@
       ],
       "dividendYears": 0,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "TSLA": {
       "ticker": "TSLA",
@@ -571,7 +571,7 @@
       ],
       "dividendYears": 0,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "ITLC34": {
       "ticker": "ITLC34",
@@ -628,7 +628,7 @@
       ],
       "dividendYears": 5,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "INTC": {
       "ticker": "INTC",
@@ -685,7 +685,7 @@
       ],
       "dividendYears": 5,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "AMZO34": {
       "ticker": "AMZO34",
@@ -742,7 +742,7 @@
       ],
       "dividendYears": 0,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "AMZN": {
       "ticker": "AMZN",
@@ -799,7 +799,7 @@
       ],
       "dividendYears": 0,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "GOGL34": {
       "ticker": "GOGL34",
@@ -856,7 +856,7 @@
       ],
       "dividendYears": 2,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "GOOGL": {
       "ticker": "GOOGL",
@@ -913,7 +913,7 @@
       ],
       "dividendYears": 2,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "MSFT34": {
       "ticker": "MSFT34",
@@ -970,7 +970,7 @@
       ],
       "dividendYears": 5,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "MSFT": {
       "ticker": "MSFT",
@@ -1027,7 +1027,7 @@
       ],
       "dividendYears": 5,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "M2ST34": {
       "ticker": "M2ST34",
@@ -1084,7 +1084,7 @@
       ],
       "dividendYears": 0,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "MSTR": {
       "ticker": "MSTR",
@@ -1141,7 +1141,7 @@
       ],
       "dividendYears": 0,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "SPCX34": {
       "ticker": "SPCX34",
@@ -1198,7 +1198,7 @@
       ],
       "dividendYears": 0,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "DXYZ": {
       "ticker": "DXYZ",
@@ -1255,7 +1255,7 @@
       ],
       "dividendYears": 0,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "TSMC34": {
       "ticker": "TSMC34",
@@ -1312,7 +1312,7 @@
       ],
       "dividendYears": 5,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "TSM": {
       "ticker": "TSM",
@@ -1369,7 +1369,7 @@
       ],
       "dividendYears": 5,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "P2LT34": {
       "ticker": "P2LT34",
@@ -1426,7 +1426,7 @@
       ],
       "dividendYears": 0,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "PLTR": {
       "ticker": "PLTR",
@@ -1483,7 +1483,7 @@
       ],
       "dividendYears": 0,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "ORCL34": {
       "ticker": "ORCL34",
@@ -1540,7 +1540,7 @@
       ],
       "dividendYears": 5,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "ORCL": {
       "ticker": "ORCL",
@@ -1597,7 +1597,7 @@
       ],
       "dividendYears": 5,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "MUTC34": {
       "ticker": "MUTC34",
@@ -1654,7 +1654,7 @@
       ],
       "dividendYears": 3,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "MU": {
       "ticker": "MU",
@@ -1711,7 +1711,7 @@
       ],
       "dividendYears": 3,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "AAPL34": {
       "ticker": "AAPL34",
@@ -1768,7 +1768,7 @@
       ],
       "dividendYears": 5,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "AAPL": {
       "ticker": "AAPL",
@@ -1825,7 +1825,7 @@
       ],
       "dividendYears": 5,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "NFLX34": {
       "ticker": "NFLX34",
@@ -1882,7 +1882,7 @@
       ],
       "dividendYears": 0,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "NFLX": {
       "ticker": "NFLX",
@@ -1939,7 +1939,7 @@
       ],
       "dividendYears": 0,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "BABA34": {
       "ticker": "BABA34",
@@ -1996,7 +1996,7 @@
       ],
       "dividendYears": 2,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "BABA": {
       "ticker": "BABA",
@@ -2053,7 +2053,7 @@
       ],
       "dividendYears": 2,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "LILY34": {
       "ticker": "LILY34",
@@ -2110,7 +2110,7 @@
       ],
       "dividendYears": 5,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "LLY": {
       "ticker": "LLY",
@@ -2167,7 +2167,7 @@
       ],
       "dividendYears": 5,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "A1MD34": {
       "ticker": "A1MD34",
@@ -2224,7 +2224,7 @@
       ],
       "dividendYears": 0,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "AMD": {
       "ticker": "AMD",
@@ -2281,7 +2281,7 @@
       ],
       "dividendYears": 0,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "JPMC34": {
       "ticker": "JPMC34",
@@ -2338,7 +2338,7 @@
       ],
       "dividendYears": 5,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "JPM": {
       "ticker": "JPM",
@@ -2395,7 +2395,7 @@
       ],
       "dividendYears": 5,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "AVGO34": {
       "ticker": "AVGO34",
@@ -2452,7 +2452,7 @@
       ],
       "dividendYears": 5,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "AVGO": {
       "ticker": "AVGO",
@@ -2509,7 +2509,7 @@
       ],
       "dividendYears": 5,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "BOAC34": {
       "ticker": "BOAC34",
@@ -2566,7 +2566,7 @@
       ],
       "dividendYears": 5,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "BAC": {
       "ticker": "BAC",
@@ -2623,7 +2623,7 @@
       ],
       "dividendYears": 5,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "C2OI34": {
       "ticker": "C2OI34",
@@ -2680,7 +2680,7 @@
       ],
       "dividendYears": 0,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "COIN": {
       "ticker": "COIN",
@@ -2737,7 +2737,7 @@
       ],
       "dividendYears": 0,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "COCA34": {
       "ticker": "COCA34",
@@ -2794,7 +2794,7 @@
       ],
       "dividendYears": 5,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "KO": {
       "ticker": "KO",
@@ -2851,7 +2851,7 @@
       ],
       "dividendYears": 5,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "BERK34": {
       "ticker": "BERK34",
@@ -2908,7 +2908,7 @@
       ],
       "dividendYears": 0,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "BRK.B": {
       "ticker": "BRK.B",
@@ -2965,7 +2965,7 @@
       ],
       "dividendYears": 0,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "BRKB": {
       "ticker": "BRKB",
@@ -3022,7 +3022,7 @@
       ],
       "dividendYears": 0,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "BKNG34": {
       "ticker": "BKNG34",
@@ -3079,7 +3079,7 @@
       ],
       "dividendYears": 2,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "BKNG": {
       "ticker": "BKNG",
@@ -3136,7 +3136,7 @@
       ],
       "dividendYears": 2,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "S2GM34": {
       "ticker": "S2GM34",
@@ -3193,7 +3193,7 @@
       ],
       "dividendYears": 0,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "SGML": {
       "ticker": "SGML",
@@ -3250,7 +3250,7 @@
       ],
       "dividendYears": 0,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "NIKE34": {
       "ticker": "NIKE34",
@@ -3307,7 +3307,7 @@
       ],
       "dividendYears": 5,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "NKE": {
       "ticker": "NKE",
@@ -3364,7 +3364,7 @@
       ],
       "dividendYears": 5,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "WALM34": {
       "ticker": "WALM34",
@@ -3421,7 +3421,7 @@
       ],
       "dividendYears": 5,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "WMT": {
       "ticker": "WMT",
@@ -3478,7 +3478,7 @@
       ],
       "dividendYears": 5,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "JNJB34": {
       "ticker": "JNJB34",
@@ -3535,7 +3535,7 @@
       ],
       "dividendYears": 5,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "JNJ": {
       "ticker": "JNJ",
@@ -3592,7 +3592,7 @@
       ],
       "dividendYears": 5,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "DISB34": {
       "ticker": "DISB34",
@@ -3649,7 +3649,7 @@
       ],
       "dividendYears": 2,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "DIS": {
       "ticker": "DIS",
@@ -3706,7 +3706,7 @@
       ],
       "dividendYears": 2,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "PAGS34": {
       "ticker": "PAGS34",
@@ -3763,7 +3763,7 @@
       ],
       "dividendYears": 0,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "PAGS": {
       "ticker": "PAGS",
@@ -3820,7 +3820,7 @@
       ],
       "dividendYears": 0,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "CHVX34": {
       "ticker": "CHVX34",
@@ -3877,7 +3877,7 @@
       ],
       "dividendYears": 5,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     },
     "CVX": {
       "ticker": "CVX",
@@ -3934,7 +3934,111 @@
       ],
       "dividendYears": 5,
       "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
-      "fetchedAt": "2026-09-24T22:20:49.684Z"
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
+    },
+    "ANTH34": {
+      "ticker": "ANTH34",
+      "bdrTicker": "ANTH34",
+      "originalSymbol": "ANT",
+      "exchange": "NASDAQ",
+      "isBdr": true,
+      "currency": "USD",
+      "company": {
+        "name": "Anthropic PBC",
+        "sector": "Tecnologia",
+        "industry": "Inteligência Artificial & Modelos Fundacionais",
+        "description": "Empresa líder em pesquisa e segurança de inteligência artificial, criadora da família de modelos fundacionais Claude, com forte adoção corporativa global em software, agentes autônomos e computação em nuvem.",
+        "logo": null
+      },
+      "market": {
+        "price": 95.4,
+        "changePct": 1.16,
+        "marketCap": 185000000000
+      },
+      "metrics": {
+        "roe": null,
+        "roic": null,
+        "netMargin": null,
+        "ebitMargin": null,
+        "priceEarnings": null,
+        "priceToBook": 11.4,
+        "enterpriseToEbitda": null,
+        "netDebtToEquity": -0.42,
+        "dividendYield": 0,
+        "earningsCagr": null
+      },
+      "incomeHistory": [
+        {
+          "year": "2023",
+          "netIncome": null,
+          "revenue": 150000000
+        },
+        {
+          "year": "2024",
+          "netIncome": null,
+          "revenue": 1000000000
+        },
+        {
+          "year": "2025",
+          "netIncome": null,
+          "revenue": 4200000000
+        }
+      ],
+      "dividendYears": 0,
+      "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
+    },
+    "ANT": {
+      "ticker": "ANT",
+      "bdrTicker": "ANTH34",
+      "originalSymbol": "ANT",
+      "exchange": "NASDAQ",
+      "isBdr": true,
+      "currency": "USD",
+      "company": {
+        "name": "Anthropic PBC",
+        "sector": "Tecnologia",
+        "industry": "Inteligência Artificial & Modelos Fundacionais",
+        "description": "Empresa líder em pesquisa e segurança de inteligência artificial, criadora da família de modelos fundacionais Claude, com forte adoção corporativa global em software, agentes autônomos e computação em nuvem.",
+        "logo": null
+      },
+      "market": {
+        "price": 95.4,
+        "changePct": 1.16,
+        "marketCap": 185000000000
+      },
+      "metrics": {
+        "roe": null,
+        "roic": null,
+        "netMargin": null,
+        "ebitMargin": null,
+        "priceEarnings": null,
+        "priceToBook": 11.4,
+        "enterpriseToEbitda": null,
+        "netDebtToEquity": -0.42,
+        "dividendYield": 0,
+        "earningsCagr": null
+      },
+      "incomeHistory": [
+        {
+          "year": "2023",
+          "netIncome": null,
+          "revenue": 150000000
+        },
+        {
+          "year": "2024",
+          "netIncome": null,
+          "revenue": 1000000000
+        },
+        {
+          "year": "2025",
+          "netIncome": null,
+          "revenue": 4200000000
+        }
+      ],
+      "dividendYears": 0,
+      "provider": "Mercado Internacional (SEC / Demonstrações Globais)",
+      "fetchedAt": "2026-12-17T22:59:55.542Z"
     }
   }
 }

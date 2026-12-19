@@ -54,7 +54,10 @@ async function enrichBdrMarket(entry) {
     const marketCacheFile = path.join(__dirname, '..', 'data', 'market-cache.json');
     const raw = await fs.readFile(marketCacheFile, 'utf8');
     const cache = JSON.parse(raw);
-    const bdrs = cache?.relativeStrengthByClass?.bdr?.items || [];
+    const bdrs = [
+      ...(cache?.relativeStrengthByClass?.bdr?.items || []),
+      ...(cache?.relativeStrengthByClass?.bdr?.excludedByLiquidity || [])
+    ];
     const bdrMatch = bdrs.find((item) => item.symbol === entry.bdrTicker || item.symbol === entry.ticker);
     if (bdrMatch?.scan?.price) {
       return {
@@ -63,6 +66,27 @@ async function enrichBdrMarket(entry) {
           ...entry.market,
           price: bdrMatch.scan.price,
           changePct: bdrMatch.scan.dayChangePct ?? entry.market?.changePct
+        }
+      };
+    }
+  } catch {
+    // Continua para tentativa via spot cache local
+  }
+  try {
+    const spotFile = path.join(__dirname, '..', 'data', 'b3-spot-candles-cache.json');
+    const rawSpot = await fs.readFile(spotFile, 'utf8');
+    const spot = JSON.parse(rawSpot);
+    const series = spot?.[entry.bdrTicker] || spot?.[entry.ticker];
+    if (Array.isArray(series) && series.length > 0) {
+      const last = series[series.length - 1];
+      const prev = series.length > 1 ? series[series.length - 2] : last;
+      const changePct = prev?.close > 0 ? Number((((last.close - prev.close) / prev.close) * 100).toFixed(2)) : entry.market?.changePct;
+      return {
+        ...entry,
+        market: {
+          ...entry.market,
+          price: last.close,
+          changePct
         }
       };
     }

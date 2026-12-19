@@ -38,8 +38,132 @@
 
   const STRATEGY_RUBRIC_VERSIONS = Object.freeze({
     TREND_FOLLOWING: 'trend-v2',
-    VOLATILITY_TRADING: 'volatility-v1'
+    VOLATILITY_TRADING: 'metodo-ouro-cenario01-v1',
+    CENARIO_01_CONTRACAO_RETOMADA: 'metodo-ouro-cenario01-v1',
+    CENARIO_02_ROMPIMENTO_EXPANSAO: 'metodo-ouro-cenario02-v1'
   });
+
+  // Critérios comuns compartilhados entre os dois cenários oficiais do Método Ouro (40 pts)
+  // Os pesos herdam exatamente os valores validados da política vigente (20 + 15 + 5 = 40), sem invenção de novos pesos.
+  const SHARED_SCENARIO_CRITERIA = Object.freeze({
+    marketCycle: Object.freeze({
+      key: 'marketCycle',
+      label: 'Contexto do Mercado',
+      description: 'Regime estrutural do índice de referência (SMA 20 e SMA 200). Sincronizado automaticamente.',
+      weight: 20,
+      shared: true,
+      policyWeightKey: 'marketCycle'
+    }),
+    volatility: Object.freeze({
+      key: 'volatility',
+      label: 'Volatilidade (ATR)',
+      description: 'Volatilidade relativa (ATR%) dentro da faixa operacional saudável definida na Política de Risco.',
+      weight: 15,
+      shared: true,
+      policyWeightKey: 'volatility'
+    }),
+    fundamentalScore: Object.freeze({
+      key: 'fundamentalScore',
+      label: 'Fundamentos, Liquidez e Qualidade Geral',
+      description: 'Qualidade fundamentalista, liquidez operacional (Liquidity Gate) e ausência de restrições.',
+      weight: 5,
+      shared: true,
+      policyWeightKey: 'fundamentalScore'
+    })
+  });
+
+  // Rubricas específicas por cenário (60 pts exclusivos + 40 pts compartilhados = 100 pts)
+  const SCENARIO_EXCLUSIVE_CRITERIA = Object.freeze({
+    CENARIO_01_CONTRACAO_RETOMADA: Object.freeze([
+      Object.freeze({
+        key: 'structureSma20_200',
+        label: 'Estrutura SMA 20 / SMA 200',
+        description: 'Contexto estrutural favorável com SMA 20 e SMA 200 alinhadas na direção predominante.',
+        weight: 25,
+        shared: false,
+        scenarioId: 'CENARIO_01_CONTRACAO_RETOMADA',
+        policyWeightKey: 'trendQuality'
+      }),
+      Object.freeze({
+        key: 'keltnerContraction',
+        label: 'Contração na Banda de Keltner (SMA 20)',
+        description: 'Preço contraindo dentro da Banda de Keltner em torno da SMA 20, com qualidade e localização saudável da retração.',
+        weight: 20,
+        shared: false,
+        scenarioId: 'CENARIO_01_CONTRACAO_RETOMADA',
+        policyWeightKey: 'relativeStrength'
+      }),
+      Object.freeze({
+        key: 'trigger123Buy',
+        label: 'Padrão 1-2-3 de Compra, Gatilho e R/R',
+        description: 'Formação limpa do padrão 1-2-3 de compra, confirmação do gatilho de entrada e relação risco/retorno favorável.',
+        weight: 15,
+        shared: false,
+        scenarioId: 'CENARIO_01_CONTRACAO_RETOMADA',
+        policyWeightKey: 'setupQuality'
+      })
+    ]),
+    CENARIO_02_ROMPIMENTO_EXPANSAO: Object.freeze([
+      Object.freeze({
+        key: 'structureBreakoutSma20_200',
+        label: 'Estrutura SMA 20 / SMA 200',
+        description: 'Contexto estrutural predominante das médias SMA 20 e SMA 200 sustentando a direção do rompimento.',
+        weight: 25,
+        shared: false,
+        scenarioId: 'CENARIO_02_ROMPIMENTO_EXPANSAO',
+        policyWeightKey: 'trendQuality'
+      }),
+      Object.freeze({
+        key: 'keltnerBreakoutExpansion',
+        label: 'Rompimento da Banda de Keltner e Expansão',
+        description: 'Rompimento claro da Banda de Keltner (centrada na SMA 20) com evidências de expansão e força do movimento.',
+        weight: 20,
+        shared: false,
+        scenarioId: 'CENARIO_02_ROMPIMENTO_EXPANSAO',
+        policyWeightKey: 'relativeStrength'
+      }),
+      Object.freeze({
+        key: 'breakoutTriggerContinuity',
+        label: 'Confirmação do Rompimento, Localização e R/R',
+        description: 'Qualidade e confirmação do rompimento, boa localização da entrada para continuidade e relação risco/retorno favorável.',
+        weight: 15,
+        shared: false,
+        scenarioId: 'CENARIO_02_ROMPIMENTO_EXPANSAO',
+        policyWeightKey: 'setupQuality'
+      })
+    ])
+  });
+
+  function resolveScenarioRubricId(raw) {
+    const str = String(raw || '').trim().toUpperCase();
+    if (!str) return null;
+    if (str === 'CENARIO_01_CONTRACAO_RETOMADA' || str === 'CENARIO_01' || str === 'VOLATILITY_TRADING' || str === 'VOLATILITY') {
+      return 'CENARIO_01_CONTRACAO_RETOMADA';
+    }
+    if (str === 'CENARIO_02_ROMPIMENTO_EXPANSAO' || str === 'CENARIO_02') {
+      return 'CENARIO_02_ROMPIMENTO_EXPANSAO';
+    }
+    return null;
+  }
+
+  function buildScenarioCriteria(scenarioId, policy) {
+    const resolved = resolveScenarioRubricId(scenarioId) || 'CENARIO_02_ROMPIMENTO_EXPANSAO';
+    const p = normalizePolicy(policy);
+    const weightOf = (policyKey, fallback) => {
+      const found = (p.criteria || []).find(item => item.key === policyKey);
+      return found && Number.isFinite(Number(found.weight)) ? Number(found.weight) : fallback;
+    };
+    const exclusives = SCENARIO_EXCLUSIVE_CRITERIA[resolved] || SCENARIO_EXCLUSIVE_CRITERIA.CENARIO_02_ROMPIMENTO_EXPANSAO;
+    // Ordem pedagógica clara: Estrutura (25) -> Mercado (20) -> Keltner (20) -> Volatilidade ATR (15) -> Gatilho/R:R (15) -> Fundamentos/Qualidade (5)
+    return [
+      { ...exclusives[0], weight: weightOf(exclusives[0].policyWeightKey, exclusives[0].weight) },
+      { ...SHARED_SCENARIO_CRITERIA.marketCycle, weight: weightOf('marketCycle', SHARED_SCENARIO_CRITERIA.marketCycle.weight) },
+      { ...exclusives[1], weight: weightOf(exclusives[1].policyWeightKey, exclusives[1].weight) },
+      { ...SHARED_SCENARIO_CRITERIA.volatility, weight: weightOf('volatility', SHARED_SCENARIO_CRITERIA.volatility.weight) },
+      { ...exclusives[2], weight: weightOf(exclusives[2].policyWeightKey, exclusives[2].weight) },
+      { ...SHARED_SCENARIO_CRITERIA.fundamentalScore, weight: weightOf('fundamentalScore', SHARED_SCENARIO_CRITERIA.fundamentalScore.weight) }
+    ];
+  }
 
   const DEFAULT_POLICY={
     volatilityRubric: DEFAULT_VOLATILITY_POLICY,
@@ -976,6 +1100,126 @@
     };
   }
 
+  function calculateScenarioRubric(scenarioId, input = {}, policy) {
+    const resolvedScenario = resolveScenarioRubricId(scenarioId) || 'CENARIO_02_ROMPIMENTO_EXPANSAO';
+    const p = normalizePolicy(policy);
+    const criteria = buildScenarioCriteria(resolvedScenario, p);
+    const profile = profileFor(p, input.profileKey);
+    const weightsTotal = criteria.reduce((sum, item) => sum + item.weight, 0);
+    const weightsValid = Math.abs(weightsTotal - 100) < 0.001;
+    const rawRatings = { ...(input.ratings || {}) };
+
+    // Auto-classificação de Volatilidade (ATR%) se entrada e ATR forem informados
+    if (!rawRatings.volatility && input.atr != null && Number(input.entry) > 0) {
+      const atrPct = (Number(input.atr) / Number(input.entry)) * 100;
+      const autoVol = classifyAtrVolatility(atrPct, p.atrVolatility);
+      if (autoVol && autoVol.rating) rawRatings.volatility = autoVol.rating;
+    }
+
+    const cycleKey = marketCycleKey(input.marketCycleRegime ?? input.marketCycle ?? rawRatings.marketCycle);
+    if (cycleKey && !rawRatings.marketCycle) rawRatings.marketCycle = cycleKey;
+
+    // Hard Gate de Liquidez compartilhado (Liquidity Gate)
+    let liquidity = input.liquidity || null;
+    if (!liquidity && input.candles && LiquidityGateModel && typeof LiquidityGateModel.evaluateLiquidity === 'function') {
+      liquidity = LiquidityGateModel.evaluateLiquidity({
+        candles: input.candles,
+        targetDate: input.targetDate || input.entryDate || input.signalDate,
+        symbol: input.symbol || input.ticker,
+        market: input.market,
+        policy: p
+      });
+    }
+    let isLiquidityApproved = true;
+    if (p.liquidityGate?.enabled !== false && liquidity && !liquidity.isEligible) {
+      isLiquidityApproved = false;
+    }
+
+    const contributions = criteria.map((criterion) => {
+      const ratingKey = criterion.key === 'marketCycle'
+        ? (cycleKey || marketCycleKey(rawRatings.marketCycle))
+        : (rawRatings[criterion.key] ?? input[criterion.key]);
+      const scaleItem = ratingKey && p.ratingScale[ratingKey] ? p.ratingScale[ratingKey] : null;
+      const value = scaleItem ? scaleItem.score : null;
+      const points = value === null ? 0 : Number((criterion.weight * value).toFixed(2));
+      return {
+        key: criterion.key,
+        label: criterion.label,
+        description: criterion.description || '',
+        shared: Boolean(criterion.shared),
+        scenarioId: criterion.shared ? null : resolvedScenario,
+        weight: criterion.weight,
+        rating: scaleItem ? ratingKey : null,
+        ratingLabel: scaleItem ? scaleItem.label : 'Não avaliado',
+        value,
+        points
+      };
+    });
+
+    const complete = contributions.every(item => item.value !== null);
+    const score = Number(contributions.reduce((sum, item) => sum + item.points, 0).toFixed(2));
+    const rawGrade = complete && weightsValid ? calculateGrade(score, p) : 'D';
+    const allExcellent = complete && contributions.every(item => item.value >= 1);
+    const marketHealthy = cycleKey === 'healthy';
+    let grade = rawGrade;
+    if (grade === 'A' && (!allExcellent || !marketHealthy)) {
+      grade = 'B';
+    }
+    if (!isLiquidityApproved) {
+      grade = 'D';
+    }
+
+    const gradeObj = p.grades.find(item => item.grade === grade) || p.grades[p.grades.length - 1];
+    const gradeRiskPct = grade === 'D' ? 0 : gradeObj.riskPct;
+    const baseBudget = (weightsValid && complete && grade !== 'D') ? gradeRiskPct : 0;
+    const riskBudgetPct = isLiquidityApproved ? baseBudget : 0;
+    const qualityAllowed = isLiquidityApproved && weightsValid && complete && grade === 'A';
+    const isBuyPermitted = isLiquidityApproved && cycleKey !== 'defensive' && cycleKey !== 'unavailable';
+
+    const blockReason = !weightsValid
+      ? 'Os pesos da Trading Rubric precisam somar exatamente 100 pontos.'
+      : !complete
+        ? 'Avalie todos os critérios do checklist do cenário selecionado para liberar o score e o Risk Budget.'
+        : !isLiquidityApproved
+          ? 'Ativo reprovado no Liquidity Gate (liquidez insuficiente para execução).'
+          : grade === 'D'
+            ? 'Grade D (No Edge): pontuação abaixo do mínimo operacional — risco nominal 0%.'
+            : null;
+
+    return {
+      operationalScenario: resolvedScenario,
+      strategyType: resolvedScenario,
+      rubricVersion: STRATEGY_RUBRIC_VERSIONS[resolvedScenario] || 'metodo-ouro-v1',
+      setupTrigger: input.setupTrigger || null,
+      score,
+      maximumScore: 100,
+      rawGrade,
+      grade,
+      gradeRiskPct,
+      riskBudgetPct,
+      riskPct: riskBudgetPct,
+      marketCycle: cycleKey,
+      liquidity,
+      isLiquidityApproved,
+      liquidityStatus: isLiquidityApproved ? (liquidity ? 'APROVADO' : null) : (liquidity?.status || 'BLOQUEADO_LIQUIDEZ'),
+      profile,
+      complete,
+      contributions,
+      gates: {
+        weightsValid,
+        complete,
+        allExcellent,
+        marketHealthy,
+        isLiquidityApproved
+      },
+      weightsTotal,
+      weightsValid,
+      qualityAllowed,
+      isBuyPermitted,
+      blockReason
+    };
+  }
+
   function calculateRubric(input = {}, policy) {
     const isFutures = Boolean(
       input.isFutures ||
@@ -986,34 +1230,43 @@
       return calculateFuturesRubric(input, policy);
     }
 
+    const explicitScenario = resolveScenarioRubricId(
+      input.operationalScenario || input.operational_scenario
+    );
+    if (explicitScenario) {
+      return calculateScenarioRubric(explicitScenario, input, policy);
+    }
+
     const rawStrat = String(
       input.strategyType ||
       input.strategy_type ||
       input.strategy ||
       input.strategyWorkspace ||
-      (typeof globalThis !== 'undefined' && globalThis.StrategyWorkspaceModel && typeof globalThis.StrategyWorkspaceModel.getActiveStrategy === 'function' ? globalThis.StrategyWorkspaceModel.getActiveStrategy() : '') ||
-      'TREND_FOLLOWING'
-    ).toUpperCase();
+      ''
+    ).trim().toUpperCase();
 
+    if (rawStrat === 'CENARIO_01_CONTRACAO_RETOMADA' || rawStrat === 'CENARIO_02_ROMPIMENTO_EXPANSAO') {
+      return calculateScenarioRubric(rawStrat, input, policy);
+    }
     if (rawStrat === 'VOLATILITY_TRADING' || rawStrat === 'VOLATILITY') {
-      return calculateVolatilityRubric(input, policy);
+      return calculateScenarioRubric('CENARIO_01_CONTRACAO_RETOMADA', input, policy);
     }
     return calculateTrendFollowingRubric(input, policy);
   }
 
   function getRubricCriteriaForStrategy(strategyType, policy) {
-    const normStrat = String(strategyType || 'TREND_FOLLOWING').trim().toUpperCase();
-    const p = normalizePolicy(policy);
-    if (normStrat === 'VOLATILITY_TRADING' || normStrat === 'VOLATILITY') {
-      return p.volatilityRubric.criteria;
+    const resolvedScenario = resolveScenarioRubricId(strategyType);
+    if (resolvedScenario) {
+      return buildScenarioCriteria(resolvedScenario, policy);
     }
+    const p = normalizePolicy(policy);
     return p.criteria;
   }
 
   function getRubricVersion(strategyType) {
-    const normStrat = String(strategyType || 'TREND_FOLLOWING').trim().toUpperCase();
-    if (normStrat === 'VOLATILITY_TRADING' || normStrat === 'VOLATILITY') {
-      return 'volatility-v1';
+    const resolvedScenario = resolveScenarioRubricId(strategyType);
+    if (resolvedScenario && STRATEGY_RUBRIC_VERSIONS[resolvedScenario]) {
+      return STRATEGY_RUBRIC_VERSIONS[resolvedScenario];
     }
     return 'trend-v2';
   }
@@ -1094,5 +1347,5 @@
     return{projectedHeatPct,projectedPositions,heatAllowed,positionsAllowed,allowed:heatAllowed&&positionsAllowed};
   }
 
-  return{DEFAULT_POLICY,DEFAULT_VOLATILITY_POLICY,FUTURES_CRITERIA,STRATEGY_RUBRIC_VERSIONS,normalizePolicy,normalizeHistoricalGrade,profileFor,marketCycleKey,riskBaseOptions,calculateGrade,calculateVolatilityGrade,calculateRubric,calculateTrendFollowingRubric,calculateVolatilityRubric,calculateFuturesRubric,evaluateIfr2Trigger,getRubricCriteriaForStrategy,getRubricVersion,calculatePositionSizing,calculatePolicyPositionSizing,calculateOngoingRisk,calculatePeelOff,validatePortfolio,classifyAtrVolatility,classifyRelativeStrength,getRubricGradeVisual,getRubricGradeColor};
+  return{DEFAULT_POLICY,DEFAULT_VOLATILITY_POLICY,FUTURES_CRITERIA,SHARED_SCENARIO_CRITERIA,SCENARIO_EXCLUSIVE_CRITERIA,STRATEGY_RUBRIC_VERSIONS,normalizePolicy,normalizeHistoricalGrade,profileFor,marketCycleKey,riskBaseOptions,calculateGrade,calculateVolatilityGrade,calculateRubric,calculateScenarioRubric,calculateTrendFollowingRubric,calculateVolatilityRubric,calculateFuturesRubric,buildScenarioCriteria,resolveScenarioRubricId,evaluateIfr2Trigger,getRubricCriteriaForStrategy,getRubricVersion,calculatePositionSizing,calculatePolicyPositionSizing,calculateOngoingRisk,calculatePeelOff,validatePortfolio,classifyAtrVolatility,classifyRelativeStrength,getRubricGradeVisual,getRubricGradeColor};
 });

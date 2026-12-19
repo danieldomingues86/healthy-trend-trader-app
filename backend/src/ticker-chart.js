@@ -278,7 +278,9 @@ async function getSearchUniverse() {
   const cache = await marketData.readCache().catch(() => ({}));
   const rsItems = cache.relativeStrength || [];
   const bdrItems = cache.relativeStrengthByClass?.bdr?.items || [];
+  const bdrExcluded = cache.relativeStrengthByClass?.bdr?.excludedByLiquidity || [];
   const fiiItems = cache.relativeStrengthByClass?.fii?.items || [];
+  const fiiExcluded = cache.relativeStrengthByClass?.fii?.excludedByLiquidity || [];
 
   const universeMap = new Map();
 
@@ -303,13 +305,25 @@ async function getSearchUniverse() {
     addAsset(item.symbol, item.name, item.sector, item.assetClass || 'stock', item.score, item.scan?.price, item.scan?.dayChangePct);
   }
 
-  // 2. BDRs
-  for (const item of bdrItems) {
+  // 2. BDRs (elegíveis, aguardando janela de liquidez e catálogo canônico com preço real do COTAHIST)
+  for (const item of [...bdrItems, ...bdrExcluded]) {
     addAsset(item.symbol, item.name, item.sector, 'bdr', item.score, item.scan?.price, item.scan?.dayChangePct);
+  }
+  const b3SpotMap = loadB3History();
+  for (const [bdrSym, bdrName, bdrSector] of (marketData.BDR_CATALOG || [])) {
+    if (!universeMap.has(bdrSym)) {
+      const spotSeries = b3SpotMap.get(bdrSym);
+      const lastC = Array.isArray(spotSeries) && spotSeries.length ? spotSeries[spotSeries.length - 1] : null;
+      const prevC = Array.isArray(spotSeries) && spotSeries.length > 1 ? spotSeries[spotSeries.length - 2] : lastC;
+      const dayPct = (lastC && prevC && prevC.close > 0)
+        ? Number((((lastC.close - prevC.close) / prevC.close) * 100).toFixed(2))
+        : null;
+      addAsset(bdrSym, bdrName, bdrSector || 'Tecnologia', 'bdr', null, lastC?.close ?? null, dayPct);
+    }
   }
 
   // 3. FIIs
-  for (const item of fiiItems) {
+  for (const item of [...fiiItems, ...fiiExcluded]) {
     addAsset(item.symbol, item.name, item.sector, 'fii', item.score, item.scan?.price, item.scan?.dayChangePct);
   }
 
@@ -1161,18 +1175,22 @@ async function getTickerChartData(rawSymbol) {
     ? cycleDesc
     : 'Ativo em tendência, próximo das máximas históricas.';
 
+  const catalogBdrEntry = isIndex ? null : (marketData.BDR_CATALOG || []).find(([s]) => s === symbol);
+  const bdrFallbackName = catalogBdrEntry?.[1] || null;
+  const bdrFallbackSector = catalogBdrEntry?.[2] || null;
+
   return {
     tickerInfo: {
       symbol,
       name: isIndex
         ? indexMeta.name
-        : (company.name || (rsData?.name ? `${rsData.name}` : (isNasdaq ? `${symbol} - Nasdaq` : `${symbol} - B3`))),
+        : (company.name || (rsData?.name ? `${rsData.name}` : (bdrFallbackName || (isNasdaq ? `${symbol} - Nasdaq` : `${symbol} - B3`)))),
       sector: isIndex
         ? `Índice · ${indexMeta.regionLabel}`
-        : (company.sector || (rsData?.sector || (isNasdaq ? 'Tecnologia / EUA' : 'Petróleo, Gás e Biocombustíveis'))),
+        : (company.sector || (rsData?.sector || bdrFallbackSector || (isNasdaq ? 'Tecnologia / EUA' : 'Petróleo, Gás e Biocombustíveis'))),
       subSector: isIndex
         ? indexMeta.exchange
-        : (company.industry || company.sector || (rsData?.sector || (isNasdaq ? 'Ações Internacionais' : 'Exploração e Produção'))),
+        : (company.industry || company.sector || (rsData?.sector || bdrFallbackSector || (isNasdaq ? 'Ações Internacionais' : 'Exploração e Produção'))),
       price: currentPrice,
       dayChange,
       dayChangePct,

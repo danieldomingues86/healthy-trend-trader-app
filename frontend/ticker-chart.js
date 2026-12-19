@@ -38,7 +38,7 @@
   let activeIndexGroup = 'brasil';
 
   const NOTES_STORAGE_KEY = 'healthy-trend-ticker-notes';
-  const INDICATORS_STORAGE_KEY = 'healthy-trend-chart-indicators';
+  const INDICATORS_STORAGE_KEY = 'healthy-trend-chart-indicators-v2-metodo-ouro';
   const SETTINGS_STORAGE_KEY = 'healthy-trend-chart-settings';
 
   let indicatorPrefs = loadIndicatorPrefs();
@@ -197,38 +197,35 @@
   }
 
   function loadIndicatorPrefs() {
+    const defaults = {
+      sma200: true,
+      sma20: true,
+      keltner: true,
+      stochastic: true,
+      volume: true,
+      sma7: false,
+      ifr2: false
+    };
     try {
       const raw = localStorage.getItem(INDICATORS_STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        return Object.assign({
-          sma7: true,
-          sma20: false,
-          keltner: false,
-          sma200: true,
-          stochastic: true,
-          volume: true,
-          ema10: true,
-          ema72: true,
-          ifr2: true
-        }, parsed);
+        return Object.assign({}, defaults, parsed, { sma7: false, ifr2: false });
       }
     } catch (e) {}
-    return { sma7: true, sma20: false, keltner: false, sma200: true, stochastic: true, volume: true, ema10: true, ema72: true, ifr2: true };
+    return defaults;
   }
 
   function applyStrategyDefaultIndicatorProfile(strategy) {
-    // Configuração oficial unificada em todo o software: SMA 7 + SMA 200 + Estocástico Lento (8)
+    // Método Ouro: Estrutura (SMA 200) -> Tracking (SMA 20) -> Oscilação (Banda de Keltner em torno da SMA 20)
     indicatorPrefs = {
-      sma7: true,
       sma200: true,
+      sma20: true,
+      keltner: true,
       stochastic: true,
       volume: true,
-      ema10: true,
-      ema72: true,
-      ema9: true,
-      ema30: true,
-      ifr2: true
+      sma7: false,
+      ifr2: false
     };
     saveIndicatorPrefs(indicatorPrefs);
   }
@@ -591,10 +588,40 @@
     })).filter(p => Number.isFinite(p.value));
   }
 
-  function calculateKeltnerBandsFromOhlc(ohlc, period = 20, multiplier = 2.0) {
-    if (!Array.isArray(ohlc) || ohlc.length < period) return { upper: [], lower: [] };
-    const smaPts = calculateSmaSeriesFromCloses(ohlc, period);
-    const smaByTime = new Map(smaPts.map(p => [p.time, p.value]));
+  function calculateKeltnerBandsFromOhlc(ohlc, period, multiplier) {
+    const cfg = window.TechnicalAnalysisConfig;
+    const defaultPeriod = cfg?.KELTNER_CONFIG?.period || 20;
+    const defaultAtrPeriod = cfg?.KELTNER_CONFIG?.atrPeriod || 20;
+    const defaultMult = cfg?.KELTNER_CONFIG?.multiplier || 2.0;
+    const p = Number.isFinite(Number(period)) ? Number(period) : defaultPeriod;
+    const m = Number.isFinite(Number(multiplier)) ? Number(multiplier) : defaultMult;
+
+    if (!Array.isArray(ohlc) || ohlc.length < p) return { upper: [], middle: [], lower: [] };
+
+    if (cfg && typeof cfg.calculateKeltnerBands === 'function') {
+      const bands = cfg.calculateKeltnerBands(ohlc, {
+        period: p,
+        atrPeriod: Number.isFinite(Number(period)) ? p : defaultAtrPeriod,
+        multiplier: m
+      });
+      const upper = [];
+      const middle = [];
+      const lower = [];
+      for (let i = 0; i < ohlc.length; i++) {
+        const t = ohlc[i].time;
+        if (Number.isFinite(bands.middle[i])) {
+          middle.push({ time: t, value: bands.middle[i] });
+        }
+        if (Number.isFinite(bands.upper[i]) && Number.isFinite(bands.lower[i])) {
+          upper.push({ time: t, value: bands.upper[i] });
+          lower.push({ time: t, value: bands.lower[i] });
+        }
+      }
+      return { upper, middle, lower };
+    }
+
+    const smaPts = calculateSmaSeriesFromCloses(ohlc, p);
+    const smaByTime = new Map(smaPts.map(pt => [pt.time, pt.value]));
     const tr = new Array(ohlc.length).fill(null);
     for (let i = 0; i < ohlc.length; i++) {
       const h = Number(ohlc[i].high);
@@ -612,17 +639,17 @@
     let atrSum = 0;
     for (let i = 0; i < ohlc.length; i++) {
       atrSum += Number(tr[i]) || 0;
-      if (i >= period) atrSum -= Number(tr[i - period]) || 0;
-      if (i >= period - 1) {
-        const atrVal = atrSum / period;
+      if (i >= p) atrSum -= Number(tr[i - p]) || 0;
+      if (i >= p - 1) {
+        const atrVal = atrSum / p;
         const mid = smaByTime.get(ohlc[i].time);
         if (Number.isFinite(mid) && Number.isFinite(atrVal)) {
-          upper.push({ time: ohlc[i].time, value: Number((mid + multiplier * atrVal).toFixed(4)) });
-          lower.push({ time: ohlc[i].time, value: Number((mid - multiplier * atrVal).toFixed(4)) });
+          upper.push({ time: ohlc[i].time, value: Number((mid + m * atrVal).toFixed(4)) });
+          lower.push({ time: ohlc[i].time, value: Number((mid - m * atrVal).toFixed(4)) });
         }
       }
     }
-    return { upper, lower };
+    return { upper, middle: smaPts, lower };
   }
 
   const SMA_SLOPE_UP_COLOR = '#16a34a';
@@ -683,7 +710,12 @@
         visible: !!indicatorPrefs.keltner
       });
     }
-    const bands = calculateKeltnerBandsFromOhlc(d.ohlc, 20, 2.0);
+    const keltnerCfg = window.TechnicalAnalysisConfig?.KELTNER_CONFIG;
+    const bands = calculateKeltnerBandsFromOhlc(
+      d.ohlc,
+      keltnerCfg?.period || 20,
+      keltnerCfg?.multiplier || 2.0
+    );
     if (bands.upper.length) keltnerUpperSeries.setData(bands.upper);
     if (bands.lower.length) keltnerLowerSeries.setData(bands.lower);
     keltnerUpperSeries.applyOptions({ visible: !!indicatorPrefs.keltner });
@@ -1832,38 +1864,31 @@
                   <div class="chart-indicator-list">
                     <label class="chart-indicator-item">
                       <div class="chart-indicator-left">
-                        <span class="indicator-color-dot" style="background: #0d9488;"></span>
-                        <span>SMA 7 (Curta / Rastreio)</span>
+                        <span class="indicator-color-dot" style="background: #d97706;"></span>
+                        <span>SMA 200 (Estrutura)</span>
                       </div>
-                      <input type="checkbox" id="chkIndSma7" ${(indicatorPrefs.sma7 ?? indicatorPrefs.ema10) ? 'checked' : ''} />
+                      <input type="checkbox" id="chkIndSma200" ${indicatorPrefs.sma200 ? 'checked' : ''} />
                     </label>
                     <label class="chart-indicator-item">
                       <div class="chart-indicator-left">
-                        <span class="indicator-color-dot" style="background: #8b5cf6;"></span>
-                        <span>SMA 20 (Intermediária)</span>
+                        <span class="indicator-color-dot" style="background: #16a34a;"></span>
+                        <span>SMA 20 (Tracking · Centro Keltner)</span>
                       </div>
                       <input type="checkbox" id="chkIndSma20" ${indicatorPrefs.sma20 ? 'checked' : ''} />
                     </label>
                     <label class="chart-indicator-item">
                       <div class="chart-indicator-left">
-                        <span class="indicator-color-dot" style="background: #ec4899;"></span>
-                        <span>Canal de Keltner (SMA 20)</span>
+                        <span class="indicator-color-dot" style="background: #64748b;"></span>
+                        <span>Banda de Keltner (SMA 20 ± 2×ATR)</span>
                       </div>
                       <input type="checkbox" id="chkIndKeltner" ${indicatorPrefs.keltner ? 'checked' : ''} />
-                    </label>
-                    <label class="chart-indicator-item">
-                      <div class="chart-indicator-left">
-                        <span class="indicator-color-dot" style="background: #d97706;"></span>
-                        <span>SMA 200 (Longa / Estrutural)</span>
-                      </div>
-                      <input type="checkbox" id="chkIndSma200" ${(indicatorPrefs.sma200 ?? indicatorPrefs.ema72) ? 'checked' : ''} />
                     </label>
                     <label class="chart-indicator-item">
                       <div class="chart-indicator-left">
                         <span class="indicator-color-dot" style="background: #38bdf8;"></span>
                         <span>Estocástico Lento (8)</span>
                       </div>
-                      <input type="checkbox" id="chkIndStoch" ${(indicatorPrefs.stochastic ?? indicatorPrefs.ifr2) ? 'checked' : ''} />
+                      <input type="checkbox" id="chkIndStoch" ${indicatorPrefs.stochastic ? 'checked' : ''} />
                     </label>
                     <label class="chart-indicator-item">
                       <div class="chart-indicator-left">
@@ -1971,12 +1996,26 @@
                 </span>
               </div>
               <div class="legend-row-indicators" id="legendIndicatorsRow">
-                <span class="legend-ema10" style="display: ${(indicatorPrefs.ema10 ?? indicatorPrefs.ema9) ? 'inline' : 'none'}">EMA 10: ${formatNumber(tickerData.indicators.ema10?.at(-1)?.value ?? tickerData.indicators.ema9?.at(-1)?.value)}</span>
-                <span class="legend-ema72" style="display: ${(indicatorPrefs.ema72 ?? indicatorPrefs.ema30) ? 'inline' : 'none'}">EMA 72: ${formatNumber(tickerData.indicators.ema72?.at(-1)?.value ?? tickerData.indicators.ema30?.at(-1)?.value)}</span>
-                <span class="legend-sma7" style="display: ${indicatorPrefs.sma7 ? 'inline' : 'none'}; color: #f59e0b; font-weight: 700;">SMA 7: ${formatNumber(tickerData.indicators.sma7?.at(-1)?.value ?? (sma7Series ? tickerData.ohlc.at(-1)?.close : null))}</span>
-                <span class="legend-ema21" style="display: ${indicatorPrefs.ema21 ? 'inline' : 'none'}; color: #3b82f6; font-weight: 700;">EMA 21: —</span>
-                <span class="legend-ema50" style="display: ${indicatorPrefs.ema50 ? 'inline' : 'none'}; color: #a855f7; font-weight: 700;">EMA 50: —</span>
-                <span class="legend-ema200" style="display: ${indicatorPrefs.ema200 ? 'inline' : 'none'}; color: #ef4444; font-weight: 700;">EMA 200: —</span>
+                ${(() => {
+                  const ctx = (window.TechnicalAnalysisConfig && typeof window.TechnicalAnalysisConfig.evaluateStructureAndBandContext === 'function')
+                    ? window.TechnicalAnalysisConfig.evaluateStructureAndBandContext(tickerData.ohlc || [])
+                    : null;
+                  const sma20Val = ctx?.sma20 ?? tickerData.indicators?.sma20?.at(-1)?.value ?? null;
+                  const sma200Val = ctx?.sma200 ?? tickerData.indicators?.sma200?.at(-1)?.value ?? null;
+                  const kUp = ctx?.keltnerUpper ?? null;
+                  const kLo = ctx?.keltnerLower ?? null;
+                  const bandLabel = ctx?.bandState === 'CONTRACAO_DENTRO_BANDA'
+                    ? 'Contração na Banda'
+                    : (ctx?.bandState === 'EXPANSAO_ACIMA_BANDA'
+                      ? 'Expansão Acima da Banda'
+                      : (ctx?.bandState === 'EXPANSAO_ABAIXO_BANDA' ? 'Expansão Abaixo da Banda' : ''));
+                  return `
+                    <span class="legend-sma200" style="display: ${indicatorPrefs.sma200 ? 'inline' : 'none'}; color: #d97706; font-weight: 700;">SMA 200 (Estrutura): ${formatNumber(sma200Val)}</span>
+                    <span class="legend-sma20" style="display: ${indicatorPrefs.sma20 ? 'inline' : 'none'}; color: #16a34a; font-weight: 700;">SMA 20 (Tracking): ${formatNumber(sma20Val)}</span>
+                    <span class="legend-keltner" style="display: ${indicatorPrefs.keltner ? 'inline' : 'none'}; color: #64748b; font-weight: 600;">Keltner (SMA 20 ± 2×ATR): ${formatNumber(kLo)} — ${formatNumber(kUp)}</span>
+                    ${bandLabel ? `<span class="legend-band-state" title="${escapeHtml(ctx.note || '')}" style="color: ${ctx.isExpandingOutsideBand ? '#0ea5e9' : '#10b981'}; font-weight: 700;">• ${bandLabel}</span>` : ''}
+                  `;
+                })()}
                 <span class="legend-vol" style="display: ${indicatorPrefs.volume ? 'inline' : 'none'}">Volume: ${(tickerData.ohlc.at(-1)?.volume / 1e6).toFixed(1)}M</span>
                 <span id="legendCompareTag" style="display: none;"></span>
               </div>
@@ -2181,18 +2220,32 @@
             <div class="method-trend-headline ${trendStatus}">${escapeHtml(tickerData.trend.status)}</div>
             <div class="trend-formula-pill ${trendStatus}">${escapeHtml(tickerData.trend.formula)}</div>
             <div class="method-checklist-mini">
-              <div>
-                <span class="check-icon-circle">${(tickerData.trend.priceAboveSma7 ?? tickerData.trend.priceAboveEma10 ?? tickerData.trend.priceAboveEma9) ? ICONS.checkCircle : ICONS.dashCircle}</span>
-                <span>Preço acima da SMA 7</span>
-              </div>
-              <div>
-                <span class="check-icon-circle">${(tickerData.trend.sma7AboveSma200 ?? tickerData.trend.ema10AboveEma72 ?? tickerData.trend.ema9AboveEma30) ? ICONS.checkCircle : ICONS.dashCircle}</span>
-                <span>SMA 7 acima da SMA 200</span>
-              </div>
-              <div>
-                <span class="check-icon-circle">${tickerData.trend.bothSlopingUp ? ICONS.checkCircle : ICONS.dashCircle}</span>
-                <span>Ambas inclinadas para cima</span>
-              </div>
+              ${(() => {
+                const ctx = (window.TechnicalAnalysisConfig && typeof window.TechnicalAnalysisConfig.evaluateStructureAndBandContext === 'function')
+                  ? window.TechnicalAnalysisConfig.evaluateStructureAndBandContext(tickerData.ohlc || [])
+                  : null;
+                const above20 = ctx ? ctx.aboveSma20 : Boolean(tickerData.trend.priceAboveSma20 ?? tickerData.trend.priceAboveSma7);
+                const sma20Above200 = ctx ? ctx.sma20AboveSma200 : Boolean(tickerData.trend.sma20AboveSma200 ?? tickerData.trend.sma7AboveSma200);
+                const bandText = ctx?.bandState === 'CONTRACAO_DENTRO_BANDA'
+                  ? 'Keltner: Contração na Banda (Cenário 01)'
+                  : (ctx?.bandState === 'EXPANSAO_ACIMA_BANDA'
+                    ? 'Keltner: Rompimento / Expansão (Cenário 02)'
+                    : (ctx?.bandState === 'EXPANSAO_ABAIXO_BANDA' ? 'Keltner: Expansão Abaixo da Banda' : 'Keltner: Aguardando contexto'));
+                return `
+                  <div>
+                    <span class="check-icon-circle">${above20 ? ICONS.checkCircle : ICONS.dashCircle}</span>
+                    <span>Preço acima da SMA 20 (Tracking)</span>
+                  </div>
+                  <div>
+                    <span class="check-icon-circle">${sma20Above200 ? ICONS.checkCircle : ICONS.dashCircle}</span>
+                    <span>SMA 20 acima da SMA 200 (Estrutura)</span>
+                  </div>
+                  <div>
+                    <span class="check-icon-circle">${(ctx && (ctx.isContractingInsideBand || ctx.isExpandingOutsideBand)) ? ICONS.checkCircle : ICONS.dashCircle}</span>
+                    <span title="${escapeHtml(ctx?.note || '')}">${bandText}</span>
+                  </div>
+                `;
+              })()}
             </div>
           </div>
         </div>

@@ -14,39 +14,50 @@
 (function(root) {
   'use strict';
 
-  // 1. CANONICAL STRATEGY ENUMS
-  const STRATEGIES = {
-    TREND_FOLLOWING: 'trend_following',
-    VOLATILITY_TRADING: 'volatility_trading'
+  // 1. CANONICAL OPERATIONAL SCENARIO & COMPATIBILITY ENUMS (MÉTODO OURO)
+  const SCENARIOS = {
+    CENARIO_01_CONTRACAO_RETOMADA: 'CENARIO_01_CONTRACAO_RETOMADA',
+    CENARIO_02_ROMPIMENTO_EXPANSAO: 'CENARIO_02_ROMPIMENTO_EXPANSAO'
   };
 
-  // 2. CANONICAL STRATEGY CONFIGURATIONS
+  const STRATEGIES = {
+    TREND_FOLLOWING: 'trend_following',
+    VOLATILITY_TRADING: 'volatility_trading',
+    CENARIO_01_CONTRACAO_RETOMADA: 'CENARIO_01_CONTRACAO_RETOMADA',
+    CENARIO_02_ROMPIMENTO_EXPANSAO: 'CENARIO_02_ROMPIMENTO_EXPANSAO'
+  };
+
+  // 2. CANONICAL SCENARIO CONFIGURATIONS (MÉTODO OURO)
   const STRATEGY_CONFIGS = {
     [STRATEGIES.TREND_FOLLOWING]: {
       id: STRATEGIES.TREND_FOLLOWING,
-      key: 'TREND_FOLLOWING',
-      label: 'Trend Following',
+      operationalScenario: SCENARIOS.CENARIO_02_ROMPIMENTO_EXPANSAO,
+      key: 'CENARIO_02_ROMPIMENTO_EXPANSAO',
+      label: 'Cenário 02 — Rompimento e Expansão',
       shortLabel: 'Tendência',
-      subtitle: 'Swing Trade de Tendência',
+      classification: 'Tendência',
+      subtitle: 'Rompimento e Expansão (Tendência)',
       icon: '📈',
       color: '#10b981',
       badgeClass: 'strat-badge-trend',
       accentVar: '--mint',
-      description: 'Movimentos direcionais em tendências estabelecidas, ativos líderes e confluência de edges.',
-      philosophy: 'Seguir a tendência primária com risco controlado e trailing stop.'
+      description: 'Preço rompe a Banda de Keltner indicando expansão; avaliar entrada na direção da estrutura predominante (SMA 200 / SMA 20) para buscar continuidade.',
+      philosophy: 'Operar continuidade direcional quando a expansão rompe a Banda de Keltner a favor da estrutura.'
     },
     [STRATEGIES.VOLATILITY_TRADING]: {
       id: STRATEGIES.VOLATILITY_TRADING,
-      key: 'VOLATILITY_TRADING',
-      label: 'Volatility Trading',
+      operationalScenario: SCENARIOS.CENARIO_01_CONTRACAO_RETOMADA,
+      key: 'CENARIO_01_CONTRACAO_RETOMADA',
+      label: 'Cenário 01 — Contração e Retomada',
       shortLabel: 'Volatilidade',
-      subtitle: 'Swing Trade de Volatilidade',
+      classification: 'Volatilidade',
+      subtitle: 'Contração e Retomada (Volatilidade)',
       icon: '⚡',
       color: '#0284c7',
       badgeClass: 'strat-badge-volatility',
       accentVar: '--cyan',
-      description: 'Mean reversion, recuperações de curto prazo e expansões/contrações de amplitude na tendência.',
-      philosophy: 'Explorar choques e compressões de volatilidade com alvos objetivos.'
+      description: 'Estrutura favorável das SMA 20 e SMA 200; preço contrai dentro da Banda de Keltner centrada na SMA 20; buscar gatilho 1-2-3 de compra para operar a retomada.',
+      philosophy: 'Operar a retomada após contração controlada dentro da Banda de Keltner sobre estrutura favorável.'
     }
   };
 

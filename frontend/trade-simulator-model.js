@@ -11540,6 +11540,7 @@ if (marketPermission && !marketPermission.isPermitted && !allowDefensiveCycle) {
     { symbol: 'INBR32', name: 'Inter & Co BDR', sector: 'Financeiro', assetClass: 'BDR' },
     { symbol: 'AURA33', name: 'Aura Minerals BDR', sector: 'Mineração', assetClass: 'BDR' },
     { symbol: 'PAGS34', name: 'PagSeguro Digital BDR', sector: 'Financeiro', assetClass: 'BDR' },
+    { symbol: 'ANTH34', name: 'Anthropic PBC BDR', sector: 'Tecnologia Internacional', assetClass: 'BDR' },
 
     // 4. ETFs brasileiros — ETF_BR
     { symbol: 'BOVA11', name: 'iShares Ibovespa ETF', sector: 'ETF Renda Variável BR', assetClass: 'ETF_BR' },

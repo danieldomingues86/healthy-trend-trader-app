@@ -23,7 +23,48 @@
   };
   const CATEGORY_ORDER = ['execution', 'psychology', 'process', 'risk'];
 
+  const GOLDEN_METHOD_CURRICULUM = Object.freeze({
+    hierarchy: Object.freeze([
+      Object.freeze({ step: 1, role: 'Estrutura', indicator: 'SMA 200', summary: 'Robustez e direção estrutural predominante do mercado.' }),
+      Object.freeze({ step: 2, role: 'Tracking', indicator: 'SMA 20', summary: 'Acompanhamento dinâmico do preço dentro da estrutura e linha central do Keltner.' }),
+      Object.freeze({ step: 3, role: 'Oscilação', indicator: 'Banda de Keltner', summary: 'Envelope de expansão e contração ao redor da SMA 20 (nunca EMA).' })
+    ]),
+    scenarios: Object.freeze([
+      Object.freeze({
+        id: 'CENARIO_01_CONTRACAO_RETOMADA',
+        title: 'Cenário 01 — Contração e Retomada (Volatilidade)',
+        trigger: '1-2-3 de Compra',
+        lesson: 'Com SMA 20 e SMA 200 favoráveis, observar contração dentro da Banda de Keltner e aguardar confirmação do padrão 1-2-3 de compra para buscar retomada.'
+      }),
+      Object.freeze({
+        id: 'CENARIO_02_ROMPIMENTO_EXPANSAO',
+        title: 'Cenário 02 — Rompimento e Expansão (Tendência)',
+        trigger: 'Rompimento / Estouro da Banda confirmado',
+        lesson: 'Quando o preço rompe a Banda de Keltner indicando expansão, avaliar força do rompimento e estrutura predominante para buscar continuidade.'
+      })
+    ]),
+    coreRule: 'Toque ou rompimento na Banda de Keltner evidencia condição de volatilidade, não entrada automática. Confirmação operacional é sempre distinta da condição de volatilidade.'
+  });
+
   const CATALOG = [
+    {
+      id: 'metodo-ouro-cenario01',
+      category: 'execution',
+      title: 'Confirmar contração no Keltner e padrão 1-2-3 antes de entrar (Cenário 01).',
+      focus: 'Contração na Banda de Keltner (SMA 20) prepara o cenário; só entre após confirmação do padrão 1-2-3 de compra.',
+      surfaces: ['newtrade', 'charts', 'journal'],
+      description: 'No Cenário 01 (Contração e Retomada), a estrutura das SMAs 20 e 200 e a contração na Banda de Keltner são condições de contexto, nunca sinal automático. A entrada só ocorre após confirmação do gatilho 1-2-3.',
+      criteria: 'Validou alinhamento SMA 20/SMA 200, contração dentro da Banda de Keltner e aguardou a confirmação do gatilho 1-2-3 de compra.'
+    },
+    {
+      id: 'metodo-ouro-cenario02',
+      category: 'execution',
+      title: 'Distinguir rompimento da Banda de Keltner de entrada automática (Cenário 02).',
+      focus: 'Avalie a força da expansão e a estrutura SMA 20/SMA 200 antes de operar a continuidade.',
+      surfaces: ['newtrade', 'charts', 'journal'],
+      description: 'No Cenário 02 (Rompimento e Expansão), romper a Banda de Keltner demonstra expansão de volatilidade, mas exige confirmação operacional, boa localização e relação risco/retorno favorável.',
+      criteria: 'Confirmou estrutura predominante (SMA 200 / SMA 20), qualidade do rompimento e localização saudável sem perseguir preço esticado.'
+    },
     {
       id: 'exec-trigger',
       category: 'execution',
@@ -549,6 +590,7 @@
     OUTCOMES,
     STATUSES,
     DEFAULT_FOCUS_HINT,
+    GOLDEN_METHOD_CURRICULUM,
     toDateOnly,
     todayIso,
     addDays,

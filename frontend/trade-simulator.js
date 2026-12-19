@@ -2347,7 +2347,7 @@
     const initialCapital = isVol
       ? Number(volSim?.metadata?.config?.initialCapital || state.initialCapital || 500000)
       : Number(rubricReport?.initialCapital || state.initialCapital || 500000);
-    const strategyLabel = isVol ? 'Volatility Trading (IFR 2)' : 'Trend Following';
+    const strategyLabel = isVol ? 'Cenário 01 — Contração e Retomada' : 'Cenário 02 — Rompimento e Expansão';
 
     if (!Model || typeof Model.calculateWealthProjection !== 'function') {
       return `
@@ -10289,7 +10289,7 @@
             </svg>
           </span>
           <span class="sim-method-texts">
-            <span class="sim-method-title">Trend Following</span>
+            <span class="sim-method-title">Cenário 02 — Rompimento e Expansão</span>
           </span>
           <span class="sim-method-active-dot" aria-hidden="true"></span>
         </button>
@@ -10301,7 +10301,7 @@
             </svg>
           </span>
           <span class="sim-method-texts">
-            <span class="sim-method-title">Volatility Trading</span>
+            <span class="sim-method-title">Cenário 01 — Contração e Retomada</span>
           </span>
           <span class="sim-method-active-dot" aria-hidden="true"></span>
         </button>
@@ -10315,7 +10315,7 @@
             </svg>
           </span>
           <span class="sim-method-texts">
-            <span class="sim-method-title">SMA 200 + SMA 20 + Keltner + Estocástico</span>
+            <span class="sim-method-title">Método Ouro (SMA 200 · SMA 20 · Keltner)</span>
           </span>
           <span class="sim-method-active-dot" aria-hidden="true"></span>
         </button>
@@ -10331,7 +10331,7 @@
             </svg>
           </span>
           <span class="sim-method-texts">
-            <span class="sim-method-title">Comparação entre Sistemas</span>
+            <span class="sim-method-title">Comparação entre Cenários</span>
           </span>
           <span class="sim-method-active-dot" aria-hidden="true"></span>
         </button>
