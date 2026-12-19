@@ -74,7 +74,7 @@
   ];
 
   const MARKET_CYCLE_DEFINITION = (root.OpportunityRadarModel && root.OpportunityRadarModel.MARKET_CYCLE_DEFINITION) ||
-    'Ciclo de Mercado Positivo: regime de alta e expansão validado pelo Market Regime Engine oficial (SMA 7 e SMA 200 no gráfico Diário, com inclinação estrutural favorável e timing do Estocástico Lento 8). Ativos em modo defesa têm novas compras bloqueadas.';
+    'Ciclo de Mercado Positivo: regime de alta e expansão validado pela hierarquia oficial (SMA 200 Estrutura, SMA 20 Tracking e Banda de Keltner no gráfico Diário). Ativos em modo defesa têm novas compras bloqueadas.';
 
   const LOGO_CACHE_KEY = 'htt_asset_logos_status_v1';
 
@@ -838,7 +838,7 @@
           <div class="radar-vol-context-title">
             <div class="radar-vol-icon" aria-hidden="true">⚡</div>
             <div>
-              <h3>VOLATILITY TRADING — RADAR DE SOBREVENDA</h3>
+              <h3>CENÁRIO 01 — CONTRAÇÃO E RETOMADA (VOLATILIDADE)</h3>
               <p>Métrica de entrada: IFR de 2 períodos ≤ ${sm.oversoldLevel || 10} (gráfico Diário) · Reversão à Média</p>
             </div>
           </div>
@@ -1573,15 +1573,9 @@
     root.__pendingChartsTicker = sym;
     root.__pendingChartStrategy = strat;
     root.__pendingChartView = initialView === 'price-action' ? 'price-action' : 'context';
-    if (strat === 'VOLATILITY_TRADING') {
-      root.__pendingChartIndicatorIfr2 = true;
-      root.__pendingChartIndicatorSma7 = true;
-      root.__pendingChartVolatilityProfile = true;
-    } else {
-      root.__pendingChartIndicatorIfr2 = false;
-      root.__pendingChartIndicatorSma7 = false;
-      root.__pendingChartVolatilityProfile = false;
-    }
+    root.__pendingChartIndicatorIfr2 = false;
+    root.__pendingChartIndicatorSma7 = false;
+    root.__pendingChartVolatilityProfile = false;
     if (typeof root.go === 'function') {
       root.go('charts', sym);
     } else if (typeof root.loadTickerChart === 'function') {
@@ -1738,7 +1732,7 @@
             </div>
             <div class="radar-header-titles">
               <h1>Radar de Oportunidades</h1>
-              <p>Oportunidades operacionais com a metodologia unificada (SMA 7 · SMA 200 · Estocástico Lento 8) no gráfico Diário.</p>
+              <p>Leitura hierárquica no Diário: Estrutura (SMA 200) → Tracking (SMA 20) → Oscilação (Banda de Keltner). Estágios: Em observação · Condição identificada · Gatilho confirmado (não é recomendação automática).</p>
             </div>
           </div>
 
@@ -1755,8 +1749,8 @@
                 </svg>
               </div>
               <div class="radar-engine-text">
-                <strong>Metodologia Técnica Unificada</strong>
-                <span>SMA 7 · SMA 200 · Estocástico Lento (8) · Gatilhos Oficiais</span>
+                <strong>Método Ouro · Dois Cenários</strong>
+                <span>SMA 200 (Estrutura) · SMA 20 (Tracking) · Keltner (Oscilação)</span>
               </div>
             </div>
 

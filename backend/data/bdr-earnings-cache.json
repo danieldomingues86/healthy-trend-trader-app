@@ -5,30 +5,25 @@
       "heading": "NVDA Earnings Date",
       "announcement": "Earnings announcement* for NVDA: ",
       "eQRResposeModel": {
-        "text": [
-          "NVDA has a \"high\" Earnings Quality Ranking (EQR) for the 3rd consecutive week. Earnings quality refers to the extent to which current earnings predict future earnings. \"High-quality\" earnings are expected to persist, while \"low-quality\" earnings do not. EQR is a weekly ranking of relative earnings quality for a large universe of publicly traded US equities. Companies are compared to peers in their industry. Find out more about EQR data."
-        ],
+        "text": null,
         "boldText": null,
-        "dataLinkUrl": {
-          "label": "Find out more about EQR data",
-          "value": "https://data.nasdaq.com/databases/EQR"
-        }
+        "dataLinkUrl": null
       }
     },
-    "timestamp": 1796850167603
+    "timestamp": 1797550712420
   },
   "MSTR": {
     "rawPayload": {
-      "reportText": "Our vendor, Zacks Investment Research, hasn't provided us with the upcoming earnings report date.",
+      "reportText": "Strategy Inc Common Stock Class A is estimated to report earnings on  02/04/2027. The upcoming earnings date is derived from an algorithm based on a company's historical reporting dates. Our vendor, Zacks Investment Research, might revise this date in the future, once the company announces the actual earnings date. According to Zacks Investment Research, based on  2 analysts' forecasts, the consensus EPS forecast for the quarter is $21.85.  The reported EPS for the same quarter last year was $-42.93.",
       "heading": "MSTR Earnings Date",
-      "announcement": "Earnings announcement* for MSTR: ",
+      "announcement": "Earnings announcement* for MSTR: Feb 4, 2027",
       "eQRResposeModel": {
         "text": null,
         "boldText": null,
         "dataLinkUrl": null
       }
     },
-    "timestamp": 1796688338104
+    "timestamp": 1797550619156
   },
   "META": {
     "rawPayload": {
@@ -76,7 +71,7 @@
       "announcement": "Earnings announcement* for JPM: Jan 14, 2027",
       "eQRResposeModel": {
         "text": [
-          "JPM has a \"high\" Earnings Quality Ranking (EQR) for the 4th consecutive week. Earnings quality refers to the extent to which current earnings predict future earnings. \"High-quality\" earnings are expected to persist, while \"low-quality\" earnings do not. EQR is a weekly ranking of relative earnings quality for a large universe of publicly traded US equities. Companies are compared to peers in their industry. Find out more about EQR data."
+          "JPM has a \"high\" Earnings Quality Ranking (EQR) for the 5th consecutive week. Earnings quality refers to the extent to which current earnings predict future earnings. \"High-quality\" earnings are expected to persist, while \"low-quality\" earnings do not. EQR is a weekly ranking of relative earnings quality for a large universe of publicly traded US equities. Companies are compared to peers in their industry. Find out more about EQR data."
         ],
         "boldText": null,
         "dataLinkUrl": {
@@ -85,7 +80,7 @@
         }
       }
     },
-    "timestamp": 1796831850759
+    "timestamp": 1797550619089
   },
   "DXYZ": {
     "rawPayload": {
@@ -151,16 +146,16 @@
   },
   "AAPL": {
     "rawPayload": {
-      "reportText": "Our vendor, Zacks Investment Research, hasn't provided us with the upcoming earnings report date.",
+      "reportText": "Apple Inc. Common Stock is estimated to report earnings on  02/04/2027. The upcoming earnings date is derived from an algorithm based on a company's historical reporting dates. Our vendor, Zacks Investment Research, might revise this date in the future, once the company announces the actual earnings date. According to Zacks Investment Research, based on  10 analysts' forecasts, the consensus EPS forecast for the quarter is $2.94.  The reported EPS for the same quarter last year was $2.84.",
       "heading": "AAPL Earnings Date",
-      "announcement": "Earnings announcement* for AAPL: ",
+      "announcement": "Earnings announcement* for AAPL: Feb 4, 2027",
       "eQRResposeModel": {
         "text": null,
         "boldText": null,
         "dataLinkUrl": null
       }
     },
-    "timestamp": 1796850158779
+    "timestamp": 1797717087794
   },
   "TSLA": {
     "rawPayload": {
@@ -208,16 +203,16 @@
   },
   "GOOGL": {
     "rawPayload": {
-      "reportText": "Our vendor, Zacks Investment Research, hasn't provided us with the upcoming earnings report date.",
+      "reportText": "Alphabet Inc. Class A Common Stock is estimated to report earnings on  02/03/2027. The upcoming earnings date is derived from an algorithm based on a company's historical reporting dates. Our vendor, Zacks Investment Research, might revise this date in the future, once the company announces the actual earnings date. According to Zacks Investment Research, based on  14 analysts' forecasts, the consensus EPS forecast for the quarter is $3.11.  The reported EPS for the same quarter last year was $2.82.",
       "heading": "GOOGL Earnings Date",
-      "announcement": "Earnings announcement* for GOOGL: ",
+      "announcement": "Earnings announcement* for GOOGL: Feb 3, 2027",
       "eQRResposeModel": {
         "text": null,
         "boldText": null,
         "dataLinkUrl": null
       }
     },
-    "timestamp": 1795959670975
+    "timestamp": 1797445883419
   },
   "XOM": {
     "rawPayload": {
@@ -279,7 +274,7 @@
         "dataLinkUrl": null
       }
     },
-    "timestamp": 1796688338093
+    "timestamp": 1797550619158
   },
   "BAC": {
     "rawPayload": {
@@ -301,16 +296,16 @@
   },
   "AMZN": {
     "rawPayload": {
-      "reportText": "Our vendor, Zacks Investment Research, hasn't provided us with the upcoming earnings report date.",
+      "reportText": "Amazon.com, Inc. Common Stock is estimated to report earnings on  02/04/2027. The upcoming earnings date is derived from an algorithm based on a company's historical reporting dates. Our vendor, Zacks Investment Research, might revise this date in the future, once the company announces the actual earnings date. According to Zacks Investment Research, based on  14 analysts' forecasts, the consensus EPS forecast for the quarter is $2.47.  The reported EPS for the same quarter last year was $1.95.",
       "heading": "AMZN Earnings Date",
-      "announcement": "Earnings announcement* for AMZN: ",
+      "announcement": "Earnings announcement* for AMZN: Feb 4, 2027",
       "eQRResposeModel": {
         "text": null,
         "boldText": null,
         "dataLinkUrl": null
       }
     },
-    "timestamp": 1796850080439
+    "timestamp": 1797367724058
   },
   "V": {
     "rawPayload": {
@@ -407,5 +402,36 @@
       }
     },
     "timestamp": 1796519650276
+  },
+  "LLY": {
+    "rawPayload": {
+      "reportText": "Eli Lilly and Company Common Stock is estimated to report earnings on  02/03/2027. The upcoming earnings date is derived from an algorithm based on a company's historical reporting dates. Our vendor, Zacks Investment Research, might revise this date in the future, once the company announces the actual earnings date. According to Zacks Investment Research, based on  6 analysts' forecasts, the consensus EPS forecast for the quarter is $11.11.  The reported EPS for the same quarter last year was $7.54.",
+      "heading": "LLY Earnings Date",
+      "announcement": "Earnings announcement* for LLY: Feb 3, 2027",
+      "eQRResposeModel": {
+        "text": null,
+        "boldText": null,
+        "dataLinkUrl": null
+      }
+    },
+    "timestamp": 1797550619148
+  },
+  "PLTR": {
+    "rawPayload": {
+      "reportText": "Palantir Technologies Inc. Class A Common Stock is estimated to report earnings on  02/01/2027. The upcoming earnings date is derived from an algorithm based on a company's historical reporting dates. Our vendor, Zacks Investment Research, might revise this date in the future, once the company announces the actual earnings date. According to Zacks Investment Research, based on  12 analysts' forecasts, the consensus EPS forecast for the quarter is $0.41.  The reported EPS for the same quarter last year was $0.24.",
+      "heading": "PLTR Earnings Date",
+      "announcement": "Earnings announcement* for PLTR: Feb 1, 2027",
+      "eQRResposeModel": {
+        "text": [
+          "PLTR has a \"high\" Earnings Quality Ranking (EQR) for the 24th consecutive week. Earnings quality refers to the extent to which current earnings predict future earnings. \"High-quality\" earnings are expected to persist, while \"low-quality\" earnings do not. EQR is a weekly ranking of relative earnings quality for a large universe of publicly traded US equities. Companies are compared to peers in their industry. Find out more about EQR data."
+        ],
+        "boldText": null,
+        "dataLinkUrl": {
+          "label": "Find out more about EQR data",
+          "value": "https://data.nasdaq.com/databases/EQR"
+        }
+      }
+    },
+    "timestamp": 1797469139492
   }
 }

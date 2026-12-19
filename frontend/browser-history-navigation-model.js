@@ -21,7 +21,12 @@
     osmandamentos: 'commandments',
     futuros: 'futuresintelligence',
     inteligenciafuturos: 'futuresintelligence',
-    futures: 'futuresintelligence'
+    futures: 'futuresintelligence',
+    biases: 'mentalbiases',
+    vieses: 'mentalbiases',
+    armadilhas: 'mentalbiases',
+    mentaltraps: 'mentalbiases',
+    viesesarmadilhas: 'mentalbiases'
   };
 
   /**

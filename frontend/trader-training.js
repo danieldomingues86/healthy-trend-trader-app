@@ -1052,23 +1052,37 @@
       banner.className = 'tt-contextual-focus-banner';
     }
 
-    const formGrid = newTradePage.querySelector('#tradeDataStage .form-grid') ||
-                     newTradePage.querySelector('.form-card .form-grid') ||
-                     newTradePage.querySelector('.form-grid');
-
-    if (formGrid && formGrid.parentNode) {
-      if (banner.parentNode !== formGrid.parentNode || banner.nextSibling !== formGrid) {
-        formGrid.parentNode.insertBefore(banner, formGrid);
+    const workbenchHead = newTradePage.querySelector('.trade-workbench-head');
+    if (workbenchHead) {
+      banner.classList.add('is-in-workbench-head');
+      const cyclePill = workbenchHead.querySelector('#newTradeCyclePill');
+      if (cyclePill && cyclePill.parentNode === workbenchHead) {
+        if (banner.parentNode !== workbenchHead || banner.nextSibling !== cyclePill) {
+          workbenchHead.insertBefore(banner, cyclePill);
+        }
+      } else if (banner.parentNode !== workbenchHead) {
+        workbenchHead.appendChild(banner);
       }
     } else {
-      const formCard = newTradePage.querySelector('.form-card') || newTradePage.querySelector('.hero') || newTradePage.firstChild;
-      if (formCard && formCard.parentNode) {
-        if (banner.parentNode !== formCard.parentNode || banner.nextSibling !== formCard) {
-          formCard.parentNode.insertBefore(banner, formCard);
+      banner.classList.remove('is-in-workbench-head');
+      const formGrid = newTradePage.querySelector('#tradeDataStage .form-grid') ||
+                       newTradePage.querySelector('.form-card .form-grid') ||
+                       newTradePage.querySelector('.form-grid');
+
+      if (formGrid && formGrid.parentNode) {
+        if (banner.parentNode !== formGrid.parentNode || banner.nextSibling !== formGrid) {
+          formGrid.parentNode.insertBefore(banner, formGrid);
         }
       } else {
-        if (banner.parentNode !== newTradePage || newTradePage.firstChild !== banner) {
-          newTradePage.prepend(banner);
+        const formCard = newTradePage.querySelector('.form-card') || newTradePage.querySelector('.hero') || newTradePage.firstChild;
+        if (formCard && formCard.parentNode) {
+          if (banner.parentNode !== formCard.parentNode || banner.nextSibling !== formCard) {
+            formCard.parentNode.insertBefore(banner, formCard);
+          }
+        } else {
+          if (banner.parentNode !== newTradePage || newTradePage.firstChild !== banner) {
+            newTradePage.prepend(banner);
+          }
         }
       }
     }

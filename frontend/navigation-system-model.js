@@ -606,6 +606,17 @@
       proOnly: true
     },
     {
+      id: 'mentalbiases',
+      page: 'mentalbiases',
+      label: 'Vieses & Armadilhas Mentais',
+      labelEn: 'Biases & Mental Traps',
+      category: 'mindset',
+      icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 20.5 7.5v9L12 21.2 3.5 16.5v-9Z"/><path d="M12 7.2v4.3l3.6 2.1M12 11.5 8.4 13.6"/></svg>`,
+      desc: 'FOMO, vieses cognitivos, impulsos emocionais e armadilhas comportamentais.',
+      descEn: 'FOMO, cognitive biases, emotional impulses and behavioral traps.',
+      proOnly: true
+    },
+    {
       id: 'wisdom',
       page: 'wisdom',
       label: 'Sabedoria do Trader',

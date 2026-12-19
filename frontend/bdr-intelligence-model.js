@@ -75,7 +75,8 @@
     ASML34: { bdrSymbol: 'ASML34', underlyingSymbol: 'ASML', name: 'ASML Holding N.V.', exchange: 'NASDAQ', country: 'EUA', benchmarkId: 'NASDAQ', benchmarkName: 'Nasdaq-100', bdrsPerShare: 40, sector: 'Tecnologia' },
     CSCO34: { bdrSymbol: 'CSCO34', underlyingSymbol: 'CSCO', name: 'Cisco Systems Inc.', exchange: 'NASDAQ', country: 'EUA', benchmarkId: 'NASDAQ', benchmarkName: 'Nasdaq-100', bdrsPerShare: 5, sector: 'Tecnologia' },
     PEPB34: { bdrSymbol: 'PEPB34', underlyingSymbol: 'PEP', name: 'PepsiCo Inc.', exchange: 'NASDAQ', country: 'EUA', benchmarkId: 'NASDAQ', benchmarkName: 'Nasdaq-100', bdrsPerShare: 12, sector: 'Consumo' },
-    QCOM34: { bdrSymbol: 'QCOM34', underlyingSymbol: 'QCOM', name: 'QUALCOMM Inc.', exchange: 'NASDAQ', country: 'EUA', benchmarkId: 'NASDAQ', benchmarkName: 'Nasdaq-100', bdrsPerShare: 12, sector: 'Tecnologia' }
+    QCOM34: { bdrSymbol: 'QCOM34', underlyingSymbol: 'QCOM', name: 'QUALCOMM Inc.', exchange: 'NASDAQ', country: 'EUA', benchmarkId: 'NASDAQ', benchmarkName: 'Nasdaq-100', bdrsPerShare: 12, sector: 'Tecnologia' },
+    ANTH34: { bdrSymbol: 'ANTH34', underlyingSymbol: 'ANT', name: 'Anthropic PBC', exchange: 'NASDAQ', country: 'EUA', benchmarkId: 'NASDAQ', benchmarkName: 'Nasdaq-100', bdrsPerShare: 8, sector: 'Tecnologia' }
   };
 
   function isBdrTicker(symbol) {

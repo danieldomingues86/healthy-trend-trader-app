@@ -116,9 +116,22 @@ async function getOpportunityRadarData(cache, options = {}) {
   const fiiItems = Array.isArray(cache.relativeStrengthByClass?.fii?.items)
     ? cache.relativeStrengthByClass.fii.items
     : [];
-  const bdrItems = Array.isArray(cache.relativeStrengthByClass?.bdr?.items)
+  const rawBdrItems = Array.isArray(cache.relativeStrengthByClass?.bdr?.items)
     ? cache.relativeStrengthByClass.bdr.items
     : [];
+  const knownBdrSet = new Set(rawBdrItems.map((it) => String(it?.symbol || '').trim().toUpperCase()).filter(Boolean));
+  const extraCatalogBdrs = (marketData.BDR_CATALOG || [])
+    .filter(([sym]) => !knownBdrSet.has(sym))
+    .map(([symbol, name, sector, originalSymbol, internationalBenchmark]) => ({
+      symbol,
+      name,
+      sector,
+      assetClass: 'bdr',
+      originalSymbol,
+      internationalBenchmark,
+      score: 80
+    }));
+  const bdrItems = [...rawBdrItems, ...extraCatalogBdrs];
 
   const isPositiveCycle = (state) => {
     const s = String(state || '').trim().toLowerCase();
@@ -144,7 +157,7 @@ async function getOpportunityRadarData(cache, options = {}) {
       seenSymbols.add(symbol);
 
       const candles = b3Histories.get(symbol);
-      if (!Array.isArray(candles) || candles.length < 30) continue;
+      if (!Array.isArray(candles) || candles.length < 21) continue;
 
       // Salvaguarda mandatória: Liquidity Gate (Hard Gate global)
       let liquidityResult = null;
@@ -253,7 +266,7 @@ async function getOpportunityRadarData(cache, options = {}) {
   const oversoldLevel = 10;
   if (true) {
     for (const [symbol, candles] of b3Histories.entries()) {
-      if (!Array.isArray(candles) || candles.length < 30) continue;
+      if (!Array.isArray(candles) || candles.length < 21) continue;
       const marketCat = OpportunityRadarModel.resolveMarketCategory({ symbol });
 
       // Salvaguarda mandatória: Liquidity Gate (Hard Gate global)

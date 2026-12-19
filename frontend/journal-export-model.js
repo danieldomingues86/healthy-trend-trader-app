@@ -1,9 +1,29 @@
 (function (root, factory) {
-  const model = factory();
+  const scenariosModel = (typeof module === 'object' && module.exports)
+    ? require('./operational-scenarios-model')
+    : (typeof window !== 'undefined' ? window.OperationalScenariosModel : null);
+  const model = factory(scenariosModel);
   if (typeof module === 'object' && module.exports) module.exports = model;
   else root.JournalExportModel = model;
-}(typeof window === 'undefined' ? globalThis : window, function () {
+}(typeof window === 'undefined' ? globalThis : window, function (operationalScenarios) {
   'use strict';
+
+  function resolveTradeScenarioForExport(tr = {}) {
+    if (operationalScenarios && typeof operationalScenarios.classifyHistoricalRecord === 'function') {
+      return operationalScenarios.classifyHistoricalRecord(tr);
+    }
+    const raw = String(tr.operationalScenario || tr.operational_scenario || tr.strategyType || tr.strategy_type || '').toUpperCase();
+    if (raw.includes('IFR2') || raw.includes('FR2')) {
+      return { scenarioId: null, legacyTag: 'LEGADO_IFR2', isLegacy: true, displayLabel: 'Legado · IFR2 (Histórico)', classification: 'Legado' };
+    }
+    if (raw === 'CENARIO_01_CONTRACAO_RETOMADA' || raw.includes('VOLATILITY')) {
+      return { scenarioId: 'CENARIO_01_CONTRACAO_RETOMADA', legacyTag: null, isLegacy: false, displayLabel: 'Cenário 01 — Contração e Retomada', classification: 'Volatilidade' };
+    }
+    if (raw === 'CENARIO_02_ROMPIMENTO_EXPANSAO' || raw === 'TREND_FOLLOWING') {
+      return { scenarioId: 'CENARIO_02_ROMPIMENTO_EXPANSAO', legacyTag: null, isLegacy: false, displayLabel: 'Cenário 02 — Rompimento e Expansão', classification: 'Tendência' };
+    }
+    return { scenarioId: null, legacyTag: 'NAO_CLASSIFICADO_LEGADO', isLegacy: true, displayLabel: 'Legado · Sem Classificação', classification: 'Legado' };
+  }
 
   const AI_DEFAULT_INSTRUCTIONS = 'Analise este Diário do Trader procurando padrões recorrentes entre contexto de mercado, qualidade da execução, respeito ao plano, estado emocional e intensidade emocional. Identifique comportamentos que aparecem nos melhores e piores dias, possíveis gatilhos emocionais, violações recorrentes do processo e mudanças ao longo do período. Baseie suas conclusões somente nos dados fornecidos.';
 
@@ -235,11 +255,16 @@
         lines.push('');
         r.trades.forEach((tr, trIdx) => {
           const dir = tr.direction === 'short' ? 'SHORT (Venda)' : 'LONG (Compra)';
-          const isVol = (tr.strategyType || tr.strategy_type || '').toUpperCase().includes('VOLATILITY');
-          const stratLabel = isVol ? '⚡ Volatility Trading' : '📈 Trend Following';
+          const sc = resolveTradeScenarioForExport(tr);
+          const stratLabel = sc.isLegacy ? sc.displayLabel : `${sc.displayLabel} (${sc.classification})`;
           lines.push(`Trade #${trIdx + 1}: ${tr.ticker || 'ATIVO'} (${dir}) [${stratLabel}]`);
           const trigger = tr.setup || tr.setupTrigger || 'Não informado';
           lines.push(`- Gatilho de Entrada: ${trigger} · Grade: ${tr.grade || '—'} · Timeframe: ${tr.timeframe || '—'} · Entrada: ${tr.entryTime || '—'}`);
+          const ctxParts = [];
+          if (tr.smaStructureContext) ctxParts.push(`Estrutura SMA 20/200: ${tr.smaStructureContext}`);
+          if (tr.keltnerRelation) ctxParts.push(`Banda de Keltner: ${tr.keltnerRelation}`);
+          if (typeof tr.triggerConfirmed === 'boolean') ctxParts.push(`Confirmação do gatilho: ${tr.triggerConfirmed ? 'Confirmado' : 'Sem confirmação'}`);
+          if (ctxParts.length) lines.push(`- Contexto Método Ouro: ${ctxParts.join(' | ')}`);
           const ex = tr.execution || {};
           const exParts = [];
           if (ex.entryPrice != null) exParts.push(`Entrada: ${ex.entryPrice}`);
@@ -345,20 +370,30 @@
         };
 
         if (Array.isArray(r.trades) && r.trades.length > 0) {
-          item.trades = r.trades.map(tr => ({
-            id: tr.id,
-            strategyType: (tr.strategyType || tr.strategy_type || '').toUpperCase().includes('VOLATILITY') ? 'VOLATILITY_TRADING' : 'TREND_FOLLOWING',
-            ticker: tr.ticker,
-            direction: tr.direction,
-            setup: tr.setup,
-            setupTrigger: tr.setupTrigger,
-            grade: tr.grade,
-            timeframe: tr.timeframe,
-            entryTime: tr.entryTime,
-            execution: tr.execution,
-            management: tr.management,
-            postTrade: tr.postTrade
-          }));
+          item.trades = r.trades.map(tr => {
+            const sc = resolveTradeScenarioForExport(tr);
+            return {
+              id: tr.id,
+              operationalScenario: sc.scenarioId,
+              scenarioLabel: sc.displayLabel,
+              scenarioClassification: sc.classification,
+              legacyStrategyTag: sc.legacyTag,
+              strategyType: sc.scenarioId || sc.legacyTag,
+              ticker: tr.ticker,
+              direction: tr.direction,
+              setup: tr.setup,
+              setupTrigger: tr.setupTrigger,
+              smaStructureContext: tr.smaStructureContext || '',
+              keltnerRelation: tr.keltnerRelation || '',
+              triggerConfirmed: typeof tr.triggerConfirmed === 'boolean' ? tr.triggerConfirmed : null,
+              grade: tr.grade,
+              timeframe: tr.timeframe,
+              entryTime: tr.entryTime,
+              execution: tr.execution,
+              management: tr.management,
+              postTrade: tr.postTrade
+            };
+          });
         }
 
         return item;

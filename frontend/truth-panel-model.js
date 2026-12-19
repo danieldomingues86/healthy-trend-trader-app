@@ -14,12 +14,46 @@
     const RiskOfRuinModel = (() => {
       try { return require('./risk-of-ruin-model.js'); } catch (_) { return null; }
     })();
-    module.exports = factory(StrategyAnalyticsModel, RiskOfRuinModel);
+    const OperationalScenariosModel = (() => {
+      try { return require('./operational-scenarios-model.js'); } catch (_) { return null; }
+    })();
+    module.exports = factory(StrategyAnalyticsModel, RiskOfRuinModel, OperationalScenariosModel);
   } else {
-    root.TruthPanelModel = factory(root.StrategyAnalyticsModel, root.RiskOfRuinModel);
+    root.TruthPanelModel = factory(root.StrategyAnalyticsModel, root.RiskOfRuinModel, root.OperationalScenariosModel);
   }
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (StrategyAnalyticsModel, RiskOfRuinModel) {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (StrategyAnalyticsModel, RiskOfRuinModel, OperationalScenariosModel) {
   'use strict';
+
+  const SCENARIO_1 = 'CENARIO_01_CONTRACAO_RETOMADA';
+  const SCENARIO_2 = 'CENARIO_02_ROMPIMENTO_EXPANSAO';
+  const LEGACY_IFR2 = 'LEGADO_IFR2';
+  const LEGACY_UNCLASSIFIED = 'NAO_CLASSIFICADO_LEGADO';
+
+  function classifyTradeScenario(raw) {
+    if (OperationalScenariosModel && typeof OperationalScenariosModel.classifyHistoricalRecord === 'function') {
+      return OperationalScenariosModel.classifyHistoricalRecord(raw || {});
+    }
+    const r = raw || {};
+    const str = String(r.operational_scenario || r.operationalScenario || r.strategy_type || r.strategyType || r.metadata?.strategyType || '').trim().toUpperCase();
+    const trig = String(r.setup_trigger || r.setupTrigger || r.setup || '').trim().toUpperCase();
+    if (str.includes('IFR2') || str.includes('FR2') || trig.includes('IFR2') || trig.includes('FR2')) {
+      return { scenarioId: null, legacyTag: LEGACY_IFR2, isLegacy: true, includeInActiveStats: false, displayLabel: 'Legado · IFR2/FR2 (Histórico)', classification: 'Legado' };
+    }
+    if (str === SCENARIO_1 || str === 'VOLATILITY_TRADING') {
+      return { scenarioId: SCENARIO_1, legacyTag: null, isLegacy: false, includeInActiveStats: true, displayLabel: 'Cenário 01 — Contração e Retomada', classification: 'Volatilidade' };
+    }
+    if (str === SCENARIO_2 || str === 'TREND_FOLLOWING') {
+      return { scenarioId: SCENARIO_2, legacyTag: null, isLegacy: false, includeInActiveStats: true, displayLabel: 'Cenário 02 — Rompimento e Expansão', classification: 'Tendência' };
+    }
+    return { scenarioId: null, legacyTag: LEGACY_UNCLASSIFIED, isLegacy: true, includeInActiveStats: false, displayLabel: 'Legado · Sem Classificação', classification: 'Legado' };
+  }
+
+  function computeMedian(values) {
+    const nums = (Array.isArray(values) ? values : []).filter(v => Number.isFinite(Number(v))).map(Number).sort((a, b) => a - b);
+    if (!nums.length) return 0;
+    const mid = Math.floor(nums.length / 2);
+    return nums.length % 2 === 0 ? round2((nums[mid - 1] + nums[mid]) / 2) : round2(nums[mid]);
+  }
 
   function round2(val) {
     return Math.round((Number(val || 0) + Number.EPSILON) * 100) / 100;
@@ -70,6 +104,13 @@
 
   function normalizeTrade(raw) {
     if (!raw) return null;
+    const sc = classifyTradeScenario(raw);
+    const meta = raw.metadata && typeof raw.metadata === 'object' ? raw.metadata : {};
+    const maeRaw = raw.maeR ?? raw.mae_r ?? meta.maeR ?? meta.mae_r ?? null;
+    const mfeRaw = raw.mfeR ?? raw.mfe_r ?? meta.mfeR ?? meta.mfe_r ?? null;
+    const maeR = maeRaw !== null && Number.isFinite(Number(maeRaw)) ? round2(Number(maeRaw)) : null;
+    const mfeR = mfeRaw !== null && Number.isFinite(Number(mfeRaw)) ? round2(Number(mfeRaw)) : null;
+
     if (StrategyAnalyticsModel && typeof StrategyAnalyticsModel.normalizeTrade === 'function') {
       const norm = StrategyAnalyticsModel.normalizeTrade(raw);
       if (norm) {
@@ -78,6 +119,13 @@
         norm.marketCycleLabel = resolveMarketCycleLabel(raw);
         norm.grade = raw.rubric_grade || norm.rubricGrade || 'Não informado';
         norm.setup = raw.setup || norm.setup || 'Setup não informado';
+        norm.operationalScenario = sc.scenarioId;
+        norm.scenarioLabel = sc.displayLabel;
+        norm.scenarioClassification = sc.classification;
+        norm.legacyStrategyTag = sc.legacyTag;
+        norm.isLegacyScenario = sc.isLegacy;
+        norm.maeR = maeR;
+        norm.mfeR = mfeR;
         return norm;
       }
     }
@@ -105,6 +153,13 @@
       id: raw.id,
       symbol: raw.ticker || raw.asset || 'ATIVO',
       strategyType: raw.strategy_type || raw.strategyType || raw.metadata?.strategyType || 'TREND_FOLLOWING',
+      operationalScenario: sc.scenarioId,
+      scenarioLabel: sc.displayLabel,
+      scenarioClassification: sc.classification,
+      legacyStrategyTag: sc.legacyTag,
+      isLegacyScenario: sc.isLegacy,
+      maeR,
+      mfeR,
       direction: raw.direction || 'long',
       setup: raw.setup || 'Setup não informado',
       grade: raw.rubric_grade || 'Não informado',
@@ -160,10 +215,19 @@
         return false;
       }
 
-      // 4. Estratégia
+      // 4. Cenário Operacional / Estratégia (mesma regra de classificação do Diário de Trader)
       if (filters.strategy && filters.strategy !== 'ALL') {
-        const s = norm.strategyType || 'TREND_FOLLOWING';
-        if (s !== filters.strategy) return false;
+        const f = String(filters.strategy).trim().toUpperCase();
+        if (f === 'ACTIVE_SCENARIOS') {
+          if (norm.isLegacyScenario || !norm.operationalScenario) return false;
+        } else if (f === SCENARIO_1 || f === SCENARIO_2) {
+          if (norm.isLegacyScenario || norm.operationalScenario !== f) return false;
+        } else if (f === LEGACY_IFR2 || f === LEGACY_UNCLASSIFIED) {
+          if (norm.legacyStrategyTag !== f) return false;
+        } else {
+          const s = String(norm.strategyType || 'TREND_FOLLOWING').trim().toUpperCase();
+          if (s !== f) return false;
+        }
       }
 
       // 5. Direção
@@ -780,11 +844,148 @@
     };
   }
 
+  /**
+   * Comparativo independente de performance entre Cenário 01, Cenário 02
+   * e registros históricos legados (IFR2/FR2 e Sem Classificação), com
+   * reconciliação exata e aviso de tamanho de amostra (< 20 operações).
+   */
+  function calculateScenarioComparison(trades, initialCapital = 100000) {
+    const closed = (Array.isArray(trades) ? trades : []).filter(t => t && String(t.status || 'closed').toLowerCase() === 'closed');
+    const normAll = closed.map(normalizeTrade).filter(Boolean);
+
+    const buckets = {
+      [SCENARIO_1]: [],
+      [SCENARIO_2]: [],
+      [LEGACY_IFR2]: [],
+      [LEGACY_UNCLASSIFIED]: []
+    };
+
+    normAll.forEach(item => {
+      if (!item.isLegacyScenario && item.operationalScenario && buckets[item.operationalScenario]) {
+        buckets[item.operationalScenario].push(item);
+      } else if (item.legacyStrategyTag === LEGACY_IFR2) {
+        buckets[LEGACY_IFR2].push(item);
+      } else {
+        buckets[LEGACY_UNCLASSIFIED].push(item);
+      }
+    });
+
+    function summarizeBucket(id, label, classification, isLegacy, items) {
+      const rawItems = items.map(x => x.raw || x);
+      const totalTrades = items.length;
+      const wins = items.filter(t => t.netResult > 0);
+      const losses = items.filter(t => t.netResult < 0);
+      const grossProfit = round2(wins.reduce((s, t) => s + t.netResult, 0));
+      const grossLoss = round2(Math.abs(losses.reduce((s, t) => s + t.netResult, 0)));
+      const netProfit = round2(grossProfit - grossLoss);
+      const winRatePct = totalTrades > 0 ? round2((wins.length / totalTrades) * 100) : 0;
+      const profitFactor = grossLoss > 0 ? round2(grossProfit / grossLoss) : (grossProfit > 0 ? 999 : 0);
+      const totalR = round2(items.reduce((s, t) => s + (Number(t.r) || 0), 0));
+      const avgResult = totalTrades > 0 ? round2(netProfit / totalTrades) : 0;
+      const medianResult = computeMedian(items.map(t => t.netResult));
+      const avgR = totalTrades > 0 ? round2(totalR / totalTrades) : 0;
+      const medianR = computeMedian(items.map(t => t.r));
+      const equity = buildEquitySeries(rawItems, initialCapital);
+
+      const maeList = items.map(t => t.maeR).filter(v => v !== null && Number.isFinite(v));
+      const mfeList = items.map(t => t.mfeR).filter(v => v !== null && Number.isFinite(v));
+      const avgMaeR = maeList.length > 0 ? round2(maeList.reduce((a, b) => a + b, 0) / maeList.length) : null;
+      const avgMfeR = mfeList.length > 0 ? round2(mfeList.reduce((a, b) => a + b, 0) / mfeList.length) : null;
+
+      const byAsset = {};
+      const byPeriod = {};
+      const byMarketContext = {};
+      items.forEach(t => {
+        const sym = t.symbol || 'ATIVO';
+        byAsset[sym] = byAsset[sym] || { symbol: sym, count: 0, netResult: 0, totalR: 0 };
+        byAsset[sym].count += 1;
+        byAsset[sym].netResult = round2(byAsset[sym].netResult + t.netResult);
+        byAsset[sym].totalR = round2(byAsset[sym].totalR + (Number(t.r) || 0));
+
+        const periodKey = String(t.exitDate || '').slice(0, 7) || 'Sem data';
+        byPeriod[periodKey] = byPeriod[periodKey] || { period: periodKey, count: 0, netResult: 0, totalR: 0 };
+        byPeriod[periodKey].count += 1;
+        byPeriod[periodKey].netResult = round2(byPeriod[periodKey].netResult + t.netResult);
+        byPeriod[periodKey].totalR = round2(byPeriod[periodKey].totalR + (Number(t.r) || 0));
+
+        const ctxKey = t.marketCycleLabel || 'Não informado';
+        byMarketContext[ctxKey] = byMarketContext[ctxKey] || { context: ctxKey, count: 0, netResult: 0, totalR: 0 };
+        byMarketContext[ctxKey].count += 1;
+        byMarketContext[ctxKey].netResult = round2(byMarketContext[ctxKey].netResult + t.netResult);
+        byMarketContext[ctxKey].totalR = round2(byMarketContext[ctxKey].totalR + (Number(t.r) || 0));
+      });
+
+      const sampleWarning = totalTrades === 0
+        ? 'Nenhuma operação encerrada registrada neste cenário.'
+        : (totalTrades < 20
+          ? `Amostra reduzida (${totalTrades} trades; mínimo recomendado: 20) — interprete com cautela.`
+          : null);
+
+      return {
+        id,
+        label,
+        classification,
+        isLegacy,
+        totalTrades,
+        sampleSize: totalTrades,
+        sampleWarning,
+        winsCount: wins.length,
+        lossesCount: losses.length,
+        winRatePct,
+        netProfit,
+        expectancyAmount: avgResult,
+        expectancyR: avgR,
+        profitFactor,
+        avgResult,
+        medianResult,
+        totalR,
+        avgR,
+        medianR,
+        maxDrawdownAmount: equity.maxDrawdownAmount,
+        maxDrawdownPct: equity.maxDrawdownPct,
+        avgMaeR,
+        avgMfeR,
+        byAsset: Object.values(byAsset).sort((a, b) => b.count - a.count),
+        byPeriod: Object.values(byPeriod).sort((a, b) => a.period.localeCompare(b.period)),
+        byMarketContext: Object.values(byMarketContext).sort((a, b) => b.count - a.count)
+      };
+    }
+
+    const cenario01 = summarizeBucket(SCENARIO_1, 'Cenário 01 — Contração e Retomada', 'Volatilidade', false, buckets[SCENARIO_1]);
+    const cenario02 = summarizeBucket(SCENARIO_2, 'Cenário 02 — Rompimento e Expansão', 'Tendência', false, buckets[SCENARIO_2]);
+    const legacyIfr2 = summarizeBucket(LEGACY_IFR2, 'Legado · IFR2/FR2 (Histórico)', 'Legado', true, buckets[LEGACY_IFR2]);
+    const legacyUnclassified = summarizeBucket(LEGACY_UNCLASSIFIED, 'Legado · Sem Classificação', 'Legado', true, buckets[LEGACY_UNCLASSIFIED]);
+
+    const activeScenariosCount = cenario01.totalTrades + cenario02.totalTrades;
+    const legacyTotalCount = legacyIfr2.totalTrades + legacyUnclassified.totalTrades;
+
+    return {
+      scenarios: {
+        [SCENARIO_1]: cenario01,
+        [SCENARIO_2]: cenario02
+      },
+      legacy: {
+        [LEGACY_IFR2]: legacyIfr2,
+        [LEGACY_UNCLASSIFIED]: legacyUnclassified
+      },
+      reconciliation: {
+        totalClosedTrades: normAll.length,
+        activeScenariosCount,
+        legacyIfr2Count: legacyIfr2.totalTrades,
+        legacyUnclassifiedCount: legacyUnclassified.totalTrades,
+        legacyTotalCount,
+        reconciled: (activeScenariosCount + legacyTotalCount) === normAll.length
+      }
+    };
+  }
+
   return {
+    classifyTradeScenario,
     normalizeTrade,
     filterTrades,
     buildEquitySeries,
     calculateOverview,
+    calculateScenarioComparison,
     calculateEfficiency,
     calculateQuality,
     calculateBehavior,

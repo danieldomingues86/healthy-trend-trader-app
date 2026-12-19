@@ -206,11 +206,7 @@
     GBI: 'RBI'
   };
 
-  const ALL_CATALOG_TRIGGERS = [
-    TRIGGERS[0],
-    IFR2_TRIGGER,
-    ...TRIGGERS.slice(1)
-  ];
+  const ALL_CATALOG_TRIGGERS = [...TRIGGERS];
 
   const TRIGGER_MAP = new Map([...ALL_CATALOG_TRIGGERS, ...SHORT_TRIGGERS].map(t => [t.id, t]));
   const TREND_TRIGGER_MAP = new Map([...TRIGGERS, ...SHORT_TRIGGERS].map(t => [t.id, t]));
@@ -242,10 +238,7 @@
     return s === 'TREND_FOLLOWING' || s === 'TREND';
   }
 
-  function getAllTriggers(strategy) {
-    if (strategy === 'ALL' || isVolatilityStrategy(strategy) || (strategy && typeof strategy === 'object' && strategy.includeVolatility)) {
-      return ALL_CATALOG_TRIGGERS.map(t => ({ ...t }));
-    }
+  function getAllTriggers() {
     return TRIGGERS.map(t => ({ ...t }));
   }
 
@@ -258,7 +251,7 @@
   function isValidTrigger(id, strategy) {
     if (!id || typeof id !== 'string') return false;
     const key = normalizeKey(id);
-    if (!key || !TRIGGER_MAP.has(key)) return false;
+    if (!key || key === 'IFR2_LEGADO' || !TRIGGER_MAP.has(key)) return false;
     if (isTrendStrategy(strategy)) {
       return TREND_TRIGGER_MAP.has(key);
     }
@@ -281,11 +274,12 @@
       normalized.includes('ifr2') ||
       normalized.includes('ifr(2)') ||
       normalized.includes('ifr 2') ||
+      normalized.includes('fr2') ||
       normalized === 'ifr' ||
       normalized.includes('volatility_swing_ifr2') ||
       normalized.includes('volatility swing')
     ) {
-      return 'IFR2';
+      return 'IFR2_LEGADO';
     }
     if (normalized.includes('gbi') || (normalized.includes('verde') && normalized.includes('ignorada'))) {
       return 'GBI';
@@ -318,6 +312,7 @@
   function getTriggerLabel(idOrValue, fallback = 'Não informado') {
     if (!idOrValue) return fallback;
     const key = normalizeKey(String(idOrValue));
+    if (key === 'IFR2_LEGADO') return 'IFR2 (Legado · Histórico)';
     if (key && TRIGGER_MAP.has(key)) {
       return TRIGGER_MAP.get(key).name;
     }
@@ -325,9 +320,7 @@
   }
 
   function getTriggerOptions(strategy, direction) {
-    const baseList = (strategy === 'ALL' || isVolatilityStrategy(strategy))
-      ? ALL_CATALOG_TRIGGERS
-      : TRIGGERS;
+    const baseList = TRIGGERS;
     const isShort = isShortDirection(direction);
     const list = isShort
       ? baseList.map(t => {

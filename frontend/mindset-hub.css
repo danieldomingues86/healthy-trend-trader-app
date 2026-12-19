@@ -1,914 +1,760 @@
-/* Mentalidade — Central de Treinamento Mental do Trader */
+/* ==========================================================================
+   MENTALIDADE — GALERIA DE EXPERIÊNCIAS PREMIUM (YIN YANG EXPERIENCE)
+   Arquitetura 100% espelhada entre BLACK (Sombra) e WHITE (Luz):
+   - Geometria, grid 3x2, tipografia, espaçamentos e painéis inferiores únicos.
+   - Tokens visuais estritamente separados por tema (data-theme="black" | "white").
+   - Hero superior integralmente removido.
+   ========================================================================== */
 
-/* Reset do container content para permitir aproveitamento total do espaço horizontal */
-body:has(#mindset.active) .content {
-  max-width: none !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  background: #f8faf9;
+/* --------------------------------------------------------------------------
+   1. TOKENS VISUAIS POR TEMA (SOMENTE PALETA, BORDAS, SOMBRAS E ILUMINAÇÃO)
+   -------------------------------------------------------------------------- */
+#mindset,
+:root[data-theme="black"] #mindset,
+body[data-theme="black"] #mindset,
+#mindset .mindset-hub[data-mindset-theme="black"] {
+  --mh-page-bg: transparent;
+  --mh-card-bg: #0b0c10;
+  --mh-card-border: rgba(216, 170, 76, 0.36);
+  --mh-card-border-hover: rgba(236, 192, 96, 0.72);
+  --mh-card-shadow: 0 14px 34px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 224, 150, 0.08);
+  --mh-card-shadow-hover: 0 18px 40px rgba(0, 0, 0, 0.66), 0 0 22px rgba(216, 170, 76, 0.14);
+  --mh-card-shade:
+    linear-gradient(90deg, rgba(10, 11, 15, 0.96) 0%, rgba(10, 11, 15, 0.87) 37%, rgba(10, 11, 15, 0.36) 57%, rgba(10, 11, 15, 0.03) 80%),
+    linear-gradient(180deg, rgba(10, 11, 15, 0.02) 56%, rgba(10, 11, 15, 0.74) 100%);
+  --mh-icon-gold: #e8bc52;
+  --mh-title-main: #ffffff;
+  --mh-title-gold: #e7b94c;
+  --mh-desc: #e3e6ed;
+  --mh-desc-shadow: 0 1px 8px rgba(0, 0, 0, 0.88);
+  --mh-pill-bg: rgba(17, 16, 13, 0.84);
+  --mh-pill-border: rgba(216, 170, 76, 0.34);
+  --mh-pill-ink: #f3f1eb;
+  --mh-pill-hover-bg: rgba(42, 34, 18, 0.94);
+  --mh-pill-hover-border: rgba(238, 194, 98, 0.72);
+  --mh-pill-hover-ink: #ffe08d;
+  --mh-arrow-bg: radial-gradient(circle at 35% 30%, rgba(48, 36, 14, 0.92), rgba(16, 14, 10, 0.94));
+  --mh-arrow-border: #e5b74c;
+  --mh-arrow-ink: #f3c963;
+  --mh-arrow-shadow: 0 0 16px rgba(229, 183, 76, 0.30);
+  --mh-arrow-hover-bg: linear-gradient(145deg, #f0c55c, #c99428);
+  --mh-arrow-hover-ink: #14110a;
+
+  /* Painéis inferiores — Black (Sombra) */
+  --mh-widget-bg: #101116;
+  --mh-widget-border: rgba(255, 255, 255, 0.11);
+  --mh-widget-shadow: 0 12px 28px rgba(0, 0, 0, 0.46);
+  --mh-widget-title: #ffffff;
+  --mh-widget-sub: #a3a8b4;
+  --mh-state-tile-bg: #181a20;
+  --mh-state-tile-border: rgba(255, 255, 255, 0.08);
+  --mh-state-tile-ink: #e4e7ee;
+  --mh-state-good-bg: linear-gradient(180deg, rgba(34, 197, 94, 0.28) 0%, rgba(21, 128, 61, 0.34) 100%);
+  --mh-state-good-border: #38d16a;
+  --mh-state-good-ink: #ffffff;
+  --mh-state-good-shadow: 0 0 18px rgba(56, 209, 106, 0.24);
+  --mh-state-warn-bg: linear-gradient(180deg, rgba(234, 179, 8, 0.22) 0%, rgba(161, 98, 7, 0.26) 100%);
+  --mh-state-warn-border: #eab308;
+  --mh-state-bad-bg: linear-gradient(180deg, rgba(239, 68, 68, 0.24) 0%, rgba(153, 27, 27, 0.28) 100%);
+  --mh-state-bad-border: #ef4444;
+  --mh-select-bg: #181a20;
+  --mh-select-border: rgba(255, 255, 255, 0.14);
+  --mh-select-ink: #eceff5;
+  --mh-kpi-val: #ffffff;
+  --mh-kpi-lbl: #b6bcc8;
+  --mh-track-bg: rgba(255, 255, 255, 0.12);
+  --mh-bar-fill: linear-gradient(90deg, #1fd15f 0%, #3bf07b 100%);
+  --mh-quote-shade:
+    linear-gradient(95deg, rgba(12, 14, 18, 0.95) 0%, rgba(12, 14, 18, 0.84) 46%, rgba(12, 14, 18, 0.26) 78%, rgba(12, 14, 18, 0.08) 100%);
+  --mh-quote-ink: #ffffff;
+  --mh-quote-cite: rgba(243, 236, 218, 0.76);
+  --mh-nav-btn-bg: rgba(22, 24, 30, 0.86);
+  --mh-nav-btn-border: rgba(255, 255, 255, 0.15);
+  --mh-nav-btn-ink: #f1f3f8;
 }
 
+:root[data-theme="white"] #mindset,
+body[data-theme="white"] #mindset,
+#mindset .mindset-hub[data-mindset-theme="white"] {
+  --mh-page-bg: transparent;
+  --mh-card-bg: #fdfcf8;
+  --mh-card-border: rgba(204, 163, 82, 0.38);
+  --mh-card-border-hover: rgba(190, 138, 38, 0.68);
+  --mh-card-shadow: 0 10px 26px rgba(128, 98, 40, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --mh-card-shadow-hover: 0 16px 34px rgba(128, 98, 40, 0.15), 0 0 18px rgba(212, 164, 68, 0.14);
+  --mh-card-shade:
+    linear-gradient(90deg, rgba(253, 252, 248, 0.97) 0%, rgba(253, 252, 248, 0.90) 37%, rgba(253, 252, 248, 0.34) 57%, rgba(253, 252, 248, 0.02) 80%),
+    linear-gradient(180deg, rgba(253, 252, 248, 0.02) 58%, rgba(253, 252, 248, 0.64) 100%);
+  --mh-icon-gold: #c68b22;
+  --mh-title-main: #151513;
+  --mh-title-gold: #b67a1b;
+  --mh-desc: #2b2923;
+  --mh-desc-shadow: none;
+  --mh-pill-bg: rgba(255, 255, 255, 0.90);
+  --mh-pill-border: rgba(196, 160, 92, 0.36);
+  --mh-pill-ink: #1e1c18;
+  --mh-pill-hover-bg: #fff6de;
+  --mh-pill-hover-border: rgba(190, 138, 38, 0.66);
+  --mh-pill-hover-ink: #7d510b;
+  --mh-arrow-bg: linear-gradient(145deg, #fff9e6 0%, #f6df9b 100%);
+  --mh-arrow-border: #d79f2e;
+  --mh-arrow-ink: #6a4508;
+  --mh-arrow-shadow: 0 4px 14px rgba(212, 158, 46, 0.25);
+  --mh-arrow-hover-bg: linear-gradient(145deg, #f3cd69 0%, #d49824 100%);
+  --mh-arrow-hover-ink: #ffffff;
+
+  /* Painéis inferiores — White (Luz) */
+  --mh-widget-bg: #fdfcf9;
+  --mh-widget-border: rgba(198, 164, 98, 0.30);
+  --mh-widget-shadow: 0 10px 24px rgba(120, 94, 42, 0.07);
+  --mh-widget-title: #161513;
+  --mh-widget-sub: #625e55;
+  --mh-state-tile-bg: #f6f4ed;
+  --mh-state-tile-border: rgba(180, 154, 102, 0.22);
+  --mh-state-tile-ink: #27251f;
+  --mh-state-good-bg: linear-gradient(180deg, rgba(187, 247, 208, 0.72) 0%, rgba(134, 239, 172, 0.56) 100%);
+  --mh-state-good-border: #34c759;
+  --mh-state-good-ink: #113a1e;
+  --mh-state-good-shadow: 0 6px 16px rgba(52, 199, 89, 0.18);
+  --mh-state-warn-bg: linear-gradient(180deg, rgba(254, 243, 199, 0.85) 0%, rgba(253, 230, 138, 0.65) 100%);
+  --mh-state-warn-border: #d97706;
+  --mh-state-bad-bg: linear-gradient(180deg, rgba(254, 226, 226, 0.85) 0%, rgba(252, 165, 165, 0.55) 100%);
+  --mh-state-bad-border: #dc2626;
+  --mh-select-bg: #f7f5ee;
+  --mh-select-border: rgba(180, 154, 102, 0.32);
+  --mh-select-ink: #1f1d18;
+  --mh-kpi-val: #151513;
+  --mh-kpi-lbl: #434039;
+  --mh-track-bg: #e5e3db;
+  --mh-bar-fill: linear-gradient(90deg, #16c153 0%, #2dd86a 100%);
+  --mh-quote-shade:
+    linear-gradient(95deg, rgba(253, 252, 248, 0.96) 0%, rgba(253, 252, 248, 0.86) 46%, rgba(253, 252, 248, 0.24) 78%, rgba(253, 252, 248, 0.04) 100%);
+  --mh-quote-ink: #181714;
+  --mh-quote-cite: #5f584b;
+  --mh-nav-btn-bg: rgba(255, 255, 255, 0.88);
+  --mh-nav-btn-border: rgba(180, 154, 102, 0.34);
+  --mh-nav-btn-ink: #27251f;
+}
+
+/* --------------------------------------------------------------------------
+   2. ESTRUTURA E GEOMETRIA COMPARTILHADAS (100% IDÊNTICAS EM WHITE E BLACK)
+   -------------------------------------------------------------------------- */
 #mindset {
-  width: 100%;
-  min-height: calc(100vh - 64px);
-  margin: 0;
-  padding: clamp(14px, 1.4vw, 22px) clamp(18px, 2vw, 32px) clamp(24px, 2.5vw, 36px);
-  color: #111827;
-  background:
-    radial-gradient(circle at 10% 0%, rgba(16, 185, 129, 0.08), transparent 30%),
-    linear-gradient(180deg, #fbfdfc 0%, #f4f8f5 50%, #edf4f0 100%);
-  box-sizing: border-box;
+  background: var(--mh-page-bg);
 }
 
 .mindset-hub,
-.trader-rules-shell {
-  width: 100% !important;
-  max-width: none !important;
-  margin: 0 !important;
+.mindset-hub * {
   box-sizing: border-box;
+}
+
+.mindset-hub {
   display: flex;
   flex-direction: column;
-  gap: clamp(14px, 1.4vw, 20px);
+  gap: 14px;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 2px 0 8px;
 }
 
-/* Submodule Back Navigation */
-.mindset-sub-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 16px;
-  margin: 0 0 14px;
-  border: 1px solid #cbe3d6;
-  border-radius: 999px;
-  background: #ffffff;
-  color: #047857;
-  font: 700 12.5px/1 Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
-  cursor: pointer;
-  box-shadow: 0 3px 10px rgba(22, 72, 50, 0.05);
-  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
-}
-
-.mindset-sub-back:hover {
-  background: #ecfdf5;
-  border-color: #86efac;
-  transform: translateX(-2px);
-}
-
-/* 1. HERO — MENTE DE TRADER */
+/* Garantia absoluta de remoção de qualquer resquício do antigo Hero */
 .mindset-hero {
-  position: relative;
-  min-height: clamp(230px, 17.5vw, 275px);
-  border-radius: 20px;
-  overflow: hidden;
-  border: 1px solid rgba(16, 185, 129, 0.18);
-  box-shadow: 0 10px 30px rgba(15, 60, 42, 0.06);
-  background: url('../assets/mindset-hero-v1.png') center right / cover no-repeat;
-  display: flex;
-  align-items: center;
-  padding: clamp(18px, 2vw, 28px) clamp(22px, 2.6vw, 40px);
-  box-sizing: border-box;
-  isolation: isolate;
+  display: none !important;
 }
 
-.mindset-hero-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.98) 0%,
-    rgba(255, 255, 255, 0.92) 36%,
-    rgba(255, 255, 255, 0.50) 58%,
-    rgba(255, 255, 255, 0) 76%
-  );
-}
-
-.mindset-hero-copy {
-  position: relative;
-  z-index: 2;
-  max-width: min(860px, 76%);
-}
-
-.mindset-hero-kicker {
-  color: #111827;
-  font: 800 10.5px/1.2 Inter, Arial, sans-serif;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  margin-bottom: 6px;
-  display: block;
-}
-
-.mindset-hero h1 {
-  margin: 0;
-  color: #111827;
-  font: 800 clamp(26px, 2.4vw, 36px) / 1.05 Inter, Arial, sans-serif;
-  letter-spacing: -0.04em;
-}
-
-.mindset-hero h1 em {
-  font-style: normal;
-  color: #059669;
-}
-
-.mindset-hero h2 {
-  margin: 6px 0 0;
-  color: #1f2937;
-  font: 600 clamp(14px, 1.15vw, 17.5px) / 1.25 Inter, Arial, sans-serif;
-  letter-spacing: -0.02em;
-}
-
-.mindset-hero p {
-  margin: 8px 0 0;
-  color: #4b5563;
-  font: 500 clamp(12.5px, 0.95vw, 14px) / 1.5 Inter, Arial, sans-serif;
-  max-width: 600px;
-}
-
-.mindset-benefits {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: clamp(10px, 1.4vw, 24px);
-  margin-top: 18px;
-}
-
-.mindset-benefit {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font: 600 12px/1.25 Inter, Arial, sans-serif;
-  color: #1f2937;
-  flex-shrink: 0;
-}
-
-.mindset-benefit i {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  color: #059669;
-  flex-shrink: 0;
-}
-
-.mindset-benefit i svg {
-  width: 20px;
-  height: 20px;
-}
-
-.mindset-benefit span {
-  line-height: 1.25;
-  color: #1f2937;
-  max-width: 120px;
-}
-
-/* Floating Quote in Hero */
-.mindset-hero-quote {
-  position: absolute;
-  top: 22px;
-  right: 28px;
-  z-index: 2;
-  padding: 14px 18px;
-  max-width: 250px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.95);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
-}
-
-.mindset-hero-quote blockquote {
-  margin: 0;
-  color: #111827;
-  font: 600 clamp(13px, 0.95vw, 14.5px) / 1.35 Georgia, serif;
-  letter-spacing: -0.01em;
-}
-
-.mindset-hero-quote-line {
-  width: 32px;
-  height: 2px;
-  background: #10b981;
-  margin: 8px 0 6px;
-  border-radius: 999px;
-}
-
-.mindset-hero-quote cite {
-  display: block;
-  color: #059669;
-  font: 800 9px/1 Inter, Arial, sans-serif;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  font-style: normal;
-}
-
-/* 2. OS SEIS SUBMÓDULOS (GRADE 3x2) */
+/* Galeria Principal 3x2 */
 .mindset-submodules-section {
-  display: flex;
-  flex-direction: column;
+  width: 100%;
 }
 
 .mindset-module-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(14px, 1.3vw, 18px);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+
+/* 7 cards equilibrados: linha 1 com 4 cards, linha 2 com 3 cards mais largos */
+.mindset-module-grid > .mindset-module {
+  grid-column: span 3;
+}
+
+.mindset-module-grid > .mindset-module:nth-child(n + 5) {
+  grid-column: span 4;
+}
+
+.mindset-module-grid > .mindset-module:nth-child(-n + 4) .mindset-card-heading {
+  max-width: 64%;
+}
+
+.mindset-module-grid > .mindset-module:nth-child(-n + 4) .mindset-card-desc {
+  max-width: 60%;
 }
 
 .mindset-module {
   position: relative;
-  overflow: hidden;
-  min-height: 215px;
-  border-radius: 20px;
-  border: 1px solid rgba(0, 0, 0, 0.07);
-  padding: 18px 20px;
   display: flex;
   flex-direction: column;
+  min-height: clamp(238px, 26.2vh, 274px);
+  border-radius: 18px;
+  background: var(--mh-card-bg);
+  border: 1px solid var(--mh-card-border);
+  box-shadow: var(--mh-card-shadow);
+  overflow: hidden;
   cursor: pointer;
-  background: #ffffff;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.025);
-  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
   isolation: isolate;
-  box-sizing: border-box;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
 }
 
-.mindset-module::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background-image: var(--card-bg-img);
-  background-position: right center;
-  background-size: cover;
-  background-repeat: no-repeat;
-  transition: transform 0.3s ease;
-}
-
-.mindset-module::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(
-    90deg,
-    #ffffff 0%,
-    rgba(255, 255, 255, 0.98) 28%,
-    rgba(255, 255, 255, 0.70) 46%,
-    rgba(255, 255, 255, 0.15) 62%,
-    rgba(255, 255, 255, 0) 74%
-  );
-}
-
-.mindset-module:hover {
+.mindset-module:hover,
+.mindset-module:focus-visible {
   transform: translateY(-2px);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.07);
-  border-color: rgba(16, 185, 129, 0.45);
+  border-color: var(--mh-card-border-hover);
+  box-shadow: var(--mh-card-shadow-hover);
+  outline: none;
 }
 
-.mindset-module:hover::before {
-  transform: scale(1.03);
+/* Camada de Arte Oficial do Card */
+.mindset-card-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: var(--mh-card-bg);
 }
 
-.mindset-module.zen {
-  --card-bg-img: url('../assets/mindset-card-zen-v2.jpg');
+.mindset-card-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.mindset-module.library {
-  --card-bg-img: url('../assets/mindset-card-library-v2.jpg');
+.mindset-module:hover .mindset-card-art {
+  transform: scale(1.025);
 }
 
-.mindset-module.psychology {
-  --card-bg-img: url('../assets/mindset-card-psychology-v2.jpg');
+.mindset-card-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--mh-card-shade);
+  pointer-events: none;
 }
 
-.mindset-module.rules {
-  --card-bg-img: url('../assets/mindset-card-rules-v2.jpg');
-}
-
-.mindset-module.wisdom {
-  --card-bg-img: url('../assets/mindset-card-wisdom-v2.jpg');
-}
-
-.mindset-module.profile {
-  --card-bg-img: url('../assets/mindset-card-profile-v2.jpg');
-}
-
-.mindset-module-top {
+/* Conteúdo Interno do Card */
+.mindset-card-body {
+  position: relative;
+  z-index: 2;
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.mindset-module-title {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  flex-direction: column;
+  flex: 1;
+  padding: 17px 16px 14px 20px;
 }
 
 .mindset-module-icon {
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 14px;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--mh-icon-gold);
+  margin-bottom: 7px;
   flex-shrink: 0;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
 }
 
 .mindset-module-icon svg {
-  width: 24px;
-  height: 24px;
-}
-
-.mindset-module-icon.zen-icon {
-  background: #ecfdf5;
-  color: #059669;
-}
-
-.mindset-module-icon.library-icon {
-  background: #eff6ff;
-  color: #2563eb;
-}
-
-.mindset-module-icon.psychology-icon {
-  background: #f5f3ff;
-  color: #7c3aed;
-}
-
-.mindset-module-icon.rules-icon {
-  background: #fffbeb;
-  color: #d97706;
-}
-
-.mindset-module-icon.wisdom-icon {
-  background: #fff1f2;
-  color: #e11d48;
-}
-
-.mindset-module-icon.profile-icon {
-  background: #f0fdfa;
-  color: #0d9488;
-}
-
-.mindset-module h3 {
-  margin: 0;
-  font: 700 clamp(15px, 1.1vw, 16.5px) / 1.2 Inter, Arial, sans-serif;
-  color: #111827;
-  letter-spacing: -0.02em;
-}
-
-.mindset-module small {
+  width: 26px;
+  height: 26px;
   display: block;
-  margin-top: 2px;
-  font: 500 11.5px/1.2 Inter, Arial, sans-serif;
-  color: #6b7280;
 }
 
-.mindset-module-open {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.95);
-  border: 1px solid #e5e7eb;
-  color: #4b5563;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  flex-shrink: 0;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+.mindset-card-heading {
+  margin: 0 0 8px;
+  max-width: 58%;
+  font-family: Georgia, "Playfair Display", "Times New Roman", serif;
+  font-size: clamp(22px, 1.62vw, 27px);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: var(--mh-title-main);
 }
 
-.mindset-module-open svg {
-  width: 15px;
-  height: 15px;
+.mindset-title-main {
+  color: var(--mh-title-main);
 }
 
-.mindset-module:hover .mindset-module-open {
-  background: #10b981;
-  border-color: #10b981;
-  color: #ffffff;
-  transform: translateX(2px);
+.mindset-title-accent {
+  font-style: normal;
+  color: var(--mh-title-gold);
 }
 
-.mindset-module p {
-  max-width: 60%;
-  margin: 11px 0 0;
-  font: 500 12px/1.5 Inter, Arial, sans-serif;
-  color: #4b5563;
-  position: relative;
-  z-index: 1;
+.mindset-title-accent.stacked {
+  display: block;
+}
+
+.mindset-card-desc {
+  margin: 0 0 12px;
+  max-width: 53%;
+  font-size: 12.5px;
+  line-height: 1.4;
+  font-weight: 450;
+  color: var(--mh-desc);
+  text-shadow: var(--mh-desc-shadow);
+}
+
+.mindset-card-subtitle {
+  margin: 0 0 6px;
+  max-width: 56%;
+  font-size: 12.5px;
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--mh-title-gold);
+  text-shadow: var(--mh-desc-shadow);
+}
+
+/* Rodapé do Card: Tags + Indicador Circular Dourado Integrado */
+.mindset-card-footer {
+  margin-top: auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
 }
 
 .mindset-module-pills {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 6px;
-  margin-top: auto;
-  padding-top: 14px;
-  position: relative;
-  z-index: 2;
+  min-width: 0;
+  flex: 1;
 }
 
 .mindset-pill {
-  padding: 4px 10px;
+  appearance: none;
+  border: 1px solid var(--mh-pill-border);
+  background: var(--mh-pill-bg);
+  color: var(--mh-pill-ink);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid #e2e8f0;
-  font: 600 11px/1.2 Inter, -apple-system, sans-serif;
-  color: #374151;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+  padding: 5px 10.5px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.15;
+  white-space: nowrap;
   cursor: pointer;
-  outline: none;
-  transition: all 0.18s ease;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
 }
 
 .mindset-pill:hover {
-  background: #ecfdf5;
-  border-color: #86efac;
-  color: #047857;
+  background: var(--mh-pill-hover-bg);
+  border-color: var(--mh-pill-hover-border);
+  color: var(--mh-pill-hover-ink);
   transform: translateY(-1px);
-  box-shadow: 0 2px 6px rgba(16, 185, 129, 0.12);
 }
 
-/* 3. BLOCO INFERIOR (3 WIDGETS) */
+.mindset-module-open {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid var(--mh-arrow-border);
+  background: var(--mh-arrow-bg);
+  color: var(--mh-arrow-ink);
+  box-shadow: var(--mh-arrow-shadow);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mindset-module-open svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
+
+.mindset-module:hover .mindset-module-open {
+  background: var(--mh-arrow-hover-bg);
+  color: var(--mh-arrow-hover-ink);
+  transform: translateX(2px);
+}
+
+/* --------------------------------------------------------------------------
+   3. PAINÉIS INFERIORES (3 COLUNAS ESPELHADAS)
+   -------------------------------------------------------------------------- */
 .mindset-bottom-row {
   display: grid;
-  grid-template-columns: minmax(280px, 1fr) minmax(390px, 1.4fr) minmax(260px, 1fr);
-  gap: clamp(14px, 1.3vw, 18px);
+  grid-template-columns: 1fr 1.32fr 0.98fr;
+  gap: 14px;
   align-items: stretch;
 }
 
 .mindset-widget {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 20px;
-  padding: 18px 20px;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.025);
+  position: relative;
+  border-radius: 18px;
+  background: var(--mh-widget-bg);
+  border: 1px solid var(--mh-widget-border);
+  box-shadow: var(--mh-widget-shadow);
+  padding: 16px 18px;
   display: flex;
   flex-direction: column;
-  box-sizing: border-box;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  justify-content: space-between;
+  min-height: 168px;
+  overflow: hidden;
+  isolation: isolate;
 }
 
 .mindset-widget.pulse-focus {
-  animation: mindsetWidgetPulse 1.2s ease;
-}
-
-@keyframes mindsetWidgetPulse {
-  0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); }
-  50% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0.18); border-color: #10b981; }
-  100% { box-shadow: 0 4px 18px rgba(0, 0, 0, 0.025); }
+  box-shadow: 0 0 0 3px rgba(231, 185, 76, 0.45), var(--mh-widget-shadow);
 }
 
 .mindset-widget-head {
+  position: relative;
+  z-index: 2;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
 }
 
 .mindset-widget-title-group {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  align-items: flex-start;
+  gap: 9px;
 }
 
 .mindset-widget-icon {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  font-size: 17px;
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--mh-icon-gold);
   flex-shrink: 0;
+  margin-top: 1px;
 }
 
-.mindset-widget-icon.state-head-icon {
-  background: #f0fdf4;
-  color: #059669;
-}
-
-.mindset-widget-icon.evolution-head-icon {
-  background: #eff6ff;
-  color: #2563eb;
-}
-
-.mindset-widget-icon.quote-head-icon {
-  background: #fff1f2;
-  color: #e11d48;
+.mindset-widget-icon svg {
+  width: 20px;
+  height: 20px;
+  display: block;
 }
 
 .mindset-widget-head h3 {
   margin: 0;
-  font: 700 15px/1.2 Inter, Arial, sans-serif;
-  color: #111827;
-  letter-spacing: -0.02em;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--mh-widget-title);
 }
 
 .mindset-widget-head p {
   margin: 2px 0 0;
-  font: 500 11.5px/1.2 Inter, Arial, sans-serif;
-  color: #6b7280;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--mh-widget-sub);
 }
 
-/* Widget 1: Meu Estado Mental */
-.mindset-widget-state .mindset-widget-head {
-  align-items: flex-start;
-  justify-content: flex-start;
-  gap: 10px;
-}
-
+/* Painel 1: Meu Estado Mental */
 .mindset-state-options {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
-  margin-top: 14px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
 }
 
 .mindset-state-btn {
+  appearance: none;
+  border: 1px solid var(--mh-state-tile-border);
+  background: var(--mh-state-tile-bg);
+  color: var(--mh-state-tile-ink);
+  border-radius: 12px;
+  padding: 9px 4px 8px;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  background: transparent;
-  border: none;
   cursor: pointer;
-  padding: 4px 2px;
-  border-radius: 12px;
-  outline: none;
-  transition: transform 0.18s ease;
+  font-family: inherit;
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
 }
 
 .mindset-state-btn:hover {
-  transform: translateY(-2px);
+  transform: translateY(-1px);
+  border-color: var(--mh-card-border-hover);
 }
 
 .mindset-state-circle {
-  width: 44px;
-  height: 44px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
-  background: #f3f4f6;
-  border: 2px solid transparent;
-  display: grid;
-  place-items: center;
-  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .mindset-state-emoji {
-  font-size: 22px;
+  font-size: 23px;
   line-height: 1;
 }
 
 .mindset-state-label {
-  font: 600 11px/1 Inter, Arial, sans-serif;
-  color: #4b5563;
-  transition: color 0.18s ease;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: inherit;
 }
 
-.mindset-state-btn.active .mindset-state-label {
-  color: #065f46;
-  font-weight: 700;
+.mindset-state-btn[data-state="calm"].active,
+.mindset-state-btn[data-state="good"].active {
+  background: var(--mh-state-good-bg);
+  border-color: var(--mh-state-good-border);
+  color: var(--mh-state-good-ink);
+  box-shadow: var(--mh-state-good-shadow);
 }
 
-.mindset-state-btn[data-state="calm"].active .mindset-state-circle {
-  background: #ecfdf5;
-  border-color: #10b981;
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+.mindset-state-btn[data-state="neutral"].active,
+.mindset-state-btn[data-state="anxious"].active {
+  background: var(--mh-state-warn-bg);
+  border-color: var(--mh-state-warn-border);
 }
 
-.mindset-state-btn[data-state="good"].active .mindset-state-circle {
-  background: #fefce8;
-  border-color: #eab308;
-  box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.18);
+.mindset-state-btn[data-state="agitated"].active {
+  background: var(--mh-state-bad-bg);
+  border-color: var(--mh-state-bad-border);
 }
 
-.mindset-state-btn[data-state="neutral"].active .mindset-state-circle {
-  background: #f9fafb;
-  border-color: #9ca3af;
-  box-shadow: 0 0 0 3px rgba(156, 163, 175, 0.18);
-}
-
-.mindset-state-btn[data-state="anxious"].active .mindset-state-circle {
-  background: #fff7ed;
-  border-color: #f97316;
-  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.18);
-}
-
-.mindset-state-btn[data-state="agitated"].active .mindset-state-circle {
-  background: #fef2f2;
-  border-color: #ef4444;
-  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18);
-}
-
-/* Widget 2: Minha Evolução Mental */
+/* Painel 2: Minha Evolução Mental */
 .mindset-period-picker select {
-  padding: 4px 10px;
-  border: 1px solid #d1d5db;
+  appearance: auto;
+  border: 1px solid var(--mh-select-border);
+  background: var(--mh-select-bg);
+  color: var(--mh-select-ink);
   border-radius: 999px;
-  background: #ffffff;
-  font: 600 11px Inter, Arial, sans-serif;
-  color: #374151;
+  padding: 5px 12px;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
   cursor: pointer;
   outline: none;
-  transition: border-color 0.18s ease;
-}
-
-.mindset-period-picker select:hover {
-  border-color: #10b981;
 }
 
 .mindset-evolution-kpis-wrap {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-  margin-top: 14px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  align-items: end;
+  margin-top: 12px;
 }
 
 .mindset-kpi-col {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .mindset-kpi-val {
-  font: 800 clamp(22px, 1.6vw, 26px)/1 Inter, Arial, sans-serif;
-  color: #111827;
+  font-size: clamp(22px, 1.65vw, 27px);
+  font-weight: 800;
   letter-spacing: -0.03em;
+  line-height: 1.05;
+  color: var(--mh-kpi-val);
+  margin-bottom: 6px;
 }
 
 .mindset-kpi-lbl {
-  font: 500 11px/1.25 Inter, Arial, sans-serif;
-  color: #6b7280;
-  margin: 6px 0 8px;
+  font-size: 11px;
+  line-height: 1.28;
+  color: var(--mh-kpi-lbl);
   min-height: 28px;
+  margin-bottom: 9px;
 }
 
 .mindset-progress-track {
   width: 100%;
-  height: 5px;
+  height: 6px;
   border-radius: 999px;
-  background: #e5e7eb;
+  background: var(--mh-track-bg);
   overflow: hidden;
 }
 
 .mindset-progress-fill {
   height: 100%;
-  background: #10b981;
-  border-radius: 999px;
-  transition: width 0.3s ease;
+  border-radius: inherit;
+  background: var(--mh-bar-fill);
+  transition: width 0.35s ease;
 }
 
-/* Widget 3: Frase do dia */
+/* Painel 3: Frase do Dia com Arte Integrada */
+.mindset-quote-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.mindset-quote-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.mindset-quote-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--mh-quote-shade);
+}
+
 .mindset-quote-nav {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 6px;
-  font: 600 11px Inter, Arial, sans-serif;
-  color: #6b7280;
 }
 
 .mindset-quote-nav button {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  border: 1px solid #d1d5db;
-  background: #ffffff;
-  color: #374151;
-  font: 700 12px/1 Inter, Arial, sans-serif;
+  border: 1px solid var(--mh-nav-btn-border);
+  background: var(--mh-nav-btn-bg);
+  color: var(--mh-nav-btn-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  line-height: 1;
   cursor: pointer;
-  display: grid;
-  place-items: center;
-  transition: all 0.18s ease;
+  transition: border-color 0.18s ease, transform 0.18s ease;
 }
 
 .mindset-quote-nav button:hover {
-  border-color: #10b981;
-  color: #059669;
+  border-color: var(--mh-card-border-hover);
+  transform: scale(1.05);
+}
+
+.mindset-quote-nav span {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--mh-widget-title);
+  min-width: 30px;
+  text-align: center;
 }
 
 .mindset-quote-content {
-  margin-top: 12px;
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  padding-top: 10px;
 }
 
 .mindset-quote-content blockquote {
-  margin: 0;
-  font: 600 clamp(14px, 1.05vw, 16px) / 1.4 Georgia, serif;
-  color: #111827;
-  letter-spacing: -0.01em;
+  margin: 0 0 6px;
+  max-width: 84%;
+  font-family: Georgia, "Playfair Display", "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: clamp(16.5px, 1.24vw, 19.5px);
+  line-height: 1.32;
+  color: var(--mh-quote-ink);
 }
 
 .mindset-quote-content cite {
   display: block;
-  font: 700 11.5px/1 Inter, Arial, sans-serif;
-  color: #059669;
   font-style: normal;
-  margin-top: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--mh-quote-cite);
 }
 
-/* ==================================================
-   THEME ADAPTATIONS
-   - Healthy Green (dark emerald workspace)
-   - Gold Theme (luxury black & gold)
-   ================================================== */
+/* --------------------------------------------------------------------------
+   4. RESPONSIVIDADE ESPELHADA (MESMO COMPORTAMENTO EM WHITE E BLACK)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1479px) {
+  .mindset-module-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
 
-body.gold-theme #mindset {
-  background: radial-gradient(circle at 10% 0%, rgba(212, 175, 55, 0.08), transparent 30%), linear-gradient(180deg, #111417 0%, #0d0f12 100%);
-  color: #f3f4f6;
+  /* 3 + 2 + 2: nenhum card isolado */
+  .mindset-module-grid > .mindset-module,
+  .mindset-module-grid > .mindset-module:nth-child(n + 5) {
+    grid-column: span 3;
+  }
+
+  .mindset-module-grid > .mindset-module:nth-child(-n + 3) {
+    grid-column: span 2;
+  }
+
+  .mindset-module-grid > .mindset-module:nth-child(-n + 4) .mindset-card-heading,
+  .mindset-module-grid > .mindset-module:nth-child(-n + 4) .mindset-card-desc {
+    max-width: 58%;
+  }
 }
 
-body.gold-theme .mindset-hero {
-  border-color: rgba(212, 175, 55, 0.25);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-}
-
-body.gold-theme .mindset-hero-overlay {
-  background: linear-gradient(
-    90deg,
-    rgba(17, 20, 23, 0.98) 0%,
-    rgba(17, 20, 23, 0.95) 42%,
-    rgba(17, 20, 23, 0.72) 64%,
-    rgba(17, 20, 23, 0.10) 100%
-  );
-}
-
-body.gold-theme .mindset-hero-kicker {
-  color: #d4af37;
-}
-
-body.gold-theme .mindset-hero h1 {
-  color: #f9fafb;
-}
-
-body.gold-theme .mindset-hero h1 em {
-  color: #d4af37;
-}
-
-body.gold-theme .mindset-hero h2 {
-  color: #e5e7eb;
-}
-
-body.gold-theme .mindset-hero p {
-  color: #9ca3af;
-}
-
-body.gold-theme .mindset-benefit {
-  color: #e5e7eb;
-}
-
-body.gold-theme .mindset-hero-quote {
-  background: rgba(23, 27, 32, 0.88);
-  border-color: rgba(212, 175, 55, 0.3);
-}
-
-body.gold-theme .mindset-hero-quote blockquote {
-  color: #f9fafb;
-}
-
-body.gold-theme .mindset-hero-quote cite {
-  color: #d4af37;
-}
-
-body.gold-theme .mindset-hero-quote-line {
-  background: #d4af37;
-}
-
-body.gold-theme .mindset-module {
-  background: #171b20;
-  border-color: rgba(212, 175, 55, 0.15);
-}
-
-body.gold-theme .mindset-module::after {
-  background: linear-gradient(
-    90deg,
-    #171b20 0%,
-    rgba(23, 27, 32, 0.98) 42%,
-    rgba(23, 27, 32, 0.74) 68%,
-    rgba(23, 27, 32, 0.12) 100%
-  );
-}
-
-body.gold-theme .mindset-module h3 {
-  color: #f9fafb;
-}
-
-body.gold-theme .mindset-module small {
-  color: #9ca3af;
-}
-
-body.gold-theme .mindset-module p {
-  color: #d1d5db;
-}
-
-body.gold-theme .mindset-pill {
-  background: rgba(30, 35, 42, 0.9);
-  border-color: rgba(212, 175, 55, 0.25);
-  color: #e5e7eb;
-}
-
-body.gold-theme .mindset-pill:hover {
-  background: rgba(212, 175, 55, 0.15);
-  border-color: #d4af37;
-  color: #fbbf24;
-}
-
-body.gold-theme .mindset-widget {
-  background: #171b20;
-  border-color: rgba(212, 175, 55, 0.15);
-}
-
-body.gold-theme .mindset-widget-head h3 {
-  color: #f9fafb;
-}
-
-body.gold-theme .mindset-kpi-val {
-  color: #f9fafb;
-}
-
-body.gold-theme .mindset-quote-content blockquote {
-  color: #f9fafb;
-}
-
-body.gold-theme .mindset-quote-content cite {
-  color: #d4af37;
-}
-
-body.gold-theme .mindset-progress-track {
-  background: rgba(255, 255, 255, 0.1);
-}
-
-body.gold-theme .mindset-progress-fill {
-  background: #d4af37;
-}
-
-/* ==================================================
-   RESPONSIVIDADE ROBUSTA
-   Validação explícita em:
-   - 1366x768 (Notebook)
-   - 1440x900
-   - 1920x1080 (Full HD)
-   - Ultrawide (> 2000px)
-   ================================================== */
-
-@media (max-width: 1180px) {
+@media (max-width: 1260px) {
   .mindset-module-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .mindset-module-grid > .mindset-module,
+  .mindset-module-grid > .mindset-module:nth-child(-n + 3),
+  .mindset-module-grid > .mindset-module:nth-child(n + 5) {
+    grid-column: span 1;
+  }
+
+  /* 2 + 2 + 2 + 1 banner em largura total */
+  .mindset-module-grid > .mindset-module:nth-child(7) {
+    grid-column: 1 / -1;
+  }
+
   .mindset-bottom-row {
     grid-template-columns: 1fr 1fr;
   }
+
   .mindset-widget-quote {
     grid-column: 1 / -1;
   }
 }
 
-@media (max-width: 860px) {
-  .mindset-hero {
-    min-height: auto;
-    padding: 20px;
-    align-items: flex-start;
-  }
-  .mindset-hero-overlay {
-    background: linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.98) 0%,
-      rgba(255, 255, 255, 0.95) 60%,
-      rgba(255, 255, 255, 0.75) 100%
-    );
-  }
-  .mindset-hero-copy {
-    max-width: 100%;
-  }
-  .mindset-hero-quote {
-    position: static;
-    margin-top: 16px;
-    max-width: 100%;
-  }
-  .mindset-module-grid {
-    grid-template-columns: 1fr;
-  }
+@media (max-width: 820px) {
+  .mindset-module-grid,
   .mindset-bottom-row {
     grid-template-columns: 1fr;
   }
-  .mindset-widget-quote {
-    grid-column: auto;
-  }
-}
 
-@media (max-width: 600px) {
-  .mindset-state-options {
-    gap: 3px;
+  .mindset-module-grid > .mindset-module,
+  .mindset-module-grid > .mindset-module:nth-child(n) {
+    grid-column: 1 / -1;
   }
-  .mindset-state-circle {
-    width: 38px;
-    height: 38px;
+
+  .mindset-card-subtitle {
+    max-width: 64%;
   }
-  .mindset-state-emoji {
-    font-size: 18px;
+
+  .mindset-module {
+    min-height: 236px;
   }
-  .mindset-state-label {
-    font-size: 9.5px;
+
+  .mindset-card-heading,
+  .mindset-card-desc {
+    max-width: 64%;
   }
+
   .mindset-evolution-kpis-wrap {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

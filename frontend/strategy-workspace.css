@@ -353,6 +353,358 @@ body[data-theme="pigeon"] .strat-pill-btn.active.strat-volatility {
   border: 1px solid rgba(56, 189, 248, 0.35);
 }
 
+/* ==========================================================================
+   6B. MÉTODO OURO — SELETOR COMPACTO DOS DOIS CENÁRIOS NO NOVO TRADE
+   ========================================================================== */
+.nt-scenario-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px 11px !important;
+  margin-bottom: 10px;
+}
+
+.nt-scenario-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.nt-scenario-header-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.nt-scenario-heading {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  color: var(--ink, #111827);
+}
+
+.nt-scenario-active-pill {
+  flex-shrink: 0;
+  font-size: 9px !important;
+  padding: 2px 7px !important;
+  white-space: nowrap;
+}
+
+.nt-scenario-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.nt-scenario-card-wrap {
+  position: relative;
+  display: flex;
+}
+
+.nt-scenario-card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 3px;
+  padding: 8px 28px 8px 10px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(148, 163, 184, 0.3);
+  background: rgba(255, 255, 255, 0.82);
+  color: var(--ink, #0f172a);
+  cursor: pointer;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+
+.nt-scenario-card:hover {
+  border-color: rgba(100, 116, 139, 0.55);
+}
+
+.nt-scenario-card:focus-visible {
+  outline: 2px solid #d4af37;
+  outline-offset: 2px;
+}
+
+.nt-scenario-card.is-vol.is-active {
+  border-color: #0284c7;
+  background: linear-gradient(155deg, rgba(14, 165, 233, 0.13) 0%, rgba(240, 249, 255, 0.96) 100%);
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.15);
+}
+
+.nt-scenario-card.is-trend.is-active {
+  border-color: #059669;
+  background: linear-gradient(155deg, rgba(16, 185, 129, 0.13) 0%, rgba(236, 253, 245, 0.96) 100%);
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.15);
+}
+
+.nt-scenario-card-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nt-scenario-code {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.78;
+}
+
+.nt-scenario-card.is-vol .nt-scenario-code {
+  color: #0369a1;
+}
+
+.nt-scenario-card.is-trend .nt-scenario-code {
+  color: #047857;
+}
+
+.nt-scenario-title-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.nt-scenario-title {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  color: inherit;
+}
+
+.nt-scenario-subtitle-tag {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 1px;
+  padding: 1.5px 6px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.25;
+  background: rgba(15, 23, 42, 0.06);
+  color: var(--muted, #475569);
+}
+
+.nt-scenario-card.is-vol.is-active .nt-scenario-subtitle-tag {
+  background: rgba(14, 165, 233, 0.14);
+  color: #0369a1;
+}
+
+.nt-scenario-card.is-trend.is-active .nt-scenario-subtitle-tag {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+}
+
+.nt-scenario-info-btn {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 19px;
+  height: 19px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(100, 116, 139, 0.35);
+  background: rgba(255, 255, 255, 0.85);
+  color: #475569;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  z-index: 2;
+}
+
+.nt-scenario-info-btn:hover,
+.nt-scenario-info-btn:focus-visible {
+  background: var(--ink, #18181b);
+  border-color: var(--ink, #18181b);
+  color: var(--surface, #ffffff);
+  outline: none;
+}
+
+.nt-scenario-tooltip {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 6px);
+  width: min(350px, 86vw);
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--surface, #ffffff);
+  color: var(--ink, #18181b);
+  border: 1px solid var(--line, rgba(24, 24, 27, 0.14));
+  box-shadow: 0 14px 32px rgba(24, 24, 27, 0.14);
+  font-size: 12.5px;
+  line-height: 1.5;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s ease;
+  pointer-events: none;
+  z-index: 60;
+}
+
+.nt-scenario-card-wrap[data-scenario-wrap="02"] .nt-scenario-tooltip {
+  left: auto;
+  right: 0;
+}
+
+@media (hover: hover) {
+  .nt-scenario-card-wrap:hover .nt-scenario-tooltip {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+}
+
+.nt-scenario-card-wrap.is-tooltip-open .nt-scenario-tooltip,
+.nt-scenario-info-btn:focus-visible + .nt-scenario-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.nt-tooltip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line, rgba(24, 24, 27, 0.1));
+}
+
+.nt-tooltip-head strong {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--ink, #111827);
+}
+
+.nt-tooltip-tag {
+  flex-shrink: 0;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.nt-tooltip-tag.is-vol {
+  background: rgba(14, 165, 233, 0.14);
+  color: #0369a1;
+  border: 1px solid rgba(14, 165, 233, 0.35);
+}
+
+.nt-tooltip-tag.is-trend {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.nt-tooltip-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.nt-tooltip-body p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.48;
+  color: var(--ink, #1f2937);
+}
+
+.nt-tooltip-criteria {
+  font-size: 11.5px !important;
+  line-height: 1.45 !important;
+  color: var(--muted, #52525b) !important;
+}
+
+.nt-tooltip-criteria b {
+  color: var(--ink, #18181b);
+  font-weight: 700;
+}
+
+.nt-tooltip-rule {
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--ink, #18181b);
+  background: rgba(24, 24, 27, 0.04);
+  border-left: 3px solid rgba(24, 24, 27, 0.28);
+}
+
+.nt-tooltip-rule.is-vol {
+  background: rgba(14, 165, 233, 0.08);
+  border-left-color: #0284c7;
+}
+
+.nt-tooltip-rule.is-trend {
+  background: rgba(16, 185, 129, 0.08);
+  border-left-color: #059669;
+}
+
+.nt-tooltip-rule b {
+  font-weight: 800;
+}
+
+.nt-stage-scenario-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.04);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.nt-stage-scenario-chip strong {
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.nt-stage-scenario-chip span {
+  font-size: 11.5px;
+  opacity: 0.85;
+}
+
+.nt-stage-scenario-chip.is-vol {
+  border-color: rgba(14, 165, 233, 0.38);
+  background: rgba(14, 165, 233, 0.1);
+  color: #0369a1;
+}
+
+.nt-stage-scenario-chip.is-trend {
+  border-color: rgba(16, 185, 129, 0.38);
+  background: rgba(16, 185, 129, 0.1);
+  color: #047857;
+}
+
+@media (max-width: 560px) {
+  .nt-scenario-grid {
+    grid-template-columns: 1fr;
+  }
+  .nt-scenario-card-wrap[data-scenario-wrap="02"] .nt-scenario-tooltip {
+    left: 0;
+    right: auto;
+  }
+}
+
 /* Strategy filter bar in Trading Log */
 .positions-strat-filter-bar {
   display: flex;

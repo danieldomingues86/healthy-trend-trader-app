@@ -111,7 +111,8 @@
     AZZA3: 'Azzas 2154',
     VAMO3: 'Vamos',
     POMO4: 'Marcopolo',
-    MRVE3: 'MRV'
+    MRVE3: 'MRV',
+    ANTH34: 'Anthropic'
   };
 
   const BRAND_LOGOS = {
@@ -141,7 +142,8 @@
     ARML3: { bg: '#1d428a', fg: '#fdb927', text: 'ARML' },
     BBAS3: { bg: '#fcf000', fg: '#0038a8', text: 'BB' },
     BBDC4: { bg: '#cc092f', fg: '#ffffff', text: 'BRAD' },
-    PRIO3: { bg: '#0f2c59', fg: '#00b4d8', text: 'PRIO' }
+    PRIO3: { bg: '#0f2c59', fg: '#00b4d8', text: 'PRIO' },
+    ANTH34: { bg: '#191918', fg: '#d97757', text: 'ANTH' }
   };
 
   const FALLBACK_PALETTE = [
@@ -154,7 +156,7 @@
   ];
 
   const MARKET_CYCLE_DEFINITION =
-    'Ciclo de Mercado Positivo: regime de alta e expansão validado pelo Market Regime Engine oficial (SMA 7 e SMA 200 no gráfico Diário, com inclinação estrutural favorável e timing do Estocástico Lento 8). Ativos em modo defesa têm novas compras bloqueadas.';
+    'Ciclo de Mercado Positivo: regime de alta e expansão validado pela hierarquia oficial (SMA 200 Estrutura, SMA 20 Tracking e Banda de Keltner no gráfico Diário). Ativos em modo defesa têm novas compras bloqueadas.';
 
   /**
    * Resolve a URL de alta fidelidade do logo oficial para qualquer ativo negociado na B3.
@@ -1806,8 +1808,113 @@
     };
   }
 
+  const RADAR_STAGE_STATUS = Object.freeze({
+    EM_OBSERVACAO: Object.freeze({
+      code: 'EM_OBSERVACAO',
+      label: 'Em observação',
+      description: 'Estrutura em acompanhamento; ainda não há condição completa de cenário ou gatilho.'
+    }),
+    CONDICAO_IDENTIFICADA: Object.freeze({
+      code: 'CONDICAO_IDENTIFICADA',
+      label: 'Condição identificada',
+      description: 'Estrutura SMA 20/200 alinhada e comportamento de Keltner identificado; aguardando confirmação de gatilho operacional.'
+    }),
+    GATILHO_CONFIRMADO: Object.freeze({
+      code: 'GATILHO_CONFIRMADO',
+      label: 'Gatilho confirmado',
+      description: 'Estrutura, condição do cenário e gatilho operacional confirmados para avaliação no Novo Trade (não constitui recomendação automática).'
+    })
+  });
+
+  const SCANNER_DISCLAIMER =
+    'O Radar organiza ativos em estágios de leitura (Em observação, Condição identificada, Gatilho confirmado) e não constitui recomendação automática de entrada.';
+
+  /**
+   * Classifica um ativo nos dois cenários do Método Ouro e nos 3 estágios de leitura
+   * (Em observação | Condição identificada | Gatilho confirmado), usando exclusivamente
+   * a hierarquia SMA 200 (Estrutura) -> SMA 20 (Tracking) -> Banda de Keltner (Oscilação).
+   *
+   * Regras:
+   * - Somente classifica Cenário 01 ou Cenário 02 quando os critérios são efetivamente identificáveis.
+   * - Nunca trata toque ou rompimento de banda isoladamente como gatilho confirmado.
+   * - Nunca usa IFR2/FR2 ou SMA 7.
+   * - Nunca transforma o scanner em recomendação automática.
+   */
+  function classifyGoldenMethodOpportunity(params = {}) {
+    const p = params && typeof params === 'object' ? params : {};
+    const candles = Array.isArray(p.candles) ? p.candles : [];
+    const ctx = p.structureContext || (
+      TechnicalAnalysisConfig && typeof TechnicalAnalysisConfig.evaluateStructureAndBandContext === 'function' && candles.length > 0
+        ? TechnicalAnalysisConfig.evaluateStructureAndBandContext(candles, p.keltnerOptions || {})
+        : null
+    );
+
+    const rawTrigger = String(p.triggerCode || p.setupTrigger || '').trim().toUpperCase();
+    const isLegacyIfr2 = rawTrigger.includes('IFR2') || rawTrigger.includes('FR2');
+    const triggerConfirmed = Boolean(p.triggerConfirmed) && !isLegacyIfr2;
+
+    if (!ctx || ctx.structureAlignment === 'INSUFFICIENT_DATA') {
+      return {
+        scenarioId: null,
+        scenarioLabel: null,
+        classification: null,
+        stage: RADAR_STAGE_STATUS.EM_OBSERVACAO,
+        stageCode: RADAR_STAGE_STATUS.EM_OBSERVACAO.code,
+        stageLabel: RADAR_STAGE_STATUS.EM_OBSERVACAO.label,
+        bandState: ctx ? ctx.bandState : 'INDETERMINADO',
+        structureAlignment: ctx ? ctx.structureAlignment : 'INSUFFICIENT_DATA',
+        isAutomaticRecommendation: false,
+        disclaimer: SCANNER_DISCLAIMER
+      };
+    }
+
+    const bullishStructure = ctx.structureAlignment === 'BULLISH_ALIGNED';
+    let scenarioId = null;
+    let scenarioLabel = null;
+    let classification = null;
+
+    if (bullishStructure && ctx.bandState === 'CONTRACAO_DENTRO_BANDA') {
+      scenarioId = 'CENARIO_01_CONTRACAO_RETOMADA';
+      scenarioLabel = 'Cenário 01 — Contração e Retomada';
+      classification = 'Volatilidade';
+    } else if (bullishStructure && ctx.bandState === 'EXPANSAO_ACIMA_BANDA') {
+      scenarioId = 'CENARIO_02_ROMPIMENTO_EXPANSAO';
+      scenarioLabel = 'Cenário 02 — Rompimento e Expansão';
+      classification = 'Tendência';
+    }
+
+    let stage = RADAR_STAGE_STATUS.EM_OBSERVACAO;
+    if (scenarioId) {
+      const scenarioTriggerMatches =
+        (scenarioId === 'CENARIO_01_CONTRACAO_RETOMADA' && (rawTrigger === '123_COMPRA' || rawTrigger === 'INSIDE_BAR' || !rawTrigger)) ||
+        (scenarioId === 'CENARIO_02_ROMPIMENTO_EXPANSAO' && (rawTrigger === 'BREAKOUT' || rawTrigger === 'PFR_COMPRA' || !rawTrigger));
+      if (triggerConfirmed && scenarioTriggerMatches) {
+        stage = RADAR_STAGE_STATUS.GATILHO_CONFIRMADO;
+      } else {
+        stage = RADAR_STAGE_STATUS.CONDICAO_IDENTIFICADA;
+      }
+    }
+
+    return {
+      scenarioId,
+      scenarioLabel,
+      classification,
+      stage,
+      stageCode: stage.code,
+      stageLabel: stage.label,
+      bandState: ctx.bandState,
+      structureAlignment: ctx.structureAlignment,
+      triggerCode: isLegacyIfr2 ? null : (rawTrigger || null),
+      isAutomaticRecommendation: false,
+      disclaimer: SCANNER_DISCLAIMER
+    };
+  }
+
   return {
     STORAGE_KEY_SELECTION,
+    RADAR_STAGE_STATUS,
+    SCANNER_DISCLAIMER,
+    classifyGoldenMethodOpportunity,
     BDR_INTERNATIONAL_ALERT_TITLE,
     BDR_INTERNATIONAL_BLOCK_MESSAGE,
     selectRelevantInternationalBenchmarksForBdr,

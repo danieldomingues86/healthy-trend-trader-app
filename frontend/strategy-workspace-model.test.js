@@ -9,12 +9,12 @@ test('StrategyWorkspaceModel: enums canônicos e configurações padrão', () =>
   assert.equal(Model.STRATEGIES.VOLATILITY_TRADING, 'volatility_trading');
 
   const trendCfg = Model.getStrategyConfig('trend_following');
-  assert.equal(trendCfg.label, 'Trend Following');
+  assert.equal(trendCfg.label, 'Cenário 02 — Rompimento e Expansão');
   assert.equal(trendCfg.shortLabel, 'Tendência');
   assert.equal(trendCfg.icon, '📈');
 
   const volCfg = Model.getStrategyConfig('volatility_trading');
-  assert.equal(volCfg.label, 'Volatility Trading');
+  assert.equal(volCfg.label, 'Cenário 01 — Contração e Retomada');
   assert.equal(volCfg.shortLabel, 'Volatilidade');
   assert.equal(volCfg.icon, '⚡');
 

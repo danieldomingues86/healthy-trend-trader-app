@@ -324,3 +324,276 @@ html[data-theme="black"] body[data-theme="black"] #habits .habit-summary-icon.co
     width: 100%;
   }
 }
+
+/* ==========================================================================
+   BLACK MODE — ALTO CONTRASTE E LEGIBILIDADE INTEGRAL NA TELA DE HÁBITOS
+   Sobrescreve variáveis e cores legadas (#2a1e0b / #37290f / inputs brancos)
+   preservando 100% do layout White Mode intacto.
+   ========================================================================== */
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]):has(#habits.active) {
+  --habit-forest: #f8fafc;
+  --habit-green: #4ade80;
+  --habit-soft: rgba(34, 197, 94, 0.14);
+  --habit-surface: #16181d;
+  --habit-muted: #a1a1aa;
+  --habit-negative: #dc2626;
+}
+
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits.habit-artistic-page::before,
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits.habit-artistic-page::after {
+  color: rgba(214, 182, 101, 0.14) !important;
+  pointer-events: none;
+}
+
+/* Superfícies principais dos cartões */
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-workspace,
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-summary-card,
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-card,
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-routine {
+  background: #16181d !important;
+  border: 1px solid #2a2e37 !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.38) !important;
+  color: #f8fafc !important;
+}
+
+/* Cabeçalho do Calendário ("SEU MÊS" + "Dezembro de 2026" + botões ← →) */
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-workspace-head .eyebrow,
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-card .eyebrow {
+  color: #e9c462 !important;
+}
+
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-workspace-head .eyebrow::before,
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-card .eyebrow::before {
+  background: #e9c462 !important;
+}
+
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-workspace-head h2 {
+  color: #ffffff !important;
+}
+
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-workspace-head p {
+  color: #a1a1aa !important;
+}
+
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-workspace-head .secondary {
+  background: #20242c !important;
+  border: 1px solid #363c49 !important;
+  color: #f8fafc !important;
+  font-weight: 700 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+}
+
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-workspace-head .secondary:hover {
+  background: #2b303b !important;
+  border-color: #e9c462 !important;
+  color: #ffffff !important;
+}
+
+/* Matriz / Grade Mensal de Hábitos */
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-grid {
+  background: #111317 !important;
+  border: 1px solid #2a2e37 !important;
+}
+
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-grid-row > * {
+  border-right: 1px solid #252932 !important;
+  border-bottom: 1px solid #252932 !important;
+}
+
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-grid-head {
+  background: #1b1e25 !important;
+  color: #cbd5e1 !important;
+}
+
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-day-head:hover {
+  background: #262b35 !important;
+  color: #ffffff !important;
+}
+
+/* Coluna de Nome do Hábito, Ícone, Categoria e Botão Remover */
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-name {
+  background: #16181d !important;
+}
+
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-grid-row:hover .habit-name {
+  background: #1c2028 !important;
+}
+
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-name b {
+  color: #f8fafc !important;
+  font-weight: 700 !important;
+}
+
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-name b.habit-editable:hover {
+  color: #4ade80 !important;
+  text-decoration-color: rgba(74, 222, 128, 0.55) !important;
+}
+
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-name small {
+  color: #94a3b8 !important;
+}
+
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-category {
+  background: rgba(233, 196, 98, 0.12) !important;
+  border: 1px solid rgba(233, 196, 98, 0.28) !important;
+  color: #e9c462 !important;
+}
+
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-grid-row:nth-child(8) .habit-category::after,
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-grid-row:nth-child(9) .habit-category::after {
+  color: #f87171 !important;
+}
+
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-remove {
+  color: #94a3b8 !important;
+  border-radius: 6px;
+}
+
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-remove:hover {
+  color: #f87171 !important;
+  background: rgba(239, 68, 68, 0.14) !important;
+}
+
+/* Células Diárias (Sem registro, Concluído, Não realizado, Dia ignorado) */
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-day:not(.done):not(.skipped):not(.ignored) {
+  background: #1d2129 !important;
+}
+
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-day:not(.ignored):hover {
+  box-shadow: inset 0 0 0 2px rgba(74, 222, 128, 0.65) !important;
+}
+
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-day.done,
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-grid-legend i.done {
+  background: #16a34a !important;
+  color: #ffffff !important;
+}
+
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-day.skipped,
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-grid-legend i.skipped {
+  background: #dc2626 !important;
+  color: #ffffff !important;
+}
+
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-day.ignored,
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-day-head.ignored,
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-grid-legend i.ignored {
+  background: repeating-linear-gradient(135deg, #15181e 0 3px, #222630 3px 6px) !important;
+  color: #64748b !important;
+}
+
+/* Legenda Inferior da Matriz */
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-grid-legend {
+  color: #cbd5e1 !important;
+}
+
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-grid-legend i:not(.done):not(.skipped):not(.ignored) {
+  background: #1d2129 !important;
+  border: 1px solid #3f4654 !important;
+}
+
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-grid-legend i.ignored {
+  border: 1px solid #383e4c !important;
+}
+
+/* Cards de Indicadores (Consistência do Mês, Hábitos Acompanhados, Registros Concluídos) */
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-summary-card small {
+  color: #4ade80 !important;
+}
+
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-summary-card:nth-child(2) small {
+  color: #e9c462 !important;
+}
+
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-summary-card b {
+  color: #ffffff !important;
+  font-weight: 800 !important;
+}
+
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-summary-card span {
+  color: #a1a1aa !important;
+}
+
+/* Banner Intermediário (Alta Performance) sobre a arte Sombra */
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-hero {
+  border: 1px solid rgba(214, 182, 101, 0.24) !important;
+  background-image:
+    linear-gradient(90deg, rgba(8, 10, 14, 0.92) 0%, rgba(8, 10, 14, 0.62) 38%, rgba(8, 10, 14, 0.62) 62%, rgba(8, 10, 14, 0.94) 100%),
+    var(--yy-asset-habits-hero) !important;
+  background-position: center 48% !important;
+  background-size: cover !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42) !important;
+}
+
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-hero .eyebrow {
+  color: #e9c462 !important;
+}
+
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-hero .eyebrow::before {
+  background: #e9c462 !important;
+}
+
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-hero h1 {
+  color: #ffffff !important;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.8) !important;
+}
+
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-hero p {
+  color: #e2e8f0 !important;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.8) !important;
+}
+
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-hero small {
+  color: #cbd5e1 !important;
+}
+
+/* Cards Inferiores ("Adicionar um hábito" e "Ritual de atleta") */
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-card h2 {
+  color: #ffffff !important;
+}
+
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-card p {
+  color: #a1a1aa !important;
+}
+
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-form input,
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-form select {
+  background: #0f1115 !important;
+  border: 1px solid #343a47 !important;
+  color: #f8fafc !important;
+  font-size: 12.5px !important;
+  min-height: 40px !important;
+  border-radius: 10px !important;
+}
+
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-form input::placeholder {
+  color: #71717a !important;
+}
+
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-form input:focus,
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-form select:focus {
+  border-color: #22c55e !important;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2) !important;
+  outline: none !important;
+}
+
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-form select option {
+  background: #16181d !important;
+  color: #f8fafc !important;
+}
+
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-form .primary {
+  background: linear-gradient(135deg, #059669 0%, #16a34a 100%) !important;
+  border: 1px solid #22c55e !important;
+  color: #ffffff !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  min-height: 40px !important;
+  padding: 0 18px !important;
+  border-radius: 10px !important;
+  box-shadow: 0 6px 16px rgba(22, 163, 74, 0.28) !important;
+}
+
+:is(body[data-theme="black"], html[data-theme="black"] body[data-theme="black"]) #habits .habit-form .primary:hover {
+  background: linear-gradient(135deg, #047857 0%, #15803d 100%) !important;
+}

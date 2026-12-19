@@ -749,6 +749,27 @@ const BDR_COMPANIES = [
       { year: '2025', netIncome: 19800000000, revenue: 212000000000 }
     ],
     dividendYears: 5
+  },
+  {
+    bdr: 'ANTH34',
+    symbol: 'ANT',
+    exchange: 'NASDAQ',
+    name: 'Anthropic PBC',
+    sector: 'Tecnologia',
+    industry: 'Inteligência Artificial & Modelos Fundacionais',
+    description: 'Empresa líder em pesquisa e segurança de inteligência artificial, criadora da família de modelos fundacionais Claude, com forte adoção corporativa global em software, agentes autônomos e computação em nuvem.',
+    market: { price: 95.40, changePct: 1.16, marketCap: 185000000000 },
+    metrics: {
+      roe: null, roic: null, netMargin: null, ebitMargin: null,
+      priceEarnings: null, priceToBook: 11.4, enterpriseToEbitda: null,
+      netDebtToEquity: -0.42, dividendYield: 0.0, earningsCagr: null
+    },
+    incomeHistory: [
+      { year: '2023', netIncome: null, revenue: 150000000 },
+      { year: '2024', netIncome: null, revenue: 1000000000 },
+      { year: '2025', netIncome: null, revenue: 4200000000 }
+    ],
+    dividendYears: 0
   }
 ];
 

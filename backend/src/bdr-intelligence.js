@@ -246,7 +246,7 @@ async function getBdrIntelligenceData(cache = null, options = {}) {
   const catalogSymbols = Object.keys(BdrIntelligenceModel.BDR_CATALOG);
   const allSymbols = [...new Set([...activeSymbols, ...catalogSymbols])].filter((sym) => {
     const rawSpot = sources.spotCandles[sym] || sources.spotCandles.candles?.[sym];
-    return Array.isArray(rawSpot) && rawSpot.length >= 30;
+    return Array.isArray(rawSpot) && rawSpot.length >= 10;
   });
 
   // Garantir que AAPL34 esteja sempre disponível e seja o default

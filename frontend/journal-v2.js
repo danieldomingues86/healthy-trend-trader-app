@@ -582,9 +582,34 @@
     return trade.ticker;
   }
 
+  function describeTradeScenario(tr = {}) {
+    const cls = typeof M.classifyTradeScenario === 'function'
+      ? M.classifyTradeScenario(tr)
+      : { scenarioId: 'CENARIO_02_ROMPIMENTO_EXPANSAO', legacyTag: null, isLegacy: false, displayLabel: 'Cenário 02 — Rompimento e Expansão', classification: 'Tendência' };
+    if (cls.isLegacy) {
+      return {
+        ...cls,
+        pillClass: 'is-legacy',
+        shortBadge: cls.legacyTag === 'LEGADO_IFR2' ? 'Histórico · IFR2' : 'Histórico · Sem classif.',
+        icon: '🗂️'
+      };
+    }
+    const isSc1 = cls.scenarioId === 'CENARIO_01_CONTRACAO_RETOMADA';
+    return {
+      ...cls,
+      pillClass: isSc1 ? 'is-volatility' : 'is-trend',
+      shortBadge: isSc1 ? 'Cenário 01 · Volatilidade' : 'Cenário 02 · Tendência',
+      icon: isSc1 ? '◎' : '↗'
+    };
+  }
+
   function setTradeValue(tradeId, fieldPath, value, debounce = false) {
     const trade = getTrades().find(t => t.id === tradeId);
     if (!trade) return;
+    let normalizedValue = value;
+    if (fieldPath === 'triggerConfirmed') {
+      normalizedValue = value === true || value === 'true' ? true : (value === false || value === 'false' ? false : null);
+    }
     const parts = fieldPath.split('.');
     let target = trade;
     while (parts.length > 1) {
@@ -592,7 +617,23 @@
       if (!target[key] || typeof target[key] !== 'object') target[key] = {};
       target = target[key];
     }
-    target[parts[0]] = value;
+    target[parts[0]] = normalizedValue;
+    if (fieldPath === 'operationalScenario') {
+      const osc = window.OperationalScenariosModel;
+      const scId = osc ? osc.normalizeActiveScenario(normalizedValue) : normalizedValue;
+      if (scId) {
+        const meta = osc ? osc.getScenarioById(scId) : null;
+        trade.operationalScenario = scId;
+        trade.operational_scenario = scId;
+        trade.strategyType = scId;
+        trade.strategy_type = scId;
+        trade.legacyStrategyTag = null;
+        if (meta) {
+          trade.scenarioLabel = meta.label;
+          trade.scenarioClassification = meta.classification;
+        }
+      }
+    }
     if (fieldPath === 'setup' || fieldPath === 'setupTrigger') {
       const cat = window.SetupTriggersCatalog;
       if (cat) {
@@ -627,10 +668,11 @@
           const isLong = tr.direction !== 'short';
           const isSelected = activeView === tr.id;
           const gradeClass = tr.grade ? `grade-${tr.grade.toLowerCase().replace('+', 'plus')}` : '';
+          const scInfo = describeTradeScenario(tr);
           return `
             <button type="button" class="jv-session-tab jv-trade-tab ${isSelected ? 'is-active' : ''}" data-nav-view="${esc(tr.id)}" role="tab" aria-selected="${isSelected}">
               <span class="jv-tab-dir-pill ${isLong ? 'is-long' : 'is-short'}">${isLong ? text('COMPRA', 'LONG') : text('VENDA', 'SHORT')}</span>
-              ${tr.strategyType === 'VOLATILITY_TRADING' ? '<span class="jv-tab-strat-pill" title="Volatility Trading">⚡</span>' : '<span class="jv-tab-strat-pill" title="Trend Following">🌿</span>'}<span class="jv-tab-title"><b>${esc(label)}</b></span>
+              <span class="jv-tab-strat-pill" title="${esc(scInfo.displayLabel)}">${scInfo.icon}</span><span class="jv-tab-title"><b>${esc(label)}</b></span>
               ${tr.grade ? `<span class="jv-tab-grade ${gradeClass}">${esc(tr.grade)}</span>` : ''}
               ${tr.management?.rMultiple ? `<span class="jv-tab-r">${esc(tr.management.rMultiple)}</span>` : ''}
             </button>
@@ -676,12 +718,13 @@
               const mg = tr.management || {};
               const pt = tr.postTrade || {};
               const gradeClass = tr.grade ? `grade-${tr.grade.toLowerCase().replace('+', 'plus')}` : '';
+              const scInfo = describeTradeScenario(tr);
               return `
                 <article class="jv-trade-card" data-nav-view="${esc(tr.id)}">
                   <header class="jv-trade-card-header">
                     <div class="jv-trade-card-ticker">
                       <span class="jv-card-dir-pill ${isLong ? 'is-long' : 'is-short'}">${isLong ? text('COMPRA', 'LONG') : text('VENDA', 'SHORT')}</span>
-                      <h4>${esc(label)}</h4> <span class="jv-trade-badge-strategy ${tr.strategyType === 'VOLATILITY_TRADING' ? 'is-volatility' : 'is-trend'}" style="font-size:9.5px;padding:1px 5px;margin-left:4px;">${tr.strategyType === 'VOLATILITY_TRADING' ? '⚡ Volatilidade' : '🌿 Tendência'}</span>
+                      <h4>${esc(label)}</h4> <span class="jv-trade-badge-strategy ${scInfo.pillClass}" style="font-size:9.5px;padding:1px 6px;margin-left:4px;">${esc(scInfo.shortBadge)}</span>
                       <span class="jv-trade-card-num">Trade #${idx + 1}</span>
                     </div>
                     <div class="jv-trade-card-badges">
@@ -751,10 +794,16 @@
           </div>
           <div class="jv-trade-sheet-titlebar">
             <div class="jv-trade-title-left">
-              <span class="jv-trade-badge-dir ${isLong ? 'is-long' : 'is-short'}">${isLong ? text('COMPRA', 'LONG') : text('VENDA', 'SHORT')}</span>
-              <h2>Trade #${tradeIdx + 1} · ${esc(trade.ticker)}</h2> <span class="jv-trade-badge-strategy ${trade.strategyType === 'VOLATILITY_TRADING' ? 'is-volatility' : 'is-trend'}">${trade.strategyType === 'VOLATILITY_TRADING' ? '⚡ Volatility Trading' : '🌿 Trend Following'}</span>
+              ${(() => {
+                const scInfo = describeTradeScenario(trade);
+                return `
+                  <span class="jv-trade-badge-dir ${isLong ? 'is-long' : 'is-short'}">${isLong ? text('COMPRA', 'LONG') : text('VENDA', 'SHORT')}</span>
+                  <h2>Trade #${tradeIdx + 1} · ${esc(trade.ticker)}</h2>
+                  <span class="jv-trade-badge-strategy ${scInfo.pillClass}">${esc(scInfo.displayLabel)}</span>
+                `;
+              })()}
               <span class="jv-trade-badge-setup">${esc((window.SetupTriggersCatalog ? window.SetupTriggersCatalog.getTriggerLabel(trade.setupTrigger || trade.setup) : null) || trade.setup || 'Não informado')}</span>
-              <span class="jv-trade-badge-tf">${esc(trade.timeframe || 'Diário + 4H')}</span>
+              <span class="jv-trade-badge-tf">${esc(trade.timeframe || 'Diário')}</span>
               <span class="jv-trade-badge-time">🕒 ${esc(trade.entryTime || '—')}</span>
             </div>
             <div class="jv-trade-title-actions">
@@ -772,10 +821,19 @@
             <legend>1. ${text('Identificação do trade', 'Trade identification')}</legend>
             <div class="jv-ident-row">
               <div class="jv-field jv-field-strategy">
-                <span>${text('Estratégia', 'Strategy')}</span>
-                <span class="jv-strategy-pill ${trade.strategyType === 'VOLATILITY_TRADING' ? 'is-volatility' : 'is-trend'}" style="display:inline-flex;align-items:center;padding:7px 12px;border-radius:8px;font-weight:700;font-size:12px;background:rgba(255,255,255,0.06);">
-                  ${trade.strategyType === 'VOLATILITY_TRADING' ? '⚡ Volatility Trading (IFR2)' : '🌿 Trend Following (Tendência)'}
-                </span>
+                <span>${text('Cenário Operacional', 'Operational Scenario')}</span>
+                ${(() => {
+                  const scInfo = describeTradeScenario(trade);
+                  if (scInfo.isLegacy) {
+                    return `<span class="jv-strategy-pill is-legacy" style="display:inline-flex;align-items:center;padding:7px 12px;border-radius:8px;font-weight:700;font-size:12px;background:rgba(148,163,184,0.14);" title="${text('Registro histórico preservado sem conversão automática.', 'Historical record preserved without automatic conversion.')}">${esc(scInfo.displayLabel)}</span>`;
+                  }
+                  return `
+                    <select data-trade-id="${esc(trade.id)}" data-trade-field="operationalScenario">
+                      <option value="CENARIO_01_CONTRACAO_RETOMADA" ${scInfo.scenarioId === 'CENARIO_01_CONTRACAO_RETOMADA' ? 'selected' : ''}>Cenário 01 — Contração e Retomada (Volatilidade)</option>
+                      <option value="CENARIO_02_ROMPIMENTO_EXPANSAO" ${scInfo.scenarioId === 'CENARIO_02_ROMPIMENTO_EXPANSAO' ? 'selected' : ''}>Cenário 02 — Rompimento e Expansão (Tendência)</option>
+                    </select>
+                  `;
+                })()}
               </div>
               <label class="jv-field jv-field-ticker">
                 <span>${text('Ticker', 'Ticker')}</span>
@@ -838,6 +896,26 @@
                 <span>${text('Horário da Entrada', 'Entry Time')}</span>
                 <input type="time" data-trade-id="${esc(trade.id)}" data-trade-field="entryTime" value="${esc(trade.entryTime || '')}">
               </label>
+            </div>
+
+            <div class="jv-ident-row">
+              <label class="jv-field">
+                <span>${text('Contexto Estrutural (SMA 20 / SMA 200)', 'Structural Context (SMA 20 / SMA 200)')}</span>
+                <input type="text" data-trade-id="${esc(trade.id)}" data-trade-field="smaStructureContext" value="${esc(trade.smaStructureContext || '')}" placeholder="${text('Ex: Preço > SMA 20 > SMA 200 (alinhadas)', 'E.g.: Price > SMA 20 > SMA 200 (aligned)')}">
+              </label>
+
+              <label class="jv-field">
+                <span>${text('Relação com a Banda de Keltner', 'Keltner Band Relation')}</span>
+                <input type="text" data-trade-id="${esc(trade.id)}" data-trade-field="keltnerRelation" value="${esc(trade.keltnerRelation || '')}" placeholder="${text('Ex: Contração dentro da banda (SMA 20) ou Rompimento', 'E.g.: Contraction inside band or Breakout')}">
+              </label>
+
+              <div class="jv-field">
+                <span>${text('Confirmação do Gatilho', 'Trigger Confirmation')}</span>
+                <div class="jv-toggle-group">
+                  <button type="button" class="jv-toggle-opt ${trade.triggerConfirmed === true ? 'chosen' : ''}" data-trade-set="triggerConfirmed" data-value="true" data-trade-id="${esc(trade.id)}">✓ ${text('Confirmado', 'Confirmed')}</button>
+                  <button type="button" class="jv-toggle-opt ${trade.triggerConfirmed === false ? 'chosen' : ''}" data-trade-set="triggerConfirmed" data-value="false" data-trade-id="${esc(trade.id)}">✕ ${text('Sem confirmação', 'Unconfirmed')}</button>
+                </div>
+              </div>
             </div>
           </fieldset>
 
@@ -1036,6 +1114,16 @@
         </div>
 
         <div class="jv-form-row">
+          <label class="jv-field" style="grid-column: 1 / -1;">
+            <span>${text('Cenário Operacional *', 'Operational Scenario *')}</span>
+            <select id="jv-modal-scenario" required>
+              <option value="CENARIO_01_CONTRACAO_RETOMADA">Cenário 01 — Contração e Retomada (Volatilidade · 1-2-3 de Compra)</option>
+              <option value="CENARIO_02_ROMPIMENTO_EXPANSAO" selected>Cenário 02 — Rompimento e Expansão (Tendência · Estouro da Banda)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="jv-form-row">
           <label class="jv-field">
             <span>${text('Gatilho de Entrada *', 'Entry Trigger *')}</span>
             <select id="jv-modal-setup" required>
@@ -1043,10 +1131,10 @@
               ${(() => {
                 const catalog = window.SetupTriggersCatalog;
                 const triggers = catalog ? catalog.getAllTriggers('ALL') : [
-                  { id: 'INSIDE_BAR', name: 'Inside Bar' },
-                  { id: 'IFR2', name: 'IFR2 (Volatilidade)' },
-                  { id: 'PFR_COMPRA', name: 'PFR de Compra' },
                   { id: '123_COMPRA', name: '1-2-3 de Compra' },
+                  { id: 'BREAKOUT', name: 'Breakout' },
+                  { id: 'INSIDE_BAR', name: 'Inside Bar' },
+                  { id: 'PFR_COMPRA', name: 'PFR de Compra' },
                   { id: 'RBI', name: 'Barra Vermelha Ignorada (RBI)' }
                 ];
                 return triggers.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
@@ -1160,11 +1248,14 @@
         return;
       }
       const setup = catalog ? catalog.getTriggerLabel(setupTrigger) : rawSetup;
+      const operationalScenario = form.querySelector('#jv-modal-scenario')?.value || 'CENARIO_02_ROMPIMENTO_EXPANSAO';
       const grade = form.querySelector('#jv-modal-grade').value || 'A';
-      const timeframe = form.querySelector('#jv-modal-timeframe').value || 'Diário + 4H';
+      const timeframe = form.querySelector('#jv-modal-timeframe').value || 'Diário';
       const entryTime = form.querySelector('#jv-modal-time').value || defaultTime;
 
       const newTrade = M.addTrade(current(), {
+        operationalScenario,
+        strategyType: operationalScenario,
         ticker,
         direction,
         setup,

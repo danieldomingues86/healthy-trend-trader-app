@@ -38,7 +38,7 @@
   }
 
   const QUICK_PICKS_B3 = ['WEGE3', 'PETR4', 'ITUB4', 'PRIO3', 'VALE3', 'CEAB3'];
-  const QUICK_PICKS_BDR = ['NVDC34', 'AMZO34', 'AAPL34', 'MSFT34', 'ROXO34', 'MELI34'];
+  const QUICK_PICKS_BDR = ['NVDC34', 'ANTH34', 'AMZO34', 'AAPL34', 'MSFT34', 'ROXO34', 'MELI34'];
 
   const BDR_SUGGESTIONS = [
     { ticker: 'ROXO34', name: 'Nu Holdings (Nubank)' },
@@ -74,7 +74,8 @@
     { ticker: 'JNJB34', name: 'Johnson & Johnson' },
     { ticker: 'DISB34', name: 'Walt Disney' },
     { ticker: 'PAGS34', name: 'PagSeguro' },
-    { ticker: 'CHVX34', name: 'Chevron' }
+    { ticker: 'CHVX34', name: 'Chevron' },
+    { ticker: 'ANTH34', name: 'Anthropic' }
   ];
 
   async function loadTickerSuggestions() {

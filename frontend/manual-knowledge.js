@@ -77,9 +77,10 @@
     ['tradelibrary','Biblioteca de Trades','Trades modelo e referências.',null,'Estude operações históricas de referência e setups clássicos do método para treinar seu olhar para o padrão perfeito.'],
     ['review','Revisão Mensal','Fechamento e auditoria periódica.','manual-review','Auditoria estruturada do mês: consolide aderência ao plano, analise erros recorrentes e firme compromissos práticos para o próximo ciclo.'],
     ['platformaccess','Uso da Plataforma','Foco e disciplina no software.',null,'Monitore o tempo de tela e sessões no software para evitar checagem compulsiva de cotações e garantir foco cirúrgico no mercado.'],
-    ['mindset','Mentalidade','Hub central da mente do trader.','manual-mindset','Desenvolva clareza mental, registre seu estado emocional diário e acesse os 6 submódulos comportamentais para um trading mais saudável.'],
+    ['mindset','Mentalidade','Hub central da mente do trader.','manual-mindset','Desenvolva clareza mental, registre seu estado emocional diário e acesse os 7 submódulos comportamentais para um trading mais saudável.'],
     ['traderrules','Regras do Trader','Disciplina operacional na prática.','manual-traderrules','Checklist pré-trade de 7 pontos, regras de execução antes/durante/depois, 7 Regras de Ouro e comportamentos que o trader deve evitar.'],
-    ['emotionalintelligence','Psicologia do Trader','Emoções, vieses e autoconhecimento.',null,'Mapeie estados emocionais, compreenda vieses comportamentais e padrões de autossabotagem, além do Analisador Estatístico de Padrões.'],
+    ['emotionalintelligence','Psicologia do Trader','Analisador, mindset e autoconhecimento.',null,'Analisador Estatístico de Padrões, pilares do Mindset do Sucesso, Rotinas e Hábitos e compromissos de Autoconhecimento.'],
+    ['mentalbiases','Vieses & Armadilhas Mentais','Padrões psicológicos, FOMO e defesas.',null,'Identifique vieses cognitivos, impulsos emocionais e armadilhas comportamentais com defesas práticas para proteger sua disciplina.'],
     ['zen','Trader Zen','Respiração, meditação e pausas conscientes.',null,'Escolha uma prática de respiração, meditação, foco ou relaxamento e retorne ao processo com atenção plena.'],
     ['wisdom','Sabedoria do Trader','Filosofia dos grandes mestres.',null,'Mergulhe no acervo curado com centenas de princípios, lições e citações dos maiores operadores de tendência da história.'],
     ['traderprofile','Testes de Perfil','Diagnóstico comportamental.',null,'Descubra suas características comportamentais, pontos fortes, tolerância ao risco e áreas de atenção para evoluir como trader.'],
@@ -308,7 +309,7 @@
       'O módulo central Mentalidade (Mente de Trader) unifica todo o ecossistema comportamental, psicológico e de foco do NINJA SWING TRADE em um único ambiente moderno e integrado.',
       'Meu Estado Mental: realize seu check-in diário em 5 níveis (Calmo, Bem, Neutro, Ansioso, Agitado). O sistema registra o histórico para que você entenda como suas emoções afetam sua disciplina.',
       'Minha Evolução Mental: acompanhe indicadores reais de dias com mente estável, total de práticas zen realizadas, aderência ao plano e redução da ansiedade.',
-      'Os 6 Submódulos: navegue em um clique para Trader Zen (respiração e pausas), Biblioteca Mental (áudios e sons ambientes), Psicologia do Trader (vieses e emoções), Regras do Trader (disciplina prática), Sabedoria do Trader (filosofia dos mestres) e Teste de Perfil (diagnóstico de risco).'
+      'Os 7 Submódulos: navegue em um clique para Trader Zen (respiração e pausas), Biblioteca Mental (áudios e sons ambientes), Psicologia do Trader (analisador e autoconhecimento), Regras do Trader (disciplina prática), Sabedoria do Trader (filosofia dos mestres), Teste de Perfil (diagnóstico de risco) e Vieses & Armadilhas Mentais (FOMO, vieses e impulsos).'
     ],
     traderrules: [
       'A tela Regras do Trader traduz princípios psicológicos em disciplina de execução prática e inegociável.',
@@ -317,8 +318,13 @@
       'As 7 Regras de Ouro & "O que NÃO fazer": regras para blindar sua conta contra os vícios mais nocivos do trading (overtrading, perseguição de preço, aumento de risco para recuperar perdas e quebra de stop).'
     ],
     emotionalintelligence: [
-      'A tela Psicologia do Trader reúne o Analisador Estatístico de Padrões e quatro guias fundamentais de autoconhecimento: Emoções do Trader, Vieses Comportamentais, Comportamentos no Trade e Autoconhecimento.',
+      'A tela Psicologia do Trader reúne o Analisador Estatístico de Padrões, o Mindset do Sucesso, Rotinas e Hábitos e Autoconhecimento. Emoções, vieses e comportamentos agora ficam em Vieses & Armadilhas Mentais.',
       'Correlação Emoção x Resultado: identifique quais sentimentos (euforia, ansiedade, medo, hesitação) precedem seus maiores erros e firme compromissos pessoais com o método.'
+    ],
+    mentalbiases: [
+      'A tela Vieses & Armadilhas Mentais reúne 19 conteúdos: 6 vieses cognitivos, 6 impulsos emocionais e 7 armadilhas comportamentais, organizados em Medo e Ansiedade, Impulsividade e Reação Emocional, Vieses de Julgamento e Armadilhas de Resultado.',
+      'Cada item traz explicação, sinais no comportamento ou consequências na decisão, como reconhecer e evitar e um atalho para a prática já existente (Prática Deliberada, Trader Zen, Biblioteca Mental, Regras do Trader ou Diário).',
+      'Busca em português e inglês, favoritos e marcação de revisados para acompanhar seu estudo.'
     ],
     zen: ['Escolha a prática adequada ao seu momento (Respiração Guiada, Meditação, Foco ou Relaxamento) e acompanhe as instruções da sessão.', 'Conclua a prática para registrar seu histórico. Antes de voltar à operação, retome seu plano e confira se está em condição serena de executá-lo.'],
     wisdom: [

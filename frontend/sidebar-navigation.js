@@ -1061,7 +1061,7 @@
         btn.classList.toggle('active', isDirect);
       });
 
-      const mindsetPages = new Set(['mindset', 'zen', 'audiolibrary', 'emotionalintelligence', 'traderrules', 'wisdom', 'traderprofile']);
+      const mindsetPages = new Set(['mindset', 'zen', 'audiolibrary', 'emotionalintelligence', 'traderrules', 'wisdom', 'traderprofile', 'mentalbiases']);
       if (mindsetPages.has(pageId)) {
         document.querySelectorAll('.sidebar-btn[data-page="zen"], .sidebar-btn[data-page="mindset"]').forEach((btn) => {
           btn.classList.add('active');
@@ -1108,7 +1108,7 @@
         }
 
         if (!found) {
-          const mindsetSubPages = new Set(['zen', 'audiolibrary', 'emotionalintelligence', 'traderrules', 'wisdom', 'traderprofile']);
+          const mindsetSubPages = new Set(['zen', 'audiolibrary', 'emotionalintelligence', 'traderrules', 'wisdom', 'traderprofile', 'mentalbiases']);
           if (pageId === 'tradertraining') {
             crumb.innerHTML = `NINJA SWING TRADE / <a href="javascript:void(0)" onclick="go('journal')" style="color:inherit;text-decoration:none">Diário de Trader</a> / <b>Treinamento Trader</b>`;
           } else if (pageId === 'journal') {

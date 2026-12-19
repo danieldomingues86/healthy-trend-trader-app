@@ -18,14 +18,18 @@
   const EXPERIMENT_NAME = 'SMA 200 + SMA 20 + Keltner + Estocástico';
   const EXPERIMENT_VERSION = '1.1.0-keltner';
 
+  const DEFAULT_KELTNER = TechnicalAnalysisConfig && TechnicalAnalysisConfig.KELTNER_CONFIG
+    ? TechnicalAnalysisConfig.KELTNER_CONFIG
+    : { period: 20, atrPeriod: 20, multiplier: 2.0 };
+
   const DEFAULT_PARAMETERS = Object.freeze({
     timeframe: 'DAILY',
     direction: 'LONG',
-    smaLongPeriod: 200,
+    smaLongPeriod: (TechnicalAnalysisConfig && TechnicalAnalysisConfig.STRUCTURE_SMA_PERIOD) || 200,
     smaLongSlopeLookback: 5,
-    smaMidPeriod: 20,
-    keltnerAtrPeriod: 20,
-    keltnerMultiplier: 2.0,
+    smaMidPeriod: (TechnicalAnalysisConfig && TechnicalAnalysisConfig.TRACKING_SMA_PERIOD) || 20,
+    keltnerAtrPeriod: DEFAULT_KELTNER.atrPeriod,
+    keltnerMultiplier: DEFAULT_KELTNER.multiplier,
     stochPeriod: 8,
     stochSmoothK: 3,
     stochDPeriod: 3,
@@ -145,6 +149,9 @@
   }
 
   function calculateAtrSeries(candles, period = 20) {
+    if (TechnicalAnalysisConfig && typeof TechnicalAnalysisConfig.calculateATR === 'function') {
+      return TechnicalAnalysisConfig.calculateATR(candles, period);
+    }
     const len = Array.isArray(candles) ? candles.length : 0;
     const tr = new Array(len).fill(null);
     for (let i = 0; i < len; i++) {
@@ -361,9 +368,22 @@
 
     const closes = ordered.map(c => Number(c.close));
     const sma200 = calculateSmaSeries(closes, config.smaLongPeriod);
-    const sma20 = calculateSmaSeries(closes, config.smaMidPeriod);
-    const atr = calculateAtrSeries(ordered, config.keltnerAtrPeriod);
-    const keltner = calculateKeltnerSeries(sma20, atr, config.keltnerMultiplier);
+    let sma20;
+    let atr;
+    let keltner;
+    if (TechnicalAnalysisConfig && typeof TechnicalAnalysisConfig.calculateKeltnerBands === 'function') {
+      keltner = TechnicalAnalysisConfig.calculateKeltnerBands(ordered, {
+        period: config.smaMidPeriod,
+        atrPeriod: config.keltnerAtrPeriod,
+        multiplier: config.keltnerMultiplier
+      });
+      sma20 = keltner.middle;
+      atr = keltner.atr;
+    } else {
+      sma20 = calculateSmaSeries(closes, config.smaMidPeriod);
+      atr = calculateAtrSeries(ordered, config.keltnerAtrPeriod);
+      keltner = calculateKeltnerSeries(sma20, atr, config.keltnerMultiplier);
+    }
     const stoch = calculateSlowStochasticSeries(ordered, config.stochPeriod, config.stochSmoothK, config.stochDPeriod);
 
     const startDateKey = options.startDate ? normalizeDateKey(options.startDate) : null;

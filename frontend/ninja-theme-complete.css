@@ -2471,88 +2471,6 @@ html[data-theme="black"] body[data-theme="black"] .courage-snapshot-value { colo
 html[data-theme="white"] body[data-theme="white"] .courage-snapshot-value { color: #111111 !important; }
 html[data-theme="black"] body[data-theme="black"] .courage-snapshot-value.yellow { color: #ffffff !important; }
 html[data-theme="white"] body[data-theme="white"] .courage-snapshot-value.yellow { color: #111111 !important; }
-html[data-theme="black"] body[data-theme="black"] #mindset { background: #18181b !important; }
-html[data-theme="white"] body[data-theme="white"] #mindset { background: #ffffff !important; }
-html[data-theme="black"] body[data-theme="black"] .mindset-hero { border-color: #2a2a2e !important; }
-html[data-theme="white"] body[data-theme="white"] .mindset-hero { border-color: #e4e4e7 !important; }
-html[data-theme="black"] body[data-theme="black"] .mindset-hero h1 em { color: #ffffff !important; }
-html[data-theme="white"] body[data-theme="white"] .mindset-hero h1 em { color: #111111 !important; }
-html[data-theme="black"] body[data-theme="black"] .mindset-benefit i { color: #ffffff !important; }
-html[data-theme="white"] body[data-theme="white"] .mindset-benefit i { color: #111111 !important; }
-html[data-theme="black"] body[data-theme="black"] .mindset-hero-quote-line { background: #18181b !important; }
-html[data-theme="white"] body[data-theme="white"] .mindset-hero-quote-line { background: #ffffff !important; }
-html[data-theme="black"] body[data-theme="black"] .mindset-hero-quote cite { color: #ffffff !important; }
-html[data-theme="white"] body[data-theme="white"] .mindset-hero-quote cite { color: #111111 !important; }
-html[data-theme="black"] body[data-theme="black"] .mindset-module:hover { border-color: #2a2a2e !important; }
-html[data-theme="white"] body[data-theme="white"] .mindset-module:hover { border-color: #e4e4e7 !important; }
-html[data-theme="black"] body[data-theme="black"] .mindset-module-icon.zen-icon { color: #ffffff !important; }
-html[data-theme="white"] body[data-theme="white"] .mindset-module-icon.zen-icon { color: #111111 !important; }
-html[data-theme="black"] body[data-theme="black"] .mindset-module-icon.rules-icon { color: #ffffff !important; }
-html[data-theme="white"] body[data-theme="white"] .mindset-module-icon.rules-icon { color: #111111 !important; }
-html[data-theme="black"] body[data-theme="black"] .mindset-module-icon.wisdom-icon { color: #ffffff !important; }
-html[data-theme="white"] body[data-theme="white"] .mindset-module-icon.wisdom-icon { color: #111111 !important; }
-html[data-theme="black"] body[data-theme="black"] .mindset-module:hover .mindset-module-open { background: #222226 !important; border-color: #2a2a2e !important; color: #ffffff !important; }
-html[data-theme="white"] body[data-theme="white"] .mindset-module:hover .mindset-module-open { background: #f4f4f5 !important; border-color: #e4e4e7 !important; color: #111111 !important; }
-html[data-theme="black"] body[data-theme="black"] .mindset-pill:hover { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28) !important; }
-html[data-theme="white"] body[data-theme="white"] .mindset-pill:hover { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06) !important; }
-html[data-theme="black"] body[data-theme="black"] .mindset-widget-icon.state-head-icon { color: #ffffff !important; }
-html[data-theme="white"] body[data-theme="white"] .mindset-widget-icon.state-head-icon { color: #111111 !important; }
-html[data-theme="black"] body[data-theme="black"] .mindset-widget-icon.quote-head-icon { color: #ffffff !important; }
-html[data-theme="white"] body[data-theme="white"] .mindset-widget-icon.quote-head-icon { color: #111111 !important; }
-html[data-theme="black"] body[data-theme="black"] .mindset-state-btn[data-state="calm"].active .mindset-state-circle { border-color: #2a2a2e !important; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28) !important; }
-html[data-theme="white"] body[data-theme="white"] .mindset-state-btn[data-state="calm"].active .mindset-state-circle { border-color: #e4e4e7 !important; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06) !important; }
-html[data-theme="black"] body[data-theme="black"] .mindset-period-picker select:hover { border-color: #2a2a2e !important; }
-html[data-theme="white"] body[data-theme="white"] .mindset-period-picker select:hover { border-color: #e4e4e7 !important; }
-html[data-theme="black"] body[data-theme="black"] .mindset-quote-nav button:hover { border-color: #2a2a2e !important; color: #ffffff !important; }
-html[data-theme="white"] body[data-theme="white"] .mindset-quote-nav button:hover { border-color: #e4e4e7 !important; color: #111111 !important; }
-html[data-theme="black"] body[data-theme="black"] .mindset-quote-content cite { color: #ffffff !important; }
-html[data-theme="white"] body[data-theme="white"] .mindset-quote-content cite { color: #111111 !important; }
-html[data-theme="black"] body[data-theme="black"].gold-theme #mindset { background: #18181b !important; color: #ffffff !important; }
-html[data-theme="white"] body[data-theme="white"].gold-theme #mindset { background: #ffffff !important; color: #111111 !important; }
-html[data-theme="black"] body[data-theme="black"].gold-theme .mindset-hero-overlay { background: linear-gradient(90deg, rgba(17, 17, 19, 0.9) 0%, rgba(17, 17, 19, 0.55) 52%, rgba(17, 17, 19, 0.14) 100%) !important; }
-html[data-theme="white"] body[data-theme="white"].gold-theme .mindset-hero-overlay { background: linear-gradient(90deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.62) 52%, rgba(255, 255, 255, 0.16) 100%) !important; }
-html[data-theme="black"] body[data-theme="black"].gold-theme .mindset-hero-kicker { color: #a1a1aa !important; }
-html[data-theme="white"] body[data-theme="white"].gold-theme .mindset-hero-kicker { color: #71717a !important; }
-html[data-theme="black"] body[data-theme="black"].gold-theme .mindset-hero h1 { color: #ffffff !important; }
-html[data-theme="white"] body[data-theme="white"].gold-theme .mindset-hero h1 { color: #111111 !important; }
-html[data-theme="black"] body[data-theme="black"].gold-theme .mindset-hero h1 em { color: #ffffff !important; }
-html[data-theme="white"] body[data-theme="white"].gold-theme .mindset-hero h1 em { color: #111111 !important; }
-html[data-theme="black"] body[data-theme="black"].gold-theme .mindset-hero h2 { color: #ffffff !important; }
-html[data-theme="white"] body[data-theme="white"].gold-theme .mindset-hero h2 { color: #111111 !important; }
-html[data-theme="black"] body[data-theme="black"].gold-theme .mindset-hero p { color: #ffffff !important; }
-html[data-theme="white"] body[data-theme="white"].gold-theme .mindset-hero p { color: #111111 !important; }
-html[data-theme="black"] body[data-theme="black"].gold-theme .mindset-benefit { color: #ffffff !important; }
-html[data-theme="white"] body[data-theme="white"].gold-theme .mindset-benefit { color: #111111 !important; }
-html[data-theme="black"] body[data-theme="black"].gold-theme .mindset-hero-quote { background: #18181b !important; }
-html[data-theme="white"] body[data-theme="white"].gold-theme .mindset-hero-quote { background: #ffffff !important; }
-html[data-theme="black"] body[data-theme="black"].gold-theme .mindset-hero-quote blockquote { color: #ffffff !important; }
-html[data-theme="white"] body[data-theme="white"].gold-theme .mindset-hero-quote blockquote { color: #111111 !important; }
-html[data-theme="black"] body[data-theme="black"].gold-theme .mindset-hero-quote cite { color: #ffffff !important; }
-html[data-theme="white"] body[data-theme="white"].gold-theme .mindset-hero-quote cite { color: #111111 !important; }
-html[data-theme="black"] body[data-theme="black"].gold-theme .mindset-module { background: transparent !important; }
-html[data-theme="white"] body[data-theme="white"].gold-theme .mindset-module { background: transparent !important; }
-html[data-theme="black"] body[data-theme="black"].gold-theme .mindset-module::after { background: linear-gradient(180deg, rgba(17, 17, 19, 0.25) 0%, rgba(17, 17, 19, 0.84) 100%) !important; }
-html[data-theme="white"] body[data-theme="white"].gold-theme .mindset-module::after { background: linear-gradient(180deg, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0.88) 100%) !important; }
-html[data-theme="black"] body[data-theme="black"].gold-theme .mindset-module h3 { color: #ffffff !important; }
-html[data-theme="white"] body[data-theme="white"].gold-theme .mindset-module h3 { color: #111111 !important; }
-html[data-theme="black"] body[data-theme="black"].gold-theme .mindset-module small { color: #a1a1aa !important; }
-html[data-theme="white"] body[data-theme="white"].gold-theme .mindset-module small { color: #71717a !important; }
-html[data-theme="black"] body[data-theme="black"].gold-theme .mindset-module p { color: #ffffff !important; }
-html[data-theme="white"] body[data-theme="white"].gold-theme .mindset-module p { color: #111111 !important; }
-html[data-theme="black"] body[data-theme="black"].gold-theme .mindset-pill { background: #18181b !important; color: #ffffff !important; }
-html[data-theme="white"] body[data-theme="white"].gold-theme .mindset-pill { background: #ffffff !important; color: #111111 !important; }
-html[data-theme="black"] body[data-theme="black"].gold-theme .mindset-pill:hover { color: #ffffff !important; }
-html[data-theme="white"] body[data-theme="white"].gold-theme .mindset-pill:hover { color: #111111 !important; }
-html[data-theme="black"] body[data-theme="black"].gold-theme .mindset-widget { background: #18181b !important; }
-html[data-theme="white"] body[data-theme="white"].gold-theme .mindset-widget { background: #ffffff !important; }
-html[data-theme="black"] body[data-theme="black"].gold-theme .mindset-widget-head h3 { color: #ffffff !important; }
-html[data-theme="white"] body[data-theme="white"].gold-theme .mindset-widget-head h3 { color: #111111 !important; }
-html[data-theme="black"] body[data-theme="black"].gold-theme .mindset-kpi-val { color: #ffffff !important; }
-html[data-theme="white"] body[data-theme="white"].gold-theme .mindset-kpi-val { color: #111111 !important; }
-html[data-theme="black"] body[data-theme="black"].gold-theme .mindset-quote-content blockquote { color: #ffffff !important; }
-html[data-theme="white"] body[data-theme="white"].gold-theme .mindset-quote-content blockquote { color: #111111 !important; }
-html[data-theme="black"] body[data-theme="black"].gold-theme .mindset-quote-content cite { color: #ffffff !important; }
-html[data-theme="white"] body[data-theme="white"].gold-theme .mindset-quote-content cite { color: #111111 !important; }
 html[data-theme="black"] body[data-theme="black"]:has(#zen.zen-library-open) { background: #111111 !important; }
 html[data-theme="white"] body[data-theme="white"]:has(#zen.zen-library-open) { background: #ffffff !important; }
 html[data-theme="black"] body[data-theme="black"]:has(#zen.zen-library-open)::before { background: #111111 !important; }
@@ -4420,8 +4338,8 @@ html[data-theme="black"] body[data-theme="black"] .focus-guardian-message.critic
 html[data-theme="white"] body[data-theme="white"] .focus-guardian-message.critical, html[data-theme="white"] body[data-theme="white"] .focus-guardian-message.critical { color: #111111 !important; }
 html[data-theme="black"] body[data-theme="black"] .focus-guardian-backdrop { background: rgba(0, 0, 0, 0.82) !important; }
 html[data-theme="white"] body[data-theme="white"] .focus-guardian-backdrop { background: rgba(15, 23, 42, 0.56) !important; }
-html[data-theme="black"] body[data-theme="black"] .focus-guardian-modal.focus-guardian-cinematic { background-color: #111111 !important; background-image: linear-gradient(90deg, rgba(17, 17, 17, 0.96) 0%, rgba(17, 17, 17, 0.88) 48%, rgba(17, 17, 17, 0.25) 66%, rgba(17, 17, 17, 0.02) 100%), url('../assets/focus-guardian/eagle-guardian-backdrop.jpg') !important; background-size: cover !important; background-position: center right !important; background-repeat: no-repeat !important; color: #ffffff !important; }
-html[data-theme="white"] body[data-theme="white"] .focus-guardian-modal.focus-guardian-cinematic { background-color: #ffffff !important; background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.94) 48%, rgba(255, 255, 255, 0.35) 66%, rgba(255, 255, 255, 0.04) 100%), url('../assets/focus-guardian/eagle-guardian-backdrop.jpg') !important; background-size: cover !important; background-position: center right !important; background-repeat: no-repeat !important; color: #111111 !important; }
+html[data-theme="black"] body[data-theme="black"] .focus-guardian-modal.focus-guardian-cinematic { background-color: #090b0d !important; background-image: linear-gradient(90deg, rgba(9, 11, 13, 0.99) 0%, rgba(9, 11, 13, 0.97) 49%, rgba(9, 11, 13, 0.52) 53.5%, rgba(9, 11, 13, 0) 57.5%, rgba(9, 11, 13, 0) 100%), url('../assets/focus-guardian/eagle-guardian-backdrop.jpg') !important; background-size: auto 100% !important; background-position: right center !important; background-repeat: no-repeat !important; color: #ffffff !important; }
+html[data-theme="white"] body[data-theme="white"] .focus-guardian-modal.focus-guardian-cinematic { background-color: #ffffff !important; background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.99) 0%, rgba(255, 255, 255, 0.97) 49%, rgba(255, 255, 255, 0.55) 53%, rgba(255, 255, 255, 0) 56.5%, rgba(255, 255, 255, 0) 100%), url('../assets/focus-guardian/eagle-guardian-backdrop.jpg') !important; background-size: auto 100% !important; background-position: right center !important; background-repeat: no-repeat !important; color: #111111 !important; }
 html[data-theme="black"] body[data-theme="black"] .focus-guardian-modal-eyebrow { color: #ffffff !important; }
 html[data-theme="white"] body[data-theme="white"] .focus-guardian-modal-eyebrow { color: #111111 !important; }
 html[data-theme="black"] body[data-theme="black"] .fg-shield-icon { color: #ffffff !important; }
@@ -9809,6 +9727,137 @@ html[data-theme="white"] body[data-theme="white"] .bdr-ticker-select { backgroun
 html[data-theme="black"] body[data-theme="black"] #newtrade .trade-strategy-selector-row {
   background: #18181b !important;
   border-color: #2a2a2e !important;
+}
+
+/* Método Ouro — Cards dos 2 cenários em Black Mode e White Mode */
+html[data-theme="black"] body[data-theme="black"] #newtrade .nt-scenario-heading {
+  color: #f4f4f5 !important;
+}
+html[data-theme="black"] body[data-theme="black"] #newtrade .nt-scenario-intro {
+  color: #a1a1aa !important;
+}
+html[data-theme="black"] body[data-theme="black"] #newtrade .nt-scenario-card {
+  background: #111113 !important;
+  border-color: #27272a !important;
+  color: #e4e4e7 !important;
+}
+html[data-theme="black"] body[data-theme="black"] #newtrade .nt-scenario-card:hover {
+  border-color: #52525b !important;
+  background: #18181b !important;
+}
+html[data-theme="black"] body[data-theme="black"] #newtrade .nt-scenario-card.is-vol.is-active {
+  border-color: #38bdf8 !important;
+  background: linear-gradient(155deg, rgba(14, 165, 233, 0.18) 0%, #111827 100%) !important;
+  box-shadow: 0 8px 24px rgba(14, 165, 233, 0.2) !important;
+}
+html[data-theme="black"] body[data-theme="black"] #newtrade .nt-scenario-card.is-trend.is-active {
+  border-color: #34d399 !important;
+  background: linear-gradient(155deg, rgba(16, 185, 129, 0.18) 0%, #0f1f1a 100%) !important;
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.2) !important;
+}
+html[data-theme="black"] body[data-theme="black"] #newtrade .nt-scenario-desc {
+  color: #cbd5e1 !important;
+}
+html[data-theme="black"] body[data-theme="black"] #newtrade .nt-scenario-desc strong {
+  color: #f4f4f5 !important;
+}
+html[data-theme="black"] body[data-theme="black"] #newtrade .nt-scenario-code {
+  color: #a1a1aa !important;
+}
+html[data-theme="black"] body[data-theme="black"] #newtrade .nt-scenario-card.is-vol .nt-scenario-code {
+  color: #7dd3fc !important;
+}
+html[data-theme="black"] body[data-theme="black"] #newtrade .nt-scenario-card.is-trend .nt-scenario-code {
+  color: #6ee7b7 !important;
+}
+html[data-theme="black"] body[data-theme="black"] #newtrade .nt-scenario-subtitle-tag {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #cbd5e1 !important;
+}
+html[data-theme="black"] body[data-theme="black"] #newtrade .nt-scenario-card.is-vol.is-active .nt-scenario-subtitle-tag {
+  background: rgba(56, 189, 248, 0.18) !important;
+  color: #bae6fd !important;
+}
+html[data-theme="black"] body[data-theme="black"] #newtrade .nt-scenario-card.is-trend.is-active .nt-scenario-subtitle-tag {
+  background: rgba(52, 211, 153, 0.18) !important;
+  color: #a7f3d0 !important;
+}
+html[data-theme="black"] body[data-theme="black"] #newtrade .nt-scenario-info-btn {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  color: #cbd5e1 !important;
+}
+html[data-theme="black"] body[data-theme="black"] #newtrade .nt-scenario-info-btn:hover,
+html[data-theme="black"] body[data-theme="black"] #newtrade .nt-scenario-info-btn:focus-visible {
+  background: #f4f4f5 !important;
+  border-color: #f4f4f5 !important;
+  color: #09090b !important;
+}
+html[data-theme="white"] body[data-theme="white"] #newtrade .nt-scenario-tooltip {
+  background: #ffffff !important;
+  color: #18181b !important;
+  border-color: #e4e4e7 !important;
+  box-shadow: 0 14px 32px rgba(24, 24, 27, 0.12) !important;
+}
+html[data-theme="black"] body[data-theme="black"] #newtrade .nt-scenario-tooltip {
+  background: #18181b !important;
+  color: #f4f4f5 !important;
+  border-color: #3f3f46 !important;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.52) !important;
+}
+html[data-theme="black"] body[data-theme="black"] #newtrade .nt-tooltip-head {
+  border-bottom-color: rgba(255, 255, 255, 0.12) !important;
+}
+html[data-theme="black"] body[data-theme="black"] #newtrade .nt-tooltip-head strong,
+html[data-theme="black"] body[data-theme="black"] #newtrade .nt-tooltip-body p,
+html[data-theme="black"] body[data-theme="black"] #newtrade .nt-tooltip-criteria b,
+html[data-theme="black"] body[data-theme="black"] #newtrade .nt-tooltip-rule {
+  color: #f4f4f5 !important;
+}
+html[data-theme="black"] body[data-theme="black"] #newtrade .nt-tooltip-criteria {
+  color: #d4d4d8 !important;
+}
+html[data-theme="black"] body[data-theme="black"] #newtrade .nt-tooltip-tag.is-vol {
+  background: rgba(56, 189, 248, 0.18) !important;
+  color: #7dd3fc !important;
+  border-color: rgba(56, 189, 248, 0.42) !important;
+}
+html[data-theme="black"] body[data-theme="black"] #newtrade .nt-tooltip-tag.is-trend {
+  background: rgba(52, 211, 153, 0.18) !important;
+  color: #6ee7b7 !important;
+  border-color: rgba(52, 211, 153, 0.42) !important;
+}
+html[data-theme="black"] body[data-theme="black"] #newtrade .nt-tooltip-rule.is-vol {
+  background: rgba(14, 165, 233, 0.14) !important;
+  border-left-color: #38bdf8 !important;
+}
+html[data-theme="black"] body[data-theme="black"] #newtrade .nt-tooltip-rule.is-trend {
+  background: rgba(16, 185, 129, 0.14) !important;
+  border-left-color: #34d399 !important;
+}
+html[data-theme="black"] body[data-theme="black"] #newtrade .nt-scenario-summary {
+  border-top-color: rgba(255, 255, 255, 0.12) !important;
+  color: #f4f4f5 !important;
+}
+html[data-theme="black"] body[data-theme="black"] #newtrade .nt-scenario-pill.is-vol {
+  background: rgba(56, 189, 248, 0.18) !important;
+  color: #7dd3fc !important;
+  border-color: rgba(56, 189, 248, 0.42) !important;
+}
+html[data-theme="black"] body[data-theme="black"] #newtrade .nt-scenario-pill.is-trend {
+  background: rgba(52, 211, 153, 0.18) !important;
+  color: #6ee7b7 !important;
+  border-color: rgba(52, 211, 153, 0.42) !important;
+}
+html[data-theme="black"] body[data-theme="black"] #newtrade .nt-stage-scenario-chip.is-vol {
+  background: rgba(14, 165, 233, 0.16) !important;
+  border-color: rgba(56, 189, 248, 0.42) !important;
+  color: #bae6fd !important;
+}
+html[data-theme="black"] body[data-theme="black"] #newtrade .nt-stage-scenario-chip.is-trend {
+  background: rgba(16, 185, 129, 0.16) !important;
+  border-color: rgba(52, 211, 153, 0.42) !important;
+  color: #a7f3d0 !important;
 }
 
 .trade-strategy-segmented-control .strat-select-btn,
