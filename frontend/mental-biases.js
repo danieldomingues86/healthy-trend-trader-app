@@ -1,4 +1,4 @@
-/* Vieses & Armadilhas Mentais — Experiência Dedicada de Consulta e Aprendizado */
+/* Vieses & Armadilhas Mentais — Experiência Visual, Interativa e Modal de Detalhes */
 (function () {
   'use strict';
 
@@ -8,9 +8,90 @@
 
   if (!Model) return;
 
-  const HERO_ASSETS = Object.freeze({
-    black: 'assets/mindset/cards/biases-black.jpg',
-    white: 'assets/mindset/cards/biases-white.jpg'
+  const HERO_SAGE_ART = 'assets/mental-biases/hero-sage.jpg';
+  const BANNER_BRAIN_ART = 'assets/mental-biases/banner-brain.jpg';
+  const BANNER_CHART_ART = 'assets/mental-biases/banner-chart.jpg';
+
+  const FEATURED_ITEMS = Object.freeze([
+    {
+      id: 'bias-need-to-be-right',
+      art: 'assets/mental-biases/featured-chess.jpg',
+      title: 'Necessidade de Ter Razão',
+      summary: 'Apegue-se menos a ter razão e mais à disciplina do processo para proteger o capital.',
+      risk: 'high'
+    },
+    {
+      id: 'bias-loss-aversion',
+      art: 'assets/mental-biases/featured-hourglass.jpg',
+      title: 'Aversão à Perda',
+      summary: 'O medo de perder pode travar boas operações e sabotar sua consistência no longo prazo.',
+      risk: 'high'
+    },
+    {
+      id: 'bias-overconfidence',
+      art: 'assets/mental-biases/featured-brain.jpg',
+      title: 'Excesso de Confiança',
+      summary: 'Acreditar que você tem mais controle do que realmente tem sobre o mercado.',
+      risk: 'med'
+    }
+  ]);
+
+  // Mapeamento visual exclusivo para os 19 conteúdos reais (zero cards sem imagem)
+  const ITEM_ART_MAP = Object.freeze({
+    'bias-fomo': 'assets/mental-biases/card-rocket.jpg',
+    'emotion-medo': 'assets/emotion-medo.jpg',
+    'emotion-ansiedade': 'assets/emotion-ansiedade.jpg',
+    'trap-perseguir-preco': 'assets/mental-biases/card-herd.jpg',
+    'trap-sair-cedo-vencedor': 'assets/mental-biases/card-crown.jpg',
+    'bias-revenge-trading': 'assets/bias-revenge-trading.jpg',
+    'emotion-euforia': 'assets/emotion-euforia.jpg',
+    'emotion-frustracao': 'assets/emotion-frustracao.jpg',
+    'emotion-impaciencia': 'assets/mental-biases/card-clock.jpg',
+    'trap-aumentar-risco-pos-perda': 'assets/mental-biases/card-chain.jpg',
+    'trap-interferencia-ordem': 'assets/mental-biases/card-anchor.jpg',
+    'trap-tedio-adrenalina': 'assets/mental-biases/card-chair.jpg',
+    'trap-estresse-emocional': 'assets/mental-biases/card-mask.jpg',
+    'bias-overconfidence': 'assets/mental-biases/featured-brain.jpg',
+    'bias-recency-bias': 'assets/mental-biases/card-calendar.jpg',
+    'bias-need-to-be-right': 'assets/mental-biases/featured-chess.jpg',
+    'trap-operar-sem-setup': 'assets/mental-biases/card-bulb.jpg',
+    'bias-loss-aversion': 'assets/mental-biases/featured-hourglass.jpg',
+    'emotion-ganancia': 'assets/emotion-ganancia.jpg'
+  });
+
+  const RISK_MAP = Object.freeze({
+    'bias-fomo': 'high',
+    'emotion-medo': 'high',
+    'emotion-ansiedade': 'med',
+    'trap-perseguir-preco': 'high',
+    'trap-sair-cedo-vencedor': 'med',
+    'bias-revenge-trading': 'high',
+    'emotion-euforia': 'high',
+    'emotion-frustracao': 'med',
+    'emotion-impaciencia': 'med',
+    'trap-aumentar-risco-pos-perda': 'high',
+    'trap-interferencia-ordem': 'med',
+    'trap-tedio-adrenalina': 'low',
+    'trap-estresse-emocional': 'high',
+    'bias-overconfidence': 'med',
+    'bias-recency-bias': 'med',
+    'bias-need-to-be-right': 'high',
+    'trap-operar-sem-setup': 'high',
+    'bias-loss-aversion': 'high',
+    'emotion-ganancia': 'med'
+  });
+
+  const RISK_LABELS = Object.freeze({
+    high: 'ALTO RISCO',
+    med: 'MÉDIO RISCO',
+    low: 'BAIXO RISCO'
+  });
+
+  const SHORT_CAT_LABELS = Object.freeze({
+    'fear-anxiety': 'Medo & Ansiedade',
+    'impulsivity-reaction': 'Impulsividade',
+    'judgment-biases': 'Julgamento',
+    'outcome-traps': 'Resultados'
   });
 
   const viewState = {
@@ -19,7 +100,8 @@
     query: '',
     favoritesOnly: false,
     studiedOnly: false,
-    focusItemId: null
+    focusItemId: null,
+    modalItemId: null
   };
 
   function esc(value) {
@@ -81,26 +163,21 @@
     return 'black';
   }
 
-  function resolveHeroArt(explicitTheme) {
-    const theme = normalizeTheme(explicitTheme || getActiveTheme());
-    return theme === 'white' ? HERO_ASSETS.white : HERO_ASSETS.black;
+  function resolveItemArt(item) {
+    return ITEM_ART_MAP[item.id] || item.image || 'assets/mental-biases/card-target.jpg';
+  }
+
+  function resolveRisk(item) {
+    return RISK_MAP[item.id] || 'med';
   }
 
   function syncThemeAssets(explicitTheme) {
     if (typeof document === 'undefined') return 'black';
     const theme = normalizeTheme(explicitTheme || getActiveTheme());
     const shell = document.querySelector('#mentalBiasesRoot .mb-shell');
-    if (shell) {
-      shell.setAttribute('data-mb-theme', theme);
-    }
+    if (shell) shell.setAttribute('data-mb-theme', theme);
     const heroImg = document.querySelector('#mentalBiasesRoot [data-mb-hero-art]');
-    if (heroImg) {
-      const nextSrc = resolveHeroArt(theme);
-      if (heroImg.getAttribute('src') !== nextSrc) {
-        heroImg.setAttribute('src', nextSrc);
-      }
-      heroImg.setAttribute('data-active-theme', theme);
-    }
+    if (heroImg) heroImg.setAttribute('data-active-theme', theme);
     return theme;
   }
 
@@ -112,135 +189,186 @@
     Model.saveUserState(getDualStorage(), nextState);
   }
 
-  function renderItemCard(item, favSet, studiedSet) {
-    const kindMeta = Model.CONTENT_KINDS[item.kind] || Model.CONTENT_KINDS.bias;
+  function icons() {
+    return {
+      lotus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2 3 3 6 3 9a3 3 0 0 1-6 0c0-3 1-6 3-9z"/><path d="M12 12c-3-1-6-1-9 1 2 3 5 5 9 5s7-2 9-5c-3-2-6-2-9-1z"/></svg>',
+      target: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>',
+      shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
+      cog: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>',
+      trend: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg>',
+      search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+      layers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg>'
+    };
+  }
+
+  function renderFeaturedSection() {
+    const ic = icons();
+    const cards = FEATURED_ITEMS.map((entry) => {
+      const item = Model.ITEMS.find((i) => i.id === entry.id);
+      if (!item) return '';
+      return `
+        <button type="button" class="mb-featured-card" data-mb-open="${esc(item.id)}" aria-label="Abrir detalhes de ${esc(entry.title)}">
+          <img class="mb-featured-art" src="${esc(entry.art)}" alt="" aria-hidden="true" loading="lazy" />
+          <span class="mb-featured-scrim" aria-hidden="true"></span>
+          <div class="mb-featured-body">
+            <h3 class="mb-featured-title">${esc(entry.title)}</h3>
+            <p class="mb-featured-desc">${esc(entry.summary)}</p>
+            <div class="mb-featured-foot">
+              <span class="mb-risk-solid ${entry.risk}">${RISK_LABELS[entry.risk]}</span>
+              <span class="mb-arrow-orb" aria-hidden="true">→</span>
+            </div>
+          </div>
+        </button>
+      `;
+    }).join('');
+
+    return `
+      <section class="mb-featured-section" aria-label="Vieses em destaque">
+        <div class="mb-section-head">
+          <div class="mb-section-title-group">
+            <span class="mb-section-icon" aria-hidden="true">${ic.lotus}</span>
+            <div>
+              <h2 class="mb-section-title">Em Destaque</h2>
+              <p class="mb-section-sub">Os vieses mais críticos e comuns no trading.</p>
+            </div>
+          </div>
+        </div>
+        <div class="mb-featured-grid">${cards}</div>
+      </section>
+    `;
+  }
+
+  function renderTile(item, favSet, studiedSet) {
+    const risk = resolveRisk(item);
+    const art = resolveItemArt(item);
     const isFav = favSet.has(item.id);
     const isStudied = studiedSet.has(item.id);
-    const isFocused = viewState.focusItemId === item.id;
 
-    const thumbHtml = item.image
-      ? `<img src="${esc(item.image)}" alt="${esc(item.name)}" loading="lazy" decoding="async" />`
-      : `<span class="mb-card-emblem" aria-hidden="true">${esc(item.icon)}</span>`;
+    return `
+      <button
+        type="button"
+        class="mb-tile ${isStudied ? 'is-studied' : ''}"
+        data-mb-item="${esc(item.id)}"
+        data-mb-open="${esc(item.id)}"
+        data-mb-kind="${esc(item.kind)}"
+        data-mb-category="${esc(item.category)}"
+        aria-label="Explorar ${esc(item.name)}"
+      >
+        <span class="mb-tile-thumb">
+          <img src="${esc(art)}" alt="${esc(item.name)}" loading="lazy" decoding="async" />
+        </span>
+        <span class="mb-tile-body">
+          <span class="mb-tile-title">${esc(item.name)}</span>
+          <span class="mb-tile-meta">
+            <span class="mb-risk-pill ${risk}">${RISK_LABELS[risk]}</span>
+            ${isFav ? '<span class="mb-tile-mark" title="Favorito" aria-label="Favorito">★</span>' : ''}
+            ${isStudied ? '<span class="mb-tile-mark" title="Revisado" aria-label="Revisado">✓</span>' : ''}
+          </span>
+        </span>
+        <span class="mb-tile-arrow" aria-hidden="true">→</span>
+      </button>
+    `;
+  }
 
-    const signalsBlock = Array.isArray(item.behaviorSignals) && item.behaviorSignals.length > 0
+  function renderDetailModal(item, userState, filteredItems) {
+    if (!item) return '';
+    const kindMeta = Model.CONTENT_KINDS[item.kind] || Model.CONTENT_KINDS.bias;
+    const risk = resolveRisk(item);
+    const art = resolveItemArt(item);
+    const isFav = userState.favorites.includes(item.id);
+    const isStudied = userState.studied.includes(item.id);
+
+    const idx = filteredItems.findIndex((x) => x.id === item.id);
+    const prevItem = idx > 0 ? filteredItems[idx - 1] : null;
+    const nextItem = idx >= 0 && idx < filteredItems.length - 1 ? filteredItems[idx + 1] : null;
+
+    const signalsHtml = Array.isArray(item.behaviorSignals) && item.behaviorSignals.length > 0
       ? `
-        <div class="mb-block impact">
-          <div class="mb-block-label">
-            <span aria-hidden="true">⚠</span>
-            <span>${esc(kindMeta.signalsLabel || 'Como Aparece no Comportamento do Trader')}</span>
-          </div>
-          <ul class="mb-list">
-            ${item.behaviorSignals.map((sig) => `
-              <li><span class="mb-list-bullet" aria-hidden="true">•</span><span>${esc(sig)}</span></li>
-            `).join('')}
-          </ul>
+        <div class="mb-detail-block impact">
+          <div class="mb-detail-label">⚠ ${esc(kindMeta.signalsLabel || 'Como Aparece no Comportamento do Trader')}</div>
+          <ul class="mb-detail-list">${item.behaviorSignals.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
         </div>
       `
       : '';
 
-    const decisionImpactBlock = item.decisionImpact
+    const impactHtml = item.decisionImpact
       ? `
-        <div class="mb-block impact">
-          <div class="mb-block-label">
-            <span aria-hidden="true">⚠</span>
-            <span>${esc(kindMeta.consequenceLabel || 'Consequências na Tomada de Decisão')}</span>
-          </div>
+        <div class="mb-detail-block impact">
+          <div class="mb-detail-label">⚠ ${esc(kindMeta.consequenceLabel || 'Consequências na Tomada de Decisão')}</div>
           <p>${esc(item.decisionImpact)}</p>
         </div>
       `
       : '';
 
-    const preventionBlock = Array.isArray(item.prevention) && item.prevention.length > 0
+    const preventionHtml = Array.isArray(item.prevention) && item.prevention.length > 0
       ? `
-        <div class="mb-block defense">
-          <div class="mb-block-label">
-            <span aria-hidden="true">🛡</span>
-            <span>${esc(kindMeta.preventionLabel || 'Como Reconhecer e Evitar')}</span>
-          </div>
-          <ul class="mb-list">
-            ${item.prevention.map((rule) => `
-              <li><span class="mb-list-bullet" aria-hidden="true">✓</span><span>${esc(rule)}</span></li>
-            `).join('')}
-          </ul>
+        <div class="mb-detail-block defense">
+          <div class="mb-detail-label">🛡 ${esc(kindMeta.preventionLabel || 'Como Reconhecer e Evitar')}</div>
+          <ul class="mb-detail-list">${item.prevention.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>
         </div>
       `
       : '';
 
     const practiceHtml = item.practiceLink
       ? `
-        <div class="mb-card-footer">
-          <button class="mb-practice-btn" type="button" data-mb-practice="${esc(item.id)}">
-            <span>${esc(item.practiceLink.label)}</span>
-            <span aria-hidden="true">→</span>
-          </button>
-        </div>
+        <button type="button" class="mb-practice-btn" data-mb-practice="${esc(item.id)}">
+          <span>${esc(item.practiceLink.label)}</span>
+          <span aria-hidden="true">→</span>
+        </button>
       `
       : '';
 
     return `
-      <article
-        class="mb-card ${isStudied ? 'is-studied' : ''} ${isFocused ? 'is-focused' : ''}"
-        data-mb-item="${esc(item.id)}"
-        data-mb-kind="${esc(item.kind)}"
-        data-mb-category="${esc(item.category)}"
-      >
-        <div class="mb-card-top">
-          <div class="mb-card-identity">
-            <div class="mb-card-thumb">
-              ${thumbHtml}
-            </div>
-            <div class="mb-card-titles">
-              <div class="mb-card-badges">
-                <span class="mb-kind-badge">${esc(kindMeta.label)}</span>
-                <span class="mb-tagline-badge">${esc(item.tagline)}</span>
+      <div class="mb-modal-backdrop" data-mb-close-backdrop="true" role="dialog" aria-modal="true" aria-labelledby="mbModalTitle">
+        <div class="mb-modal">
+          <div class="mb-modal-hero">
+            <img src="${esc(art)}" alt="${esc(item.name)}" />
+            <button type="button" class="mb-modal-close" data-mb-close="true" aria-label="Fechar detalhes">×</button>
+            <div class="mb-modal-head-copy">
+              <div class="mb-modal-badges">
+                <span class="mb-risk-solid ${risk === 'low' ? 'med' : risk}">${RISK_LABELS[risk]}</span>
+                <span class="mb-modal-kind">${esc(kindMeta.label)}</span>
               </div>
-              <h3 class="mb-card-name">${esc(item.name)}</h3>
-              ${item.secondaryName ? `<span class="mb-card-secondary">${esc(item.secondaryName)}</span>` : ''}
+              <h2 id="mbModalTitle">${esc(item.name)}</h2>
+              ${item.secondaryName ? `<div class="mb-modal-sub">${esc(item.secondaryName)}</div>` : ''}
             </div>
           </div>
-          <div class="mb-card-actions">
-            <button
-              class="mb-icon-toggle ${isFav ? 'is-fav' : ''}"
-              type="button"
-              data-mb-fav="${esc(item.id)}"
-              aria-pressed="${isFav}"
-              title="${isFav ? 'Remover dos favoritos' : 'Salvar nos favoritos'}"
-            >
-              <span aria-hidden="true">${isFav ? '★' : '☆'}</span>
-              <span>Favorito</span>
-            </button>
-            <button
-              class="mb-icon-toggle ${isStudied ? 'is-done' : ''}"
-              type="button"
-              data-mb-studied="${esc(item.id)}"
-              aria-pressed="${isStudied}"
-              title="${isStudied ? 'Desmarcar revisão' : 'Marcar como revisado'}"
-            >
-              <span aria-hidden="true">${isStudied ? '✓' : '○'}</span>
-              <span>${isStudied ? 'Revisado' : 'Revisar'}</span>
-            </button>
-          </div>
-        </div>
 
-        <div class="mb-card-body">
-          <div class="mb-block trap">
-            <div class="mb-block-label">
-              <span aria-hidden="true">${esc(item.icon)}</span>
-              <span>${esc(kindMeta.explanationLabel || 'Explicação')}</span>
+          <div class="mb-modal-body">
+            <div class="mb-modal-actions">
+              <button type="button" class="mb-modal-action-btn ${isFav ? 'active' : ''}" data-mb-fav="${esc(item.id)}">
+                ${isFav ? '★ Favoritado' : '☆ Favoritar'}
+              </button>
+              <button type="button" class="mb-modal-action-btn ${isStudied ? 'active' : ''}" data-mb-studied="${esc(item.id)}">
+                ${isStudied ? '✓ Revisado' : '○ Marcar como revisado'}
+              </button>
             </div>
-            <p>${esc(item.explanation)}</p>
-          </div>
-          ${signalsBlock}
-          ${decisionImpactBlock}
-          ${preventionBlock}
-        </div>
 
-        ${practiceHtml}
-      </article>
+            <div class="mb-detail-block">
+              <div class="mb-detail-label">${esc(kindMeta.explanationLabel || 'Análise Psicológica')}</div>
+              <p>${esc(item.explanation)}</p>
+            </div>
+
+            ${signalsHtml}
+            ${impactHtml}
+            ${preventionHtml}
+            ${practiceHtml}
+          </div>
+
+          <div class="mb-modal-footer">
+            <button type="button" class="mb-nav-btn" ${prevItem ? `data-mb-open="${esc(prevItem.id)}"` : 'disabled'}>← Anterior</button>
+            <button type="button" class="mb-nav-btn" ${nextItem ? `data-mb-open="${esc(nextItem.id)}"` : 'disabled'}>Próximo →</button>
+          </div>
+        </div>
+      </div>
     `;
   }
 
-  function renderResultsMarkup(userState) {
+  function renderHtml() {
+    const ic = icons();
+    const theme = getActiveTheme();
+    const userState = readUserState();
+    const counts = Model.getCounts(userState);
     const favSet = new Set(userState.favorites);
     const studiedSet = new Set(userState.studied);
 
@@ -250,424 +378,247 @@
       query: viewState.query,
       favoritesOnly: viewState.favoritesOnly,
       studiedOnly: viewState.studiedOnly,
-      favorites: userState.favorites,
-      studied: userState.studied
+      userState
     });
 
-    if (filtered.length === 0) {
-      return `
-        <div class="mb-empty" role="status">
-          <strong>Nenhum padrão encontrado com os filtros atuais.</strong>
-          <p>Experimente limpar a busca ou visualizar todas as categorias de Vieses &amp; Armadilhas Mentais.</p>
-          <button class="mb-back-btn" type="button" data-mb-reset="true">Limpar filtros</button>
-        </div>
-      `;
-    }
+    const activeModalItem = viewState.modalItemId
+      ? Model.ITEMS.find((x) => x.id === viewState.modalItemId) || null
+      : null;
 
-    const groups = Model.groupItemsByCategory(filtered);
-    return groups.map((group) => `
-      <section class="mb-category-section" data-mb-cat-section="${esc(group.category.id)}" aria-label="${esc(group.category.label)}">
-        <header class="mb-category-head">
-          <div class="mb-category-title-group">
-            <span class="mb-category-icon" aria-hidden="true">${esc(group.category.icon)}</span>
-            <h2 class="mb-category-title">${esc(group.category.label)}</h2>
-          </div>
-          <p class="mb-category-desc">${esc(group.category.description)}</p>
-        </header>
-        <div class="mb-cards-grid">
-          ${group.items.map((item) => renderItemCard(item, favSet, studiedSet)).join('')}
-        </div>
-      </section>
-    `).join('');
-  }
+    const showFeatured = viewState.category === 'all' && !viewState.query && !viewState.favoritesOnly && !viewState.studiedOnly;
 
-  function renderGapsMarkup() {
+    const catPills = [
+      `<button type="button" class="mb-filter-pill ${viewState.category === 'all' ? 'active' : ''}" data-mb-cat="all">Todos (${counts.total})</button>`,
+      ...Model.CATEGORIES.map((cat) => `
+        <button type="button" class="mb-filter-pill ${viewState.category === cat.id ? 'active' : ''}" data-mb-cat="${esc(cat.id)}">
+          ${esc(SHORT_CAT_LABELS[cat.id] || cat.shortLabel)} (${counts.byCategory[cat.id] || 0})
+        </button>
+      `)
+    ].join('');
+
+    const catalogHtml = filtered.length > 0
+      ? filtered.map((item) => renderTile(item, favSet, studiedSet)).join('')
+      : '<div class="mb-empty">Nenhum viés ou armadilha encontrado para o filtro atual. Limpe a busca ou troque de categoria.</div>';
+
     return `
-      <details class="mb-gaps-details" data-mb-gaps="true">
-        <summary>
-          <span>Mapeamento Editorial · Temas identificados como oportunidades futuras (${Model.DOCUMENTED_GAPS.length})</span>
-          <span aria-hidden="true">▾</span>
-        </summary>
-        <div class="mb-gaps-body">
-          <p class="mb-gaps-note">
-            Estes tópicos clássicos de finanças comportamentais foram mapeados na auditoria do software como oportunidades futuras de expansão, sem fabricação de regras não originais:
-          </p>
-          <div class="mb-gaps-grid">
-            ${Model.DOCUMENTED_GAPS.map((gap) => `
-              <div class="mb-gap-chip" data-mb-gap-id="${esc(gap.id)}">
-                <strong>${esc(gap.term)}</strong>
-                <span>${esc(gap.note)}</span>
+      <div class="mb-shell" data-mb-theme="${theme}">
+        <div class="mb-hero-wrap">
+          <section class="mb-hero" aria-label="Vieses & Armadilhas Mentais">
+            <img class="mb-hero-art" data-mb-hero-art="true" data-active-theme="${theme}" src="${HERO_SAGE_ART}" alt="" aria-hidden="true" />
+            <div class="mb-hero-scrim" aria-hidden="true"></div>
+            <div class="mb-hero-content">
+              <div class="mb-hero-toprow">
+                <button type="button" class="mb-back-btn" data-mb-back="true">← Mentalidade</button>
+                <span class="mb-hero-eyebrow">${ic.lotus} Mentalidade do Trader</span>
               </div>
-            `).join('')}
-          </div>
-        </div>
-      </details>
-    `;
-  }
+              <h1 class="mb-hero-title">Vieses &amp; <em>Armadilhas Mentais</em></h1>
+              <p class="mb-hero-desc">Conheça os principais vieses cognitivos que influenciam suas decisões no trading e aprenda a identificá-los e neutralizá-los na prática.</p>
+            </div>
+          </section>
 
-  function applyParamToState(param) {
-    if (param === undefined || param === null || param === '') return;
-    const resolved = Model.resolveInitialFilter(param);
-    viewState.category = resolved.category;
-    viewState.kind = resolved.kind;
-    viewState.query = resolved.query;
-    viewState.focusItemId = resolved.focusItemId;
-    viewState.favoritesOnly = false;
-    viewState.studiedOnly = false;
-  }
-
-  function renderMentalBiases(param) {
-    const root = typeof document !== 'undefined' ? document.getElementById('mentalBiasesRoot') : null;
-    if (!root) return;
-
-    if (param !== undefined && param !== null) {
-      applyParamToState(param);
-    }
-
-    const activeTheme = getActiveTheme();
-    const heroArtSrc = resolveHeroArt(activeTheme);
-    const userState = readUserState();
-    const counts = Model.getCounts(userState);
-
-    root.innerHTML = `
-      <div class="mb-shell" data-mb-theme="${activeTheme}">
-        <div class="mb-topbar">
-          <div class="mb-topbar-left">
-            <button class="mb-back-btn" type="button" data-mb-nav="mindset">
-              <span aria-hidden="true">←</span>
-              <span>Voltar para Mentalidade</span>
-            </button>
-            <nav class="mb-breadcrumb" aria-label="Breadcrumb">
-              <button type="button" data-mb-nav="mindset">Mentalidade</button>
-              <span aria-hidden="true">/</span>
-              <strong>Vieses &amp; Armadilhas Mentais</strong>
-            </nav>
-          </div>
-          <div class="mb-topbar-links">
-            <button class="mb-quick-link" type="button" data-mb-nav="tradertraining">🎯 Prática Deliberada</button>
-            <button class="mb-quick-link" type="button" data-mb-nav="traderrules">🛡️ Regras do Trader</button>
-            <button class="mb-quick-link" type="button" data-mb-nav="emotionalintelligence">📈 Psicologia do Trader</button>
+          <div class="mb-journey-strip" aria-label="Jornada de aprendizagem">
+            <div class="mb-journey-step">
+              <span class="mb-journey-icon" aria-hidden="true">${ic.target}</span>
+              <span class="mb-journey-label">Reconheça<small>o viés</small></span>
+            </div>
+            <div class="mb-journey-step">
+              <span class="mb-journey-icon" aria-hidden="true">${ic.shield}</span>
+              <span class="mb-journey-label">Entenda<small>o impacto</small></span>
+            </div>
+            <div class="mb-journey-step">
+              <span class="mb-journey-icon" aria-hidden="true">${ic.cog}</span>
+              <span class="mb-journey-label">Aplique<small>estratégias</small></span>
+            </div>
+            <div class="mb-journey-step">
+              <span class="mb-journey-icon" aria-hidden="true">${ic.trend}</span>
+              <span class="mb-journey-label">Evolua sua<small>mentalidade</small></span>
+            </div>
           </div>
         </div>
 
-        <header class="mb-hero">
-          <div class="mb-hero-media" aria-hidden="true">
-            <img
-              class="mb-hero-art"
-              data-mb-hero-art="biases"
-              data-active-theme="${activeTheme}"
-              data-src-black="${HERO_ASSETS.black}"
-              data-src-white="${HERO_ASSETS.white}"
-              src="${heroArtSrc}"
-              alt=""
-              decoding="async"
-              draggable="false"
-            />
-            <div class="mb-hero-shade"></div>
-          </div>
-
-          <div class="mb-hero-copy">
-            <span class="mb-eyebrow">Mentalidade · Autodomínio Operacional</span>
-            <h1 class="mb-hero-title">Vieses &amp; <em>Armadilhas Mentais</em></h1>
-            <p class="mb-hero-subtitle">Reconheça os padrões psicológicos que distorcem suas decisões.</p>
-            <p class="mb-hero-desc">Aprenda a identificar FOMO, vieses cognitivos, impulsos emocionais e armadilhas que comprometem sua disciplina no mercado.</p>
-          </div>
-
-          <aside class="mb-hero-progress" aria-label="Progresso de estudo">
-            <div class="mb-progress-head">
-              <span class="mb-progress-label">Domínio do Acervo</span>
-              <span class="mb-progress-value">${counts.studiedCount} / ${counts.total} revisados (${counts.studiedPct}%)</span>
-            </div>
-            <div class="mb-progress-track">
-              <div class="mb-progress-fill" style="width: ${counts.studiedPct}%;"></div>
-            </div>
-            <div class="mb-progress-stats">
-              <span>★ ${counts.favoritesCount} favoritos salvos</span>
-              <span>${Model.CATEGORIES.length} categorias ativas</span>
-            </div>
-          </aside>
-        </header>
-
-        <section class="mb-controls" aria-label="Filtros e busca de vieses e armadilhas">
-          <div class="mb-categories-row" role="tablist" aria-label="Categorias">
-            <button
-              class="mb-cat-tab ${viewState.category === 'all' ? 'active' : ''}"
-              type="button"
-              role="tab"
-              aria-selected="${viewState.category === 'all'}"
-              data-mb-cat="all"
-            >
-              <span>Todos</span>
-              <span class="mb-cat-count">${counts.total}</span>
+        <div class="mb-toolbar">
+          <div class="mb-filter-tabs" role="tablist" aria-label="Filtrar por categoria">${catPills}</div>
+          <div class="mb-toolbar-right">
+            <button type="button" class="mb-chip-toggle ${viewState.favoritesOnly ? 'active' : ''}" data-mb-toggle="favoritesOnly">
+              ★ Favoritos (${userState.favorites.length})
             </button>
-            ${Model.CATEGORIES.map((cat) => `
-              <button
-                class="mb-cat-tab ${viewState.category === cat.id ? 'active' : ''}"
-                type="button"
-                role="tab"
-                aria-selected="${viewState.category === cat.id}"
-                data-mb-cat="${esc(cat.id)}"
-              >
-                <span aria-hidden="true">${esc(cat.icon)}</span>
-                <span>${esc(cat.label)}</span>
-                <span class="mb-cat-count">${counts.byCategory[cat.id] || 0}</span>
-              </button>
-            `).join('')}
-          </div>
-
-          <div class="mb-subfilters-row">
-            <div class="mb-kind-pills">
-              <button class="mb-kind-pill ${viewState.kind === 'all' && !viewState.favoritesOnly && !viewState.studiedOnly ? 'active' : ''}" type="button" data-mb-kind="all">
-                Todos os tipos
-              </button>
-              <button class="mb-kind-pill ${viewState.kind === 'bias' ? 'active' : ''}" type="button" data-mb-kind="bias">
-                Vieses Cognitivos (${counts.byKind.bias})
-              </button>
-              <button class="mb-kind-pill ${viewState.kind === 'emotion' ? 'active' : ''}" type="button" data-mb-kind="emotion">
-                Impulsos Emocionais (${counts.byKind.emotion})
-              </button>
-              <button class="mb-kind-pill ${viewState.kind === 'trap' ? 'active' : ''}" type="button" data-mb-kind="trap">
-                Armadilhas Comportamentais (${counts.byKind.trap})
-              </button>
-              <button class="mb-kind-pill ${viewState.favoritesOnly ? 'active' : ''}" type="button" data-mb-filter-flag="favorites">
-                ★ Favoritos (${counts.favoritesCount})
-              </button>
-              <button class="mb-kind-pill ${viewState.studiedOnly ? 'active' : ''}" type="button" data-mb-filter-flag="studied">
-                ✓ Revisados (${counts.studiedCount})
-              </button>
-            </div>
-
+            <button type="button" class="mb-chip-toggle ${viewState.studiedOnly ? 'active' : ''}" data-mb-toggle="studiedOnly">
+              ✓ Revisados (${userState.studied.length})
+            </button>
             <div class="mb-search-wrap">
+              ${ic.search}
               <input
-                class="mb-search-input"
                 type="search"
+                class="mb-search-input"
                 data-mb-search="true"
+                placeholder="Buscar viés ou armadilha..."
                 value="${esc(viewState.query)}"
-                placeholder="Buscar FOMO, vingança, recência, aversão à perda..."
-                aria-label="Buscar viés, emoção ou armadilha"
+                aria-label="Buscar viés ou armadilha"
               />
-              ${viewState.query ? `<button class="mb-search-clear" type="button" data-mb-clear-search="true" aria-label="Limpar busca">×</button>` : ''}
             </div>
           </div>
+        </div>
+
+        ${showFeatured ? renderFeaturedSection() : ''}
+
+        <section class="mb-catalog-section" aria-label="Catálogo completo de vieses e armadilhas">
+          <div class="mb-section-head">
+            <div class="mb-section-title-group">
+              <span class="mb-section-icon" aria-hidden="true">${ic.layers}</span>
+              <div>
+                <h2 class="mb-section-title">Todos os Vieses e Armadilhas</h2>
+              </div>
+            </div>
+            <span class="mb-count-pill">${filtered.length} ${filtered.length === 1 ? 'item' : 'itens'}</span>
+          </div>
+          <div class="mb-catalog-grid">${catalogHtml}</div>
         </section>
 
-        <div data-mb-results-container="true" class="mb-results-stack" style="display:flex;flex-direction:column;gap:18px;">
-          ${renderResultsMarkup(userState)}
-        </div>
+        <section class="mb-closing-banner" aria-label="Consciência é Vantagem Competitiva">
+          <img class="mb-closing-brain" src="${BANNER_BRAIN_ART}" alt="" aria-hidden="true" loading="lazy" />
+          <div class="mb-closing-copy">
+            <h2>Consciência é <em>Vantagem Competitiva</em></h2>
+            <p>Entender seus vieses e armadilhas mentais é tão importante quanto dominar a análise técnica. Um trader consciente toma decisões mais racionais, consistentes e lucrativas.</p>
+          </div>
+          <img class="mb-closing-chart" src="${BANNER_CHART_ART}" alt="" aria-hidden="true" loading="lazy" />
+        </section>
 
-        ${renderGapsMarkup()}
+        ${renderDetailModal(activeModalItem, userState, filtered)}
       </div>
     `;
-
-    bindRootEvents(root);
-
-    if (viewState.focusItemId) {
-      const targetEl = root.querySelector(`[data-mb-item="${viewState.focusItemId}"]`);
-      if (targetEl && typeof targetEl.scrollIntoView === 'function') {
-        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-    }
   }
 
-  function openMentalBiasPractice(itemId) {
-    const item = Model.getItemById(itemId);
-    if (!item || !item.practiceLink || typeof window === 'undefined' || typeof window.go !== 'function') return;
-
-    const current = readUserState();
-    writeUserState({ ...current, lastVisitedId: item.id });
-
-    const link = item.practiceLink;
-    window.go(link.route);
-
-    if (link.route === 'mindset' && link.action === 'checkin' && typeof window.focusMentalCheckin === 'function') {
-      window.setTimeout(() => window.focusMentalCheckin(), 150);
-    } else if (link.route === 'zen' && link.practiceId && typeof window.selectZenPractice === 'function') {
-      window.setTimeout(() => window.selectZenPractice(link.practiceId), 150);
-    } else if (link.route === 'audiolibrary' && link.audioId && typeof window.selectMentalAudioTab === 'function') {
-      window.setTimeout(() => window.selectMentalAudioTab('scenario'), 150);
-    }
-  }
-
-  function toggleMentalBiasFavorite(itemId) {
-    const current = readUserState();
-    const nextFavorites = Model.toggleListEntry(current.favorites, itemId);
-    writeUserState({ ...current, favorites: nextFavorites, lastVisitedId: itemId });
-    renderMentalBiases();
-  }
-
-  function toggleMentalBiasStudied(itemId) {
-    const current = readUserState();
-    const nextStudied = Model.toggleListEntry(current.studied, itemId);
-    writeUserState({ ...current, studied: nextStudied, lastVisitedId: itemId });
-    renderMentalBiases();
-  }
-
-  function bindRootEvents(root) {
-    if (root.__mbBound) return;
-    root.__mbBound = true;
+  function bindEvents(root) {
+    if (!root || root._mbBound) return;
+    root._mbBound = true;
 
     root.addEventListener('click', (event) => {
-      const navBtn = event.target.closest('[data-mb-nav]');
-      if (navBtn) {
-        const dest = navBtn.getAttribute('data-mb-nav');
-        if (dest && typeof window.go === 'function') window.go(dest);
+      const target = event.target;
+      if (!target || typeof target.closest !== 'function') return;
+
+      if (target.closest('[data-mb-back]')) {
+        if (typeof window.go === 'function') window.go('mindset');
         return;
       }
 
-      const catBtn = event.target.closest('[data-mb-cat]');
+      if (target.closest('[data-mb-close]') || target.getAttribute('data-mb-close-backdrop') === 'true') {
+        viewState.modalItemId = null;
+        renderMentalBiases();
+        return;
+      }
+
+      const openBtn = target.closest('[data-mb-open]');
+      if (openBtn) {
+        viewState.modalItemId = openBtn.getAttribute('data-mb-open');
+        renderMentalBiases();
+        return;
+      }
+
+      const catBtn = target.closest('[data-mb-cat]');
       if (catBtn) {
         viewState.category = catBtn.getAttribute('data-mb-cat') || 'all';
-        viewState.focusItemId = null;
-        renderMentalBiases();
-        return;
-      }
-
-      const kindBtn = event.target.closest('[data-mb-kind]');
-      if (kindBtn) {
-        const nextKind = kindBtn.getAttribute('data-mb-kind') || 'all';
-        viewState.kind = nextKind;
-        if (nextKind === 'all') {
-          viewState.favoritesOnly = false;
-          viewState.studiedOnly = false;
-        }
-        viewState.focusItemId = null;
-        renderMentalBiases();
-        return;
-      }
-
-      const flagBtn = event.target.closest('[data-mb-filter-flag]');
-      if (flagBtn) {
-        const flag = flagBtn.getAttribute('data-mb-filter-flag');
-        if (flag === 'favorites') viewState.favoritesOnly = !viewState.favoritesOnly;
-        if (flag === 'studied') viewState.studiedOnly = !viewState.studiedOnly;
-        viewState.focusItemId = null;
-        renderMentalBiases();
-        return;
-      }
-
-      if (event.target.closest('[data-mb-clear-search]')) {
-        viewState.query = '';
-        viewState.focusItemId = null;
-        renderMentalBiases();
-        return;
-      }
-
-      if (event.target.closest('[data-mb-reset]')) {
-        viewState.category = 'all';
         viewState.kind = 'all';
-        viewState.query = '';
-        viewState.favoritesOnly = false;
-        viewState.studiedOnly = false;
-        viewState.focusItemId = null;
         renderMentalBiases();
         return;
       }
 
-      const favBtn = event.target.closest('[data-mb-fav]');
+      const toggleBtn = target.closest('[data-mb-toggle]');
+      if (toggleBtn) {
+        const key = toggleBtn.getAttribute('data-mb-toggle');
+        if (key === 'favoritesOnly' || key === 'studiedOnly') {
+          viewState[key] = !viewState[key];
+          renderMentalBiases();
+        }
+        return;
+      }
+
+      const favBtn = target.closest('[data-mb-fav]');
       if (favBtn) {
-        toggleMentalBiasFavorite(favBtn.getAttribute('data-mb-fav'));
+        const id = favBtn.getAttribute('data-mb-fav');
+        const state = readUserState();
+        state.favorites = Model.toggleListEntry(state.favorites, id);
+        writeUserState(state);
+        renderMentalBiases();
         return;
       }
 
-      const studiedBtn = event.target.closest('[data-mb-studied]');
+      const studiedBtn = target.closest('[data-mb-studied]');
       if (studiedBtn) {
-        toggleMentalBiasStudied(studiedBtn.getAttribute('data-mb-studied'));
+        const id = studiedBtn.getAttribute('data-mb-studied');
+        const state = readUserState();
+        state.studied = Model.toggleListEntry(state.studied, id);
+        writeUserState(state);
+        renderMentalBiases();
         return;
       }
 
-      const practiceBtn = event.target.closest('[data-mb-practice]');
+      const practiceBtn = target.closest('[data-mb-practice]');
       if (practiceBtn) {
-        openMentalBiasPractice(practiceBtn.getAttribute('data-mb-practice'));
+        const id = practiceBtn.getAttribute('data-mb-practice');
+        const item = Model.ITEMS.find((x) => x.id === id);
+        if (item?.practiceLink?.route && typeof window.go === 'function') {
+          viewState.modalItemId = null;
+          window.go(item.practiceLink.route);
+        }
       }
     });
 
     root.addEventListener('input', (event) => {
-      const searchInput = event.target.closest('[data-mb-search]');
-      if (!searchInput) return;
-      viewState.query = searchInput.value;
-      viewState.focusItemId = null;
-      const resultsContainer = root.querySelector('[data-mb-results-container]');
-      if (resultsContainer) {
-        resultsContainer.innerHTML = renderResultsMarkup(readUserState());
+      const input = event.target;
+      if (!input || !input.matches || !input.matches('[data-mb-search]')) return;
+      viewState.query = input.value || '';
+      const pos = input.selectionStart || viewState.query.length;
+      renderMentalBiases();
+      const nextInput = root.querySelector('[data-mb-search]');
+      if (nextInput && typeof nextInput.focus === 'function') {
+        nextInput.focus();
+        try { nextInput.setSelectionRange(pos, pos); } catch (_) {}
       }
     });
   }
 
-  function openMentalBiases(param) {
-    if (param !== undefined && param !== null) {
-      applyParamToState(param);
+  function renderMentalBiases(initialFilter) {
+    if (typeof document === 'undefined') return;
+    const root = document.getElementById('mentalBiasesRoot');
+    if (!root) return;
+
+    if (typeof initialFilter === 'string' && initialFilter.trim()) {
+      const resolved = Model.resolveInitialFilter(initialFilter);
+      viewState.category = resolved.category || 'all';
+      viewState.kind = resolved.kind || 'all';
+      viewState.focusItemId = resolved.focusItemId || null;
+      viewState.modalItemId = resolved.focusItemId || null;
+      viewState.favoritesOnly = false;
+      viewState.studiedOnly = false;
     }
+
+    root.innerHTML = renderHtml();
+    bindEvents(root);
+    syncThemeAssets();
+  }
+
+  function openMentalBiases(filterOrId) {
     if (typeof window !== 'undefined' && typeof window.go === 'function') {
       window.go('mentalbiases');
     }
-    renderMentalBiases();
+    renderMentalBiases(filterOrId || 'all');
   }
-
-  function bindThemeSync() {
-    if (typeof window === 'undefined') return;
-    window.addEventListener('healthyTrend:themeChange', (event) => {
-      const nextTheme = event?.detail?.theme || getActiveTheme();
-      syncThemeAssets(nextTheme);
-    });
-
-    if (typeof MutationObserver === 'function' && typeof document !== 'undefined') {
-      const observer = new MutationObserver(() => syncThemeAssets());
-      if (document.documentElement) {
-        observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-      }
-      if (document.body) {
-        observer.observe(document.body, { attributes: true, attributeFilter: ['data-theme'] });
-      }
-    }
-  }
-
-  const uiApi = Object.freeze({
-    HERO_ASSETS,
-    normalizeTheme,
-    getActiveTheme,
-    resolveHeroArt,
-    syncThemeAssets,
-    getViewState: () => ({ ...viewState }),
-    resetViewState: () => {
-      viewState.category = 'all';
-      viewState.kind = 'all';
-      viewState.query = '';
-      viewState.favoritesOnly = false;
-      viewState.studiedOnly = false;
-      viewState.focusItemId = null;
-    }
-  });
 
   if (typeof window !== 'undefined') {
-    window.MentalBiasesUI = uiApi;
     window.renderMentalBiases = renderMentalBiases;
     window.openMentalBiases = openMentalBiases;
-    window.toggleMentalBiasFavorite = toggleMentalBiasFavorite;
-    window.toggleMentalBiasStudied = toggleMentalBiasStudied;
-    window.openMentalBiasPractice = openMentalBiasPractice;
+    window.syncMentalBiasesTheme = syncThemeAssets;
 
-    const prevGo = window.go;
-    window.go = function (id, extra) {
-      if (typeof prevGo === 'function') prevGo(id, extra);
-      if (id === 'mentalbiases') {
-        renderMentalBiases(extra);
-      }
-    };
-
-    bindThemeSync();
-
-    window.addEventListener('healthyTrend:workspaceLoaded', () => {
-      if (document.getElementById('mentalbiases')?.classList.contains('active')) {
-        renderMentalBiases();
-      }
-    });
-
-    if (typeof document !== 'undefined' && document.getElementById('mentalbiases')?.classList.contains('active')) {
-      renderMentalBiases();
+    if (typeof window.addEventListener === 'function') {
+      window.addEventListener('healthyTrend:themeChange', (event) => {
+        syncThemeAssets(event?.detail?.theme);
+      });
+      window.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && viewState.modalItemId) {
+          viewState.modalItemId = null;
+          renderMentalBiases();
+        }
+      });
     }
-  }
-
-  if (typeof module !== 'undefined' && module.exports) {
-    module.exports = uiApi;
   }
 })();

@@ -1,952 +1,925 @@
-/* ==========================================================================
-   BIBLIOTECA MENTAL / AUDIO LIBRARY — THE HEALTHY TREND TRADER
-   Experiência cinematográfica, imersiva e de alta performance mental.
-   ========================================================================== */
+/* Trader Zen / Biblioteca Mental — Experiência Visual Premium (WHITE / Luz & BLACK / Sombra) */
 
-/* 1. CONTAINER & BACKGROUND CINEMATOGRÁFICO FIXO (SEM REPETIÇÃO) */
-body:has(#zen.zen-library-open) {
-  background-color: #05130c !important;
-  background-image: url('../assets/mental-library-bg.jpg') !important;
-  background-repeat: no-repeat !important;
-  background-position: center top !important;
-  background-size: cover !important;
-  background-attachment: fixed !important;
-  overflow-x: hidden !important;
-  overflow-y: auto !important;
+#audiolibrary {
+  --tz-bg: #F5F5F2;
+  --tz-surface: #ffffff;
+  --tz-surface-2: #faf9f5;
+  --tz-border: #e5e2d9;
+  --tz-border-hover: rgba(201, 143, 36, 0.58);
+  --tz-text: #141518;
+  --tz-text-2: #4b5059;
+  --tz-muted: #6e737c;
+  --tz-accent: #c98f24;
+  --tz-accent-bright: #e6b443;
+  --tz-accent-soft: rgba(201, 143, 36, 0.14);
+  --tz-accent-ink: #1a1308;
+  --tz-hero-bg: #14110d;
+  --tz-hero-border: rgba(201, 143, 36, 0.36);
+  --tz-hero-scrim: linear-gradient(90deg, rgba(13, 10, 7, 0.94) 0%, rgba(16, 12, 9, 0.78) 32%, rgba(16, 12, 9, 0.16) 50%, rgba(16, 12, 9, 0.08) 64%, rgba(14, 11, 8, 0.62) 100%);
+  --tz-glass-bg: rgba(255, 253, 248, 0.92);
+  --tz-glass-border: rgba(212, 165, 63, 0.42);
+  --tz-glass-text: #151412;
+  --tz-glass-muted: #5a5449;
+  --tz-btn-primary: linear-gradient(135deg, #c98f24 0%, #e7b84b 50%, #a97416 100%);
+  --tz-btn-primary-text: #191207;
+  --tz-pill-active-bg: linear-gradient(135deg, #2a2013 0%, #443118 55%, #1d150c 100%);
+  --tz-pill-active-border: rgba(212, 155, 39, 0.65);
+  --tz-pill-active-text: #f7d887;
+  --tz-mood-active-bg: linear-gradient(135deg, #d79d29 0%, #f0c24f 100%);
+  --tz-mood-active-text: #191207;
+  --tz-shadow: 0 12px 30px rgba(18, 20, 24, 0.07);
+  --tz-shadow-hover: 0 18px 40px rgba(18, 20, 24, 0.15);
 }
 
-body:has(#zen.zen-library-open)::before {
-  content: "" !important;
-  position: fixed !important;
-  inset: 0 !important;
-  z-index: 0 !important;
-  background:
-    radial-gradient(circle at 85% 15%, rgba(16, 185, 129, 0.16), transparent 45%),
-    radial-gradient(circle at 15% 75%, rgba(6, 78, 59, 0.25), transparent 50%),
-    linear-gradient(180deg, rgba(4, 15, 10, 0.85) 0%, rgba(3, 12, 8, 0.94) 40%, rgba(2, 8, 5, 0.98) 100%) !important;
-  pointer-events: none !important;
-  display: block !important;
+html[data-theme="black"] #audiolibrary,
+body[data-theme="black"] #audiolibrary {
+  --tz-bg: #101010;
+  --tz-surface: #121318;
+  --tz-surface-2: #171820;
+  --tz-border: rgba(255, 255, 255, 0.09);
+  --tz-border-hover: rgba(220, 38, 38, 0.58);
+  --tz-text: #f4f5f7;
+  --tz-text-2: #c2c7d0;
+  --tz-muted: #8b92a1;
+  --tz-accent: #dc2626;
+  --tz-accent-bright: #ef4444;
+  --tz-accent-soft: rgba(220, 38, 38, 0.18);
+  --tz-accent-ink: #ffffff;
+  --tz-hero-bg: #090a0d;
+  --tz-hero-border: rgba(220, 38, 38, 0.34);
+  --tz-hero-scrim: linear-gradient(90deg, rgba(7, 7, 10, 0.96) 0%, rgba(10, 11, 14, 0.82) 34%, rgba(10, 11, 14, 0.22) 52%, rgba(10, 11, 14, 0.12) 64%, rgba(7, 7, 10, 0.72) 100%);
+  --tz-glass-bg: rgba(18, 19, 24, 0.90);
+  --tz-glass-border: rgba(220, 38, 38, 0.38);
+  --tz-glass-text: #f5f6f8;
+  --tz-glass-muted: #a6adb9;
+  --tz-btn-primary: linear-gradient(135deg, #b91c1c 0%, #dc2626 55%, #991b1b 100%);
+  --tz-btn-primary-text: #ffffff;
+  --tz-pill-active-bg: linear-gradient(135deg, #991b1b 0%, #dc2626 60%, #7f1d1d 100%);
+  --tz-pill-active-border: rgba(239, 68, 68, 0.65);
+  --tz-pill-active-text: #ffffff;
+  --tz-mood-active-bg: linear-gradient(135deg, #b91c1c 0%, #ef4444 100%);
+  --tz-mood-active-text: #ffffff;
+  --tz-shadow: 0 16px 36px rgba(0, 0, 0, 0.48);
+  --tz-shadow-hover: 0 22px 46px rgba(0, 0, 0, 0.66);
 }
 
-body:has(#zen.zen-library-open) .app {
-  background: transparent !important;
-}
-
-body:has(#zen.zen-library-open) .content {
-  background: transparent !important;
-  max-width: none !important;
-  margin: 0 !important;
-  padding: 0 !important;
-}
-
-#zen.zen-library-open {
-  overflow: visible !important;
-  height: auto !important;
-  min-height: calc(100vh - 78px) !important;
-  background: transparent !important;
+/* Fundo sólido limpo e uniforme (WHITE: #F5F5F2 / BLACK: #101010) — sem fotografia externa */
+body:has(#zen.active #audiolibrary:not([hidden])),
+body[data-theme="white"]:has(#zen.active #audiolibrary:not([hidden])) {
+  background: #F5F5F2 !important;
   background-image: none !important;
-  position: relative;
-  isolation: isolate;
 }
 
-#zen.zen-library-open::before,
-#zen.zen-library-open::after {
+body[data-theme="black"]:has(#zen.active #audiolibrary:not([hidden])),
+html[data-theme="black"] body:has(#zen.active #audiolibrary:not([hidden])) {
+  background: #101010 !important;
+  background-image: none !important;
+}
+
+#zen:has(#audiolibrary:not([hidden])) {
+  background: transparent !important;
+  min-height: auto !important;
+}
+
+#zen:has(#audiolibrary:not([hidden]))::before,
+#zen:has(#audiolibrary:not([hidden]))::after {
   display: none !important;
+  content: none !important;
 }
 
-/* 2. LAYOUT DO PAINEL PRINCIPAL */
+#zen #audiolibrary:not([hidden]) {
+  padding: 16px 24px 28px !important;
+  width: 100% !important;
+  max-width: none !important;
+  box-sizing: border-box !important;
+}
+
 #audiolibrary > .zen-library-back {
   display: none !important;
 }
 
-body:has(#zen.active) #marketPauseBannerRoot,
-body:has(#zen.active) #marketFocusGuard,
-body:has(#zen.zen-library-open) #marketFocusGuard {
-  display: none !important;
-}
-
-#zen #audiolibrary {
-  position: relative;
-  z-index: 1;
+#audiolibrary .mental-audio-page {
   width: 100%;
-  max-width: 1840px !important;
-  margin: 0 auto;
-  padding: 16px clamp(16px, 2.2vw, 36px) 48px;
-  box-sizing: border-box;
-  color: #f3fdf6;
-}
-
-/* 3. BARRA SUPERIOR DE NAVEGAÇÃO (VOLTAR) */
-.mental-library-nav-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  margin-bottom: 18px;
-  flex-wrap: wrap;
-}
-
-.mental-nav-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.mental-back-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  border-radius: 999px;
-  background: rgba(8, 28, 18, 0.75);
-  border: 1px solid rgba(130, 244, 156, 0.35);
-  color: #82f49c;
-  font: 700 12px/1 Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
-  cursor: pointer;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-  transition: all 0.2s ease;
-  text-decoration: none;
-}
-
-.mental-back-pill:hover {
-  background: rgba(16, 185, 129, 0.22);
-  border-color: #82f49c;
-  color: #ffffff;
-  transform: translateX(-2px);
-  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.2);
-}
-
-.mental-breadcrumb-pill {
-  font: 600 11px/1 Inter, sans-serif;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(180, 225, 198, 0.75);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.mental-breadcrumb-pill span {
-  color: #82f49c;
-}
-
-/* 4. GRID SUPERIOR: HERO + STUDIO PLAYER LADO A LADO (OTIMIZAÇÃO WIDESCREEN) */
-.mental-top-grid {
+  max-width: none;
+  margin: 0;
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  gap: 20px;
-  align-items: stretch;
-  margin-bottom: 20px;
+  gap: 18px;
+  padding-bottom: 16px;
 }
 
-@media (max-width: 1180px) {
-  .mental-top-grid {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-}
-
-.mental-hero-card {
+/* ── HERO PANORÂMICO + CARD RECOMENDADO ────────────────────────────────── */
+#audiolibrary .tz-hero {
   position: relative;
-  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(320px, 430px);
+  align-items: center;
+  gap: 28px;
+  min-height: 326px;
+  padding: 24px 36px 48px;
   border-radius: 22px;
-  padding: clamp(24px, 2.2vw, 36px) clamp(22px, 2.6vw, 38px);
-  border: 1px solid rgba(130, 244, 156, 0.28);
-  background:
-    radial-gradient(circle at 92% 18%, rgba(16, 185, 129, 0.18), transparent 38%),
-    radial-gradient(circle at 10% 90%, rgba(5, 150, 105, 0.12), transparent 45%),
-    linear-gradient(135deg, rgba(8, 38, 24, 0.92) 0%, rgba(5, 24, 15, 0.95) 60%, rgba(3, 14, 9, 0.98) 100%);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  margin-bottom: 0;
+  border: 1px solid var(--tz-hero-border);
+  background: var(--tz-hero-bg);
+  box-shadow: var(--tz-shadow);
+  overflow: hidden;
   isolation: isolate;
-  height: 100%;
-  box-sizing: border-box;
 }
 
-.mental-hero-card::after {
-  content: "";
+#audiolibrary .tz-hero-art {
   position: absolute;
-  right: -20px;
-  bottom: -40px;
-  width: 240px;
-  height: 240px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(16, 185, 129, 0.14) 0%, transparent 70%);
-  pointer-events: none;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-46%);
+  height: 100%;
+  width: auto;
+  max-width: none;
+  object-fit: contain;
+  object-position: center top;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
   z-index: 0;
+  pointer-events: none;
 }
 
-.mental-hero-content {
+html[data-theme="black"] #audiolibrary .tz-hero-art,
+body[data-theme="black"] #audiolibrary .tz-hero-art {
+  filter: brightness(0.76) contrast(1.08) saturate(0.85);
+}
+
+#audiolibrary .tz-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--tz-hero-scrim);
+  z-index: 1;
+  pointer-events: none;
+}
+
+#audiolibrary .tz-hero-topbar {
+  grid-column: 1 / -1;
   position: relative;
   z-index: 2;
-}
-
-.mental-hero-kicker {
-  display: inline-flex;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 7px;
-  padding: 5px 11px;
-  border-radius: 999px;
-  background: rgba(16, 185, 129, 0.16);
-  border: 1px solid rgba(130, 244, 156, 0.35);
-  color: #82f49c;
-  font: 800 10px/1 Inter, sans-serif;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  margin-bottom: 12px;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
 }
 
-.mental-hero-kicker svg {
-  width: 13px;
-  height: 13px;
-}
-
-.mental-hero-card h1 {
-  margin: 0 0 10px;
-  color: #ffffff;
-  font: 800 clamp(24px, 2.2vw, 36px) / 1.12 Inter, Georgia, sans-serif;
-  letter-spacing: -0.035em;
-}
-
-.mental-hero-card h1 em {
-  font-style: normal;
-  background: linear-gradient(135deg, #a7f3d0 0%, #34d399 50%, #10b981 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: #34d399;
-}
-
-.mental-hero-card p.mental-hero-lead {
-  margin: 0 0 16px;
-  color: #d1fae5;
-  font: 500 clamp(13px, 0.95vw, 15px) / 1.55 Inter, sans-serif;
-  opacity: 0.95;
-}
-
-.mental-hero-disclaimer {
-  display: inline-flex;
-  align-items: center;
+#audiolibrary .tz-nav-pills {
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  padding: 7px 12px;
-  border-radius: 10px;
-  background: rgba(3, 20, 12, 0.65);
-  border: 1px solid rgba(167, 243, 208, 0.2);
-  color: #bbf7d0;
-  font: 500 11px/1.4 Inter, sans-serif;
-  margin-top: auto;
-  align-self: flex-start;
 }
 
-.mental-hero-disclaimer strong {
-  color: #82f49c;
-  font-weight: 700;
-}
-
-/* 5. PLAYER DE ÁUDIO CINEMATOGRÁFICO DE ESTÚDIO (DECK SUPERIOR) */
-.mental-studio-player {
-  position: relative;
-  overflow: hidden;
-  border-radius: 22px;
-  padding: clamp(20px, 1.8vw, 26px);
-  border: 1px solid rgba(130, 244, 156, 0.35);
-  background: linear-gradient(135deg, rgba(8, 32, 20, 0.94) 0%, rgba(4, 18, 11, 0.97) 100%);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 14px;
-  margin-bottom: 0;
-  height: 100%;
-  box-sizing: border-box;
-}
-
-.mental-player-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.mental-player-body {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  flex: 1;
-  min-width: 0;
-}
-
-.mental-player-art-wrap {
-  position: relative;
-  width: 58px;
-  height: 58px;
-  border-radius: 16px;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(135deg, #10b981 0%, #047857 100%);
-  color: #ffffff;
-  font-size: 26px;
-  flex-shrink: 0;
-  box-shadow: 0 8px 22px rgba(16, 185, 129, 0.35);
-}
-
-.mental-player-art-wrap.is-playing {
-  animation: mentalPlayerPulse 2s infinite ease-in-out;
-}
-
-@keyframes mentalPlayerPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); }
-  50% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0.15); }
-}
-
-/* Equalizador animado */
-.mental-sound-wave {
-  position: absolute;
-  bottom: 5px;
-  right: 5px;
-  display: flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 13px;
-}
-
-.mental-sound-bar {
-  width: 3px;
-  height: 3px;
-  background: #ffffff;
-  border-radius: 2px;
-}
-
-.is-playing .mental-sound-bar:nth-child(1) { animation: soundBarAnim 0.7s infinite alternate ease-in-out; }
-.is-playing .mental-sound-bar:nth-child(2) { animation: soundBarAnim 0.9s infinite alternate 0.15s ease-in-out; }
-.is-playing .mental-sound-bar:nth-child(3) { animation: soundBarAnim 0.6s infinite alternate 0.3s ease-in-out; }
-.is-playing .mental-sound-bar:nth-child(4) { animation: soundBarAnim 0.8s infinite alternate 0.22s ease-in-out; }
-
-@keyframes soundBarAnim {
-  0% { height: 3px; }
-  100% { height: 13px; }
-}
-
-.mental-player-meta {
-  min-width: 0;
-  flex: 1;
-}
-
-.mental-player-status-tag {
+#audiolibrary .tz-top-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font: 800 10px/1 Inter, sans-serif;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #82f49c;
-}
-
-.mental-status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #10b981;
-}
-
-.is-playing .mental-status-dot {
-  box-shadow: 0 0 8px #10b981;
-  animation: dotBlink 1s infinite;
-}
-
-@keyframes dotBlink {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.4; transform: scale(0.85); }
-}
-
-.mental-player-title {
-  margin: 0 0 4px;
-  color: #ffffff;
-  font: 700 clamp(16px, 1.25vw, 20px) / 1.2 Inter, sans-serif;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.mental-player-desc {
-  margin: 0 0 8px;
-  color: #a7f3d0;
-  font: 500 12px/1.4 Inter, sans-serif;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  opacity: 0.9;
-}
-
-.mental-player-script-peek {
-  padding: 7px 11px;
-  border-radius: 9px;
-  background: rgba(3, 16, 10, 0.55);
-  border: 1px solid rgba(130, 244, 156, 0.2);
-  color: #d1fae5;
-  font: italic 500 11px/1.45 Georgia, serif;
-  max-height: 44px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
-
-.mental-player-footer {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.mental-player-footer .mental-play-btn {
-  flex: 1;
-  min-width: 0;
-  height: 46px;
-}
-
-.mental-play-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 0 22px;
+  padding: 6px 14px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-  border: 1px solid rgba(130, 244, 156, 0.45);
-  color: #ffffff;
-  font: 750 12.5px/1 Inter, sans-serif;
-  letter-spacing: 0.04em;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(15, 13, 10, 0.56);
+  backdrop-filter: blur(6px);
+  color: #f6f4ef;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35);
-  transition: all 0.22s ease;
+  transition: background 0.15s ease, border-color 0.15s ease;
 }
 
-.mental-play-btn:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.1);
-  box-shadow: 0 12px 28px rgba(16, 185, 129, 0.45);
+#audiolibrary .tz-top-pill:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: var(--tz-accent-bright);
 }
 
-.mental-play-btn.is-active {
-  background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
-  border-color: rgba(248, 113, 113, 0.5);
-  box-shadow: 0 8px 24px rgba(239, 68, 68, 0.35);
+#audiolibrary .tz-breadcrumb {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
 }
 
-.mental-play-icon {
-  font-size: 13px;
+#audiolibrary .tz-breadcrumb strong {
+  color: var(--tz-accent-bright);
 }
 
-/* 6. NAVEGAÇÃO DE ABAS & CATEGORIAS */
-.mental-nav-tabs-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  margin-bottom: 14px;
-  flex-wrap: wrap;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  padding-bottom: 12px;
+#audiolibrary .tz-hero-left {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 10px;
+  max-width: 490px;
 }
 
-.mental-tabs-pills {
-  display: flex;
+#audiolibrary .tz-hero-kicker {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.86);
 }
 
-.mental-tab-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 9px 18px;
-  border-radius: 999px;
-  background: rgba(8, 28, 18, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #d1fae5;
-  font: 700 12px/1 Inter, sans-serif;
-  cursor: pointer;
-  transition: all 0.2s ease;
+#audiolibrary .tz-hero-kicker svg {
+  width: 18px;
+  height: 18px;
+  color: var(--tz-accent-bright);
 }
 
-.mental-tab-btn:hover {
-  background: rgba(16, 185, 129, 0.18);
-  border-color: rgba(130, 244, 156, 0.4);
+#audiolibrary .tz-hero-title {
+  margin: 0;
+  font-size: clamp(32px, 3.6vw, 48px);
+  line-height: 1.02;
+  font-weight: 850;
+  letter-spacing: -0.035em;
+  color: var(--tz-accent-bright);
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+}
+
+#audiolibrary .tz-hero-subtitle {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 750;
   color: #ffffff;
 }
 
-.mental-tab-btn.active {
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.3) 0%, rgba(5, 150, 105, 0.35) 100%);
-  border-color: #82f49c;
-  color: #82f49c;
-  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.18);
+#audiolibrary .tz-hero-desc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.84);
 }
 
-.mental-tab-count {
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  font-size: 10px;
-}
-
-/* 7. GRADE DE CARDS PREMIUM DOS ESTADOS MENTAIS */
-.mental-cards-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(16px, 1.4vw, 22px);
-  margin-bottom: 36px;
-}
-
-.mental-card {
+/* ── CARD DE ÁUDIO RECOMENDADO (INTEGRADO AO HERO) ─────────────────────── */
+#audiolibrary .mental-studio-player,
+html[data-theme="white"] body[data-theme="white"] #audiolibrary .mental-studio-player,
+html[data-theme="black"] body[data-theme="black"] #audiolibrary .mental-studio-player {
   position: relative;
-  overflow: hidden;
-  border-radius: 20px;
-  padding: 22px;
-  display: flex;
-  flex-direction: column;
-  min-height: 250px;
-  background: linear-gradient(145deg, rgba(11, 33, 22, 0.88) 0%, rgba(6, 20, 13, 0.94) 100%);
-  border: 1px solid rgba(130, 244, 156, 0.22);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  z-index: 2;
+  display: grid;
+  gap: 12px;
+  padding: 20px 22px;
+  border-radius: 18px;
+  border: 1px solid var(--tz-glass-border) !important;
+  background: var(--tz-glass-bg) !important;
   backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
-  cursor: pointer;
-  box-sizing: border-box;
+  color: var(--tz-glass-text) !important;
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.28) !important;
 }
 
-.mental-card:hover {
-  transform: translateY(-4px);
-  border-color: rgba(130, 244, 156, 0.55);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), 0 0 20px rgba(16, 185, 129, 0.15);
+#audiolibrary .mental-player-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
 
-.mental-card.featured,
-.mental-card.selected {
-  border-color: #82f49c;
-  background: linear-gradient(145deg, rgba(14, 44, 29, 0.92) 0%, rgba(8, 26, 17, 0.98) 100%);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), 0 0 24px rgba(16, 185, 129, 0.22);
+#audiolibrary .mental-player-status-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tz-glass-muted);
 }
 
-.mental-card-head {
+#audiolibrary .mental-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--tz-accent);
+}
+
+#audiolibrary .mental-player-body {
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
   gap: 12px;
-  margin-bottom: 16px;
 }
 
-.mental-card-icon-box {
+#audiolibrary .mental-player-art-wrap {
+  flex: 0 0 48px;
   width: 48px;
   height: 48px;
   border-radius: 14px;
+  background: var(--tz-accent-soft);
+  color: var(--tz-accent);
   display: grid;
   place-items: center;
-  font-size: 24px;
-  flex-shrink: 0;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
-  transition: transform 0.2s ease;
+  font-size: 22px;
 }
 
-.mental-card:hover .mental-card-icon-box {
-  transform: scale(1.08);
+#audiolibrary .mental-player-art-wrap.is-playing {
+  box-shadow: 0 0 0 4px var(--tz-accent-soft);
 }
 
-/* Identidades cromáticas dos estados */
-.mood-all .mental-card-icon-box { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
-.mood-pre .mental-card-icon-box { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
-.mood-market .mental-card-icon-box { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; }
-.mood-anxiety .mental-card-icon-box { background: linear-gradient(135deg, #06b6d4, #0891b2); color: #fff; }
-.mood-frustration .mental-card-icon-box { background: linear-gradient(135deg, #f43f5e, #be123c); color: #fff; }
-.mood-fear .mental-card-icon-box { background: linear-gradient(135deg, #8b5cf6, #6d28d9); color: #fff; }
-.mood-winner .mental-card-icon-box { background: linear-gradient(135deg, #10b981, #047857); color: #fff; }
-.mood-waiting .mental-card-icon-box { background: linear-gradient(135deg, #eab308, #ca8a04); color: #fff; }
-.kind-boost .mental-card-icon-box { background: linear-gradient(135deg, #f59e0b, #ef4444); color: #fff; }
+#audiolibrary .mental-player-title {
+  margin: 0;
+  font-size: 16.5px;
+  line-height: 1.22;
+  font-weight: 800;
+  color: var(--tz-glass-text);
+}
 
-.mental-card-actions {
+#audiolibrary .mental-player-desc {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.42;
+  color: var(--tz-glass-muted);
+}
+
+#audiolibrary .mental-play-btn,
+html[data-theme="white"] body[data-theme="white"] #audiolibrary .mental-play-btn,
+html[data-theme="black"] body[data-theme="black"] #audiolibrary .mental-play-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 0 !important;
+  background: var(--tz-btn-primary) !important;
+  color: var(--tz-btn-primary-text) !important;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18) !important;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+#audiolibrary .mental-play-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+#audiolibrary .mental-fav-btn {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--tz-border);
+  background: var(--tz-surface);
+  color: var(--tz-muted);
+  font-size: 15px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: all 0.15s ease;
+}
+
+#audiolibrary .mental-fav-btn.active {
+  color: var(--tz-accent);
+  border-color: var(--tz-accent);
+  background: var(--tz-accent-soft);
+}
+
+/* ── ABAS PRINCIPAIS + FILTROS POR ESTADO MENTAL ───────────────────────── */
+#audiolibrary .tz-tabs-wrap {
+  position: relative;
+  z-index: 3;
+  margin: -34px 28px 0;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 999px;
+  border: 1px solid var(--tz-border);
+  background: var(--tz-surface);
+  box-shadow: var(--tz-shadow);
+  width: fit-content;
+}
+
+#audiolibrary .tz-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--tz-text-2);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+#audiolibrary .tz-tab-btn.active {
+  background: var(--tz-pill-active-bg);
+  border-color: var(--tz-pill-active-border);
+  color: var(--tz-pill-active-text);
+}
+
+#audiolibrary .tz-tab-count {
+  opacity: 0.8;
+  font-size: 11px;
+}
+
+#audiolibrary .tz-mood-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+#audiolibrary .tz-mood-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--tz-border);
+  background: var(--tz-surface);
+  color: var(--tz-text-2);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+#audiolibrary .tz-mood-pill:hover {
+  border-color: var(--tz-border-hover);
+  color: var(--tz-text);
+}
+
+#audiolibrary .tz-mood-pill.active {
+  background: var(--tz-mood-active-bg);
+  border-color: transparent;
+  color: var(--tz-mood-active-text);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+}
+
+/* ── GRADE 4 COLUNAS DE CARDS DE ÁUDIO ─────────────────────────────────── */
+#audiolibrary .mental-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+#audiolibrary .tz-audio-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 224px;
+  padding: 16px 18px 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #121317;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: var(--tz-shadow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+#audiolibrary .tz-audio-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--tz-shadow-hover);
+  border-color: var(--tz-accent-bright);
+}
+
+#audiolibrary .tz-audio-card.selected {
+  border-color: var(--tz-accent-bright);
+  box-shadow: 0 0 0 2px var(--tz-accent-soft), var(--tz-shadow-hover);
+}
+
+#audiolibrary .tz-audio-card-art {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 126px;
+  width: 100%;
+  object-fit: cover;
+  object-position: center;
+  z-index: 0;
+  transition: transform 0.3s ease;
+}
+
+#audiolibrary .tz-audio-card:hover .tz-audio-card-art {
+  transform: scale(1.04);
+}
+
+#audiolibrary .tz-audio-card-boost-bg {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 85% 20%, color-mix(in srgb, var(--tz-accent) 32%, transparent), transparent 58%), linear-gradient(155deg, #1b1610 0%, #0d0e11 100%);
+  z-index: 0;
+}
+
+#audiolibrary .tz-audio-card-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(12, 13, 16, 0.12) 0%, rgba(12, 13, 16, 0.78) 44%, rgba(12, 13, 16, 0.96) 100%);
+  z-index: 1;
+}
+
+#audiolibrary .tz-audio-card-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+}
+
+#audiolibrary .tz-audio-card .mental-fav-btn {
+  width: 30px;
+  height: 30px;
+  background: rgba(12, 13, 16, 0.62);
+  border-color: rgba(255, 255, 255, 0.25);
+  color: #f4f5f7;
+  backdrop-filter: blur(4px);
+}
+
+#audiolibrary .tz-audio-card .mental-fav-btn.active {
+  color: var(--tz-accent-bright);
+  border-color: var(--tz-accent-bright);
+}
+
+#audiolibrary .tz-audio-card-content {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  display: grid;
+  gap: 4px;
+}
+
+#audiolibrary .tz-audio-card-tag {
+  font-size: 9.5px;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tz-accent-bright);
+}
+
+#audiolibrary .tz-audio-card-title {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.24;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+#audiolibrary .tz-audio-card-desc {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.38;
+  color: rgba(255, 255, 255, 0.78);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+#audiolibrary .tz-audio-card-footer {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+#audiolibrary .tz-duration {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+#audiolibrary .tz-listen-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(18, 16, 12, 0.72);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+#audiolibrary .tz-listen-btn:hover,
+#audiolibrary .tz-listen-btn.is-playing {
+  background: var(--tz-btn-primary);
+  border-color: transparent;
+  color: var(--tz-btn-primary-text);
+}
+
+/* ── ÚLTIMOS ÁUDIOS OUVIDOS (BARRA DE PROGRESSO INFERIOR) ──────────────── */
+#audiolibrary .mental-history-panel {
+  display: grid;
+  gap: 12px;
+  padding: 16px 22px;
+  border-radius: 18px;
+  border: 1px solid var(--tz-border);
+  background: var(--tz-surface);
+  box-shadow: var(--tz-shadow);
+}
+
+#audiolibrary .tz-history-main {
+  display: grid;
+  grid-template-columns: auto minmax(180px, 240px) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+}
+
+#audiolibrary .tz-history-badge {
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  background: var(--tz-accent-soft);
+  color: var(--tz-accent);
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+}
+
+#audiolibrary .tz-history-heading h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--tz-text);
+}
+
+#audiolibrary .tz-history-heading p {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: var(--tz-muted);
+}
+
+#audiolibrary .tz-progress-track-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+#audiolibrary .tz-progress-thumb {
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #141518;
+  display: grid;
+  place-items: center;
+}
+
+#audiolibrary .tz-progress-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#audiolibrary .tz-progress-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
   gap: 6px;
 }
 
-.mental-fav-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  background: rgba(3, 16, 10, 0.5);
-  color: rgba(255, 255, 255, 0.6);
-  font-size: 15px;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  transition: all 0.18s ease;
-}
-
-.mental-fav-btn:hover {
-  background: rgba(255, 255, 255, 0.15);
-  color: #ffffff;
-  transform: scale(1.08);
-}
-
-.mental-fav-btn.active {
-  color: #fbbf24;
-  border-color: #f59e0b;
-  background: rgba(245, 158, 11, 0.15);
-}
-
-.mental-card-tag {
-  display: inline-block;
-  color: #82f49c;
-  font: 800 10px/1 Inter, sans-serif;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  margin-bottom: 6px;
-}
-
-.mental-card h3 {
-  margin: 0 0 8px;
-  color: #ffffff;
-  font: 700 clamp(16px, 1.15vw, 18px) / 1.25 Inter, sans-serif;
-  letter-spacing: -0.02em;
-}
-
-.mental-card p {
-  margin: 0 0 16px;
-  color: rgba(209, 250, 229, 0.82);
-  font: 500 12.5px/1.5 Inter, sans-serif;
-  flex-grow: 1;
-}
-
-.mental-card-footer {
+#audiolibrary .tz-progress-title-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding-top: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  margin-top: auto;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--tz-text);
 }
 
-.mental-card-duration {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: rgba(180, 225, 198, 0.85);
-  font: 600 11.5px/1 Inter, sans-serif;
+#audiolibrary .tz-progress-time {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--tz-muted);
+  white-space: nowrap;
 }
 
-.mental-card-duration svg {
-  width: 13px;
-  height: 13px;
-  color: #82f49c;
-}
-
-.mental-card-listen-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 14px;
+#audiolibrary .tz-progress-rail {
+  width: 100%;
+  height: 5px;
   border-radius: 999px;
-  background: rgba(16, 185, 129, 0.2);
-  border: 1px solid rgba(130, 244, 156, 0.35);
-  color: #82f49c;
-  font: 750 11.5px/1 Inter, sans-serif;
+  background: var(--tz-border);
+  overflow: hidden;
+}
+
+#audiolibrary .tz-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--tz-btn-primary);
+  transition: width 0.25s linear;
+}
+
+#audiolibrary .tz-history-play-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--tz-pill-active-bg);
+  color: var(--tz-pill-active-text);
+  font-size: 15px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.16);
 }
 
-.mental-card-listen-btn:hover {
-  background: #10b981;
-  border-color: #10b981;
-  color: #ffffff;
-  transform: translateX(2px);
-}
-
-/* 8. SEÇÃO DE HISTÓRICO RECENTE */
-.mental-history-panel {
-  border-radius: 20px;
-  padding: 22px 26px;
-  background: rgba(8, 28, 18, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-
-.mental-history-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
-}
-
-.mental-history-head h2 {
-  margin: 0;
-  font: 700 15px/1.2 Inter, sans-serif;
-  color: #ffffff;
-  letter-spacing: -0.01em;
-}
-
-.mental-history-head p {
-  margin: 2px 0 0;
-  color: rgba(180, 225, 198, 0.7);
-  font: 500 11.5px/1.2 Inter, sans-serif;
-}
-
-.mental-history-chips {
+#audiolibrary .mental-history-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.mental-history-chip {
+#audiolibrary .mental-history-chip {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  border-radius: 12px;
-  background: rgba(16, 185, 129, 0.12);
-  border: 1px solid rgba(130, 244, 156, 0.25);
-  color: #d1fae5;
-  font: 600 12px/1.2 Inter, sans-serif;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--tz-border);
+  background: var(--tz-surface-2);
+  color: var(--tz-text-2);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
   cursor: pointer;
-  transition: all 0.18s ease;
 }
 
-.mental-history-chip:hover {
-  background: rgba(16, 185, 129, 0.25);
-  border-color: #82f49c;
-  color: #ffffff;
-  transform: translateY(-1px);
+#audiolibrary .mental-history-chip:hover {
+  border-color: var(--tz-border-hover);
+  color: var(--tz-text);
 }
 
-.mental-history-empty {
-  color: rgba(180, 225, 198, 0.6);
-  font: 500 12px/1.4 Inter, sans-serif;
-  font-style: italic;
+#audiolibrary .mental-history-empty {
+  font-size: 12px;
+  color: var(--tz-muted);
 }
 
-/* ==========================================================================
-   ADAPTAÇÕES DE TEMA (GOLD & PIGEON LIGHT)
-   ========================================================================== */
-
-/* GOLD THEME */
-body[data-theme="black"]:has(#zen.zen-library-open),
-body[data-theme="black"]:has(#zen.zen-library-open) {
-  background-color: #0b0905 !important;
-  background-image: url('../assets/mental-library-bg.jpg') !important;
-  background-repeat: no-repeat !important;
-  background-position: center top !important;
-  background-size: cover !important;
-  background-attachment: fixed !important;
+/* ── TEMA WHITE (LUZ): CARDS CLAROS, MARFIM & LUMINOSOS (SEM ALTERAR BLACK) ── */
+html[data-theme="white"] #audiolibrary .tz-audio-card,
+body[data-theme="white"] #audiolibrary .tz-audio-card {
+  background: #ffffff;
+  border-color: #e6e1d4;
+  box-shadow: 0 10px 26px rgba(24, 21, 14, 0.06), 0 1px 2px rgba(24, 21, 14, 0.03);
 }
 
-body[data-theme="black"]:has(#zen.zen-library-open)::before,
-body[data-theme="black"]:has(#zen.zen-library-open)::before {
-  background:
-    radial-gradient(circle at 85% 15%, rgba(212, 175, 55, 0.16), transparent 45%),
-    linear-gradient(180deg, rgba(17, 14, 8, 0.88) 0%, rgba(11, 9, 5, 0.95) 40%, rgba(6, 5, 3, 0.98) 100%) !important;
+html[data-theme="white"] #audiolibrary .tz-audio-card:hover,
+body[data-theme="white"] #audiolibrary .tz-audio-card:hover {
+  border-color: rgba(201, 143, 36, 0.65);
+  box-shadow: 0 16px 34px rgba(24, 21, 14, 0.11);
 }
 
-body[data-theme="black"] #audiolibrary .mental-back-pill,
-body[data-theme="black"] #audiolibrary .mental-back-pill {
-  background: rgba(30, 24, 12, 0.75);
-  border-color: rgba(212, 175, 55, 0.35);
-  color: #fbbf24;
+html[data-theme="white"] #audiolibrary .tz-audio-card.selected,
+body[data-theme="white"] #audiolibrary .tz-audio-card.selected {
+  border-color: #c98f24;
+  box-shadow: 0 0 0 2px rgba(201, 143, 36, 0.2), 0 14px 32px rgba(24, 21, 14, 0.1);
 }
 
-body[data-theme="black"] #audiolibrary .mental-hero-card,
-body[data-theme="black"] #audiolibrary .mental-hero-card {
-  border-color: rgba(212, 175, 55, 0.3);
-  background:
-    radial-gradient(circle at 92% 18%, rgba(212, 175, 55, 0.16), transparent 38%),
-    linear-gradient(135deg, rgba(32, 25, 12, 0.92) 0%, rgba(18, 14, 7, 0.96) 60%, rgba(10, 8, 4, 0.98) 100%);
+html[data-theme="white"] #audiolibrary .tz-audio-card-art,
+body[data-theme="white"] #audiolibrary .tz-audio-card-art {
+  filter: brightness(1.06) saturate(1.08);
 }
 
-body[data-theme="black"] #audiolibrary .mental-hero-card h1 em,
-body[data-theme="black"] #audiolibrary .mental-hero-card h1 em {
-  background: linear-gradient(135deg, #fde68a 0%, #fbbf24 50%, #d97706 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: #fbbf24;
+html[data-theme="white"] #audiolibrary .tz-audio-card-boost-bg,
+body[data-theme="white"] #audiolibrary .tz-audio-card-boost-bg {
+  background: radial-gradient(circle at 88% 16%, rgba(230, 180, 67, 0.28), transparent 56%), linear-gradient(155deg, #fffdf7 0%, #f6efe0 100%);
 }
 
-body[data-theme="black"] #audiolibrary .mental-hero-kicker,
-body[data-theme="black"] #audiolibrary .mental-hero-kicker {
-  background: rgba(212, 175, 55, 0.18);
-  border-color: rgba(212, 175, 55, 0.4);
-  color: #fbbf24;
+html[data-theme="white"] #audiolibrary .tz-audio-card-scrim,
+body[data-theme="white"] #audiolibrary .tz-audio-card-scrim {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.04) 30%,
+    rgba(255, 253, 248, 0.88) 48%,
+    #ffffff 62%,
+    #ffffff 100%
+  );
 }
 
-body[data-theme="black"] #audiolibrary .mental-play-btn,
-body[data-theme="black"] #audiolibrary .mental-play-btn {
-  background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
-  border-color: rgba(251, 191, 36, 0.5);
-  box-shadow: 0 8px 24px rgba(217, 119, 6, 0.35);
+html[data-theme="white"] #audiolibrary .tz-audio-card .mental-fav-btn,
+body[data-theme="white"] #audiolibrary .tz-audio-card .mental-fav-btn {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(201, 143, 36, 0.3);
+  color: #5d574b;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
 
-body[data-theme="black"] #audiolibrary .mental-card,
-body[data-theme="black"] #audiolibrary .mental-card {
-  background: linear-gradient(145deg, rgba(28, 22, 10, 0.9) 0%, rgba(16, 12, 5, 0.95) 100%);
-  border-color: rgba(212, 175, 55, 0.22);
+html[data-theme="white"] #audiolibrary .tz-audio-card .mental-fav-btn.active,
+body[data-theme="white"] #audiolibrary .tz-audio-card .mental-fav-btn.active {
+  background: #fff7e2;
+  border-color: #c98f24;
+  color: #b47c12;
 }
 
-body[data-theme="black"] #audiolibrary .mental-studio-player,
-body[data-theme="black"] #audiolibrary .mental-studio-player {
-  background: linear-gradient(135deg, rgba(28, 22, 10, 0.94) 0%, rgba(14, 11, 5, 0.97) 100%);
-  border-color: rgba(212, 175, 55, 0.35);
+html[data-theme="white"] #audiolibrary .tz-audio-card-tag,
+body[data-theme="white"] #audiolibrary .tz-audio-card-tag {
+  color: #9a6a12;
 }
 
-body[data-theme="black"] #audiolibrary .mental-player-script-peek,
-body[data-theme="black"] #audiolibrary .mental-player-script-peek {
-  background: rgba(18, 14, 6, 0.65);
-  border-color: rgba(212, 175, 55, 0.25);
-  color: #fef3c7;
+html[data-theme="white"] #audiolibrary .tz-audio-card-title,
+body[data-theme="white"] #audiolibrary .tz-audio-card-title {
+  color: #171614;
 }
 
-body[data-theme="black"] #audiolibrary .mental-history-panel,
-body[data-theme="black"] #audiolibrary .mental-history-panel {
-  background: rgba(24, 19, 9, 0.75);
-  border-color: rgba(212, 175, 55, 0.2);
+html[data-theme="white"] #audiolibrary .tz-audio-card-desc,
+body[data-theme="white"] #audiolibrary .tz-audio-card-desc {
+  color: #53524d;
 }
 
-body[data-theme="black"] #audiolibrary .mental-card.featured,
-body[data-theme="black"] #audiolibrary .mental-card.selected,
-body[data-theme="black"] #audiolibrary .mental-card.featured,
-body[data-theme="black"] #audiolibrary .mental-card.selected {
-  border-color: #d4af37;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), 0 0 24px rgba(212, 175, 55, 0.22);
+html[data-theme="white"] #audiolibrary .tz-audio-card-footer,
+body[data-theme="white"] #audiolibrary .tz-audio-card-footer {
+  border-top-color: #ece8dc;
 }
 
-/* PIGEON LIGHT THEME */
-body[data-theme="pigeon"]:has(#zen.zen-library-open),
-html[data-theme="pigeon"]:has(#zen.zen-library-open) {
-  background-color: #0d222e !important;
-  background-image: url('../assets/mental-library-bg.jpg') !important;
-  background-repeat: no-repeat !important;
-  background-position: center top !important;
-  background-size: cover !important;
-  background-attachment: fixed !important;
+html[data-theme="white"] #audiolibrary .tz-duration,
+body[data-theme="white"] #audiolibrary .tz-duration {
+  color: #5c594f;
 }
 
-body[data-theme="pigeon"]:has(#zen.zen-library-open)::before,
-html[data-theme="pigeon"]:has(#zen.zen-library-open)::before {
-  background:
-    radial-gradient(circle at 85% 15%, rgba(121, 187, 214, 0.22), transparent 45%),
-    linear-gradient(180deg, rgba(13, 34, 46, 0.88) 0%, rgba(9, 23, 31, 0.95) 40%, rgba(5, 13, 18, 0.98) 100%) !important;
+html[data-theme="white"] #audiolibrary .tz-listen-btn,
+body[data-theme="white"] #audiolibrary .tz-listen-btn {
+  background: #fffaf0;
+  border-color: rgba(201, 143, 36, 0.45);
+  color: #8a5d0e;
 }
 
-html[data-theme="pigeon"] #audiolibrary .mental-back-pill,
-body[data-theme="pigeon"] #audiolibrary .mental-back-pill {
-  background: rgba(18, 48, 64, 0.75);
-  border-color: rgba(121, 187, 214, 0.4);
-  color: #79bbd6;
+html[data-theme="white"] #audiolibrary .tz-listen-btn:hover,
+body[data-theme="white"] #audiolibrary .tz-listen-btn:hover,
+html[data-theme="white"] #audiolibrary .tz-listen-btn.is-playing,
+body[data-theme="white"] #audiolibrary .tz-listen-btn.is-playing {
+  background: linear-gradient(135deg, #c98f24 0%, #e7b84b 55%, #a97416 100%);
+  border-color: transparent;
+  color: #191207;
 }
 
-html[data-theme="pigeon"] #audiolibrary .mental-hero-card,
-body[data-theme="pigeon"] #audiolibrary .mental-hero-card {
-  border-color: rgba(121, 187, 214, 0.35);
-  background:
-    radial-gradient(circle at 92% 18%, rgba(121, 187, 214, 0.18), transparent 38%),
-    linear-gradient(135deg, rgba(18, 48, 64, 0.92) 0%, rgba(11, 29, 39, 0.96) 60%, rgba(6, 16, 22, 0.98) 100%);
-}
-
-html[data-theme="pigeon"] #audiolibrary .mental-hero-card h1 em,
-body[data-theme="pigeon"] #audiolibrary .mental-hero-card h1 em {
-  background: linear-gradient(135deg, #bae6fd 0%, #79bbd6 50%, #38bdf8 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: #79bbd6;
-}
-
-html[data-theme="pigeon"] #audiolibrary .mental-play-btn,
-body[data-theme="pigeon"] #audiolibrary .mental-play-btn {
-  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
-  border-color: rgba(125, 211, 252, 0.5);
-  box-shadow: 0 8px 24px rgba(2, 132, 199, 0.35);
-}
-
-html[data-theme="pigeon"] #audiolibrary .mental-card,
-body[data-theme="pigeon"] #audiolibrary .mental-card {
-  background: linear-gradient(145deg, rgba(16, 42, 56, 0.9) 0%, rgba(9, 24, 33, 0.95) 100%);
-  border-color: rgba(121, 187, 214, 0.25);
-}
-
-html[data-theme="pigeon"] #audiolibrary .mental-studio-player,
-body[data-theme="pigeon"] #audiolibrary .mental-studio-player {
-  background: linear-gradient(135deg, rgba(16, 42, 56, 0.94) 0%, rgba(8, 22, 30, 0.97) 100%);
-  border-color: rgba(121, 187, 214, 0.35);
-}
-
-html[data-theme="pigeon"] #audiolibrary .mental-player-script-peek,
-body[data-theme="pigeon"] #audiolibrary .mental-player-script-peek {
-  background: rgba(9, 24, 33, 0.65);
-  border-color: rgba(121, 187, 214, 0.3);
-  color: #e0f2fe;
-}
-
-html[data-theme="pigeon"] #audiolibrary .mental-history-panel,
-body[data-theme="pigeon"] #audiolibrary .mental-history-panel {
-  background: rgba(14, 36, 48, 0.75);
-  border-color: rgba(121, 187, 214, 0.2);
-}
-
-html[data-theme="pigeon"] #audiolibrary .mental-card.featured,
-html[data-theme="pigeon"] #audiolibrary .mental-card.selected,
-body[data-theme="pigeon"] #audiolibrary .mental-card.featured,
-body[data-theme="pigeon"] #audiolibrary .mental-card.selected {
-  border-color: #79bbd6;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), 0 0 24px rgba(121, 187, 214, 0.22);
-}
-
-/* ==========================================================================
-   RESPONSIVIDADE ROBUSTA
-   ========================================================================== */
-@media (max-width: 1380px) {
-  .mental-cards-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 980px) {
-  .mental-cards-grid {
+/* ── RESPONSIVO ────────────────────────────────────────────────────────── */
+@media (max-width: 1200px) {
+  #audiolibrary .mental-cards-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .mental-studio-player {
-    flex-direction: column;
-    align-items: stretch;
+}
+
+@media (max-width: 1020px) {
+  #audiolibrary .tz-hero {
+    grid-template-columns: 1fr;
+    padding-bottom: 42px;
   }
-  .mental-player-right {
-    justify-content: flex-end;
+
+  #audiolibrary .tz-hero-art {
+    left: auto;
+    right: 0;
+    transform: none;
+    opacity: 0.45;
+  }
+
+  #audiolibrary .tz-tabs-wrap {
+    margin: 0;
+    border-radius: 16px;
+  }
+
+  #audiolibrary .tz-history-main {
+    grid-template-columns: 1fr auto;
+  }
+
+  #audiolibrary .tz-history-badge,
+  #audiolibrary .tz-history-heading {
+    grid-column: 1 / -1;
   }
 }
 
-@media (max-width: 640px) {
-  .mental-cards-grid {
+@media (max-width: 600px) {
+  #audiolibrary .mental-cards-grid {
     grid-template-columns: 1fr;
   }
-  .mental-hero-card {
-    padding: 24px 20px;
-  }
-  .mental-play-btn {
-    width: 100%;
-  }
-  .mental-studio-player {
-    padding: 16px;
+
+  #audiolibrary .tz-hero {
+    padding: 20px 18px 34px;
   }
 }

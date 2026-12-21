@@ -74,6 +74,69 @@
 
   // --- RENDERIZAÇÃO DA TELA PRINCIPAL ---
 
+  function computeProgressMetrics(dateStr) {
+    const model = window.DailyRoutineModel;
+    const stats = (model && typeof model.getHistoryStats === 'function')
+      ? model.getHistoryStats()
+      : { streak: 0 };
+    const currentStreak = Number(stats.streak || 0);
+
+    let bestStreak = currentStreak;
+    try {
+      const historyKey = model?.STORAGE_KEYS?.HISTORY;
+      const raw = historyKey && model?.safeStorage ? model.safeStorage.getItem(historyKey) : null;
+      const history = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(history) && history.length > 0) {
+        const sorted = [...history].sort((a, b) => String(a.date).localeCompare(String(b.date)));
+        let run = 0;
+        let prevDate = null;
+        for (const entry of sorted) {
+          if (entry && entry.isFullyCompleted) {
+            if (prevDate && shiftDate(prevDate, 1) === entry.date) {
+              run += 1;
+            } else {
+              run = 1;
+            }
+            if (run > bestStreak) bestStreak = run;
+            prevDate = entry.date;
+          } else {
+            run = 0;
+            prevDate = null;
+          }
+        }
+      }
+    } catch (_) {}
+
+    // Semana (Segunda a Domingo) contendo a data selecionada
+    const parts = String(dateStr || '').split('-');
+    const baseDate = parts.length === 3
+      ? new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10), 12, 0, 0)
+      : new Date();
+    const dow = baseDate.getDay(); // 0=Dom .. 6=Sáb
+    const offsetToMonday = dow === 0 ? -6 : 1 - dow;
+    const labels = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
+    const weekDays = labels.map((label, idx) => {
+      const d = new Date(baseDate.getTime());
+      d.setDate(baseDate.getDate() + offsetToMonday + idx);
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      const iso = `${yyyy}-${mm}-${dd}`;
+      const dayState = model && typeof model.getRoutineStateForDate === 'function'
+        ? model.getRoutineStateForDate(iso)
+        : { isFullyCompleted: false, completedCount: 0 };
+      return {
+        label,
+        date: iso,
+        isCurrent: iso === dateStr,
+        isCompleted: Boolean(dayState.isFullyCompleted),
+        isPartial: !dayState.isFullyCompleted && Number(dayState.completedCount || 0) > 0
+      };
+    });
+
+    return { currentStreak, bestStreak, weekDays };
+  }
+
   function renderDailyRoutineCard() {
     let container = document.getElementById('dailyRoutineCardContainer');
     if (!container) {
@@ -87,29 +150,37 @@
     const state = window.DailyRoutineModel.getRoutineStateForDate(currentDate);
     const todayStr = window.DailyRoutineModel.getTodayString();
     const isToday = currentDate === todayStr;
+    const metrics = computeProgressMetrics(currentDate);
 
-    // Header HTML
+    // Anel circular SVG de progresso
+    const radius = 26;
+    const circumference = 2 * Math.PI * radius;
+    const dashOffset = circumference * (1 - Math.max(0, Math.min(100, state.percentage)) / 100);
+
+    // Hero Artístico + Painel de Progresso (4 áreas dinâmicas)
     const headerMarkup = `
-      <header class="dr-v2-header">
-        <div class="dr-v2-header-left">
-          <div class="dr-v2-header-badge" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 11l3 3L22 4"/>
-              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
-            </svg>
+      <header class="dr-yy-hero">
+        <div class="dr-yy-hero-media" aria-hidden="true"></div>
+        <div class="dr-yy-hero-copy">
+          <div class="dr-yy-title-row">
+            <span class="dr-v2-header-badge" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="17" rx="3"/>
+                <line x1="8" y1="2.5" x2="8" y2="6"/>
+                <line x1="16" y1="2.5" x2="16" y2="6"/>
+                <path d="M8.5 13l2.3 2.3 4.7-4.8"/>
+              </svg>
+            </span>
+            <div class="dr-v2-header-title">
+              <h1>Rotina Diária</h1>
+              <p>Sua disciplina constrói seus resultados.</p>
+            </div>
           </div>
-          <div class="dr-v2-header-title">
-            <h1>Rotina Diária</h1>
-            <p>Disciplina hoje, resultados amanhã. Siga sua rotina.</p>
-          </div>
-        </div>
 
-        <div class="dr-v2-header-right">
-          <!-- Seletor de Data -->
           <div class="dr-v2-date-selector">
             <button type="button" class="dr-v2-date-arrow" data-dr-prev-day title="Dia anterior" aria-label="Dia anterior">‹</button>
             <div class="dr-v2-date-display" data-dr-pick-date title="Clique para escolher data">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
                 <line x1="16" y1="2" x2="16" y2="6"/>
                 <line x1="8" y1="2" x2="8" y2="6"/>
@@ -121,25 +192,60 @@
             <button type="button" class="dr-v2-date-arrow" data-dr-next-day title="Próximo dia" aria-label="Próximo dia">›</button>
             ${!isToday ? `<button type="button" class="dr-v2-btn-today" data-dr-today>Hoje</button>` : ''}
           </div>
-
-          <!-- Card de Progresso -->
-          <div class="dr-v2-progress-box">
-            <div class="dr-v2-progress-icon" aria-hidden="true">
-              ${state.percentage === 100 ? '🏆' : '☀️'}
-            </div>
-            <div class="dr-v2-progress-meta">
-              <span class="dr-v2-progress-counts"><b>${state.completedCount} de ${state.totalCount} concluídas</b></span>
-              <small class="dr-v2-progress-hint">${motivationalFeedback(state.percentage)}</small>
-            </div>
-            <div class="dr-v2-progress-value">${state.percentage}%</div>
-          </div>
         </div>
       </header>
 
-      <!-- Barra de Progresso Verde -->
-      <div class="dr-v2-progress-track">
-        <div class="dr-v2-progress-fill" style="width: ${state.percentage}%;"></div>
-      </div>
+      <section class="dr-yy-progress-panel" aria-label="Progresso da rotina">
+        <div class="dr-yy-stat dr-yy-stat-ring">
+          <div class="dr-yy-ring-wrap">
+            <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+              <circle class="dr-yy-ring-track" cx="32" cy="32" r="${radius}" fill="none" stroke-width="6"/>
+              <circle class="dr-yy-ring-fill" cx="32" cy="32" r="${radius}" fill="none" stroke-width="6"
+                stroke-linecap="round"
+                stroke-dasharray="${circumference.toFixed(2)}"
+                stroke-dashoffset="${dashOffset.toFixed(2)}"
+                transform="rotate(-90 32 32)"/>
+            </svg>
+            <span class="dr-yy-ring-pct">${state.percentage}%</span>
+          </div>
+          <div class="dr-yy-stat-copy">
+            <strong>${state.completedCount} de ${state.totalCount}</strong>
+            <span>Tarefas concluídas</span>
+          </div>
+        </div>
+
+        <div class="dr-yy-stat">
+          <span class="dr-yy-stat-icon dr-yy-flame" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12.5 2.2c.4 3.4-1.8 5.2-3 6.8-.9 1.2-1.4 2.5-1.1 4.1-.9-.7-1.4-1.7-1.6-2.9C5 11.7 4 13.7 4 15.8 4 19.7 7.6 22 12 22s8-2.3 8-6.4c0-4.6-3.7-7.7-4.8-10.3-.6 1.2-1.4 2-2.7 2.5.7-1.9.7-3.9 0-5.6Z"/></svg>
+          </span>
+          <div class="dr-yy-stat-copy">
+            <strong>${metrics.currentStreak}</strong>
+            <span>Dias seguidos</span>
+          </div>
+        </div>
+
+        <div class="dr-yy-stat">
+          <span class="dr-yy-stat-icon dr-yy-trophy" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M7 3h10v2h3v3.5a4.5 4.5 0 0 1-3.6 4.4A6 6 0 0 1 13 15.9V19h3v2H8v-2h3v-3.1a6 6 0 0 1-3.4-3A4.5 4.5 0 0 1 4 8.5V5h3V3Zm-1 4v1.5a2.5 2.5 0 0 0 1.2 2.1A6 6 0 0 1 7 9V7H6Zm12 0h-1v2a6 6 0 0 1-.2 1.6A2.5 2.5 0 0 0 18 8.5V7Z"/></svg>
+          </span>
+          <div class="dr-yy-stat-copy">
+            <strong>${metrics.bestStreak}</strong>
+            <span>Melhor sequência</span>
+          </div>
+        </div>
+
+        <div class="dr-yy-stat dr-yy-stat-week">
+          <span class="dr-yy-week-title">Progresso Semanal</span>
+          <div class="dr-yy-week-dots">
+            ${metrics.weekDays.map(d => `
+              <div class="dr-yy-day ${d.isCurrent ? 'is-current' : ''} ${d.isCompleted ? 'is-done' : ''} ${d.isPartial ? 'is-partial' : ''}" title="${d.date}">
+                <span class="dr-yy-day-label">${d.label}</span>
+                <span class="dr-yy-day-dot"></span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </section>
     `;
 
     // Barra de Ferramentas / Ações
@@ -218,20 +324,14 @@
       cardsMarkup = `<div class="dr-v2-grid">${itemsList}</div>`;
     }
 
-    // Rodapé com citação e status
+    // Banner Artístico Inferior — Mentalidade do Trader (Touro Dourado WHITE / Urso Negro BLACK)
     const footerMarkup = `
-      <footer class="dr-v2-footer">
-        <div class="dr-v2-quote-card">
-          <span class="dr-v2-trophy">🏆</span>
-          <div class="dr-v2-quote-text">
-            <b>"Disciplina é a ponte entre seus objetivos e seus resultados."</b>
-            <span>NINJA SWING TRADE</span>
-          </div>
-        </div>
-
-        <div class="dr-v2-status-pill">
-          <span class="dr-v2-status-dot">▲</span>
-          <span>Rotina realizada = Trader mais forte</span>
+      <footer class="dr-yy-banner" aria-label="Mentalidade do Trader">
+        <div class="dr-yy-banner-media" aria-hidden="true"></div>
+        <div class="dr-yy-banner-copy">
+          <span class="dr-yy-banner-kicker">✦ MENTALIDADE DO TRADER ✦</span>
+          <blockquote>“O objetivo não é ganhar todos os dias.<br>É executar corretamente todos os dias.”</blockquote>
+          <small>NINJA SWING TRADE</small>
         </div>
       </footer>
     `;

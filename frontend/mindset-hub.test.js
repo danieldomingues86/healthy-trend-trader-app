@@ -12,6 +12,7 @@ const mindsetHubCss = fs.readFileSync(path.join(__dirname, 'mindset-hub.css'), '
 const ninjaThemeCss = fs.readFileSync(path.join(__dirname, 'ninja-theme-complete.css'), 'utf8');
 const traderRulesJs = fs.readFileSync(path.join(__dirname, 'trader-rules.js'), 'utf8');
 const traderZenJs = fs.readFileSync(path.join(__dirname, 'trader-zen.js'), 'utf8');
+const traderProfileJs = fs.readFileSync(path.join(__dirname, 'trader-profile.js'), 'utf8');
 const traderWisdomJs = fs.readFileSync(path.join(__dirname, 'trader-wisdom-v3.js'), 'utf8');
 const emotionalIntellJs = fs.readFileSync(path.join(__dirname, 'emotional-intelligence.js'), 'utf8');
 const MindsetHubGallery = require('./mindset-hub.js');
@@ -31,11 +32,11 @@ test('index.html: assets e scripts do módulo Mentalidade integrados corretament
   assert.match(indexHtml, /professionalPages\.add\(['"]traderrules['"]\)/);
 });
 
-test('sidebar-navigation.js: categoria Rotina & Mentalidade agrupa Rotina Diária, Hábitos e Mentalidade', () => {
-  assert.match(sidebarNavJs, /Rotina & Mentalidade/);
-  assert.match(sidebarNavJs, /ROTINA & MENTALIDADE/);
-  assert.match(sidebarNavJs, /id:\s*'dailyroutine'/);
-  assert.match(sidebarNavJs, /id:\s*'habits'/);
+test('sidebar-navigation.js: seção MENTALIDADE contém apenas Mentalidade e Rotina Diária fica em Acesso Rápido', () => {
+  assert.doesNotMatch(sidebarNavJs, /Rotina & Mentalidade/);
+  assert.doesNotMatch(sidebarNavJs, /ROTINA & MENTALIDADE/);
+  assert.match(sidebarNavJs, /header:\s*'MENTALIDADE'/);
+  assert.match(sidebarNavJs, /groupLabel:\s*'Mentalidade'/);
   assert.match(sidebarNavJs, /id:\s*'mindset'/);
   assert.match(sidebarNavJs, /page:\s*'mindset'/);
   assert.match(sidebarNavJs, /if \(cat\.id === 'mindset'\) return;/);
@@ -79,7 +80,8 @@ test('mindset-hub.js: Hero removido integralmente, 6 cards ampliados e 3 painéi
   assert.match(mindsetHubJs, /<button class="mindset-pill"[^>]*onclick="event\.stopPropagation\(\);\s*openMindsetSubmodule\('profile',\s*'profile'\)"/);
   assert.match(mindsetHubJs, /class="mindset-module-open"/);
 
-  // Três painéis inferiores preservados
+  // Três painéis posicionados acima da galeria de cards
+  assert.ok(mindsetHubJs.indexOf('class="mindset-bottom-row"') < mindsetHubJs.indexOf('class="mindset-submodules-section"'), 'Os 3 painéis devem ficar acima dos cards');
   assert.match(mindsetHubJs, /Meu Estado Mental/);
   assert.match(mindsetHubJs, /Minha Evolução Mental/);
   assert.match(mindsetHubJs, /Frase do dia/);
@@ -303,6 +305,6 @@ test('submódulos: possuem botão para retornar à Home de Mentalidade', () => {
   assert.match(traderZenJs, /onclick="go\('mindset'\)"/);
   assert.match(traderWisdomJs, /onclick="go\('mindset'\)"/);
   assert.match(emotionalIntellJs, /onclick="go\('mindset'\)"/);
-  assert.match(indexHtml, /onclick="go\(\\'?mindset\\'?\)"/);
+  assert.match(traderProfileJs, /onclick="go\('mindset'\)"/);
   assert.match(traderRulesJs, /onclick="go\('mindset'\)"/);
 });

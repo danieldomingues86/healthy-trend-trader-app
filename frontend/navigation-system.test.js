@@ -45,7 +45,7 @@ test('NavigationSystemModel: PREDEFINIÇÃO FAST preserva 100% dos módulos', ()
 
   assert.equal(integrity.isValid, true);
   assert.equal(tree.preset, 'fast');
-  assert.deepEqual(tree.quickAccess.map(i => i.id), ['dailyupdate', 'marketreading', 'today', 'newtrade', 'journal', 'watchlist', 'charts', 'habits']);
+  assert.deepEqual(tree.quickAccess.map(i => i.id), ['dailyupdate', 'dailyroutine', 'marketreading', 'today', 'newtrade', 'journal', 'watchlist', 'charts', 'habits', 'mindset']);
   assert.equal(integrity.totalModules, integrity.representedCount);
 });
 
@@ -57,7 +57,7 @@ test('NavigationSystemModel: PREDEFINIÇÃO TRADER_FOCUS preserva 100% dos módu
 
   assert.equal(integrity.isValid, true);
   assert.equal(tree.preset, 'trader_focus');
-  assert.deepEqual(tree.quickAccess.map(i => i.id), ['dailyupdate', 'marketreading', 'today', 'newtrade', 'watchlist', 'charts', 'positions', 'journal', 'habits']);
+  assert.deepEqual(tree.quickAccess.map(i => i.id), ['dailyupdate', 'dailyroutine', 'marketreading', 'today', 'newtrade', 'watchlist', 'charts', 'positions', 'journal', 'habits', 'mindset']);
   assert.equal(integrity.totalModules, integrity.representedCount);
 });
 
@@ -78,7 +78,7 @@ test('NavigationSystemModel: Predefinições governam exclusivamente o Acesso R�
   
   // 1. Inicia com preset 'fast'
   assert.equal(model.state.preset, 'fast');
-  assert.deepEqual(model.state.quickAccess, ['dailyupdate', 'marketreading', 'today', 'newtrade', 'journal', 'watchlist', 'charts', 'habits']);
+  assert.deepEqual(model.state.quickAccess, ['dailyupdate', 'dailyroutine', 'marketreading', 'today', 'newtrade', 'journal', 'watchlist', 'charts', 'habits', 'mindset']);
 
   // 2. Módulos pertencem estritamente às suas categorias oficiais (ex: portfolioheat em 'portfolio-risk')
   const treeFast = model.getNavigationTree();
@@ -98,7 +98,7 @@ test('NavigationSystemModel: Predefinições governam exclusivamente o Acesso R�
   // 3. Ao aplicar a predefinição 'trader_focus', Acesso Rápido e ordenação atualizam automaticamente
   model.applyPreset('trader_focus');
   assert.equal(model.state.preset, 'trader_focus');
-  assert.deepEqual(model.state.quickAccess, ['dailyupdate', 'marketreading', 'today', 'newtrade', 'watchlist', 'charts', 'positions', 'journal', 'habits']);
+  assert.deepEqual(model.state.quickAccess, ['dailyupdate', 'dailyroutine', 'marketreading', 'today', 'newtrade', 'watchlist', 'charts', 'positions', 'journal', 'habits', 'mindset']);
 
   // REGRA DE NÃO DUPLICAÇÃO em trader_focus
   const treeFocus = model.getNavigationTree();
@@ -131,7 +131,7 @@ test('NavigationSystemModel: persistência em mock storage e restauração de es
 
   assert.equal(model2.state.style, 'tiles');
   assert.equal(model2.state.preset, 'full');
-  assert.deepEqual(model2.state.quickAccess, ['dailyupdate', 'marketreading', 'today', 'newtrade', 'journal', 'watchlist', 'charts', 'habits']);
+  assert.deepEqual(model2.state.quickAccess, ['dailyupdate', 'dailyroutine', 'marketreading', 'today', 'newtrade', 'journal', 'watchlist', 'charts', 'habits', 'mindset']);
   assert.ok(model2.isCategoryCollapsed('mindset'));
 });
 
@@ -305,19 +305,23 @@ test('Flyout Submenu Grid: max 3 colunas em telas grandes, adaptando para 2 e 1 
   assert.ok(css.includes('border-radius: 0 16px 16px 0'), 'Borda esquerda do flyout deve ser reta para encaixe perfeito no sidebar');
 });
 
-test('NavigationSystemModel: Análise de Mercado e Inteligência de Mercado ficam acima de Rotina & Mentalidade', () => {
+test('NavigationSystemModel: Análise de Mercado e Inteligência de Mercado ficam acima de Mentalidade', () => {
   const cat0 = CATEGORIES[0];
   const cat1 = CATEGORIES[1];
   const cat2 = CATEGORIES[2];
   assert.equal(cat0.id, 'market-analysis', 'Primeira categoria deve ser Análise de Mercado');
   assert.equal(cat1.id, 'market-intelligence', 'Segunda categoria deve ser Inteligência de Mercado');
-  assert.equal(cat2.id, 'daily', 'Terceira categoria deve ser Rotina & Mentalidade');
+  assert.equal(cat2.id, 'daily', 'Terceira categoria deve ser Mentalidade');
+  assert.equal(cat2.label, 'Mentalidade');
+  assert.equal(cat2.labelEn, 'Mindset');
 
   const model = new NavigationSystemModel();
   const tree = model.getNavigationTree();
   assert.equal(tree.categories[0].id, 'market-analysis', 'Árvore de navegação deve ter Análise de Mercado em primeiro lugar');
   assert.equal(tree.categories[1].id, 'market-intelligence', 'Árvore de navegação deve ter Inteligência de Mercado em segundo lugar');
-  assert.equal(tree.categories[2].id, 'daily', 'Árvore de navegação deve ter Rotina & Mentalidade após Inteligência de Mercado');
+  assert.equal(tree.categories[2].id, 'daily', 'Árvore de navegação deve ter Mentalidade após Inteligência de Mercado');
+  assert.deepEqual(tree.categories[2].items.map(i => i.id), [], 'Mentalidade foi movida para Acesso Rápido e não deve repetir abaixo');
+  assert.ok(tree.quickAccess.some(i => i.id === 'mindset'), 'Mentalidade deve estar em Acesso Rápido');
 });
 
 test('NavigationSystemModel: Categoria Simuladores inclui Simulador de Trades e Laboratório de Pesquisa', () => {
@@ -423,7 +427,7 @@ test('Card Menus Recolhidos por Padrão: recarregar/reiniciar não restaura grup
   // Todos os menus devem voltar a estar recolhidos por padrão
   assert.equal(reloadedModel.isCategoryCollapsed('market-analysis'), true, 'Análise de Mercado deve voltar a estar recolhida no reload');
   assert.equal(reloadedModel.isCategoryCollapsed('simulators'), true, 'Simuladores deve voltar a estar recolhido no reload');
-  assert.equal(reloadedModel.isCategoryCollapsed('daily'), true, 'Rotina & Mentalidade deve estar recolhida no reload');
+  assert.equal(reloadedModel.isCategoryCollapsed('daily'), true, 'Mentalidade deve estar recolhida no reload');
   assert.equal(reloadedModel.isCategoryCollapsed('portfolio-risk'), true, 'Carteira & Risco deve estar recolhida no reload');
 
   const reloadedTree = reloadedModel.getNavigationTree();
@@ -448,8 +452,50 @@ test('NavigationSystemModel: Minha Leitura de Mercado está presente em MODULES 
   assert.equal(moduleItem.label, 'Leitura de Mercado');
   assert.equal(moduleItem.category, 'daily');
 
-  // No Acesso Rápido
+  // No Acesso Rápido: Atualização Diária -> Rotina Diária -> Leitura de Mercado
+  assert.ok(tree.quickAccess.some(i => i.id === 'dailyroutine'), 'dailyroutine deve estar presente no Acesso Rápido');
+  assert.equal(tree.quickAccess.findIndex(i => i.id === 'dailyupdate'), 0, 'dailyupdate deve ficar na posição 1 (índice 0)');
+  assert.equal(tree.quickAccess.findIndex(i => i.id === 'dailyroutine'), 1, 'dailyroutine deve ficar logo após Atualização Diária (índice 1)');
   assert.ok(tree.quickAccess.some(i => i.id === 'marketreading'), 'marketreading deve estar presente no Acesso Rápido');
   const index = tree.quickAccess.findIndex(i => i.id === 'marketreading');
-  assert.equal(index, 1, 'marketreading deve ficar exatamente na posição 2 (índice 1) logo após Atualização Diária');
+  assert.equal(index, 2, 'marketreading deve ficar logo após Rotina Diária (índice 2)');
+});
+
+test('NavigationSystemModel: Rotina Diária fica em Acesso Rápido e fora da seção Mentalidade em todos os presets e após reload legado', () => {
+  const model = new NavigationSystemModel();
+  ['fast', 'trader_focus', 'full'].forEach(presetKey => {
+    model.applyPreset(presetKey);
+    const tree = model.getNavigationTree();
+    assert.deepEqual(
+      tree.quickAccess.slice(0, 3).map(i => i.id),
+      ['dailyupdate', 'dailyroutine', 'marketreading'],
+      `Preset ${presetKey}: ordem inicial de Acesso Rápido incorreta`
+    );
+    const dailyCat = tree.categories.find(c => c.id === 'daily');
+    assert.equal(dailyCat.label, 'Mentalidade');
+    assert.ok(tree.quickAccess.some(i => i.id === 'mindset'), `Preset ${presetKey}: mindset deve estar em Acesso Rápido`);
+    assert.deepEqual(
+      dailyCat.items.map(i => i.id),
+      [],
+      `Preset ${presetKey}: seção Mentalidade não deve repetir mindset após movê-lo para Acesso Rápido`
+    );
+    assert.ok(!dailyCat.items.some(i => i.id === 'dailyroutine'));
+  });
+
+  // Simula estado antigo salvo sem dailyroutine em quickAccess
+  const storageMap = new Map();
+  storageMap.set('healthy-navigation-state-v2', JSON.stringify({
+    style: 'sidebar',
+    preset: 'fast',
+    quickAccess: ['dailyupdate', 'marketreading', 'today', 'newtrade', 'journal', 'watchlist', 'charts', 'habits']
+  }));
+  const mockStorage = {
+    getItem: (k) => storageMap.get(k) || null,
+    setItem: (k, v) => storageMap.set(k, String(v))
+  };
+  model.load(mockStorage);
+  assert.deepEqual(
+    model.getNavigationTree().quickAccess.slice(0, 3).map(i => i.id),
+    ['dailyupdate', 'dailyroutine', 'marketreading']
+  );
 });

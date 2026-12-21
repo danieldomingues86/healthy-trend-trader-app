@@ -260,11 +260,12 @@ test('SidebarNavigation: todos os menus expansíveis são renderizados recolhido
   assert.ok(navGroupsHtml.includes('sidebar-group sidebar-quick-access'), 'Acesso Rápido deve estar presente');
   assert.ok(navGroupsHtml.includes('Acesso Rápido') || navGroupsHtml.includes('Quick Access'), 'Label de Acesso Rápido deve estar visível');
 
-  // 2. Todos os grupos de categoria aparecem com classe is-collapsed e seus containers de itens com classe collapsed
+  // 2. Todos os grupos de categoria expansíveis aparecem com classe is-collapsed e Mentalidade fica em Acesso Rápido
+  assert.ok(navGroupsHtml.includes('data-page="mindset"'), 'Mentalidade deve aparecer em Acesso Rápido');
+  assert.ok(!navGroupsHtml.includes('data-group-id="daily"'), 'Grupo vazio Mentalidade não deve aparecer separado na sidebar');
   const expectedCategoryIds = [
     'market-analysis',
     'market-intelligence',
-    'daily',
     'training-recovery',
     'simulators',
     'portfolio-risk',
@@ -276,8 +277,8 @@ test('SidebarNavigation: todos os menus expansíveis são renderizados recolhido
       navGroupsHtml.includes(`data-group-id="${catId}"`),
       `Grupo data-group-id="${catId}" deve estar presente na sidebar`
     );
-    // Cada grupo deve ter as classes 'is-collapsed' e aria-expanded="false"
-    const groupSnippet = navGroupsHtml.slice(navGroupsHtml.indexOf(`data-group-id="${catId}"`) - 100, navGroupsHtml.indexOf(`data-group-id="${catId}"`) + 200);
+    const groupSnippet = navGroupsHtml.slice(navGroupsHtml.indexOf(`data-group-id="${catId}"`) - 100, navGroupsHtml.indexOf(`data-group-id="${catId}"`) + 260);
+    // Cada grupo expansível deve ter as classes 'is-collapsed' e aria-expanded="false"
     assert.ok(groupSnippet.includes('is-collapsed'), `Grupo ${catId} deve ter a classe is-collapsed`);
     assert.ok(groupSnippet.includes('aria-expanded="false"'), `Grupo ${catId} deve ter aria-expanded="false"`);
   }

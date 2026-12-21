@@ -262,21 +262,41 @@ body[data-theme="white"] .mre-quote-text {
   transition: opacity 0.25s ease, filter 0.25s ease;
 }
 
-body[data-theme="white"] .mre-decor-art-frame {
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  mask-image: radial-gradient(ellipse 74% 74% at 50% 52%, rgba(0, 0, 0, 0.9) 25%, rgba(0, 0, 0, 0.38) 68%, transparent 98%);
-  -webkit-mask-image: radial-gradient(ellipse 74% 74% at 50% 52%, rgba(0, 0, 0, 0.9) 25%, rgba(0, 0, 0, 0.38) 68%, transparent 98%);
+.mre-decor-art-light {
+  display: none;
 }
 
-body[data-theme="white"] .mre-decor-art-frame::after {
-  background: none;
+body[data-theme="white"] .mre-decor-art-dark,
+html[data-theme="white"] .mre-decor-art-dark,
+body[data-theme="pigeon"] .mre-decor-art-dark {
+  display: none;
 }
 
-body[data-theme="white"] .mre-decor-art-img {
-  opacity: 0.22;
-  filter: saturate(0.7) contrast(0.92);
+body[data-theme="white"] .mre-decor-art-light,
+html[data-theme="white"] .mre-decor-art-light,
+body[data-theme="pigeon"] .mre-decor-art-light {
+  display: block;
+  opacity: 0.96;
+  filter: saturate(1.04) contrast(1.03);
+  object-position: 22% 52%;
+}
+
+body[data-theme="white"] .mre-decor-art-frame,
+html[data-theme="white"] .mre-decor-art-frame,
+body[data-theme="pigeon"] .mre-decor-art-frame {
+  background: #f4eee1;
+  border: 1px solid rgba(186, 146, 62, 0.28);
+  border-radius: 22px;
+  box-shadow: 0 14px 32px rgba(96, 72, 24, 0.10);
+  overflow: hidden;
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+
+body[data-theme="white"] .mre-decor-art-frame::after,
+html[data-theme="white"] .mre-decor-art-frame::after,
+body[data-theme="pigeon"] .mre-decor-art-frame::after {
+  background: linear-gradient(180deg, rgba(255, 250, 238, 0.04) 0%, rgba(255, 250, 238, 0) 68%, rgba(244, 236, 218, 0.35) 100%);
 }
 
 /* ==========================================================================

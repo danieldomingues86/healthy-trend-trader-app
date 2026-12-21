@@ -33,10 +33,10 @@
     },
     {
       id: 'daily',
-      label: 'Rotina & Mentalidade',
-      labelEn: 'Routine & Mindset',
-      icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>`,
-      desc: 'Rotina, hábitos, disciplina e desenvolvimento psicológico.'
+      label: 'Mentalidade',
+      labelEn: 'Mindset',
+      icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 4.5A4.5 4.5 0 0 0 5 9v1a4 4 0 0 0 1 7.87V19a2 2 0 0 0 2 2h1.5M14.5 4.5A4.5 4.5 0 0 1 19 9v1a4 4 0 0 1-1 7.87V19a2 2 0 0 1-2 2h-1.5M9.5 4.5A3.5 3.5 0 0 1 12 6a3.5 3.5 0 0 1 2.5-1.5M12 6v15M8 10h1.5M14.5 10H16M8 14h1.5M14.5 14H16"/></svg>`,
+      desc: 'Clareza mental, psicologia, disciplina e desenvolvimento comportamental.'
     },
     {
       id: 'training-recovery',
@@ -706,9 +706,9 @@
       id: 'fast',
       label: 'Fast',
       labelEn: 'Fast',
-      desc: 'Acesso ultrarrápido às ferramentas mais frequentes (Atualização Diária, Dashboard, Novo Trade, Diário, Watchlist, Gráficos, Hábitos, Leitura de Mercado), com categorias organizadas para fluxo ágil.',
+      desc: 'Acesso ultrarrápido às ferramentas mais frequentes (Atualização Diária, Rotina Diária, Leitura de Mercado, Dashboard, Novo Trade, Diário, Watchlist, Gráficos, Hábitos), com categorias organizadas para fluxo ágil.',
       descEn: 'Lightning-fast access to most frequent tools with streamlined categories.',
-      quickAccess: ['dailyupdate', 'marketreading', 'today', 'newtrade', 'journal', 'watchlist', 'charts', 'habits'],
+      quickAccess: ['dailyupdate', 'dailyroutine', 'marketreading', 'today', 'newtrade', 'journal', 'watchlist', 'charts', 'habits', 'mindset'],
       categoryOrder: ['market-analysis', 'market-intelligence', 'daily', 'portfolio-risk', 'training-recovery', 'simulators', 'data-performance', 'mindset', 'resources'],
       collapsedCategories: [...ALL_CATEGORY_IDS]
     },
@@ -718,7 +718,7 @@
       labelEn: 'Trader Focus',
       desc: 'Organização estritamente orientada à execução do pregão, enfatizando Operação, Risco, Mercado e Treinamento.',
       descEn: 'Strict execution-focused hierarchy emphasizing Daily Trading, Risk, Market and Training.',
-      quickAccess: ['dailyupdate', 'marketreading', 'today', 'newtrade', 'watchlist', 'charts', 'positions', 'journal', 'habits'],
+      quickAccess: ['dailyupdate', 'dailyroutine', 'marketreading', 'today', 'newtrade', 'watchlist', 'charts', 'positions', 'journal', 'habits', 'mindset'],
       categoryOrder: ['market-analysis', 'market-intelligence', 'daily', 'portfolio-risk', 'training-recovery', 'data-performance', 'simulators', 'mindset', 'resources'],
       collapsedCategories: [...ALL_CATEGORY_IDS]
     },
@@ -728,7 +728,7 @@
       labelEn: 'Professional / Full',
       desc: 'Visão integral de todas as dimensões da plataforma: Operação, Treinamento, Mercado, Simuladores, Risco, Performance e Mindset.',
       descEn: 'Complete structured view of all platform pillars.',
-      quickAccess: ['dailyupdate', 'marketreading', 'today', 'newtrade', 'journal', 'watchlist', 'charts', 'habits'],
+      quickAccess: ['dailyupdate', 'dailyroutine', 'marketreading', 'today', 'newtrade', 'journal', 'watchlist', 'charts', 'habits', 'mindset'],
       categoryOrder: ['market-analysis', 'market-intelligence', 'daily', 'training-recovery', 'simulators', 'portfolio-risk', 'data-performance', 'mindset', 'resources'],
       collapsedCategories: [...ALL_CATEGORY_IDS]
     }
@@ -778,20 +778,24 @@
       const lang = typeof root.appLanguage !== 'undefined' ? root.appLanguage : 'pt-BR';
       const isEn = lang === 'en-US';
 
-      // Migration guard: ensure 'dashboard' (Patrimônio) is NEVER in quickAccess (belongs in data-performance)
-      // and ensure 'dailyupdate', 'habits' and 'marketreading' are present in quickAccess
-      if (state && Array.isArray(state.quickAccess)) {
-        state.quickAccess = state.quickAccess.filter(id => id !== 'dashboard');
-        if (!state.quickAccess.includes('dailyupdate')) {
-          state.quickAccess.unshift('dailyupdate');
+        // Migration guard: ensure 'dashboard' (Patrimônio) is NEVER in quickAccess (belongs in data-performance)
+        // and ensure 'dailyupdate', 'dailyroutine', 'marketreading' and 'habits' are present in quickAccess
+        if (state && Array.isArray(state.quickAccess)) {
+          state.quickAccess = state.quickAccess.filter(id => id !== 'dashboard');
+          if (!state.quickAccess.includes('dailyupdate')) {
+            state.quickAccess.unshift('dailyupdate');
+          }
+          if (!state.quickAccess.includes('habits')) {
+            state.quickAccess.push('habits');
+          }
+          if (!state.quickAccess.includes('mindset')) {
+            const habitsIdx = state.quickAccess.indexOf('habits');
+            state.quickAccess.splice(habitsIdx >= 0 ? habitsIdx + 1 : state.quickAccess.length, 0, 'mindset');
+          }
+          state.quickAccess = state.quickAccess.filter(id => id !== 'dailyroutine' && id !== 'marketreading');
+          const dailyIdx = state.quickAccess.indexOf('dailyupdate');
+          state.quickAccess.splice(dailyIdx >= 0 ? dailyIdx + 1 : 0, 0, 'dailyroutine', 'marketreading');
         }
-        if (!state.quickAccess.includes('habits')) {
-          state.quickAccess.push('habits');
-        }
-        state.quickAccess = state.quickAccess.filter(id => id !== 'marketreading');
-        const dailyIdx = state.quickAccess.indexOf('dailyupdate');
-        state.quickAccess.splice(dailyIdx >= 0 ? dailyIdx + 1 : 0, 0, 'marketreading');
-      }
 
       // Map modules by ID
       const moduleMap = new Map();
@@ -961,9 +965,13 @@
           if (!this.state.quickAccess.includes('habits')) {
             this.state.quickAccess.push('habits');
           }
-          this.state.quickAccess = this.state.quickAccess.filter(id => id !== 'marketreading');
+          if (!this.state.quickAccess.includes('mindset')) {
+            const habitsIdx = this.state.quickAccess.indexOf('habits');
+            this.state.quickAccess.splice(habitsIdx >= 0 ? habitsIdx + 1 : this.state.quickAccess.length, 0, 'mindset');
+          }
+          this.state.quickAccess = this.state.quickAccess.filter(id => id !== 'dailyroutine' && id !== 'marketreading');
           const dailyIdx = this.state.quickAccess.indexOf('dailyupdate');
-          this.state.quickAccess.splice(dailyIdx >= 0 ? dailyIdx + 1 : 0, 0, 'marketreading');
+          this.state.quickAccess.splice(dailyIdx >= 0 ? dailyIdx + 1 : 0, 0, 'dailyroutine', 'marketreading');
         }
         // Estado inicial obrigatório: todos os menus expansíveis sempre recolhidos por padrão na inicialização (apenas Acesso Rápido visível)
         this.state.collapsedCategories = this.getAllCategoryIds();

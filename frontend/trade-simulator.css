@@ -12296,3 +12296,179 @@ body[data-theme="pigeon"] .sim-rubric-intelligence-card {
   letter-spacing: 0.04em;
   color: var(--muted, #64748b);
 }
+
+
+/* ==========================================================================
+   HEROES EXCLUSIVOS POR CENÁRIO (BLACK / SOMBRA & WHITE / LUZ)
+   - 4 cenários × 2 temas = 8 artes exclusivas em assets/strategy-heroes/
+   - Espaço negativo limpo à esquerda + scrim direcional para leitura impecável.
+   ========================================================================== */
+
+.sim-env-hero-header {
+  position: relative !important;
+  min-height: 290px !important;
+  padding: 26px 32px !important;
+  border-radius: 22px !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+}
+
+.sim-env-hero-header .sim-hero-art-bg {
+  display: none !important;
+}
+
+.sim-env-hero-header .sim-hero-left-presentation {
+  flex: 1 1 46% !important;
+  padding-left: 0 !important;
+  max-width: 560px !important;
+}
+
+.sim-env-hero-header .sim-hero-titles {
+  max-width: 490px !important;
+  padding: 20px 24px !important;
+  border-radius: 18px !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+}
+
+/* ---------- BLACK (SOMBRA) ---------- */
+html[data-theme="black"] body[data-theme="black"] .sim-env-hero-header.env-trend-hero {
+  background:
+    linear-gradient(90deg, rgba(11, 13, 18, 0.96) 0%, rgba(11, 13, 18, 0.86) 36%, rgba(11, 13, 18, 0.25) 62%, rgba(11, 13, 18, 0.35) 100%),
+    url('../assets/strategy-heroes/trend-black.jpg') center center / cover no-repeat,
+    #0b0d12 !important;
+  border: 1px solid rgba(216, 170, 76, 0.34) !important;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .sim-env-hero-header.env-volatility-hero {
+  background:
+    linear-gradient(90deg, rgba(11, 13, 18, 0.96) 0%, rgba(11, 13, 18, 0.86) 36%, rgba(11, 13, 18, 0.25) 62%, rgba(11, 13, 18, 0.35) 100%),
+    url('../assets/strategy-heroes/volatility-black.jpg') center center / cover no-repeat,
+    #0b0d12 !important;
+  border: 1px solid rgba(110, 168, 254, 0.32) !important;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .sim-env-hero-header.env-sma200-hero {
+  background:
+    linear-gradient(90deg, rgba(11, 13, 18, 0.96) 0%, rgba(11, 13, 18, 0.86) 36%, rgba(11, 13, 18, 0.22) 62%, rgba(11, 13, 18, 0.35) 100%),
+    url('../assets/strategy-heroes/gold-black.jpg') center center / cover no-repeat,
+    #0b0d12 !important;
+  border: 1px solid rgba(231, 185, 76, 0.42) !important;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .sim-env-hero-header.env-comparison-hero {
+  background:
+    linear-gradient(90deg, rgba(11, 13, 18, 0.96) 0%, rgba(11, 13, 18, 0.86) 36%, rgba(11, 13, 18, 0.25) 62%, rgba(11, 13, 18, 0.35) 100%),
+    url('../assets/strategy-heroes/comparison-black.jpg') center center / cover no-repeat,
+    #0b0d12 !important;
+  border: 1px solid rgba(216, 170, 76, 0.36) !important;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .sim-env-hero-header .sim-hero-titles {
+  background: rgba(14, 16, 22, 0.82) !important;
+  border: 1px solid rgba(216, 170, 76, 0.26) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .sim-env-hero-header h1,
+html[data-theme="black"] body[data-theme="black"] .sim-env-hero-header .sim-hero-system-title,
+html[data-theme="black"] body[data-theme="black"] .sim-env-hero-header .sim-hero-left-presentation h1 {
+  color: #f8f7f2 !important;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .sim-env-hero-header .sim-hero-desc {
+  color: #d6dae4 !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .sim-env-hero-header .sim-hero-eyebrow {
+  background: rgba(20, 22, 29, 0.88) !important;
+  border: 1px solid rgba(231, 185, 76, 0.38) !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .sim-env-hero-header .sim-hero-eyebrow .sim-hero-eyebrow-text,
+html[data-theme="black"] body[data-theme="black"] .sim-env-hero-header .sim-hero-eyebrow > span:first-child {
+  color: #f3c963 !important;
+  text-shadow: none !important;
+}
+
+/* ---------- WHITE (LUZ) ---------- */
+html[data-theme="white"] body[data-theme="white"] .sim-env-hero-header.env-trend-hero {
+  background:
+    linear-gradient(90deg, rgba(250, 247, 239, 0.96) 0%, rgba(250, 247, 239, 0.86) 36%, rgba(250, 247, 239, 0.22) 62%, rgba(250, 247, 239, 0.10) 100%),
+    url('../assets/strategy-heroes/trend-white.jpg') center center / cover no-repeat,
+    #faf7ef !important;
+  border: 1px solid rgba(196, 156, 78, 0.36) !important;
+  box-shadow: 0 12px 28px rgba(112, 86, 32, 0.09) !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] .sim-env-hero-header.env-volatility-hero {
+  background:
+    linear-gradient(90deg, rgba(250, 247, 239, 0.96) 0%, rgba(250, 247, 239, 0.86) 36%, rgba(250, 247, 239, 0.22) 62%, rgba(250, 247, 239, 0.10) 100%),
+    url('../assets/strategy-heroes/volatility-white.jpg') center center / cover no-repeat,
+    #faf7ef !important;
+  border: 1px solid rgba(146, 174, 204, 0.42) !important;
+  box-shadow: 0 12px 28px rgba(60, 82, 112, 0.08) !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] .sim-env-hero-header.env-sma200-hero {
+  background:
+    linear-gradient(90deg, rgba(250, 247, 239, 0.96) 0%, rgba(250, 247, 239, 0.86) 36%, rgba(250, 247, 239, 0.20) 62%, rgba(250, 247, 239, 0.10) 100%),
+    url('../assets/strategy-heroes/gold-white.jpg') center center / cover no-repeat,
+    #faf7ef !important;
+  border: 1px solid rgba(196, 152, 62, 0.44) !important;
+  box-shadow: 0 12px 28px rgba(118, 86, 24, 0.10) !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] .sim-env-hero-header.env-comparison-hero {
+  background:
+    linear-gradient(90deg, rgba(250, 247, 239, 0.96) 0%, rgba(250, 247, 239, 0.86) 36%, rgba(250, 247, 239, 0.22) 62%, rgba(250, 247, 239, 0.10) 100%),
+    url('../assets/strategy-heroes/comparison-white.jpg') center center / cover no-repeat,
+    #faf7ef !important;
+  border: 1px solid rgba(196, 156, 78, 0.38) !important;
+  box-shadow: 0 12px 28px rgba(112, 86, 32, 0.09) !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] .sim-env-hero-header .sim-hero-titles {
+  background: rgba(255, 253, 248, 0.88) !important;
+  border: 1px solid rgba(196, 156, 78, 0.34) !important;
+  box-shadow: 0 8px 24px rgba(112, 86, 32, 0.08) !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] .sim-env-hero-header h1,
+html[data-theme="white"] body[data-theme="white"] .sim-env-hero-header .sim-hero-system-title,
+html[data-theme="white"] body[data-theme="white"] .sim-env-hero-header .sim-hero-left-presentation h1 {
+  color: #161410 !important;
+  text-shadow: none !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] .sim-env-hero-header .sim-hero-desc {
+  color: #363229 !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] .sim-env-hero-header .sim-hero-eyebrow {
+  background: #ffffff !important;
+  border: 1px solid rgba(190, 146, 56, 0.38) !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] .sim-env-hero-header .sim-hero-eyebrow .sim-hero-eyebrow-text,
+html[data-theme="white"] body[data-theme="white"] .sim-env-hero-header .sim-hero-eyebrow > span:first-child {
+  color: #8f5c0c !important;
+  text-shadow: none !important;
+}
+
+@media (max-width: 1120px) {
+  .sim-env-hero-header .sim-hero-left-presentation {
+    max-width: none !important;
+  }
+}

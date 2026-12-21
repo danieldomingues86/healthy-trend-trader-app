@@ -3966,8 +3966,8 @@
     ];
 
     const operationalParams = [
-      { icon: CONFIG_ICONS.tag, label: 'Gatilhos', value: escapeHtml(triggerLabel) },
-      { icon: CONFIG_ICONS.trendingUp, label: 'Médias', value: 'SMA 7 &amp; SMA 200' },
+      { icon: CONFIG_ICONS.tag, label: 'Gatilhos', value: 'Estouro da Banda · Keltner' },
+      { icon: CONFIG_ICONS.trendingUp, label: 'Médias', value: 'SMA 20 &amp; SMA 200' },
       { icon: CONFIG_ICONS.shield, label: 'Gestão', value: `${escapeHtml(scenarioMetaObj.shortLabel || '2R Base')} • Liquidez ≥ R$ 500k/dia` },
       { icon: CONFIG_ICONS.protection, label: 'Proteção', value: 'Eventos Extremos' }
     ];
@@ -4024,8 +4024,8 @@
                 </button>
               </div>
             </div>
-            <h1 class="sim-hero-system-title">Trend Following</h1>
-            <p class="sim-hero-desc">Acompanhamento sistemático de tendências com validação de contexto, qualidade de oportunidade e gestão de risco.</p>
+            <h1 class="sim-hero-system-title">Cenário 02 — Rompimento e Expansão</h1>
+            <p class="sim-hero-desc">Estouro da Banda de Keltner demonstrando expansão do movimento. Avalie a força do rompimento e a estrutura predominante (SMA 20 / SMA 200) para buscar continuidade.</p>
           </div>
         </div>
         ${cardHtml}
@@ -10369,8 +10369,8 @@
     ];
 
     const operationalParams = [
-      { icon: CONFIG_ICONS.tag, label: 'Gatilhos', value: `IFR(${vState.rsiPeriod || 2}) ≤ ${vState.oversoldLevel || 10}` },
-      { icon: CONFIG_ICONS.trendingUp, label: 'Médias', value: `SMA ${vState.shortMaPeriod || 7} &amp; SMA ${vState.longMaPeriod || 200}` },
+      { icon: CONFIG_ICONS.tag, label: 'Gatilhos', value: '1-2-3 de Compra · Keltner' },
+      { icon: CONFIG_ICONS.trendingUp, label: 'Médias', value: 'SMA 20 &amp; SMA 200' },
       { icon: CONFIG_ICONS.shield, label: 'Alocação', value: `${allocValFormatted} • ${escapeHtml(rsLabel)}` },
       { icon: CONFIG_ICONS.protection, label: 'Saída &amp; Limite', value: `${escapeHtml(exitLabel)} (máx. ${vState.holdingPeriodSessions || 7}d)` }
     ];
@@ -10408,8 +10408,8 @@
                 </button>
               </div>
             </div>
-            <h1 class="sim-hero-system-title">Volatility Trading</h1>
-            <p class="sim-hero-desc">Reversão à média em gráfico Diário: entrada em T+1 (Open) em exaustão de curto prazo e saída na recuperação da média curta ou limite temporal.</p>
+            <h1 class="sim-hero-system-title">Cenário 01 — Contração e Retomada</h1>
+            <p class="sim-hero-desc">Com estrutura favorável de SMA 20 e SMA 200 alinhadas, o preço contrai dentro da Banda de Keltner. Identifique o padrão 1-2-3 de compra para operar a retomada do movimento.</p>
           </div>
         </div>
         ${cardHtml}
@@ -10435,8 +10435,8 @@
     ];
 
     const operationalParams = [
-      { icon: CONFIG_ICONS.tag, label: 'Trend Following', value: 'SMA 7 &amp; SMA 200 (Modo Rubric)' },
-      { icon: CONFIG_ICONS.trendingUp, label: 'Volatility Trading', value: `IFR(${vState.rsiPeriod || 2}) ≤ ${vState.oversoldLevel || 10} (SMA ${vState.shortMaPeriod || 7} / ${vState.longMaPeriod || 200})` },
+      { icon: CONFIG_ICONS.tag, label: 'Cenário 01', value: 'Contração e Retomada (1-2-3 de Compra)' },
+      { icon: CONFIG_ICONS.trendingUp, label: 'Cenário 02', value: 'Rompimento e Expansão (Estouro da Banda)' },
       { icon: CONFIG_ICONS.shield, label: 'Base Histórica', value: 'Sincronizada (Sem Mistura)' },
       { icon: CONFIG_ICONS.protection, label: 'Proteção', value: 'Eventos Extremos Ativa' }
     ];
@@ -10474,8 +10474,8 @@
                 </span>
               </div>
             </div>
-            <h1 class="sim-hero-system-title">Comparação entre Sistemas</h1>
-            <p class="sim-hero-desc">Avaliação lado a lado de Trend Following e Volatility Trading sob a mesma base histórica, período, universo de ativos e capital inicial — sem misturar operações.</p>
+            <h1 class="sim-hero-system-title">Comparação entre Cenários</h1>
+            <p class="sim-hero-desc">Avaliação lado a lado de Contração e Retomada (1-2-3 de Compra) e Rompimento e Expansão (Estouro da Banda) sob a mesma base histórica, período e capital — sem misturar operações.</p>
           </div>
         </div>
         ${cardHtml}
@@ -13433,8 +13433,8 @@
                 </button>
               </div>
             </div>
-            <h1 class="sim-hero-system-title">SMA 200 + SMA 20 + Keltner + Estocástico</h1>
-            <p class="sim-hero-desc">Operações compradas no Diário com filtro obrigatório de SMA 200 ascendente, contexto pela SMA 20 e Canal de Keltner, momentum pelo Estocástico Lento (8) e gatilhos 1-2-3 de Compra e Inside Bar.</p>
+            <h1 class="sim-hero-system-title">Método Ouro (SMA 200 · SMA 20 · Keltner)</h1>
+            <p class="sim-hero-desc">Estrutura com SMA 200 e SMA 20, condição de volatilidade pela Banda de Keltner e avaliação dos dois cenários vigentes: Contração e Retomada (1-2-3 de Compra) e Rompimento e Expansão (Estouro da Banda).</p>
           </div>
         </div>
         ${cardHtml}

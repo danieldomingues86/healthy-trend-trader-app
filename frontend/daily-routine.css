@@ -1030,3 +1030,674 @@ body[data-theme="black"] .dr-btn-icon.danger:hover:not(:disabled) {
   color: #fca5a5;
 }
 
+
+
+/* ==========================================================================
+   ROTINA DIÁRIA — YIN YANG EXPERIENCE (WHITE: LUZ | BLACK: SOMBRA)
+   Reproduz fielmente a composição aprovada: Hero artístico, Painel de
+   Progresso de 4 áreas, Checklist 2×4 e Banner Mentalidade do Trader.
+   ========================================================================== */
+
+body:has(#dailyroutine.active) .content {
+  max-width: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+#dailyroutine,
+html[data-theme="white"] #dailyroutine,
+body[data-theme="white"] #dailyroutine,
+html[data-theme="pigeon"] #dailyroutine,
+body[data-theme="pigeon"] #dailyroutine {
+  --dr-bg: #f6f3ec;
+  --dr-surface: #ffffff;
+  --dr-surface-soft: #faf7f0;
+  --dr-border: rgba(186, 148, 66, 0.24);
+  --dr-border-strong: rgba(186, 134, 34, 0.48);
+  --dr-ink: #1d1a14;
+  --dr-ink-2: #4a4336;
+  --dr-muted: #766c5a;
+  --dr-accent: #b8821c;
+  --dr-accent-strong: #c98f1d;
+  --dr-accent-soft: rgba(184, 130, 28, 0.12);
+  --dr-accent-ink: #ffffff;
+  --dr-good: #15803d;
+  --dr-good-bg: rgba(22, 163, 74, 0.10);
+  --dr-good-border: rgba(22, 163, 74, 0.30);
+  --dr-shadow: 0 12px 30px rgba(84, 62, 22, 0.08);
+  --dr-shadow-sm: 0 4px 12px rgba(84, 62, 22, 0.05);
+  --dr-hero-img: url('../assets/daily-routine/hero-light.jpg');
+  --dr-hero-scrim: linear-gradient(90deg, rgba(250, 246, 236, 0.88) 0%, rgba(250, 246, 236, 0.56) 30%, rgba(250, 246, 236, 0.08) 54%, rgba(250, 246, 236, 0) 100%);
+  --dr-hero-fade: linear-gradient(180deg, rgba(246, 243, 236, 0) 76%, rgba(246, 243, 236, 0.65) 100%);
+  --dr-hero-bg: #f4eee1;
+  --dr-hero-pos: center 22%;
+  --dr-banner-img: url('../assets/daily-routine/banner-bull-light.jpg');
+  --dr-banner-scrim: linear-gradient(90deg, rgba(248, 244, 234, 0) 0%, rgba(248, 244, 234, 0.06) 28%, rgba(251, 248, 240, 0.64) 48%, rgba(251, 248, 240, 0.56) 80%, rgba(248, 244, 234, 0.14) 100%);
+  --dr-banner-bg: #f4eee0;
+  --dr-banner-pos: center 30%;
+  --dr-banner-kicker: #9a6810;
+  --dr-banner-quote: #231e14;
+  --dr-ring-track: #ebe4d3;
+  --dr-ring-fill: #c98f1d;
+  --dr-flame: #d97706;
+  --dr-trophy: #c98f1d;
+  --dr-dot-empty: #e4dcc8;
+  --dr-btn-primary-bg: linear-gradient(135deg, #c98f1d 0%, #a56f10 100%);
+  --dr-btn-primary-border: #b8821c;
+  --dr-btn-primary-ink: #ffffff;
+}
+
+html[data-theme="black"] #dailyroutine,
+body[data-theme="black"] #dailyroutine {
+  --dr-bg: #0c0c0e;
+  --dr-surface: #141315;
+  --dr-surface-soft: #1a181a;
+  --dr-border: rgba(255, 255, 255, 0.09);
+  --dr-border-strong: rgba(220, 56, 48, 0.45);
+  --dr-ink: #f5f2ed;
+  --dr-ink-2: #cdc6be;
+  --dr-muted: #928b83;
+  --dr-accent: #dc2626;
+  --dr-accent-strong: #ef4444;
+  --dr-accent-soft: rgba(220, 38, 38, 0.16);
+  --dr-accent-ink: #ffffff;
+  --dr-good: #4ade80;
+  --dr-good-bg: rgba(34, 197, 94, 0.12);
+  --dr-good-border: rgba(74, 222, 128, 0.30);
+  --dr-shadow: 0 16px 38px rgba(0, 0, 0, 0.48);
+  --dr-shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.30);
+  --dr-hero-img: url('../assets/daily-routine/hero-dark.jpg');
+  --dr-hero-scrim: linear-gradient(90deg, rgba(10, 9, 12, 0.88) 0%, rgba(10, 9, 12, 0.56) 30%, rgba(10, 9, 12, 0.06) 54%, rgba(10, 9, 12, 0) 100%);
+  --dr-hero-fade: linear-gradient(180deg, rgba(12, 12, 14, 0) 76%, rgba(12, 12, 14, 0.68) 100%);
+  --dr-hero-bg: #0a090b;
+  --dr-hero-pos: center 22%;
+  --dr-banner-img: url('../assets/daily-routine/banner-bear-dark.jpg');
+  --dr-banner-scrim: linear-gradient(90deg, rgba(10, 9, 11, 0) 0%, rgba(10, 9, 11, 0.08) 28%, rgba(14, 10, 11, 0.58) 48%, rgba(14, 10, 11, 0.52) 80%, rgba(10, 9, 11, 0.20) 100%);
+  --dr-banner-bg: #0d0a0b;
+  --dr-banner-pos: center 36%;
+  --dr-banner-kicker: #f87171;
+  --dr-banner-quote: #f8f5ef;
+  --dr-ring-track: #262224;
+  --dr-ring-fill: #dc2626;
+  --dr-flame: #ef4444;
+  --dr-trophy: #e5b24c;
+  --dr-dot-empty: #2c2729;
+  --dr-btn-primary-bg: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+  --dr-btn-primary-border: #ef4444;
+  --dr-btn-primary-ink: #ffffff;
+}
+
+#dailyroutine {
+  background: var(--dr-bg) !important;
+  color: var(--dr-ink) !important;
+  min-height: calc(100vh - 64px);
+  padding: 16px clamp(16px, 2.2vw, 36px) 32px !important;
+  box-sizing: border-box;
+}
+
+#dailyroutine .dr-v2-container {
+  max-width: 1520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ── HERO ARTÍSTICO ──────────────────────────────────────────────────────── */
+.dr-yy-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  border: 1px solid var(--dr-border);
+  background: var(--dr-hero-bg);
+  min-height: clamp(290px, 24vw, 370px);
+  display: flex;
+  align-items: center;
+  box-shadow: var(--dr-shadow);
+}
+
+.dr-yy-hero-media {
+  position: absolute;
+  inset: 0;
+  background-image: var(--dr-hero-fade), var(--dr-hero-scrim), var(--dr-hero-img);
+  background-position: center bottom, left center, var(--dr-hero-pos);
+  background-size: 100% 100%, 100% 100%, cover;
+  background-repeat: no-repeat;
+  z-index: 0;
+}
+
+.dr-yy-hero-copy {
+  position: relative;
+  z-index: 1;
+  padding: clamp(24px, 2.6vw, 38px) clamp(24px, 3vw, 44px) clamp(38px, 3.6vw, 52px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 56%;
+}
+
+.dr-yy-title-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+#dailyroutine .dr-v2-header-badge {
+  width: 56px;
+  height: 56px;
+  flex: 0 0 56px;
+  border-radius: 16px;
+  border: 1px solid var(--dr-border-strong);
+  background: var(--dr-accent-soft);
+  color: var(--dr-accent-strong);
+  display: grid;
+  place-items: center;
+  box-shadow: var(--dr-shadow-sm);
+}
+
+#dailyroutine .dr-v2-header-title h1 {
+  margin: 0;
+  font: 800 clamp(30px, 2.8vw, 44px)/1.06 Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: -0.03em;
+  color: var(--dr-ink);
+}
+
+#dailyroutine .dr-v2-header-title p {
+  margin: 4px 0 0;
+  font: 500 15px/1.35 Inter, sans-serif;
+  color: var(--dr-ink-2);
+}
+
+#dailyroutine .dr-v2-date-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--dr-border);
+  background: var(--dr-surface);
+  color: var(--dr-ink);
+  box-shadow: var(--dr-shadow-sm);
+}
+
+#dailyroutine .dr-v2-date-display {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 600 12.5px/1 Inter, sans-serif;
+  color: var(--dr-ink);
+  cursor: pointer;
+}
+
+#dailyroutine .dr-v2-date-display svg {
+  color: var(--dr-accent-strong);
+}
+
+#dailyroutine .dr-v2-date-arrow {
+  border: 0;
+  background: transparent;
+  color: var(--dr-muted);
+  font-size: 16px;
+  line-height: 1;
+  padding: 2px 6px;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+#dailyroutine .dr-v2-date-arrow:hover {
+  color: var(--dr-accent-strong);
+  background: var(--dr-accent-soft);
+}
+
+#dailyroutine .dr-v2-btn-today {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--dr-border-strong);
+  background: var(--dr-accent-soft);
+  color: var(--dr-accent-strong);
+  font: 700 11px/1 Inter, sans-serif;
+  cursor: pointer;
+}
+
+/* ── PAINEL DE PROGRESSO (4 ÁREAS) ───────────────────────────────────────── */
+.dr-yy-progress-panel {
+  position: relative;
+  z-index: 2;
+  margin: -34px 18px 2px;
+  display: grid;
+  grid-template-columns: 1.25fr 0.9fr 0.95fr 1.25fr;
+  align-items: center;
+  border-radius: 18px;
+  border: 1px solid var(--dr-border);
+  background: var(--dr-surface);
+  box-shadow: var(--dr-shadow);
+  padding: 14px 18px;
+}
+
+.dr-yy-stat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 4px 14px;
+  position: relative;
+}
+
+.dr-yy-stat + .dr-yy-stat::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 14%;
+  bottom: 14%;
+  width: 1px;
+  background: var(--dr-border);
+}
+
+.dr-yy-ring-wrap {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  display: grid;
+  place-items: center;
+}
+
+.dr-yy-ring-track {
+  stroke: var(--dr-ring-track);
+}
+
+.dr-yy-ring-fill {
+  stroke: var(--dr-ring-fill);
+  transition: stroke-dashoffset 0.35s ease;
+}
+
+.dr-yy-ring-pct {
+  position: absolute;
+  font: 800 14px/1 Inter, sans-serif;
+  color: var(--dr-ink);
+}
+
+.dr-yy-stat-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dr-yy-stat-copy strong {
+  font: 800 22px/1.05 Inter, sans-serif;
+  letter-spacing: -0.02em;
+  color: var(--dr-ink);
+}
+
+.dr-yy-stat-copy span {
+  font: 500 12px/1.2 Inter, sans-serif;
+  color: var(--dr-muted);
+}
+
+.dr-yy-stat-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--dr-accent-soft);
+}
+
+.dr-yy-flame {
+  color: var(--dr-flame);
+}
+
+.dr-yy-trophy {
+  color: var(--dr-trophy);
+}
+
+.dr-yy-stat-week {
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dr-yy-week-title {
+  font: 700 12.5px/1 Inter, sans-serif;
+  color: var(--dr-ink);
+}
+
+.dr-yy-week-dots {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dr-yy-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.dr-yy-day-label {
+  font: 700 10.5px/1 Inter, sans-serif;
+  color: var(--dr-muted);
+}
+
+.dr-yy-day-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid var(--dr-dot-empty);
+  background: transparent;
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+
+.dr-yy-day.is-current .dr-yy-day-label {
+  color: var(--dr-accent-strong);
+}
+
+.dr-yy-day.is-current .dr-yy-day-dot {
+  border-color: var(--dr-accent-strong);
+  box-shadow: 0 0 0 3px var(--dr-accent-soft);
+}
+
+.dr-yy-day.is-partial .dr-yy-day-dot {
+  background: var(--dr-accent-soft);
+  border-color: var(--dr-accent-strong);
+}
+
+.dr-yy-day.is-done .dr-yy-day-dot {
+  background: var(--dr-accent-strong);
+  border-color: var(--dr-accent-strong);
+}
+
+/* ── CONTROLES DA ROTINA ─────────────────────────────────────────────────── */
+#dailyroutine .dr-v2-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 2px 2px;
+}
+
+#dailyroutine .dr-v2-toolbar-left,
+#dailyroutine .dr-v2-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#dailyroutine .dr-v2-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--dr-border);
+  background: var(--dr-surface);
+  color: var(--dr-ink-2);
+  font: 600 12px/1 Inter, sans-serif;
+}
+
+#dailyroutine .dr-v2-tag.success {
+  border-color: var(--dr-good-border);
+  background: var(--dr-good-bg);
+  color: var(--dr-good);
+}
+
+#dailyroutine .dr-v2-btn-secondary {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--dr-border);
+  background: var(--dr-surface);
+  color: var(--dr-ink);
+  font: 650 12.5px/1 Inter, sans-serif;
+  cursor: pointer;
+  box-shadow: var(--dr-shadow-sm);
+  transition: border-color 0.16s ease, color 0.16s ease;
+}
+
+#dailyroutine .dr-v2-btn-secondary:hover {
+  border-color: var(--dr-border-strong);
+  color: var(--dr-accent-strong);
+}
+
+#dailyroutine .dr-v2-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--dr-btn-primary-border);
+  background: var(--dr-btn-primary-bg);
+  color: var(--dr-btn-primary-ink);
+  font: 700 12.5px/1 Inter, sans-serif;
+  cursor: pointer;
+  box-shadow: var(--dr-shadow-sm);
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+#dailyroutine .dr-v2-btn-primary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+/* ── CHECKLIST OPERACIONAL — 8 CARDS (2 × 4) ─────────────────────────────── */
+#dailyroutine .dr-v2-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+#dailyroutine .dr-v2-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--dr-border);
+  background: var(--dr-surface);
+  color: var(--dr-ink);
+  box-shadow: var(--dr-shadow-sm);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+
+#dailyroutine .dr-v2-card:hover {
+  transform: translateY(-1px);
+  border-color: var(--dr-border-strong);
+  box-shadow: var(--dr-shadow);
+}
+
+#dailyroutine .dr-v2-card.is-completed {
+  border-color: var(--dr-good-border);
+  background: var(--dr-good-bg);
+}
+
+#dailyroutine .dr-v2-checkbox {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  border-radius: 7px;
+  border: 1.8px solid var(--dr-muted);
+  background: transparent;
+  color: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+#dailyroutine .dr-v2-checkbox:hover {
+  border-color: var(--dr-accent-strong);
+}
+
+#dailyroutine .dr-v2-checkbox.is-checked {
+  border-color: var(--dr-good);
+  background: var(--dr-good);
+  color: #ffffff;
+}
+
+#dailyroutine .dr-v2-card-title {
+  margin: 0;
+  font: 700 14.5px/1.25 Inter, sans-serif;
+  color: var(--dr-ink);
+}
+
+#dailyroutine .dr-v2-card.is-completed .dr-v2-card-title {
+  text-decoration: line-through;
+  opacity: 0.78;
+}
+
+#dailyroutine .dr-v2-card-desc {
+  margin: 2px 0 0;
+  font: 450 12px/1.35 Inter, sans-serif;
+  color: var(--dr-muted);
+}
+
+#dailyroutine .dr-v2-card-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--dr-border);
+  background: var(--dr-surface-soft);
+  color: var(--dr-ink-2);
+  font: 600 11.5px/1 Inter, sans-serif;
+  white-space: nowrap;
+}
+
+#dailyroutine .dr-v2-card-arrow {
+  border: 0;
+  background: transparent;
+  color: var(--dr-muted);
+  font-size: 20px;
+  line-height: 1;
+  padding: 4px 6px;
+  cursor: pointer;
+}
+
+#dailyroutine .dr-v2-card-arrow:hover {
+  color: var(--dr-accent-strong);
+}
+
+/* ── BANNER INFERIOR — MENTALIDADE DO TRADER (TOURO / URSO) ──────────────── */
+.dr-yy-banner {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  border: 1px solid var(--dr-border);
+  background: var(--dr-banner-bg);
+  min-height: clamp(210px, 18vw, 270px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--dr-shadow);
+  margin-top: 4px;
+}
+
+.dr-yy-banner-media {
+  position: absolute;
+  inset: 0;
+  background-image: var(--dr-banner-scrim), var(--dr-banner-img);
+  background-position: center, var(--dr-banner-pos);
+  background-size: 100% 100%, cover;
+  background-repeat: no-repeat;
+  z-index: 0;
+}
+
+.dr-yy-banner-copy {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 24px clamp(20px, 4vw, 48px);
+  margin-left: 16%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.dr-yy-banner-kicker {
+  font: 800 11px/1 Inter, sans-serif;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--dr-banner-kicker);
+}
+
+.dr-yy-banner-copy blockquote {
+  margin: 0;
+  font: 700 clamp(18px, 1.8vw, 26px)/1.28 Georgia, serif;
+  color: var(--dr-banner-quote);
+  max-width: 620px;
+}
+
+.dr-yy-banner-copy small {
+  font: 700 10.5px/1 Inter, sans-serif;
+  letter-spacing: 0.24em;
+  color: var(--dr-muted);
+}
+
+/* ── RESPONSIVIDADE ──────────────────────────────────────────────────────── */
+@media (max-width: 1100px) {
+  .dr-yy-progress-panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 16px;
+    margin: -22px 10px 2px;
+  }
+
+  .dr-yy-stat:nth-child(3)::before {
+    display: none;
+  }
+
+  .dr-yy-hero-copy {
+    max-width: 64%;
+  }
+
+  .dr-yy-banner-copy {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 820px) {
+  #dailyroutine .dr-v2-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dr-yy-hero-copy {
+    max-width: 100%;
+    padding-bottom: 42px;
+  }
+
+  .dr-yy-hero-media {
+    opacity: 0.28;
+  }
+}
+
+@media (max-width: 580px) {
+  .dr-yy-progress-panel {
+    grid-template-columns: 1fr;
+    margin: 0;
+  }
+
+  .dr-yy-stat + .dr-yy-stat::before {
+    display: none;
+  }
+
+  .dr-yy-stat + .dr-yy-stat {
+    border-top: 1px solid var(--dr-border);
+    padding-top: 12px;
+  }
+
+  .dr-yy-banner-media {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dr-yy-ring-fill,
+  .dr-yy-day-dot,
+  #dailyroutine .dr-v2-card,
+  #dailyroutine .dr-v2-btn-primary {
+    transition: none;
+  }
+}

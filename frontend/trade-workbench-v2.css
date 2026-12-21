@@ -2187,6 +2187,53 @@ body:has(#newtrade.active) .content {
   color: #fdba74 !important;
 }
 
+/* Alto contraste no tema WHITE para Ciclo de Mercado (LATERAL/ALTA/BAIXA) e ATR */
+html[data-theme="white"] #newtrade .rubric-market-pill-btn.ok,
+body[data-theme="white"] #newtrade .rubric-market-pill-btn.ok,
+body[data-theme="pigeon"] #newtrade .rubric-market-pill-btn.ok {
+  background: #d1fae5 !important;
+  border-color: #10b981 !important;
+  color: #065f46 !important;
+}
+
+html[data-theme="white"] #newtrade .rubric-market-pill-btn.fail,
+body[data-theme="white"] #newtrade .rubric-market-pill-btn.fail,
+body[data-theme="pigeon"] #newtrade .rubric-market-pill-btn.fail {
+  background: #fee2e2 !important;
+  border-color: #ef4444 !important;
+  color: #991b1b !important;
+}
+
+html[data-theme="white"] #newtrade .rubric-market-pill-btn.warn,
+body[data-theme="white"] #newtrade .rubric-market-pill-btn.warn,
+body[data-theme="pigeon"] #newtrade .rubric-market-pill-btn.warn {
+  background: #fef3c7 !important;
+  border-color: #f59e0b !important;
+  color: #92400e !important;
+}
+
+html[data-theme="white"] #newtrade .rubric-volatility-badge,
+body[data-theme="white"] #newtrade .rubric-volatility-badge,
+body[data-theme="pigeon"] #newtrade .rubric-volatility-badge {
+  color: #1f2937 !important;
+  border-color: #d97706 !important;
+  background: #fef3c7 !important;
+}
+
+html[data-theme="white"] #newtrade .rubric-volatility-badge.good,
+body[data-theme="white"] #newtrade .rubric-volatility-badge.good {
+  background: #d1fae5 !important;
+  border-color: #10b981 !important;
+  color: #065f46 !important;
+}
+
+html[data-theme="white"] #newtrade .rubric-volatility-badge.bad,
+body[data-theme="white"] #newtrade .rubric-volatility-badge.bad {
+  background: #fee2e2 !important;
+  border-color: #ef4444 !important;
+  color: #991b1b !important;
+}
+
 #newtrade .rubric-market-pill-btn:hover {
   filter: brightness(1.15) !important;
 }

@@ -11,13 +11,21 @@ function configured() {
 
 function formatDbError(error) {
   if (!error) return error;
-  if (error.code === 'ENOTFOUND' && error.hostname && error.hostname.includes('supabase.co')) {
-    const message = `Falha de resolução DNS (${error.hostname}). Conexões diretas do Supabase exigem conectividade IPv6. Em redes IPv4, configure a URL do Connection Pooler (ex: aws-0-sa-east-1.pooler.supabase.com:5432) no DATABASE_URL.`;
-    const wrapped = new Error(message);
-    wrapped.code = error.code;
-    wrapped.syscall = error.syscall;
-    wrapped.hostname = error.hostname;
-    return wrapped;
+  if (error.code === 'ENOTFOUND' && error.hostname) {
+    const host = String(error.hostname).toLowerCase();
+    let message = null;
+    if (host.includes('pooler.supabase.com')) {
+      message = `Falha de resolução DNS ao acessar o Connection Pooler do Supabase (${error.hostname}). Verifique sua conexão de internet, DNS, VPN ou firewall.`;
+    } else if (host.endsWith('.supabase.co') || host === 'supabase.co') {
+      message = `Falha de resolução DNS (${error.hostname}). Conexões diretas do Supabase exigem conectividade IPv6. Em redes IPv4, configure a URL do Connection Pooler (ex: aws-0-sa-east-1.pooler.supabase.com:5432) no DATABASE_URL.`;
+    }
+    if (message) {
+      const wrapped = new Error(message);
+      wrapped.code = error.code;
+      wrapped.syscall = error.syscall;
+      wrapped.hostname = error.hostname;
+      return wrapped;
+    }
   }
   return error;
 }
@@ -72,4 +80,4 @@ async function migrate() {
   migrated = true;
 }
 
-module.exports = { configured, query, transaction, migrate };
+module.exports = { configured, formatDbError, query, transaction, migrate };

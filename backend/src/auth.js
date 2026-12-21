@@ -127,6 +127,18 @@ async function refreshTrialStatus(user) {
   return { ...user, account_status: 'trial_expired' };
 }
 
+const SESSION_ERROR_LOG_COOLDOWN_MS = 15000;
+let lastSessionErrorMessage = '';
+let lastSessionErrorAt = 0;
+
+function logSessionError(message) {
+  const now = Date.now();
+  if (message === lastSessionErrorMessage && now - lastSessionErrorAt < SESSION_ERROR_LOG_COOLDOWN_MS) return;
+  lastSessionErrorMessage = message;
+  lastSessionErrorAt = now;
+  console.error(`[auth session] Falha ao verificar sessão no banco: ${message}`);
+}
+
 async function session(token) {
   if (!token) return null;
   try {
@@ -138,7 +150,7 @@ async function session(token) {
     );
     return result.rows[0] ? publicUser(await refreshTrialStatus(result.rows[0])) : null;
   } catch (error) {
-    console.error(`[auth session] Falha ao verificar sessão no banco: ${error.message}`);
+    logSessionError(error.message);
     return null;
   }
 }
