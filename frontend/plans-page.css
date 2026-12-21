@@ -1,119 +1,701 @@
-/* The plans narrative fills the workspace while keeping the app navigation. */
-/* Plano e uso é uma página de imersão: a área visual nunca herda a coluna
-   central limitada das telas operacionais. */
-body:has(#plan.active) .content{width:100%;max-width:none!important;min-width:0;margin:0!important;padding:0!important}
-body:has(#plan.active) #plan.page.active{width:100%!important;max-width:none!important;min-width:0;margin:0!important}
-body:has(#plan.active) #marketFocusGuard{display:none}
-#plan.active .plans-landing{width:100%;min-width:0;border:0;border-radius:0;min-height:calc(100dvh - 78px)}
-#plan .plans-landing{--plans-green:#73eeb1;--plans-muted:#becfc6;--plans-border:rgba(143,217,178,.25);color:#f5f8f4;background:#041b14;border:1px solid var(--plans-border);border-radius:18px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;isolation:isolate}
-#plan .plans-landing *{box-sizing:border-box}
-#plan .plans-landing h1,#plan .plans-landing h2,#plan .plans-landing h3,#plan .plans-landing p{margin:0;color:inherit}
-#plan .plans-landing h1,#plan .plans-landing h2{font-family:Georgia,'Times New Roman',serif;font-weight:400;letter-spacing:-.035em;line-height:1.06;text-wrap:balance}
-#plan .plans-landing h1{font-size:clamp(36px,4.15vw,62px)}
-#plan .plans-landing h2{font-size:clamp(29px,2.75vw,42px)}
-#plan .plans-landing h3{font-size:22px;font-weight:500;line-height:1.2;letter-spacing:-.025em}
-#plan .plans-landing em{display:block;color:var(--plans-green);font-style:normal}
-#plan .plans-landing p{font-size:16px;line-height:1.55}
-#plan .plans-landing .plans-eyebrow{color:var(--plans-green);font-size:12px;font-weight:700;line-height:1.7;letter-spacing:.19em;text-transform:uppercase;margin-bottom:17px}
-#plan .plans-hero{position:relative;padding:64px 5%;min-height:580px;background:linear-gradient(90deg,rgba(1,17,12,.48),transparent 85%),url('../assets/plans-connected-journey-v1.png') center 47%/cover}
-#plan .plans-hero-copy{position:relative;z-index:1;max-width:540px;width:57%}
-#plan .plans-hero .plans-lead{max-width:470px;margin:23px 0 26px;color:#e3ebe5}
-#plan .plans-action{display:inline-flex;align-items:center;justify-content:center;gap:20px;min-height:49px;padding:13px 22px;border:1px solid #8beab0;border-radius:8px;background:linear-gradient(110deg,#5be3a0,#a0f0b5);color:#042519!important;font:700 14px/1.35 Arial,Helvetica,sans-serif;cursor:pointer;text-decoration:none;box-shadow:0 5px 24px #36c48716;transition:filter .2s,transform .2s}
-#plan .plans-action:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-2px)}
-#plan .plans-action:focus-visible,#plan .plans-landing summary:focus-visible{outline:3px solid #e6d293;outline-offset:5px}
-#plan .plans-action:disabled{cursor:default;opacity:.7}
-#plan .plans-action span{font-size:22px;line-height:1}
-#plan .plans-action-outline{background:rgba(0,15,10,.35);border-color:#a2c6b3;color:#f5fff8!important;box-shadow:none}
-#plan .plans-hero-benefits{display:flex;gap:26px;margin-top:35px}
-#plan .plans-hero-benefits>span{display:flex;align-items:center;gap:10px;color:#d9e6dd;font-size:12px;line-height:1.5}
-#plan .plans-hero-benefits svg{width:30px;height:30px;color:var(--plans-green);flex-shrink:0}
-#plan .plans-hero .plans-hero-quote{position:absolute;right:5%;top:53%;font:400 clamp(18px,1.8vw,26px)/1.25 Georgia,serif;text-shadow:0 2px 14px #000;max-width:260px}
-#plan .plans-landscape-caption{position:absolute;right:5%;bottom:42px;border-left:1px solid #81dba9;padding-left:13px;color:#a3efc6;font-size:11px;line-height:1.9;text-transform:uppercase;letter-spacing:.2em}
-#plan .plans-process,#plan .plans-comparison,#plan .plans-pricing{padding:65px 5%;border-top:1px solid var(--plans-border)}
-#plan .plans-section-intro>p:not(.plans-eyebrow){margin-top:20px;color:var(--plans-muted)}
-#plan .plans-process{display:grid;grid-template-columns:27% minmax(0,1fr);gap:35px;background:radial-gradient(ellipse at 65% 40%,#0b4c343b,transparent 65%),#031a13}
-#plan .plans-process-map{align-self:center;min-width:0}
-#plan .plans-process-map ol{list-style:none;margin:0;padding:12px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;position:relative}
-#plan .plans-process-map ol::before{content:'';position:absolute;left:8%;right:8%;top:50%;height:70px;border-top:1px solid #7de7a5;border-bottom:1px solid #aab97180;border-radius:50%;transform:rotate(7deg);box-shadow:0 -12px 32px #49e59130}
-#plan .plans-process-map li{position:relative;min-width:0}
-#plan .plans-process-map li:nth-child(even){padding-top:40px}
-#plan .plans-process-map li:not(:last-child)::after{content:'→';position:absolute;right:-14px;top:49%;color:#e4d392;font-size:20px;z-index:2}
-#plan .plans-process-orbit{aspect-ratio:1/1.12;min-height:158px;border:1px solid #60dc98;border-radius:50%;background:radial-gradient(ellipse at top,#125638 0,#002619 45%,#00170f 80%);box-shadow:0 -5px 22px #42e79436,inset 0 0 20px #41d48b15;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:15px 10px;position:relative}
-#plan .plans-process-orbit svg{width:33px;height:33px;margin-bottom:12px;color:var(--plans-green)}
-#plan .plans-process-orbit h3{font:700 12px/1.4 Arial,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:#99f3c2}
-#plan .plans-process-orbit p{font-size:12px;line-height:1.4;margin-top:7px;max-width:120px}
-#plan .plans-map-signature{display:flex;align-items:center;flex-direction:column;text-align:center;margin-top:22px!important;font-size:16px!important;gap:4px}
-#plan .plans-map-signature span{color:#92e9b9;font-size:10px;text-transform:uppercase;letter-spacing:.18em}
-#plan .plans-process-details{grid-column:1/-1;border-top:1px solid var(--plans-border);color:var(--plans-muted);margin-top:8px}
-#plan .plans-process-details summary{padding:19px 0 0;cursor:pointer;font-size:14px;list-style:none;display:flex;justify-content:space-between;gap:15px}
-#plan .plans-process-details summary::-webkit-details-marker{display:none}
-#plan .plans-process-details[open] summary span{transform:rotate(45deg)}
-#plan .plans-process-details>div{display:grid;grid-template-columns:repeat(4,1fr);gap:25px;padding-top:26px}
-#plan .plans-process-details h3{color:#a0efc0;font-size:16px;margin-bottom:10px}
-#plan .plans-process-details p{font-size:14px;line-height:1.8}
-#plan .plans-comparison{display:grid;grid-template-columns:.9fr 1fr 1.1fr;align-items:start;gap:25px;background:radial-gradient(ellipse at 95% 80%,#48784228,transparent 60%),linear-gradient(#041b14,#03160f)}
-#plan .plans-comparison .plans-section-intro{padding:10px 8px 0 0}
-#plan .plans-landing .plans-handwritten{font:italic 25px/1.45 Georgia,serif;color:#b2cbb8;transform:rotate(-5deg);margin-top:48px;padding-left:15px}
-#plan .plans-experience{padding:29px 24px 24px;border:1px solid #57876d;border-radius:13px;background:linear-gradient(150deg,#1c3c2d8c,#021b13ed);align-self:stretch;display:flex;flex-direction:column;position:relative}
-#plan .plans-experience-pro{border-color:#9feabb;background:radial-gradient(ellipse at 100% 85%,#84743138,transparent 65%),linear-gradient(160deg,#0e442c,#031c13 60%);box-shadow:0 0 32px #65e79a1c,inset -1px 0 #d8ca76}
-#plan .plans-label{align-self:flex-start;padding:5px 9px;border:1px solid #9ed9b3;border-radius:4px;font-size:11px;font-weight:700;letter-spacing:.15em;margin-bottom:18px}
-#plan .plans-experience-pro .plans-label{background:#8cecaf;color:#002818;border:0;box-shadow:0 0 18px #84e8aa55}
-#plan .plans-experience .plans-experience-lead{font-size:14px;color:#c3d7c9;margin:15px 0 22px}
-#plan .plans-list{list-style:none;padding:0;margin:0;display:grid;gap:11px}
-#plan .plans-list li{display:flex;align-items:baseline;gap:11px;font-size:14px;line-height:1.45;color:#edf7ed}
-#plan .plans-list li>span{color:#73eeb1;font-weight:700;flex-shrink:0}
-#plan .plans-feature-inventory{gap:10px}
-#plan .plans-experience-basic .plans-feature-inventory li{color:#cbd8ce}
-#plan .plans-experience .plans-experience-footer{margin-top:auto;padding-top:28px;font-size:14px;line-height:1.6;color:#dbe7dd}
-#plan .plans-pricing{display:grid;grid-template-columns:.8fr 2fr;gap:38px;background:radial-gradient(ellipse at top left,#13422f80,transparent 70%)}
-#plan .plans-pricing-content{min-width:0}
-#plan .plans-pricing-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-#plan .plans-price-card.subscription-plan{--plan-card-art:url('../assets/plans-basic-growth-v1.png');position:relative;border:1px solid var(--plans-border)!important;border-radius:13px;background:linear-gradient(90deg,rgba(1,22,15,.88),rgba(1,22,15,.66) 48%,rgba(1,22,15,.22)),linear-gradient(0deg,rgba(1,22,15,.8),transparent 30%,rgba(1,22,15,.2)),var(--plan-card-art) right center/cover no-repeat!important;padding:27px 22px!important;display:flex;flex-direction:column;box-shadow:none!important}
-#plan .plans-price-card.subscription-plan.professional{--plan-card-art:url('../assets/plans-professional-growth-v1.png')}
-#plan .plans-price-card.subscription-plan.selected{border:1px solid #bef4b9!important;box-shadow:0 0 23px #a5e78528,inset 0 0 20px #a2db7530!important}
-#plan .plans-price-card.subscription-plan.selected::before{display:none}
-#plan .plans-tier{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:.13em;margin-bottom:19px;color:#ccf5da}
-#plan .plans-price-card h3{font-size:17px}
-#plan .plans-price{display:flex;align-items:baseline;gap:8px;margin-top:21px}
-#plan .plans-price strong{font-size:40px;letter-spacing:-.04em;line-height:1.1}
-#plan .plans-price span{font-size:14px;color:#c0d0c5}
-#plan .plans-price-card .plans-annual{color:#b6cfbd!important;font-size:12px;line-height:1.65;margin:10px 0 23px;min-height:0}
-#plan .plans-price-card .plans-list{flex:1}
-#plan .plans-popular{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:linear-gradient(110deg,#ddd091,#fff0b6);color:#183320;padding:6px 12px;border-radius:4px;font-size:10px;white-space:nowrap;font-weight:700;letter-spacing:.1em}
-#plan .plans-current{min-height:41px;margin-top:18px;font-size:12px;line-height:1.5;color:#9aefb8}
-#plan .plans-price-card button.plans-action{width:100%;margin-top:auto;font-size:14px;min-height:49px}
-#plan .plans-price-card.selected button.plans-action{background:linear-gradient(110deg,#5be3a0,#a0f0b5)!important;border-color:#8beab0!important;color:#042519!important;box-shadow:none}
-#plan .plans-trial{display:flex;align-items:center;gap:17px;border:1px solid var(--plans-border);border-radius:10px;padding:16px;margin-bottom:28px;background:#11452b55}
-#plan .plans-trial b{font-size:14px}
-#plan .plans-trial p{font-size:13px;margin-top:5px;color:var(--plans-muted)}
-#plan .plans-trial-days{font-size:27px;text-align:center;color:#9cf3ba;min-width:43px}
-#plan .plans-trial-days small{display:block;font-size:11px}
-#plan .plans-account-status{padding-top:28px;color:#edf7ef}
-#plan .plans-account-status b{font-size:20px;line-height:1.5}
-#plan .plans-account-status p,#plan .plans-billing-note{font-size:18px!important;line-height:1.7!important;margin-top:10px!important;color:#dcebe0!important}
-#plan .plans-billing-note{border-top:1px solid var(--plans-border);padding-top:20px;margin-top:22px!important}
-#plan .plans-closing{display:flex;justify-content:space-between;align-items:center;gap:35px;padding:62px 5%;min-height:365px;border-top:1px solid var(--plans-border);background:linear-gradient(90deg,#001b13e8,#00201670 60%,#00180d30),url('../assets/plans-connected-journey-v1.png') center 32%/cover}
-#plan .plans-closing>div{max-width:530px}
-#plan .plans-closing h2{font-size:clamp(32px,3vw,46px)}
-#plan .plans-closing>div>p:not(.plans-eyebrow){margin:20px 0 24px;color:#e0ece1;max-width:480px}
-#plan .plans-closing .plans-closing-quote{font:24px/1.2 Georgia,serif;text-shadow:0 2px 14px #000;min-width:190px}
-#plan #plans-comparison,#plan #plans-pricing{scroll-margin-top:95px;outline:none}
-@media(min-width:1500px){#plan .plans-hero{min-height:660px;padding-top:80px}#plan .plans-hero-copy{max-width:610px}}
-@media(max-width:1100px){#plan .plans-process{grid-template-columns:1fr}#plan .plans-process>.plans-section-intro{max-width:610px}#plan .plans-process-map{max-width:790px;width:100%;margin:auto}#plan .plans-comparison{grid-template-columns:1fr 1fr}#plan .plans-comparison>.plans-section-intro{grid-column:1/-1;max-width:660px}#plan .plans-landing .plans-handwritten{display:none}#plan .plans-pricing{grid-template-columns:1fr}#plan .plans-pricing>.plans-section-intro{max-width:620px}#plan .plans-hero-copy{width:65%}#plan .plans-hero-quote{max-width:160px!important;right:3%!important}#plan .plans-hero-benefits{gap:16px}}
-@media(max-width:680px){#plan .plans-landing{border-radius:12px}#plan .plans-hero{padding:42px 24px 35px;min-height:650px;background-position:60% center;background-image:linear-gradient(90deg,#00150fee,#00150f90),url('../assets/plans-connected-journey-v1.png')}#plan .plans-hero-copy{width:100%;max-width:none}#plan .plans-landing h1{font-size:39px}#plan .plans-hero .plans-hero-quote{position:static;max-width:none!important;font-size:20px;margin-top:36px;opacity:.85}#plan .plans-landscape-caption{display:none}#plan .plans-hero-benefits{flex-wrap:wrap;gap:18px}#plan .plans-hero-benefits>span{font-size:12px}#plan .plans-process,#plan .plans-comparison,#plan .plans-pricing{padding:40px 23px;gap:27px}#plan .plans-process-map ol{grid-template-columns:1fr;gap:25px;padding:0}#plan .plans-process-map ol::before{top:0;bottom:0;left:50%;right:auto;width:1px;height:auto;border:0;background:#6ad495;transform:none}#plan .plans-process-map li:nth-child(even){padding:0}#plan .plans-process-orbit{width:178px;min-height:178px;aspect-ratio:1;margin:auto}#plan .plans-process-map li:not(:last-child)::after{content:'↓';left:calc(50% - 6px);right:auto;top:auto;bottom:-23px;font-size:19px}#plan .plans-process-details>div{grid-template-columns:1fr;gap:22px}#plan .plans-comparison,#plan .plans-pricing-grid{grid-template-columns:1fr}#plan .plans-comparison>.plans-section-intro{grid-column:auto}#plan .plans-pricing-grid{gap:30px}#plan .plans-experience{padding:27px 23px}#plan .plans-closing{padding:45px 24px;display:block;background-position:65% center}#plan .plans-closing .plans-closing-quote{margin-top:40px;font-size:21px}#plan .plans-action{width:100%;gap:12px}#plan .plans-trial{flex-wrap:wrap}#plan .plans-feature-inventory{gap:12px}}
-@media(prefers-reduced-motion:reduce){#plan .plans-action{transition:none}#plan .plans-action:hover{transform:none}}
-/* Native typography, SVG flow and controls remain sharp at any workspace size. */
-#plan .plans-process-map{position:relative;isolation:isolate}
-#plan .plans-process-flow{position:absolute;inset:-15% -5%;width:110%;height:130%;z-index:-1;pointer-events:none;fill:none;stroke:url(#plansFlowGreen);stroke-width:1}
-#plan .plans-process-flow .plans-flow-gold{stroke:#dccf8e;stroke-width:1.5;opacity:.65}
-#plan .plans-process-orbit{background:radial-gradient(ellipse at top,#125638bb,#002619ed 45%,#00170ff5 80%)}
-#plan .plans-hero{min-height:calc(100dvh - 78px);display:flex;align-items:center;background-position:center}
-#plan .plans-hero-copy{max-width:720px;width:54%}
-#plan .plans-landing h1{font-size:clamp(38px,3.9vw,76px)}
-#plan .plans-hero .plans-lead{max-width:580px;font-size:clamp(16px,1.1vw,21px)}
-#plan .plans-hero .plans-hero-quote{top:52%;font-size:clamp(22px,1.9vw,34px);max-width:330px}
-#plan .plans-process,#plan .plans-comparison,#plan .plans-pricing{padding-top:clamp(55px,6vw,100px);padding-bottom:clamp(55px,6vw,100px)}
-#plan .plans-process-orbit h3{font-size:clamp(12px,.85vw,17px)}
-#plan .plans-process-orbit p{font-size:clamp(12px,.85vw,16px);max-width:170px}
-#plan .plans-process-orbit svg{width:clamp(33px,3vw,55px);height:clamp(33px,3vw,55px)}
-@media(max-width:680px){#plan .plans-hero{display:block;min-height:calc(100dvh - 78px)}#plan .plans-hero-copy{width:100%}#plan .plans-hero .plans-hero-quote{font-size:21px;max-width:none!important}#plan .plans-process-flow{display:none}}
+/* ==========================================================================
+   NINJA SWING TRADE — PLANO E USO (REDESIGN COMERCIAL LUZ & SOMBRA)
+   Zero imagens antigas, zero paleta verde legada, tokens --pl-* isolados.
+   ========================================================================== */
+
+body:has(#plan.active) .content {
+  width: 100%;
+  max-width: none !important;
+  min-width: 0;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+body:has(#plan.active) #plan.page.active {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0;
+  margin: 0 !important;
+}
+
+body:has(#plan.active) #marketFocusGuard {
+  display: none;
+}
+
+#plan .plans-landing,
+html[data-theme="black"] #plan .plans-landing,
+body[data-theme="black"] #plan .plans-landing {
+  --pl-bg: #0b0c10;
+  --pl-surface: #12141b;
+  --pl-surface-card: #161922;
+  --pl-surface-soft: rgba(255, 255, 255, 0.032);
+  --pl-border: rgba(255, 255, 255, 0.10);
+  --pl-border-gold: rgba(224, 179, 78, 0.44);
+  --pl-ink: #f7f5ee;
+  --pl-ink-sec: #cfd5e2;
+  --pl-muted: #9aa1b2;
+  --pl-gold: #e7b94c;
+  --pl-gold-strong: #f6d174;
+  --pl-gold-soft: rgba(231, 185, 76, 0.13);
+  --pl-cta-bg: linear-gradient(135deg, #d7a334 0%, #f1ca69 52%, #c79024 100%);
+  --pl-cta-ink: #151108;
+  --pl-cta-shadow: 0 12px 28px rgba(215, 163, 52, 0.28);
+  --pl-btn-sec-bg: rgba(255, 255, 255, 0.06);
+  --pl-btn-sec-border: rgba(255, 255, 255, 0.16);
+  --pl-btn-sec-ink: #f2f4f8;
+  --pl-ok: #4ade80;
+  --pl-shadow: 0 18px 42px rgba(0, 0, 0, 0.48);
+  --pl-hero-art: url('../assets/strategy-heroes/gold-black.jpg');
+  --pl-closing-art: url('../assets/strategy-heroes/trend-black.jpg');
+  --pl-hero-scrim: linear-gradient(90deg, rgba(10, 12, 16, 0.97) 0%, rgba(10, 12, 16, 0.88) 44%, rgba(10, 12, 16, 0.30) 76%, rgba(10, 12, 16, 0.22) 100%);
+  --pl-closing-scrim: linear-gradient(90deg, rgba(10, 12, 16, 0.96) 0%, rgba(10, 12, 16, 0.82) 52%, rgba(10, 12, 16, 0.25) 100%);
+  --pl-pro-card-bg: linear-gradient(160deg, #1b1811 0%, #12141b 65%);
+}
+
+html[data-theme="white"] #plan .plans-landing,
+body[data-theme="white"] #plan .plans-landing {
+  --pl-bg: #f6f3eb;
+  --pl-surface: #ffffff;
+  --pl-surface-card: #fdfcf8;
+  --pl-surface-soft: #f5f1e6;
+  --pl-border: rgba(168, 138, 82, 0.24);
+  --pl-border-gold: rgba(188, 140, 42, 0.48);
+  --pl-ink: #161410;
+  --pl-ink-sec: #38342b;
+  --pl-muted: #686153;
+  --pl-gold: #b47717;
+  --pl-gold-strong: #87550a;
+  --pl-gold-soft: rgba(196, 139, 34, 0.11);
+  --pl-cta-bg: linear-gradient(135deg, #c68b22 0%, #e4ae44 52%, #b57a16 100%);
+  --pl-cta-ink: #ffffff;
+  --pl-cta-shadow: 0 12px 26px rgba(182, 126, 26, 0.24);
+  --pl-btn-sec-bg: #ffffff;
+  --pl-btn-sec-border: rgba(176, 146, 88, 0.38);
+  --pl-btn-sec-ink: #1e1b15;
+  --pl-ok: #15803d;
+  --pl-shadow: 0 14px 34px rgba(108, 84, 34, 0.08);
+  --pl-hero-art: url('../assets/strategy-heroes/gold-white.jpg');
+  --pl-closing-art: url('../assets/strategy-heroes/trend-white.jpg');
+  --pl-hero-scrim: linear-gradient(90deg, rgba(250, 247, 239, 0.98) 0%, rgba(250, 247, 239, 0.90) 44%, rgba(250, 247, 239, 0.26) 76%, rgba(250, 247, 239, 0.12) 100%);
+  --pl-closing-scrim: linear-gradient(90deg, rgba(250, 247, 239, 0.97) 0%, rgba(250, 247, 239, 0.84) 52%, rgba(250, 247, 239, 0.18) 100%);
+  --pl-pro-card-bg: linear-gradient(160deg, #fff9ea 0%, #ffffff 68%);
+}
+
+#plan .plans-landing {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  background: var(--pl-bg);
+  color: var(--pl-ink);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  overflow: hidden;
+}
+
+#plan .plans-landing,
+#plan .plans-landing * {
+  box-sizing: border-box;
+}
+
+/* Ordenação visual: Pricing logo abaixo do Hero, mantendo #plans-comparison antes no DOM */
+#plan .plans-hero { order: 1; }
+#plan .plans-pricing { order: 2; }
+#plan .plans-ecosystem { order: 3; }
+#plan .plans-comparison { order: 4; }
+#plan .plans-closing { order: 5; }
+
+#plan .plans-section-inner {
+  width: 100%;
+  max-width: 1380px;
+  margin: 0 auto;
+}
+
+#plan .plans-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 12px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--pl-gold-soft);
+  border: 1px solid var(--pl-border-gold);
+  color: var(--pl-gold-strong);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   1. HERO COMERCIAL (NINJA SWING TRADE)
+   ========================================================================== */
+#plan .plans-hero {
+  position: relative;
+  padding: clamp(36px, 4.5vw, 62px) clamp(24px, 4vw, 64px);
+  background: var(--pl-hero-scrim), var(--pl-hero-art) center center / cover no-repeat;
+  border-bottom: 1px solid var(--pl-border-gold);
+}
+
+#plan .plans-hero-copy {
+  position: relative;
+  z-index: 2;
+  max-width: 680px;
+}
+
+#plan .plans-hero h1 {
+  margin: 0;
+  font-family: Georgia, "Playfair Display", "Times New Roman", serif;
+  font-size: clamp(32px, 3.3vw, 52px);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  color: var(--pl-ink);
+}
+
+#plan .plans-hero h1 em {
+  display: block;
+  font-style: normal;
+  color: var(--pl-gold);
+}
+
+#plan .plans-lead {
+  margin: 16px 0 24px;
+  font-size: 15.5px;
+  line-height: 1.58;
+  color: var(--pl-ink-sec);
+  max-width: 590px;
+}
+
+#plan .plans-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+#plan .plans-action {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 11px 22px;
+  border: none;
+  border-radius: 999px;
+  background: var(--pl-cta-bg);
+  color: var(--pl-cta-ink);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: var(--pl-cta-shadow);
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+#plan .plans-action:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+}
+
+#plan .plans-action:disabled {
+  cursor: default;
+  opacity: 0.72;
+  box-shadow: none;
+}
+
+#plan .plans-action-outline {
+  background: var(--pl-btn-sec-bg);
+  border: 1px solid var(--pl-btn-sec-border);
+  color: var(--pl-btn-sec-ink);
+  box-shadow: none;
+}
+
+#plan .plans-action-outline:hover:not(:disabled) {
+  border-color: var(--pl-border-gold);
+  color: var(--pl-gold-strong);
+}
+
+#plan .plans-hero-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid var(--pl-border);
+}
+
+#plan .plans-stat-item strong {
+  display: block;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--pl-gold);
+}
+
+#plan .plans-stat-item span {
+  display: block;
+  font-size: 11.5px;
+  color: var(--pl-muted);
+}
+
+/* ==========================================================================
+   2. PRICING — CARDS DE PLANOS LOGO ABAIXO DO HERO
+   ========================================================================== */
+#plan .plans-pricing {
+  padding: clamp(32px, 3.6vw, 50px) clamp(24px, 4vw, 64px);
+  background: var(--pl-bg);
+  border-bottom: 1px solid var(--pl-border);
+}
+
+#plan .plans-section-intro {
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto 24px;
+}
+
+#plan .plans-section-intro h2 {
+  margin: 0;
+  font-family: Georgia, "Playfair Display", "Times New Roman", serif;
+  font-size: clamp(24px, 2.3vw, 34px);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--pl-ink);
+}
+
+#plan .plans-section-intro > p:not(.plans-eyebrow) {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--pl-muted);
+}
+
+#plan .plans-trial {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  max-width: 960px;
+  margin: 0 auto 22px;
+  padding: 14px 20px;
+  border-radius: 16px;
+  border: 1px solid var(--pl-border-gold);
+  background: var(--pl-gold-soft);
+}
+
+#plan .plans-trial b {
+  font-size: 14px;
+  color: var(--pl-ink);
+}
+
+#plan .plans-trial p {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: var(--pl-ink-sec);
+}
+
+#plan .plans-trial-days {
+  min-width: 52px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: var(--pl-surface);
+  border: 1px solid var(--pl-border-gold);
+  text-align: center;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--pl-gold);
+}
+
+#plan .plans-trial-days small {
+  display: block;
+  margin-top: 2px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--pl-muted);
+}
+
+#plan .plans-pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  max-width: 960px;
+  margin: 0 auto;
+  align-items: stretch;
+}
+
+#plan .plans-price-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 26px 24px;
+  border-radius: 20px;
+  border: 1px solid var(--pl-border);
+  background: var(--pl-surface-card);
+  box-shadow: var(--pl-shadow);
+}
+
+#plan .plans-price-card.professional {
+  border: 1.5px solid var(--pl-border-gold);
+  background: var(--pl-pro-card-bg);
+}
+
+#plan .plans-popular {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: var(--pl-cta-bg);
+  color: var(--pl-cta-ink);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+#plan .plans-tier {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--pl-gold-strong);
+  margin-bottom: 10px;
+}
+
+#plan .plans-price-card h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--pl-ink);
+}
+
+#plan .plans-price {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 16px;
+}
+
+#plan .plans-price strong {
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: var(--pl-ink);
+}
+
+#plan .plans-price-card.professional .plans-price strong {
+  color: var(--pl-gold);
+}
+
+#plan .plans-price span {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--pl-muted);
+}
+
+#plan .plans-annual {
+  margin: 6px 0 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--pl-border);
+  font-size: 12.5px;
+  color: var(--pl-muted);
+}
+
+#plan .plans-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  flex: 1;
+}
+
+#plan .plans-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 13.5px;
+  line-height: 1.42;
+  color: var(--pl-ink-sec);
+}
+
+#plan .plans-list li > span {
+  color: var(--pl-ok);
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+#plan .plans-price-card.professional .plans-list li > span {
+  color: var(--pl-gold);
+}
+
+#plan .plans-current {
+  min-height: 28px;
+  margin-top: 18px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--pl-gold-strong);
+}
+
+#plan .plans-price-card .plans-action {
+  width: 100%;
+}
+
+/* Status e Nota de Fundador */
+#plan .plans-meta-stack {
+  max-width: 960px;
+  margin: 20px auto 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+#plan .plans-founder-note,
+#plan .plans-account-status {
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1px solid var(--pl-border);
+  background: var(--pl-surface-card);
+}
+
+#plan .plans-founder-note {
+  border-color: var(--pl-border-gold);
+  background: var(--pl-gold-soft);
+}
+
+#plan .plans-founder-note strong,
+#plan .plans-account-status b {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--pl-ink);
+  margin-bottom: 4px;
+}
+
+#plan .plans-founder-note strong {
+  color: var(--pl-gold-strong);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 11px;
+}
+
+#plan .plans-founder-note p,
+#plan .plans-account-status p {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--pl-ink-sec);
+}
+
+#plan .plans-billing-note {
+  max-width: 960px;
+  margin: 14px auto 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--pl-muted);
+}
+
+/* ==========================================================================
+   3. ECOSSISTEMA REAL (5 PILARES)
+   ========================================================================== */
+#plan .plans-ecosystem {
+  padding: clamp(32px, 3.6vw, 48px) clamp(24px, 4vw, 64px);
+  background: var(--pl-surface);
+  border-bottom: 1px solid var(--pl-border);
+}
+
+#plan .plans-ecosystem-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+#plan .plans-pillar-card {
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid var(--pl-border);
+  background: var(--pl-surface-card);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#plan .plans-pillar-num {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--pl-gold);
+}
+
+#plan .plans-pillar-card h4 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.25;
+  color: var(--pl-ink);
+}
+
+#plan .plans-pillar-card p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.48;
+  color: var(--pl-muted);
+}
+
+#plan .plans-ecosystem-footnote {
+  max-width: 920px;
+  margin: 16px auto 0;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--pl-muted);
+}
+
+/* ==========================================================================
+   4. COMPARATIVO COMPLETO DE ROTAS (PARIDADE 100%)
+   ========================================================================== */
+#plan .plans-comparison {
+  padding: clamp(32px, 3.6vw, 48px) clamp(24px, 4vw, 64px);
+  background: var(--pl-bg);
+  border-bottom: 1px solid var(--pl-border);
+}
+
+#plan .plans-comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+#plan .plans-experience {
+  padding: 24px 22px;
+  border-radius: 18px;
+  border: 1px solid var(--pl-border);
+  background: var(--pl-surface-card);
+  display: flex;
+  flex-direction: column;
+}
+
+#plan .plans-experience-pro {
+  border-color: var(--pl-border-gold);
+  background: var(--pl-pro-card-bg);
+}
+
+#plan .plans-label {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  border: 1px solid var(--pl-border-gold);
+  color: var(--pl-gold-strong);
+  background: var(--pl-gold-soft);
+  margin-bottom: 12px;
+}
+
+#plan .plans-experience-pro .plans-label {
+  background: var(--pl-cta-bg);
+  color: var(--pl-cta-ink);
+  border: none;
+}
+
+#plan .plans-experience h3 {
+  margin: 0;
+  font-family: Georgia, "Playfair Display", "Times New Roman", serif;
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--pl-ink);
+}
+
+#plan .plans-experience-lead {
+  margin: 6px 0 16px;
+  font-size: 13px;
+  color: var(--pl-muted);
+}
+
+#plan .plans-feature-inventory {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+}
+
+#plan .plans-feature-inventory li {
+  font-size: 12.5px;
+}
+
+#plan .plans-experience-footer {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--pl-border);
+  font-size: 12.5px;
+  color: var(--pl-muted);
+}
+
+/* ==========================================================================
+   5. BANNER DE ENCERRAMENTO
+   ========================================================================== */
+#plan .plans-closing {
+  padding: clamp(36px, 4vw, 56px) clamp(24px, 4vw, 64px);
+  background: var(--pl-closing-scrim), var(--pl-closing-art) center center / cover no-repeat;
+}
+
+#plan .plans-closing-inner {
+  max-width: 1380px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+#plan .plans-closing h2 {
+  margin: 0;
+  font-family: Georgia, "Playfair Display", "Times New Roman", serif;
+  font-size: clamp(26px, 2.5vw, 38px);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--pl-ink);
+}
+
+#plan .plans-closing p {
+  margin: 10px 0 18px;
+  max-width: 520px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--pl-ink-sec);
+}
+
+#plan #plans-comparison,
+#plan #plans-pricing {
+  scroll-margin-top: 84px;
+  outline: none;
+}
+
+/* Responsividade */
+@media (max-width: 1180px) {
+  #plan .plans-ecosystem-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  #plan .plans-pricing-grid,
+  #plan .plans-comparison-grid,
+  #plan .plans-meta-stack,
+  #plan .plans-feature-inventory {
+    grid-template-columns: 1fr;
+  }
+
+  #plan .plans-ecosystem-grid {
+    grid-template-columns: 1fr;
+  }
+}

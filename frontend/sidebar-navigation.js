@@ -112,36 +112,12 @@
     },
     {
       id: 'daily',
-      groupLabel: 'Rotina & Mentalidade',
-      header: 'ROTINA & MENTALIDADE',
-      label: 'Rotina & Mentalidade',
+      groupLabel: 'Mentalidade',
+      header: 'MENTALIDADE',
+      label: 'Mentalidade',
       isGroup: true,
-      icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>`,
+      icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 4.5A4.5 4.5 0 0 0 5 9v1a4 4 0 0 0 1 7.87V19a2 2 0 0 0 2 2h1.5M14.5 4.5A4.5 4.5 0 0 1 19 9v1a4 4 0 0 1-1 7.87V19a2 2 0 0 1-2 2h-1.5M9.5 4.5A3.5 3.5 0 0 1 12 6a3.5 3.5 0 0 1 2.5-1.5M12 6v15M8 10h1.5M14.5 10H16M8 14h1.5M14.5 14H16"/></svg>`,
       items: [
-        {
-          id: 'dailyroutine',
-          label: 'Rotina Diária',
-          title: 'Rotina Diária',
-          desc: 'Seu ritual antes da oportunidade.',
-          icon: `<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 2.5H12a1.5 1.5 0 0 1 1.5 1.5v9.5a1.5 1.5 0 0 1-1.5 1.5H4a1.5 1.5 0 0 1-1.5-1.5V4a1.5 1.5 0 0 1 1.5-1.5h1.5"/><rect x="5.5" y="1" width="5" height="3" rx="1"/><path d="M5.5 7.5h5M5.5 11h3.5"/></svg>`,
-          page: 'dailyroutine'
-        },
-        {
-          id: 'habits',
-          label: 'Hábitos',
-          title: 'Hábitos',
-          desc: 'Acompanhamento e construção de hábitos.',
-          icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="6" r="6"/><circle cx="12" cy="12" r="2"/></svg>`,
-          page: 'habits'
-        },
-        {
-          id: 'marketreading',
-          label: 'Leitura de Mercado',
-          title: 'Leitura de Mercado',
-          desc: 'Carta pessoal de leitura do mercado e compromisso operacional.',
-          icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>`,
-          page: 'marketreading'
-        },
         {
           id: 'mindset',
           label: 'Mentalidade',
@@ -655,13 +631,27 @@
         tree.categories.forEach((cat) => {
           if (cat.id === 'resources') return; // Rendered in footer
 
-          // Acesso independente de Mentalidade removido do menu principal (integrado dentro de Rotina & Mentalidade)
+          // Submódulos de Mentalidade ficam acessíveis pelo hub Mentalidade (evita duplicação na barra lateral)
           if (cat.id === 'mindset') return;
 
           if (!cat.items || cat.items.length === 0) return; // All items in Quick Access or empty
 
-          // Category accordion (expanded: header with label + items; collapsed: header hidden via CSS, icons only)
+          // Categoria com apenas 1 item (ex: Mentalidade): vira link direto sem submenu nem flyout
           const catLabel = cat.currentLabel || cat.label;
+          if (cat.items.length === 1) {
+            const single = cat.items[0];
+            const isDirectActive = single.page === this.activePageId;
+            html += `
+            <div class="sidebar-group sidebar-category-group is-direct" data-group-id="${cat.id}">
+              <button class="sidebar-category-header sidebar-category-direct ${isDirectActive ? 'active' : ''}" type="button" data-page="${single.page}" onclick="go('${single.page}')">
+                <span class="sidebar-cat-label">${catLabel}</span>
+              </button>
+            </div>
+          `;
+            return;
+          }
+
+          // Category accordion (expanded: header with label + items; collapsed: header hidden via CSS, icons only)
           const isCatCollapsed = Boolean(cat.isCollapsed);
           html += `
             <div class="sidebar-group sidebar-category-group ${isCatCollapsed ? 'is-collapsed' : 'is-expanded'}" data-group-id="${cat.id}">
@@ -1063,7 +1053,7 @@
 
       const mindsetPages = new Set(['mindset', 'zen', 'audiolibrary', 'emotionalintelligence', 'traderrules', 'wisdom', 'traderprofile', 'mentalbiases']);
       if (mindsetPages.has(pageId)) {
-        document.querySelectorAll('.sidebar-btn[data-page="zen"], .sidebar-btn[data-page="mindset"]').forEach((btn) => {
+        document.querySelectorAll('.sidebar-btn[data-page="zen"], .sidebar-btn[data-page="mindset"], .sidebar-category-direct[data-page="mindset"]').forEach((btn) => {
           btn.classList.add('active');
         });
       }
@@ -1257,6 +1247,17 @@
           if (cat.id === 'resources' || cat.id === 'mindset') return;
           if (!cat.items || cat.items.length === 0) return;
           const isChildActive = cat.items.some(it => it.page === activePage);
+          if (cat.items.length === 1) {
+            const single = cat.items[0];
+            const isLocked = proPages.has(single.page) && !isPro;
+            menuHtml += `
+            <button type="button" class="top-nav-cat-trigger top-nav-cat-direct ${isChildActive ? 'active parent-active' : ''} ${isLocked ? 'plan-locked' : ''}" data-page="${single.page}" onclick="go('${single.page}')">
+              <span class="cat-ico">${cat.icon}</span>
+              <span>${cat.currentLabel || cat.label}</span>
+            </button>
+          `;
+            return;
+          }
           menuHtml += `
             <div class="top-nav-cat-dropdown" data-cat-id="${cat.id}">
               <button type="button" class="top-nav-cat-trigger ${isChildActive ? 'parent-active' : ''}" aria-haspopup="true" aria-expanded="false">
@@ -1294,8 +1295,8 @@
 
         menu.innerHTML = menuHtml;
 
-        // Bind dropdown clicks for touch/click toggling
-        menu.querySelectorAll('.top-nav-cat-trigger').forEach((btn) => {
+        // Bind dropdown clicks for touch/click toggling (ignore direct single-item links)
+        menu.querySelectorAll('.top-nav-cat-dropdown .top-nav-cat-trigger').forEach((btn) => {
           btn.addEventListener('click', (e) => {
             e.stopPropagation();
             const parent = btn.closest('.top-nav-cat-dropdown');

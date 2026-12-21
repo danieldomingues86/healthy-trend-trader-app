@@ -3,11 +3,11 @@
 #zen:before,#zen:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0}
 #zen:before{background:linear-gradient(90deg,rgba(1,12,7,.72),rgba(2,21,13,.32) 42%,rgba(1,12,7,.36)),linear-gradient(0deg,rgba(0,10,6,.66),transparent 47%,rgba(0,8,5,.25));backdrop-filter:blur(.4px)}
 #zen:after{background:radial-gradient(circle at 50% 36%,rgba(83,224,147,.12),transparent 30%),linear-gradient(180deg,rgba(0,0,0,.13),transparent 30%)}
-body[data-theme="white"] #zen{background:#06140e url("../assets/trader-zen-healthy.png") center center/cover no-repeat}
-body[data-theme="pigeon"] #zen{background:#06140e url("../assets/trader-zen-healthy.png") center center/cover no-repeat}
-body[data-theme="black"] #zen{background:#0d0c09 url("../assets/trader-zen-gold.png") center center/cover no-repeat}
-body[data-theme="black"] #zen:before{background:linear-gradient(90deg,rgba(5,5,4,.72),rgba(19,13,5,.25) 48%,rgba(5,5,4,.42)),linear-gradient(0deg,rgba(5,5,4,.7),transparent 48%,rgba(5,5,4,.24))}
-body[data-theme="black"] #zen:after{background:radial-gradient(circle at 50% 36%,rgba(240,194,96,.15),transparent 31%),linear-gradient(180deg,rgba(0,0,0,.16),transparent 30%)}
+body[data-theme="white"] #zen{background:#eef6fa url("../assets/zen/zen-luz.jpg") center 45%/cover no-repeat}
+body[data-theme="pigeon"] #zen{background:#eef6fa url("../assets/zen/zen-luz.jpg") center 45%/cover no-repeat}
+body[data-theme="black"] #zen{background:#0b0e14 url("../assets/zen/zen-sombra.jpg") center 45%/cover no-repeat}
+body[data-theme="black"] #zen:before{background:radial-gradient(circle at 50% 44%,rgba(10,12,18,.34),rgba(10,12,18,.20) 65%,rgba(8,10,14,.40))}
+body[data-theme="black"] #zen:after{background:none}
 .zen-shell{min-height:calc(100vh - 78px);position:relative;z-index:1;display:grid;grid-template-columns:minmax(170px,1fr) minmax(460px,680px) minmax(170px,1fr);align-items:center;gap:28px;padding:60px clamp(28px,6vw,110px) 46px}
 .zen-side{align-self:end;margin-bottom:64px;color:rgba(255,255,255,.88);text-transform:uppercase;letter-spacing:.22em;font-size:11px;line-height:2.15}
 .zen-side:after{content:"";display:block;width:36px;height:2px;margin-top:14px;background:#70ec9c;box-shadow:0 0 18px rgba(112,236,156,.65)}
@@ -66,21 +66,21 @@ body[data-theme="black"][data-navigation-layout="tiles"]:has(#zen.active) .tile-
 .tile-brand-mark{width:30px!important;height:30px!important;border:0!important;border-radius:0!important;background:transparent!important;position:relative;overflow:visible!important}
 .tile-brand-mark:before{content:"";position:absolute;width:18px;height:25px;border-radius:100% 0 100% 0;background:linear-gradient(145deg,#20ef7a,#a4ef8b);box-shadow:0 5px 15px rgba(35,231,109,.28);transform:rotate(42deg);left:6px;top:2px}.tile-brand-mark:after{content:"";position:absolute;width:2px;height:17px;border-radius:999px;background:rgba(5,54,28,.7);transform:rotate(42deg);left:14px;top:7px}
 
-/* A arte continua perceptível dentro da própria navegação, como uma única cena. */
-body[data-navigation-layout="top"]:has(#zen.active) .sidebar{background-image:linear-gradient(rgba(3,19,11,.52),rgba(3,19,11,.52)),url("../assets/trader-zen-healthy.png")!important;background-size:cover!important;background-position:center 25%!important}
-body[data-navigation-layout="tiles"]:has(#zen.active) .tile-brand-bar{background-image:linear-gradient(rgba(3,19,11,.48),rgba(3,19,11,.48)),url("../assets/trader-zen-healthy.png")!important;background-size:cover!important;background-position:center 25%!important}
-body[data-theme="black"][data-navigation-layout="top"]:has(#zen.active) .sidebar{background-image:linear-gradient(rgba(13,10,5,.52),rgba(13,10,5,.52)),url("../assets/trader-zen-gold.png")!important}
-body[data-theme="black"][data-navigation-layout="tiles"]:has(#zen.active) .tile-brand-bar{background-image:linear-gradient(rgba(13,10,5,.48),rgba(13,10,5,.48)),url("../assets/trader-zen-gold.png")!important}
+/* Cenário Zen contínuo com assets locais Luz (white) e Sombra (black). */
+body[data-navigation-layout="top"]:has(#zen.active) .sidebar{background-image:none!important}
+body[data-navigation-layout="tiles"]:has(#zen.active) .tile-brand-bar{background-image:none!important}
+body[data-theme="black"][data-navigation-layout="top"]:has(#zen.active) .sidebar{background-image:none!important}
+body[data-theme="black"][data-navigation-layout="tiles"]:has(#zen.active) .tile-brand-bar{background-image:none!important}
 body[data-theme="black"] .tile-brand-mark:before{background:linear-gradient(145deg,#d8a13c,#f3d680)}body[data-theme="black"] .tile-brand-mark:after{background:rgba(73,47,8,.72)}
 
-/* Uma única pintura contínua: a imagem nasce no topo do viewport, não no header. */
-body:has(#zen.active){background-color:#06140e!important;background-image:url("../assets/trader-zen-healthy.png")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}
-body[data-theme="black"]:has(#zen.active){background-color:#0d0c09!important;background-image:url("../assets/trader-zen-gold.png")!important}
+body:has(#zen.active){background-color:#eef6fa!important;background-image:url("../assets/zen/zen-luz.jpg")!important;background-size:cover!important;background-position:center 45%!important;background-repeat:no-repeat!important;background-attachment:fixed!important}
+body[data-theme="white"]:has(#zen.active){background-color:#eef6fa!important;background-image:url("../assets/zen/zen-luz.jpg")!important}
+body[data-theme="black"]:has(#zen.active){background-color:#0b0e14!important;background-image:url("../assets/zen/zen-sombra.jpg")!important}
 body:has(#zen.active) .app{background:transparent!important}
-body:has(#zen.active) #zen{background:transparent!important}
-body:has(#zen.active) #zen:before{background:linear-gradient(90deg,rgba(1,15,8,.30),rgba(2,22,13,.07) 48%,rgba(1,13,8,.16)),linear-gradient(0deg,rgba(0,12,7,.20),transparent 52%,rgba(0,8,5,.06))!important;backdrop-filter:none}
-body:has(#zen.active) #zen:after{background:radial-gradient(circle at 48% 38%,rgba(93,239,151,.08),transparent 31%),linear-gradient(180deg,rgba(0,0,0,.05),transparent 28%)!important}
-body[data-theme="black"]:has(#zen.active) #zen:before{background:linear-gradient(90deg,rgba(12,9,4,.35),rgba(19,13,5,.08) 48%,rgba(12,9,4,.20)),linear-gradient(0deg,rgba(8,6,3,.24),transparent 52%,rgba(8,6,3,.07))!important}
+body:has(#zen.active) #zen{background-color:transparent!important}
+body:has(#zen.active) #zen:before{display:none!important;content:none!important;background:none!important;backdrop-filter:none!important}
+body:has(#zen.active) #zen:after{display:none!important;content:none!important;background:none!important}
+body[data-theme="black"]:has(#zen.active) #zen:before{display:none!important;content:none!important;background:none!important}
 
 /* O menu é somente vidro sobre a mesma paisagem; não recebe asset próprio. */
 body[data-navigation-layout="top"]:has(#zen.active) .sidebar,

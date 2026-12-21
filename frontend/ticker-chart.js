@@ -681,6 +681,7 @@
         color: SMA_SLOPE_UP_COLOR,
         lineWidth: 1.5,
         title: 'SMA 20',
+        priceLineVisible: false,
         visible: !!indicatorPrefs.sma20
       });
     }
@@ -698,6 +699,7 @@
         lineWidth: 1,
         lineStyle: 2,
         title: 'Keltner +',
+        priceLineVisible: false,
         visible: !!indicatorPrefs.keltner
       });
     }
@@ -707,6 +709,7 @@
         lineWidth: 1,
         lineStyle: 2,
         title: 'Keltner -',
+        priceLineVisible: false,
         visible: !!indicatorPrefs.keltner
       });
     }
@@ -730,6 +733,7 @@
         color: SMA_SLOPE_UP_COLOR,
         lineWidth: 1.5,
         title: 'SMA 7',
+        priceLineVisible: false,
         visible: !!(indicatorPrefs.sma7 ?? indicatorPrefs.ema10)
       });
     }
@@ -748,6 +752,7 @@
         color: SMA_SLOPE_UP_COLOR,
         lineWidth: 3.5,
         title: 'SMA 200',
+        priceLineVisible: false,
         visible: !!(indicatorPrefs.sma200 ?? indicatorPrefs.ema72)
       });
     }
@@ -2896,7 +2901,7 @@
       rightPriceScale: {
         borderColor: gridColor,
         scaleMargins: { top: 0.1, bottom: 0.1 },
-        autoScale: false
+        autoScale: true
       },
       timeScale: {
         borderColor: gridColor,
@@ -3078,6 +3083,7 @@
       borderVisible: false,
       wickUpColor: '#10b981',
       wickDownColor: '#ef4444',
+      priceLineVisible: false,
       visible: chartSettings.type !== 'line'
     });
     candleSeries.setData(data.ohlc);
@@ -3088,6 +3094,7 @@
       color: '#10b981',
       lineWidth: 2,
       title: data.tickerInfo.symbol,
+      priceLineVisible: false,
       visible: chartSettings.type === 'line'
     });
     const lineData = data.ohlc.map(c => ({ time: c.time, value: c.close }));
@@ -3099,6 +3106,7 @@
       color: SMA_SLOPE_UP_COLOR,
       lineWidth: 1.5,
       title: 'SMA 7',
+      priceLineVisible: false,
       visible: isSma7Vis
     });
     const sma7Data = (data.indicators?.sma7 && data.indicators.sma7.length)
@@ -3114,6 +3122,7 @@
       color: SMA_SLOPE_UP_COLOR,
       lineWidth: 3.5,
       title: 'SMA 200',
+      priceLineVisible: false,
       visible: isSma200Vis
     });
     const sma200Data = (data.indicators?.sma200 && data.indicators.sma200.length)
@@ -3173,7 +3182,7 @@
     // Aplica configurações visuais (grade suave/oculta, escala logarítmica)
     applyChartSettings();
 
-    if (indicatorPrefs.ifr2) {
+    if (indicatorPrefs.stochastic ?? indicatorPrefs.ifr2) {
       initIfr2Oscillator(data);
     }
 

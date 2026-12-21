@@ -92,14 +92,14 @@ test('migração sem duplicação: Psicologia do Trader não contém mais os gui
 test('integração: página, rotas, menu, breadcrumbs e planos registrados', () => {
   assert.match(indexHtml, /<section class="page" id="mentalbiases"[^>]*><div id="mentalBiasesRoot"><\/div><\/section>/);
   assert.match(indexHtml, /frontend\/mental-biases\.css/);
-  assert.match(indexHtml, /<script src="frontend\/mental-biases-model\.js"><\/script>\s*<script src="frontend\/mental-biases\.js"><\/script>/);
+  assert.match(indexHtml, /<script src="frontend\/mental-biases-model\.js(\?[^"]*)?"><\/script>\s*<script src="frontend\/mental-biases\.js(\?[^"]*)?"><\/script>/);
   assert.match(indexHtml, /mentalbiases:'Vieses & Armadilhas Mentais'/);
   assert.match(indexHtml, /professionalPages\.add\('mentalbiases'\)/);
   assert.match(navModelJs, /id: 'mentalbiases'/);
   assert.match(sidebarJs, /mindsetSubPages = new Set\(\[[^\]]*'mentalbiases'/);
 });
 
-test('UI: renderiza 19 cards em WHITE e BLACK com estrutura espelhada e arte própria de cada tema', () => {
+test('UI: renderiza 19 cards em WHITE e BLACK com Velho Sábio, Em Destaque, catálogo visual e banner final', () => {
   let theme = 'white';
   const root = { innerHTML: '', addEventListener() {}, querySelector: () => null };
   const doc = {
@@ -114,18 +114,31 @@ test('UI: renderiza 19 cards em WHITE e BLACK com estrutura espelhada e arte pr�
   win.renderMentalBiases('all');
   const white = root.innerHTML;
   assert.equal((white.match(/data-mb-item="/g) || []).length, 19);
-  assert.match(white, /biases-white\.jpg/);
-  assert.match(white, /src="assets\/mindset\/cards\/biases-white\.jpg"/);
-  assert.doesNotMatch(white, /src="assets\/mindset\/cards\/biases-black\.jpg"/);
+  assert.match(white, /src="assets\/mental-biases\/hero-sage\.jpg"/);
+  assert.match(white, /src="assets\/mental-biases\/banner-brain\.jpg"/);
+  assert.match(white, /src="assets\/mental-biases\/banner-chart\.jpg"/);
+  assert.match(white, /Vieses &amp; <em>Armadilhas Mentais<\/em>/);
+  assert.match(white, /Em Destaque/);
+  assert.match(white, /Todos os Vieses e Armadilhas/);
+  assert.match(white, /Consciência é <em>Vantagem Competitiva<\/em>/);
+  assert.match(white, /Reconheça/);
+  assert.match(white, /Entenda/);
+  assert.match(white, /Aplique/);
+  assert.match(white, /Evolua sua/);
+  assert.equal((white.match(/class="mb-featured-card"/g) || []).length, 3);
+  assert.match(white, /data-mb-theme="white"/);
+
   theme = 'black';
   win.renderMentalBiases();
   const black = root.innerHTML;
-  assert.match(black, /src="assets\/mindset\/cards\/biases-black\.jpg"/);
-  const norm = (h, t) => h.replace(new RegExp(`src="assets/mindset/cards/biases-${t}\\.jpg"`, 'g'), 'src=X')
-    .replace(new RegExp(`"${t}"`, 'g'), '"T"');
-  assert.equal(norm(white, 'white'), norm(black, 'black'));
-  assert.match(black, /Vieses &amp; <em>Armadilhas Mentais<\/em>/);
-  assert.match(black, /Mapeamento Editorial/);
+  assert.match(black, /data-mb-theme="black"/);
+  assert.equal((black.match(/data-mb-item="/g) || []).length, 19);
+  assert.equal(white.replace(/"white"/g, '"T"'), black.replace(/"black"/g, '"T"'));
+
+  // Deep link abre o modal de detalhamento com conteúdo preservado
+  win.renderMentalBiases('fomo');
+  assert.match(root.innerHTML, /role="dialog"/);
+  assert.match(root.innerHTML, /Nunca comprar após 3 candles de alta/);
 });
 
 test('assets: artes Luz/Sombra e capa do manual existem', () => {

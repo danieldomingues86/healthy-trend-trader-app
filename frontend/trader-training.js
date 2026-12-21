@@ -1029,17 +1029,12 @@
 
   function syncWorkbenchFocusBanner() {
     const newTradePage = document.getElementById('newtrade');
-    if (!newTradePage) return;
-
     let banner = document.getElementById('ttContextualFocusBanner');
     const active = state.active;
+    const isOnNewTrade = Boolean(newTradePage && newTradePage.classList.contains('active'));
 
-    if (!active || !M.shouldShowOn(active, 'newtrade')) {
-      if (banner) banner.remove();
-      return;
-    }
-
-    if (state.dismissedBanners.has(active.id)) {
+    // Exibe somente na tela Novo Trade, dentro do cabeçalho "Planejamento Consciente" (Opção 1)
+    if (!newTradePage || !isOnNewTrade || !active || !M.shouldShowOn(active, 'newtrade')) {
       if (banner) banner.remove();
       return;
     }
@@ -1052,6 +1047,7 @@
       banner.className = 'tt-contextual-focus-banner';
     }
 
+    banner.classList.remove('is-in-topbar');
     const workbenchHead = newTradePage.querySelector('.trade-workbench-head');
     if (workbenchHead) {
       banner.classList.add('is-in-workbench-head');
@@ -1065,50 +1061,43 @@
       }
     } else {
       banner.classList.remove('is-in-workbench-head');
-      const formGrid = newTradePage.querySelector('#tradeDataStage .form-grid') ||
-                       newTradePage.querySelector('.form-card .form-grid') ||
-                       newTradePage.querySelector('.form-grid');
-
-      if (formGrid && formGrid.parentNode) {
-        if (banner.parentNode !== formGrid.parentNode || banner.nextSibling !== formGrid) {
-          formGrid.parentNode.insertBefore(banner, formGrid);
-        }
-      } else {
-        const formCard = newTradePage.querySelector('.form-card') || newTradePage.querySelector('.hero') || newTradePage.firstChild;
-        if (formCard && formCard.parentNode) {
-          if (banner.parentNode !== formCard.parentNode || banner.nextSibling !== formCard) {
-            formCard.parentNode.insertBefore(banner, formCard);
-          }
-        } else {
-          if (banner.parentNode !== newTradePage || newTradePage.firstChild !== banner) {
-            newTradePage.prepend(banner);
-          }
-        }
+      if (banner.parentNode !== newTradePage || newTradePage.firstChild !== banner) {
+        newTradePage.prepend(banner);
       }
     }
 
     banner.innerHTML = `
+      <div class="tt-focus-bars-deco" aria-hidden="true">
+        <svg viewBox="0 0 180 68" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="12" y="42" width="10" height="26" rx="2" fill="currentColor" fill-opacity="0.16"/>
+          <rect x="28" y="34" width="10" height="34" rx="2" fill="currentColor" fill-opacity="0.20"/>
+          <rect x="44" y="38" width="10" height="30" rx="2" fill="currentColor" fill-opacity="0.18"/>
+          <rect x="60" y="24" width="10" height="44" rx="2" fill="currentColor" fill-opacity="0.24"/>
+          <rect x="116" y="46" width="8" height="22" rx="2" fill="currentColor" fill-opacity="0.20"/>
+          <rect x="130" y="36" width="8" height="32" rx="2" fill="currentColor" fill-opacity="0.24"/>
+          <rect x="144" y="26" width="8" height="42" rx="2" fill="currentColor" fill-opacity="0.28"/>
+          <rect x="158" y="14" width="8" height="54" rx="2" fill="currentColor" fill-opacity="0.34"/>
+        </svg>
+      </div>
       <div class="tt-contextual-focus-left">
         <div class="tt-contextual-focus-icon-wrap" aria-hidden="true">
-          <svg class="tt-contextual-focus-target-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10" />
-            <circle cx="12" cy="12" r="6" />
-            <circle cx="12" cy="12" r="2" fill="currentColor" />
+          <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
+            <circle cx="13" cy="15" r="9" fill="#fef08a" stroke="#1c1917" stroke-width="1.8"/>
+            <circle cx="13" cy="15" r="5.3" fill="#ffffff" stroke="#1c1917" stroke-width="1.6"/>
+            <circle cx="13" cy="15" r="2.2" fill="#15803d"/>
+            <path d="M13 15L22.5 5.5" stroke="#15803d" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M19.5 5.5H22.5V8.5" stroke="#15803d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </div>
         <div class="tt-contextual-focus-content">
-          <span class="tt-contextual-focus-kicker">SEU FOCO ATUAL EM TREINAMENTO</span>
-          <div class="tt-contextual-focus-title">“${esc(active.title)}”</div>
-          <div class="tt-contextual-focus-sub">${esc(focusMsg)}</div>
+          <span class="tt-contextual-focus-kicker">TREINAMENTO ATIVO – FOCO DO DIA</span>
+          <div class="tt-contextual-focus-title" title="${esc(focusMsg)}">“${esc(active.title)}”</div>
         </div>
       </div>
       <div class="tt-contextual-focus-actions">
-        <button type="button" class="tt-btn-focus-action" onclick="window.TraderTraining.navigateToActiveTraining('${active.id}')" title="Acessar página e detalhes deste treinamento">
+        <button type="button" class="tt-btn-focus-action" onclick="window.TraderTraining.navigateToActiveTraining('${active.id}')" title="${esc(focusMsg)}">
           <span>Ver Treinamento</span>
           <span class="tt-btn-arrow" aria-hidden="true">→</span>
-        </button>
-        <button type="button" class="tt-btn-close-focus" onclick="window.TraderTraining.dismissWorkbenchBanner('${active.id}')" title="Dispensar aviso">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
       </div>
     `;
@@ -1346,7 +1335,20 @@
   });
 
   window.addEventListener('healthyTrend:auth', () => {
-    fetchState().then(render);
+    fetchState().then(() => {
+      render();
+      syncWorkbenchFocusBanner();
+    });
   });
+
+  // Garante que o banner no topo apareça SOMENTE na tela Novo Trade
+  const prevGoForFocus = root.go;
+  if (typeof prevGoForFocus === 'function') {
+    root.go = function (id, extra) {
+      const result = prevGoForFocus(id, extra);
+      syncWorkbenchFocusBanner();
+      return result;
+    };
+  }
 
 })(typeof window !== 'undefined' ? window : globalThis);

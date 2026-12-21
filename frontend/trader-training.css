@@ -1918,3 +1918,337 @@ body[data-theme="black"] .tt-modal-header h3 {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ── BANNER DE TREINAMENTO ATIVO CENTRALIZADO NO TOPO (SOMENTE NOVO TRADE) ── */
+header.topbar:has(.tt-contextual-focus-banner.is-in-topbar) {
+  gap: 16px;
+}
+
+header.topbar .tt-contextual-focus-banner.is-in-topbar {
+  flex: 1 1 auto;
+  max-width: 680px;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 7px 12px 7px 14px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  background: linear-gradient(95deg, #fffbeb 0%, #fef3c7 52%, #ecfdf5 100%) !important;
+  border: 1.5px solid #f59e0b !important;
+  box-shadow: 0 6px 20px rgba(245, 158, 11, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+  color: #1c1917 !important;
+}
+
+html[data-theme="black"] header.topbar .tt-contextual-focus-banner.is-in-topbar,
+body[data-theme="black"] header.topbar .tt-contextual-focus-banner.is-in-topbar {
+  background: linear-gradient(95deg, #2b1d08 0%, #3d2408 48%, #0f2a1f 100%) !important;
+  border: 1.5px solid #f59e0b !important;
+  box-shadow: 0 6px 24px rgba(245, 158, 11, 0.26), inset 0 1px 0 rgba(255, 215, 120, 0.16) !important;
+  color: #fff8e7 !important;
+}
+
+header.topbar .tt-contextual-focus-banner.is-in-topbar .tt-contextual-focus-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+header.topbar .tt-contextual-focus-banner.is-in-topbar .tt-contextual-focus-icon-wrap {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+  color: #ffffff !important;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 10px rgba(217, 119, 6, 0.42);
+}
+
+header.topbar .tt-contextual-focus-banner.is-in-topbar .tt-focus-live-dot {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #10b981;
+  border: 1.5px solid #ffffff;
+  animation: ttFocusPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes ttFocusPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.28); opacity: 0.72; }
+}
+
+header.topbar .tt-contextual-focus-banner.is-in-topbar .tt-contextual-focus-content {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+header.topbar .tt-contextual-focus-banner.is-in-topbar .tt-contextual-focus-kicker {
+  font: 800 9.5px/1 Inter, sans-serif !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  color: #b45309 !important;
+}
+
+html[data-theme="black"] header.topbar .tt-contextual-focus-banner.is-in-topbar .tt-contextual-focus-kicker,
+body[data-theme="black"] header.topbar .tt-contextual-focus-banner.is-in-topbar .tt-contextual-focus-kicker {
+  color: #fbbf24 !important;
+}
+
+header.topbar .tt-contextual-focus-banner.is-in-topbar .tt-contextual-focus-title {
+  font: 750 13px/1.2 Inter, sans-serif !important;
+  color: #1c1917 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html[data-theme="black"] header.topbar .tt-contextual-focus-banner.is-in-topbar .tt-contextual-focus-title,
+body[data-theme="black"] header.topbar .tt-contextual-focus-banner.is-in-topbar .tt-contextual-focus-title {
+  color: #fffaf0 !important;
+}
+
+header.topbar .tt-contextual-focus-banner.is-in-topbar .tt-contextual-focus-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+header.topbar .tt-contextual-focus-banner.is-in-topbar .tt-btn-focus-action {
+  padding: 6px 13px !important;
+  border-radius: 999px !important;
+  border: 0 !important;
+  background: linear-gradient(135deg, #059669, #047857) !important;
+  color: #ffffff !important;
+  font: 700 11.5px/1 Inter, sans-serif !important;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.35);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+header.topbar .tt-contextual-focus-banner.is-in-topbar .tt-btn-focus-action:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+header.topbar .tt-contextual-focus-banner.is-in-topbar .tt-btn-close-focus {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid rgba(180, 83, 9, 0.25);
+  background: rgba(255, 255, 255, 0.72);
+  color: #78350f;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+html[data-theme="black"] header.topbar .tt-contextual-focus-banner.is-in-topbar .tt-btn-close-focus,
+body[data-theme="black"] header.topbar .tt-contextual-focus-banner.is-in-topbar .tt-btn-close-focus {
+  background: rgba(255, 255, 255, 0.10);
+  border-color: rgba(251, 191, 36, 0.32);
+  color: #fde68a;
+}
+
+@media (max-width: 1180px) {
+  header.topbar .tt-contextual-focus-banner.is-in-topbar {
+    max-width: 440px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  header.topbar .tt-contextual-focus-banner.is-in-topbar .tt-focus-live-dot {
+    animation: none;
+  }
+}
+
+
+/* ── OPÇÃO 1 APROVADA: BANNER VERDE PREMIUM DENTRO DE "PLANEJAMENTO CONSCIENTE" ── */
+#newtrade .trade-workbench-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 24px !important;
+  flex-wrap: nowrap !important;
+}
+
+#newtrade .trade-workbench-head > div:first-child {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+#newtrade .trade-workbench-head .tt-contextual-focus-banner.is-in-workbench-head {
+  position: relative !important;
+  overflow: hidden !important;
+  flex: 1 1 560px !important;
+  max-width: 820px !important;
+  min-width: 340px !important;
+  margin: 0 0 0 auto !important;
+  padding: 13px 20px !important;
+  border-radius: 16px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 18px !important;
+  background: linear-gradient(100deg, #f0fdf4 0%, #dcfce7 52%, #bbf7d0 100%) !important;
+  border: 1.5px solid #4ade80 !important;
+  box-shadow: 0 10px 26px rgba(22, 163, 74, 0.16), 0 0 0 1px rgba(74, 222, 128, 0.25) inset !important;
+  color: #14532d !important;
+}
+
+html[data-theme="black"] #newtrade .trade-workbench-head .tt-contextual-focus-banner.is-in-workbench-head,
+body[data-theme="black"] #newtrade .trade-workbench-head .tt-contextual-focus-banner.is-in-workbench-head {
+  background: linear-gradient(100deg, #071e14 0%, #0b2d1d 55%, #0e3d26 100%) !important;
+  border: 1.5px solid rgba(52, 211, 153, 0.56) !important;
+  box-shadow: 0 12px 30px rgba(16, 185, 129, 0.18), 0 0 24px rgba(16, 185, 129, 0.12) inset !important;
+  color: #ecfdf5 !important;
+}
+
+#newtrade .trade-workbench-head .tt-focus-bars-deco {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 240px;
+  color: #16a34a;
+  pointer-events: none;
+  z-index: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+html[data-theme="black"] #newtrade .trade-workbench-head .tt-focus-bars-deco,
+body[data-theme="black"] #newtrade .trade-workbench-head .tt-focus-bars-deco {
+  color: #34d399;
+}
+
+#newtrade .trade-workbench-head .tt-focus-bars-deco svg {
+  width: 220px;
+  height: 100%;
+}
+
+#newtrade .trade-workbench-head .tt-contextual-focus-banner.is-in-workbench-head .tt-contextual-focus-left {
+  position: relative;
+  z-index: 1;
+  display: flex !important;
+  align-items: center !important;
+  gap: 14px !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+
+#newtrade .trade-workbench-head .tt-contextual-focus-banner.is-in-workbench-head .tt-contextual-focus-icon-wrap {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  border-radius: 13px !important;
+  background: linear-gradient(135deg, #fef08a 0%, #facc15 100%) !important;
+  border: 1.5px solid rgba(202, 138, 4, 0.45) !important;
+  box-shadow: 0 4px 12px rgba(234, 179, 8, 0.28) !important;
+  display: grid !important;
+  place-items: center !important;
+}
+
+#newtrade .trade-workbench-head .tt-contextual-focus-banner.is-in-workbench-head .tt-contextual-focus-content {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 3px !important;
+  min-width: 0 !important;
+}
+
+#newtrade .trade-workbench-head .tt-contextual-focus-banner.is-in-workbench-head .tt-contextual-focus-kicker {
+  font: 800 10.5px/1 Inter, sans-serif !important;
+  letter-spacing: 0.11em !important;
+  text-transform: uppercase !important;
+  color: #15803d !important;
+}
+
+html[data-theme="black"] #newtrade .trade-workbench-head .tt-contextual-focus-banner.is-in-workbench-head .tt-contextual-focus-kicker,
+body[data-theme="black"] #newtrade .trade-workbench-head .tt-contextual-focus-banner.is-in-workbench-head .tt-contextual-focus-kicker {
+  color: #4ade80 !important;
+}
+
+#newtrade .trade-workbench-head .tt-contextual-focus-banner.is-in-workbench-head .tt-contextual-focus-title {
+  font: 700 15.5px/1.25 Inter, sans-serif !important;
+  color: #14281d !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+html[data-theme="black"] #newtrade .trade-workbench-head .tt-contextual-focus-banner.is-in-workbench-head .tt-contextual-focus-title,
+body[data-theme="black"] #newtrade .trade-workbench-head .tt-contextual-focus-banner.is-in-workbench-head .tt-contextual-focus-title {
+  color: #f8fafc !important;
+}
+
+#newtrade .trade-workbench-head .tt-contextual-focus-banner.is-in-workbench-head .tt-contextual-focus-actions {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto !important;
+}
+
+#newtrade .trade-workbench-head .tt-contextual-focus-banner.is-in-workbench-head .tt-btn-focus-action {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 10px 20px !important;
+  border-radius: 999px !important;
+  border: 0 !important;
+  background: linear-gradient(135deg, #16a34a 0%, #059669 100%) !important;
+  color: #ffffff !important;
+  font: 700 13px/1 Inter, sans-serif !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  box-shadow: 0 6px 16px rgba(22, 163, 74, 0.34) !important;
+  transition: transform 0.16s ease, filter 0.16s ease !important;
+}
+
+#newtrade .trade-workbench-head .tt-contextual-focus-banner.is-in-workbench-head .tt-btn-focus-action:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+@media (max-width: 1180px) {
+  #newtrade .trade-workbench-head {
+    flex-wrap: wrap !important;
+    gap: 14px !important;
+  }
+
+  #newtrade .trade-workbench-head .tt-contextual-focus-banner.is-in-workbench-head {
+    flex: 1 1 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+}
+
+@media (max-width: 680px) {
+  #newtrade .trade-workbench-head .tt-contextual-focus-banner.is-in-workbench-head {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    padding: 14px 16px !important;
+  }
+
+  #newtrade .trade-workbench-head .tt-contextual-focus-banner.is-in-workbench-head .tt-contextual-focus-title {
+    white-space: normal !important;
+  }
+
+  #newtrade .trade-workbench-head .tt-contextual-focus-banner.is-in-workbench-head .tt-btn-focus-action {
+    justify-content: center !important;
+    width: 100% !important;
+  }
+}

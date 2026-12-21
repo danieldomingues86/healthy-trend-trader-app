@@ -335,37 +335,89 @@
     renderMentalAudioLibrary();
   }
 
+  const HERO_MASTER_ART = 'assets/trader-zen/hero-master.jpg';
+  const SCENARIO_ART = {
+    premarket: 'assets/trader-zen/card-premarket.jpg',
+    badmarket: 'assets/trader-zen/card-badmarket.jpg',
+    goodmarket: 'assets/trader-zen/card-goodmarket.jpg',
+    anxiety: 'assets/trader-zen/card-anxiety.jpg',
+    frustration: 'assets/trader-zen/card-frustration.jpg',
+    fear: 'assets/trader-zen/card-fear.jpg',
+    winner: 'assets/trader-zen/card-winner.jpg',
+    waiting: 'assets/trader-zen/card-waiting.jpg'
+  };
+
+  let progressTimer = null;
+  let playbackElapsedSec = 0;
+
+  function parseDurationSeconds(durationStr) {
+    const m = String(durationStr || '').match(/(\d+)/);
+    return (m ? Number(m[1]) : 3) * 60;
+  }
+
+  function formatSeconds(totalSec) {
+    const s = Math.max(0, Math.floor(totalSec));
+    const mins = Math.floor(s / 60);
+    const secs = s % 60;
+    return `${mins}:${String(secs).padStart(2, '0')}`;
+  }
+
+  function startProgressTimer(item) {
+    stopProgressTimer(false);
+    playbackElapsedSec = 0;
+    const total = parseDurationSeconds(item.duration);
+    progressTimer = setInterval(() => {
+      if (!mentalAudioState.isPlaying) {
+        stopProgressTimer(false);
+        return;
+      }
+      playbackElapsedSec = Math.min(total, playbackElapsedSec + 1);
+      const fill = document.getElementById('tzProgressFill');
+      const label = document.getElementById('tzProgressTime');
+      if (fill) fill.style.width = `${Math.min(100, (playbackElapsedSec / total) * 100)}%`;
+      if (label) label.textContent = `${formatSeconds(playbackElapsedSec)} / ${formatSeconds(total)}`;
+    }, 1000);
+  }
+
+  function stopProgressTimer(reset) {
+    if (progressTimer) {
+      clearInterval(progressTimer);
+      progressTimer = null;
+    }
+    if (reset) playbackElapsedSec = 0;
+  }
+
   function updatePlayerUI(isPlaying, item) {
     const player = document.getElementById('mentalStudioPlayer');
-    if (!player) return;
+    if (player) {
+      const artWrap = player.querySelector('.mental-player-art-wrap');
+      if (artWrap) artWrap.classList.toggle('is-playing', isPlaying);
 
-    const artWrap = player.querySelector('.mental-player-art-wrap');
-    if (artWrap) {
-      artWrap.classList.toggle('is-playing', isPlaying);
-    }
+      const statusTag = player.querySelector('.mental-player-status-tag');
+      if (statusTag) {
+        const typeLabel = item.kind === 'boost' ? 'BOOST' : 'GUIA MENTAL';
+        statusTag.innerHTML = `
+          <span class="mental-status-dot"></span>
+          <span>${isPlaying ? 'TOCANDO AGORA' : 'ÁUDIO RECOMENDADO'}</span>
+          <span>•</span>
+          <span>${typeLabel}</span>
+          <span>•</span>
+          <span>${item.duration}</span>
+        `;
+      }
 
-    const statusTag = player.querySelector('.mental-player-status-tag');
-    if (statusTag) {
-      const typeLabel = item.kind === 'boost' ? 'BOOST ⚡' : 'GUIA MENTAL';
-      statusTag.innerHTML = `
-        <span class="mental-status-dot"></span>
-        <span>${isPlaying ? 'TOCANDO AGORA' : 'ÁUDIO SELECIONADO'}</span>
-        <span>·</span>
-        <span>${typeLabel}</span>
-        <span>·</span>
-        <span>${item.duration}</span>
-      `;
+      const playBtn = player.querySelector('[data-mental-play]');
+      if (playBtn) {
+        playBtn.classList.toggle('is-active', isPlaying);
+        playBtn.innerHTML = `
+          <span class="mental-play-icon">${isPlaying ? '■' : '▶'}</span>
+          <span>${isPlaying ? 'Parar Áudio' : 'Ouvir Agora'}</span>
+        `;
+        playBtn.onclick = isPlaying ? stopMentalAudio : () => playMentalAudio(item.id);
+      }
     }
-
-    const playBtn = player.querySelector('[data-mental-play]');
-    if (playBtn) {
-      playBtn.classList.toggle('is-active', isPlaying);
-      playBtn.innerHTML = `
-        <span class="mental-play-icon">${isPlaying ? '■' : '▶'}</span>
-        <span>${isPlaying ? 'Parar Áudio' : 'Ouvir Agora'}</span>
-      `;
-      playBtn.onclick = isPlaying ? stopMentalAudio : () => playMentalAudio(item.id);
-    }
+    if (isPlaying) startProgressTimer(item);
+    else stopProgressTimer(true);
   }
 
   function renderMentalAudioLibrary() {
@@ -375,20 +427,20 @@
     const selected = mentalAudioById(mentalAudioState.selected);
     const isPlaying = Boolean(mentalAudioState.isPlaying);
     const isSelectedFav = mentalAudioState.favorites.includes(selected.id);
+    const scenarioCount = mentalAudioLibrary.filter(item => item.kind === 'scenario').length;
+    const boostCount = mentalAudioLibrary.filter(item => item.kind === 'boost').length;
 
-    // Filtros de Mood para os Guias Mentais
     const moods = [
-      { id: 'all', icon: '✦', label: 'Todos os estados', count: 8 },
-      { id: 'pre', icon: '🧘', label: 'Pré-mercado', count: 1 },
-      { id: 'market', icon: '🎯', label: 'Mercado intenso', count: 2 },
-      { id: 'anxiety', icon: '🌊', label: 'Ansiedade', count: 1 },
-      { id: 'frustration', icon: '⚖️', label: 'Frustração', count: 1 },
-      { id: 'fear', icon: '🦁', label: 'Medo', count: 1 },
-      { id: 'winner', icon: '📈', label: 'Trade ganhando', count: 1 },
-      { id: 'waiting', icon: '⏳', label: 'Sem oportunidades', count: 1 }
+      { id: 'all', icon: '✦', label: 'Todos os estados' },
+      { id: 'pre', icon: '☀', label: 'Pré-mercado' },
+      { id: 'market', icon: '📊', label: 'Mercado Intenso' },
+      { id: 'anxiety', icon: '🌊', label: 'Ansiedade' },
+      { id: 'frustration', icon: '⚡', label: 'Frustração' },
+      { id: 'fear', icon: '🛡', label: 'Medo' },
+      { id: 'winner', icon: '🏆', label: 'Trade ganho' },
+      { id: 'waiting', icon: '⏳', label: 'Sem oportunidades' }
     ];
 
-    // Coleção visível conforme a aba ativa
     let visible = [];
     if (mentalAudioState.tab === 'boost') {
       visible = mentalAudioLibrary.filter(item => item.kind === 'boost');
@@ -400,47 +452,51 @@
       );
     }
 
-    // Render dos Cards
     const cardsHtml = visible.length > 0
       ? visible.map(item => {
           const favorite = mentalAudioState.favorites.includes(item.id);
           const isSelected = item.id === selected.id;
           const isCurrentActive = isPlaying && isSelected;
-          const moodClass = item.kind === 'boost' ? 'kind-boost' : `mood-${item.mood}`;
+          const artSrc = SCENARIO_ART[item.id];
+          const artLayer = artSrc
+            ? `<img class="tz-audio-card-art" src="${artSrc}" alt="" aria-hidden="true" loading="lazy" />`
+            : `<div class="tz-audio-card-boost-bg" aria-hidden="true"></div>`;
 
           return `
-            <article class="mental-card ${moodClass} ${isSelected ? 'selected' : ''}" onclick="selectMentalAudio('${item.id}')">
-              <div class="mental-card-head">
-                <div class="mental-card-icon-box">
-                  ${item.icon}
-                </div>
-                <div class="mental-card-actions" onclick="event.stopPropagation()">
-                  <button class="mental-fav-btn ${favorite ? 'active' : ''}" type="button" onclick="toggleMentalAudioFavorite('${item.id}')" aria-label="${favorite ? 'Remover dos favoritos' : 'Favoritar'}" title="${favorite ? 'Favoritado' : 'Favoritar'}">
-                    ${favorite ? '★' : '☆'}
-                  </button>
-                </div>
+            <article class="tz-audio-card ${isSelected ? 'selected' : ''}" onclick="selectMentalAudio('${item.id}')">
+              ${artLayer}
+              <span class="tz-audio-card-scrim" aria-hidden="true"></span>
+              <div class="tz-audio-card-top" onclick="event.stopPropagation()">
+                <button class="mental-fav-btn ${favorite ? 'active' : ''}" type="button" onclick="toggleMentalAudioFavorite('${item.id}')" aria-label="${favorite ? 'Remover dos favoritos' : 'Favoritar'}" title="${favorite ? 'Favoritado' : 'Favoritar'}">
+                  ${favorite ? '★' : '☆'}
+                </button>
               </div>
-              <span class="mental-card-tag">${item.tag || (item.kind === 'boost' ? 'BOOST ⚡' : 'GUIA MENTAL')}</span>
-              <h3>${item.title}</h3>
-              <p>${item.description}</p>
-              <footer class="mental-card-footer">
-                <span class="mental-card-duration">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                  ${item.duration}
-                </span>
-                <button class="mental-card-listen-btn" type="button" onclick="event.stopPropagation(); playMentalAudio('${item.id}')">
+              <div class="tz-audio-card-content">
+                <span class="tz-audio-card-tag">${item.tag || (item.kind === 'boost' ? 'BOOST' : 'GUIA MENTAL')}</span>
+                <h3 class="tz-audio-card-title">${item.title}</h3>
+                <p class="tz-audio-card-desc">${item.description}</p>
+              </div>
+              <footer class="tz-audio-card-footer">
+                <span class="tz-duration">🎧 ${item.duration}</span>
+                <button class="tz-listen-btn ${isCurrentActive ? 'is-playing' : ''}" type="button" onclick="event.stopPropagation(); ${isCurrentActive ? 'stopMentalAudio()' : `playMentalAudio('${item.id}')`}">
                   ${isCurrentActive ? '■ Pausar' : 'Ouvir →'}
                 </button>
               </footer>
             </article>
           `;
         }).join('')
-      : `<div style="grid-column: 1/-1; padding: 48px 24px; text-align: center; border-radius: 20px; background: rgba(8,28,18,0.5); border: 1px dashed rgba(130,244,156,0.3); color: #d1fae5;">
-           <p style="margin: 0; font-size: 15px; font-weight: 600;">Nenhum áudio encontrado nesta categoria.</p>
-           <p style="margin: 6px 0 0; font-size: 13px; opacity: 0.75;">Marque áudios como favoritos clicando na estrela ★ para vê-los aqui.</p>
+      : `<div style="grid-column:1/-1;padding:36px 24px;text-align:center;border-radius:16px;border:1px dashed var(--tz-border);background:var(--tz-surface);color:var(--tz-muted);">
+           <p style="margin:0;font-size:14px;font-weight:700;color:var(--tz-text);">Nenhum áudio encontrado nesta categoria.</p>
+           <p style="margin:6px 0 0;font-size:12.5px;">Marque áudios como favoritos clicando na estrela ★ para vê-los aqui.</p>
          </div>`;
 
-    // Render do Histórico
+    const latestId = mentalAudioState.history[0] || selected.id;
+    const latest = mentalAudioById(latestId);
+    const latestArt = SCENARIO_ART[latest.id];
+    const totalSec = parseDurationSeconds(latest.duration);
+    const elapsed = isPlaying && selected.id === latest.id ? playbackElapsedSec : 0;
+    const pct = totalSec > 0 ? Math.min(100, (elapsed / totalSec) * 100) : 0;
+
     const historyChips = mentalAudioState.history.length > 0
       ? mentalAudioState.history.map(id => {
           const it = mentalAudioById(id);
@@ -448,119 +504,80 @@
             <button class="mental-history-chip" type="button" onclick="playMentalAudio('${it.id}')" title="Tocar novamente">
               <span>${it.icon}</span>
               <span>${it.title}</span>
-              <small style="opacity: 0.7;">(${it.duration})</small>
+              <small style="opacity:.7">(${it.duration})</small>
             </button>
           `;
         }).join('')
-      : '<span class="mental-history-empty">Nenhum áudio executado recentemente nesta sessão.</span>';
+      : '<span class="mental-history-empty">Nenhum áudio executado ainda. Escolha um guia acima para iniciar sua prática mental.</span>';
 
-    // Montagem completa do DOM imersivo com TOP GRID (Hero + Studio Player lado a lado em telas wide)
     root.innerHTML = `
       <main class="mental-audio-page">
-        <!-- 1. Barra de Navegação Superior -->
-        <header class="mental-library-nav-bar">
-          <div class="mental-nav-actions">
-            <button class="mental-back-pill zen-library-back" type="button" onclick="go('zen')">
-              ← Voltar ao Trader Zen
-            </button>
-            <button class="mental-back-pill" type="button" onclick="go('mindset')">
-              🧠 Central de Mentalidade
-            </button>
-          </div>
-          <div class="mental-breadcrumb-pill">
-            <span>Mentalidade</span> / <span>Trader Zen</span> / Biblioteca Mental
-          </div>
-        </header>
+        <section class="tz-hero" aria-label="Trader Zen">
+          <img class="tz-hero-art" src="${HERO_MASTER_ART}" alt="" aria-hidden="true" />
+          <div class="tz-hero-scrim" aria-hidden="true"></div>
 
-        <!-- 2. Grid Superior: Hero Section + Studio Player Lado a Lado (Melhor Aproveitamento Wide) -->
-        <div class="mental-top-grid">
-          <!-- Hero Section Editorial -->
-          <section class="mental-hero-card">
-            <div class="mental-hero-content">
-              <div class="mental-hero-kicker">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
-                ALTA PERFORMANCE PSICOLÓGICA · BIBLIOTECA MENTAL
-              </div>
-              <h1>O apoio certo para o <em>estado em que você está.</em></h1>
-              <p class="mental-hero-lead">
-                Práticas guiadas de áudio para desacelerar, recuperar a clareza analítica e executar seu método com disciplina inabalável. Escolha seu momento e entre no estado mental ideal.
-              </p>
+          <header class="tz-hero-topbar">
+            <div class="tz-nav-pills">
+              <button class="tz-top-pill zen-library-back" type="button" onclick="go('zen')">← Voltar ao Trader Zen</button>
+              <button class="tz-top-pill" type="button" onclick="go('mindset')">🧠 Central da Mentalidade</button>
             </div>
-            <div class="mental-hero-disclaimer">
-              <strong>Uso responsável:</strong> Conteúdo de apoio à rotina e autoconhecimento. Não substitui orientação médica ou psicológica quando necessária.
-            </div>
-          </section>
+            <div class="tz-breadcrumb">Mentalidade / <strong>Trader Zen</strong> / Biblioteca Mental</div>
+          </header>
 
-          <!-- Studio Player Integrado (Deck de Controle) -->
-          <section class="mental-studio-player" id="mentalStudioPlayer">
+          <div class="tz-hero-left">
+            <div class="tz-hero-kicker">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2 3 3 6 3 9a3 3 0 0 1-6 0c0-3 1-6 3-9z"/><path d="M12 12c-3-1-6-1-9 1 2 3 5 5 9 5s7-2 9-5c-3-2-6-2-9-1z"/></svg>
+              Mentalidade do Trader
+            </div>
+            <h1 class="tz-hero-title">Trader Zen</h1>
+            <p class="tz-hero-subtitle">O apoio certo para o seu equilíbrio mental.</p>
+            <p class="tz-hero-desc">Práticas e recursos de suporte para fortalecer a disciplina, controlar as emoções e cultivar o estado mental ideal para operar com consistência.</p>
+          </div>
+
+          <section class="mental-studio-player" id="mentalStudioPlayer" aria-label="Áudio recomendado">
             <div class="mental-player-top">
               <div class="mental-player-status-tag">
                 <span class="mental-status-dot"></span>
-                <span>${isPlaying ? 'TOCANDO AGORA' : 'ÁUDIO SELECIONADO'}</span>
-                <span>·</span>
-                <span>${selected.kind === 'boost' ? 'BOOST ⚡' : 'GUIA MENTAL'}</span>
-                <span>·</span>
+                <span>${isPlaying ? 'TOCANDO AGORA' : 'ÁUDIO RECOMENDADO'}</span>
+                <span>•</span>
+                <span>${selected.kind === 'boost' ? 'BOOST' : 'GUIA MENTAL'}</span>
+                <span>•</span>
                 <span>${selected.duration}</span>
               </div>
               <button class="mental-fav-btn ${isSelectedFav ? 'active' : ''}" type="button" onclick="toggleMentalAudioFavorite('${selected.id}')" title="${isSelectedFav ? 'Remover dos favoritos' : 'Favoritar'}">
                 ${isSelectedFav ? '★' : '☆'}
               </button>
             </div>
-
             <div class="mental-player-body">
-              <div class="mental-player-art-wrap ${isPlaying ? 'is-playing' : ''}">
-                <span>${selected.icon}</span>
-                <div class="mental-sound-wave" aria-hidden="true">
-                  <span class="mental-sound-bar"></span>
-                  <span class="mental-sound-bar"></span>
-                  <span class="mental-sound-bar"></span>
-                  <span class="mental-sound-bar"></span>
-                </div>
-              </div>
-              <div class="mental-player-meta">
+              <div class="mental-player-art-wrap ${isPlaying ? 'is-playing' : ''}">${selected.icon}</div>
+              <div>
                 <h2 class="mental-player-title">${selected.title}</h2>
                 <p class="mental-player-desc">${selected.description}</p>
-                <div class="mental-player-script-peek">"${selected.script}"</div>
               </div>
             </div>
-
-            <div class="mental-player-footer">
-              <button class="mental-play-btn ${isPlaying ? 'is-active' : ''}" type="button" data-mental-play onclick="${isPlaying ? 'stopMentalAudio()' : `playMentalAudio('${selected.id}')`}">
-                <span class="mental-play-icon">${isPlaying ? '■' : '▶'}</span>
-                <span>${isPlaying ? 'Parar Áudio' : 'Ouvir Agora'}</span>
-              </button>
-              ${isPlaying ? `
-                <button class="mental-fav-btn" type="button" onclick="playMentalAudio('${selected.id}')" title="Reiniciar narração" style="width: 44px; height: 44px; font-size: 18px; border-radius: 12px;">
-                  ↺
-                </button>
-              ` : ''}
-            </div>
+            <button class="mental-play-btn ${isPlaying ? 'is-active' : ''}" type="button" data-mental-play onclick="${isPlaying ? 'stopMentalAudio()' : `playMentalAudio('${selected.id}')`}">
+              <span class="mental-play-icon">${isPlaying ? '■' : '▶'}</span>
+              <span>${isPlaying ? 'Parar Áudio' : 'Ouvir Agora'}</span>
+            </button>
           </section>
-        </div>
+        </section>
 
-        <!-- 3. Navegação por Abas Principais e Filtros Emocionais -->
-        <nav class="mental-nav-tabs-row">
-          <div class="mental-tabs-pills">
-            <button class="mental-tab-btn ${mentalAudioState.tab === 'scenario' ? 'active' : ''}" type="button" onclick="selectMentalAudioTab('scenario')">
-              🎧 Guias por Estado Mental
-              <span class="mental-tab-count">8</span>
-            </button>
-            <button class="mental-tab-btn ${mentalAudioState.tab === 'boost' ? 'active' : ''}" type="button" onclick="selectMentalAudioTab('boost')">
-              ⚡ Afirmações Rápidas (BOOST)
-              <span class="mental-tab-count">11</span>
-            </button>
-            <button class="mental-tab-btn ${mentalAudioState.tab === 'favorites' ? 'active' : ''}" type="button" onclick="selectMentalAudioTab('favorites')">
-              ★ Favoritos
-              <span class="mental-tab-count">${mentalAudioState.favorites.length}</span>
-            </button>
-          </div>
+        <nav class="tz-tabs-wrap" aria-label="Categorias do Trader Zen">
+          <button class="tz-tab-btn ${mentalAudioState.tab === 'scenario' ? 'active' : ''}" type="button" onclick="selectMentalAudioTab('scenario')">
+            Ideias por Estado Mental <span class="tz-tab-count">(${scenarioCount})</span>
+          </button>
+          <button class="tz-tab-btn ${mentalAudioState.tab === 'boost' ? 'active' : ''}" type="button" onclick="selectMentalAudioTab('boost')">
+            Afirmações Rápidas (BOOST) <span class="tz-tab-count">(${boostCount})</span>
+          </button>
+          <button class="tz-tab-btn ${mentalAudioState.tab === 'favorites' ? 'active' : ''}" type="button" onclick="selectMentalAudioTab('favorites')">
+            Favoritos <span class="tz-tab-count">(${mentalAudioState.favorites.length})</span>
+          </button>
         </nav>
 
-        <!-- 4. Filtros Rápidos por Estado Emocional (somente na aba Guias por Estado) -->
         ${mentalAudioState.tab === 'scenario' ? `
-          <div class="mental-tabs-pills" style="margin-bottom: 20px; gap: 8px;">
+          <div class="tz-mood-row" role="tablist" aria-label="Filtrar por estado mental">
             ${moods.map(m => `
-              <button class="mental-tab-btn ${mentalAudioState.mood === m.id ? 'active' : ''}" type="button" onclick="selectMentalMood('${m.id}')" style="font-size: 11.5px; padding: 7px 14px;">
+              <button class="tz-mood-pill ${mentalAudioState.mood === m.id ? 'active' : ''}" type="button" onclick="selectMentalMood('${m.id}')">
                 <span>${m.icon}</span>
                 <span>${m.label}</span>
               </button>
@@ -568,22 +585,36 @@
           </div>
         ` : ''}
 
-        <!-- 5. Grade de Cards de Alta Performance (4 colunas no widescreen) -->
-        <section class="mental-cards-grid">
+        <section class="mental-cards-grid" aria-label="Biblioteca de áudios">
           ${cardsHtml}
         </section>
 
-        <!-- 6. Seção de Histórico Recente -->
-        <section class="mental-history-panel">
-          <div class="mental-history-head">
-            <div>
+        <section class="mental-history-panel" aria-label="Últimos áudios ouvidos">
+          <div class="tz-history-main">
+            <div class="tz-history-badge" aria-hidden="true">🎧</div>
+            <div class="tz-history-heading">
               <h2>Últimos Áudios Ouvidos</h2>
-              <p>Seu histórico fica salvo neste dispositivo para facilitar seu retorno à rotina de foco.</p>
+              <p>Continue sua evolução mental e retome de onde parou.</p>
             </div>
+            <div class="tz-progress-track-wrap">
+              <div class="tz-progress-thumb">
+                ${latestArt ? `<img src="${latestArt}" alt="" aria-hidden="true" />` : `<span>${latest.icon}</span>`}
+              </div>
+              <div class="tz-progress-meta">
+                <div class="tz-progress-title-row">
+                  <span>${latest.title}</span>
+                  <span class="tz-progress-time" id="tzProgressTime">${formatSeconds(elapsed)} / ${formatSeconds(totalSec)}</span>
+                </div>
+                <div class="tz-progress-rail">
+                  <div class="tz-progress-fill" id="tzProgressFill" style="width:${pct}%"></div>
+                </div>
+              </div>
+            </div>
+            <button class="tz-history-play-btn" type="button" onclick="${isPlaying && selected.id === latest.id ? 'stopMentalAudio()' : `playMentalAudio('${latest.id}')`}" aria-label="${isPlaying && selected.id === latest.id ? 'Parar' : 'Ouvir'} ${latest.title}">
+              ${isPlaying && selected.id === latest.id ? '■' : '▶'}
+            </button>
           </div>
-          <div class="mental-history-chips">
-            ${historyChips}
-          </div>
+          <div class="mental-history-chips">${historyChips}</div>
         </section>
       </main>
     `;

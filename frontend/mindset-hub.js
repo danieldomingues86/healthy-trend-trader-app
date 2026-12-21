@@ -416,7 +416,110 @@
 
     root.innerHTML = `
       <div class="mindset-hub" data-mindset-theme="${activeTheme}">
-        <!-- 1. GALERIA PRINCIPAL — 7 EXPERIÊNCIAS (GRADE RESPONSIVA EQUILIBRADA WHITE / BLACK) -->
+        <!-- 1. PAINÉIS SUPERIORES ESPELHADOS (3 WIDGETS) -->
+        <section class="mindset-bottom-row" aria-label="Widgets de estado, evolução e frase do dia">
+          <!-- Painel 1: Meu Estado Mental -->
+          <article class="mindset-widget mindset-widget-state" id="mindsetCheckinCard">
+            <div class="mindset-widget-head">
+              <div class="mindset-widget-title-group">
+                <span class="mindset-widget-icon state-head-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 12h2M8.5 7.5v9M12 4.5v15M15.5 8.5v7M18 12h2"/>
+                  </svg>
+                </span>
+                <div>
+                  <h3>Meu Estado Mental</h3>
+                  <p>Como você está agora?</p>
+                </div>
+              </div>
+            </div>
+            <div class="mindset-state-options" role="radiogroup" aria-label="Como você está agora?">
+              <button class="mindset-state-btn ${activeState === 'calm' ? 'active' : ''}" type="button" role="radio" aria-checked="${activeState === 'calm'}" data-state="calm" onclick="selectMentalState('calm')" aria-label="Calmo">
+                <span class="mindset-state-circle"><span class="mindset-state-emoji" aria-hidden="true">😌</span></span>
+                <span class="mindset-state-label">Calmo</span>
+              </button>
+              <button class="mindset-state-btn ${activeState === 'good' ? 'active' : ''}" type="button" role="radio" aria-checked="${activeState === 'good'}" data-state="good" onclick="selectMentalState('good')" aria-label="Bem">
+                <span class="mindset-state-circle"><span class="mindset-state-emoji" aria-hidden="true">😀</span></span>
+                <span class="mindset-state-label">Bem</span>
+              </button>
+              <button class="mindset-state-btn ${activeState === 'neutral' ? 'active' : ''}" type="button" role="radio" aria-checked="${activeState === 'neutral'}" data-state="neutral" onclick="selectMentalState('neutral')" aria-label="Neutro">
+                <span class="mindset-state-circle"><span class="mindset-state-emoji" aria-hidden="true">😐</span></span>
+                <span class="mindset-state-label">Neutro</span>
+              </button>
+              <button class="mindset-state-btn ${activeState === 'anxious' ? 'active' : ''}" type="button" role="radio" aria-checked="${activeState === 'anxious'}" data-state="anxious" onclick="selectMentalState('anxious')" aria-label="Ansioso">
+                <span class="mindset-state-circle"><span class="mindset-state-emoji" aria-hidden="true">😟</span></span>
+                <span class="mindset-state-label">Ansioso</span>
+              </button>
+              <button class="mindset-state-btn ${activeState === 'agitated' ? 'active' : ''}" type="button" role="radio" aria-checked="${activeState === 'agitated'}" data-state="agitated" onclick="selectMentalState('agitated')" aria-label="Agitado">
+                <span class="mindset-state-circle"><span class="mindset-state-emoji" aria-hidden="true">😡</span></span>
+                <span class="mindset-state-label">Agitado</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Painel 2: Minha Evolução Mental -->
+          <article class="mindset-widget mindset-widget-evolution">
+            <div class="mindset-widget-head">
+              <div class="mindset-widget-title-group">
+                <span class="mindset-widget-icon evolution-head-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4.5 19.5V14M9.5 19.5V10.5M14.5 19.5V7M19.5 19.5V4"/>
+                  </svg>
+                </span>
+                <h3>Minha Evolução Mental</h3>
+              </div>
+              <div class="mindset-period-picker">
+                <select id="mindsetPeriodSelect" aria-label="Período da evolução mental">
+                  <option value="30" ${currentPeriod === '30' ? 'selected' : ''}>Últimos 30 dias</option>
+                  <option value="7" ${currentPeriod === '7' ? 'selected' : ''}>Últimos 7 dias</option>
+                  <option value="all" ${currentPeriod === 'all' ? 'selected' : ''}>Todo o histórico</option>
+                </select>
+              </div>
+            </div>
+            <div id="mindsetEvolutionMetricsContainer" class="mindset-evolution-kpis-wrap"></div>
+          </article>
+
+          <!-- Painel 3: Frase do dia -->
+          <article class="mindset-widget mindset-widget-quote">
+            <div class="mindset-quote-media" aria-hidden="true">
+              <img
+                class="mindset-quote-art"
+                data-mindset-art="quote"
+                data-active-theme="${activeTheme}"
+                data-src-black="${MINDSET_YIN_YANG_ASSETS.quote.black}"
+                data-src-white="${MINDSET_YIN_YANG_ASSETS.quote.white}"
+                src="${quoteArtSrc}"
+                style="object-position: ${MINDSET_YIN_YANG_ASSETS.quote.position};"
+                alt=""
+                decoding="async"
+                draggable="false"
+              />
+              <div class="mindset-quote-shade"></div>
+            </div>
+            <div class="mindset-widget-head">
+              <div class="mindset-widget-title-group">
+                <span class="mindset-widget-icon quote-head-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9.6 10.2a2.9 2.9 0 1 1-2.9-2.9c1.9 0 3.2 1.4 3.2 3.5 0 2.6-1.5 4.6-4 5.8"/>
+                    <path d="M19.2 10.2a2.9 2.9 0 1 1-2.9-2.9c1.9 0 3.2 1.4 3.2 3.5 0 2.6-1.5 4.6-4 5.8"/>
+                  </svg>
+                </span>
+                <h3>Frase do dia</h3>
+              </div>
+              <div class="mindset-quote-nav">
+                <button type="button" onclick="nextMindsetQuote(-1)" aria-label="Frase anterior">‹</button>
+                <span id="mindsetQuotePage">1 / ${quotes.length}</span>
+                <button type="button" onclick="nextMindsetQuote(1)" aria-label="Próxima frase">›</button>
+              </div>
+            </div>
+            <div class="mindset-quote-content">
+              <blockquote id="mindsetQuoteText">“${quotes[0].text}”</blockquote>
+              <cite id="mindsetQuoteAuthor">${quotes[0].author}</cite>
+            </div>
+          </article>
+        </section>
+
+        <!-- 2. GALERIA PRINCIPAL — 7 EXPERIÊNCIAS (GRADE RESPONSIVA EQUILIBRADA WHITE / BLACK) -->
         <section class="mindset-submodules-section" aria-label="Galeria de experiências de Mentalidade">
           <div class="mindset-module-grid">
             <!-- 01 — Trader Zen -->
@@ -593,109 +696,6 @@
               </div>
             </article>
           </div>
-        </section>
-
-        <!-- 2. PAINÉIS INFERIORES ESPELHADOS (3 WIDGETS) -->
-        <section class="mindset-bottom-row" aria-label="Widgets de estado, evolução e frase do dia">
-          <!-- Painel 1: Meu Estado Mental -->
-          <article class="mindset-widget mindset-widget-state" id="mindsetCheckinCard">
-            <div class="mindset-widget-head">
-              <div class="mindset-widget-title-group">
-                <span class="mindset-widget-icon state-head-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M4 12h2M8.5 7.5v9M12 4.5v15M15.5 8.5v7M18 12h2"/>
-                  </svg>
-                </span>
-                <div>
-                  <h3>Meu Estado Mental</h3>
-                  <p>Como você está agora?</p>
-                </div>
-              </div>
-            </div>
-            <div class="mindset-state-options" role="radiogroup" aria-label="Como você está agora?">
-              <button class="mindset-state-btn ${activeState === 'calm' ? 'active' : ''}" type="button" role="radio" aria-checked="${activeState === 'calm'}" data-state="calm" onclick="selectMentalState('calm')" aria-label="Calmo">
-                <span class="mindset-state-circle"><span class="mindset-state-emoji" aria-hidden="true">😌</span></span>
-                <span class="mindset-state-label">Calmo</span>
-              </button>
-              <button class="mindset-state-btn ${activeState === 'good' ? 'active' : ''}" type="button" role="radio" aria-checked="${activeState === 'good'}" data-state="good" onclick="selectMentalState('good')" aria-label="Bem">
-                <span class="mindset-state-circle"><span class="mindset-state-emoji" aria-hidden="true">😀</span></span>
-                <span class="mindset-state-label">Bem</span>
-              </button>
-              <button class="mindset-state-btn ${activeState === 'neutral' ? 'active' : ''}" type="button" role="radio" aria-checked="${activeState === 'neutral'}" data-state="neutral" onclick="selectMentalState('neutral')" aria-label="Neutro">
-                <span class="mindset-state-circle"><span class="mindset-state-emoji" aria-hidden="true">😐</span></span>
-                <span class="mindset-state-label">Neutro</span>
-              </button>
-              <button class="mindset-state-btn ${activeState === 'anxious' ? 'active' : ''}" type="button" role="radio" aria-checked="${activeState === 'anxious'}" data-state="anxious" onclick="selectMentalState('anxious')" aria-label="Ansioso">
-                <span class="mindset-state-circle"><span class="mindset-state-emoji" aria-hidden="true">😟</span></span>
-                <span class="mindset-state-label">Ansioso</span>
-              </button>
-              <button class="mindset-state-btn ${activeState === 'agitated' ? 'active' : ''}" type="button" role="radio" aria-checked="${activeState === 'agitated'}" data-state="agitated" onclick="selectMentalState('agitated')" aria-label="Agitado">
-                <span class="mindset-state-circle"><span class="mindset-state-emoji" aria-hidden="true">😡</span></span>
-                <span class="mindset-state-label">Agitado</span>
-              </button>
-            </div>
-          </article>
-
-          <!-- Painel 2: Minha Evolução Mental -->
-          <article class="mindset-widget mindset-widget-evolution">
-            <div class="mindset-widget-head">
-              <div class="mindset-widget-title-group">
-                <span class="mindset-widget-icon evolution-head-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M4.5 19.5V14M9.5 19.5V10.5M14.5 19.5V7M19.5 19.5V4"/>
-                  </svg>
-                </span>
-                <h3>Minha Evolução Mental</h3>
-              </div>
-              <div class="mindset-period-picker">
-                <select id="mindsetPeriodSelect" aria-label="Período da evolução mental">
-                  <option value="30" ${currentPeriod === '30' ? 'selected' : ''}>Últimos 30 dias</option>
-                  <option value="7" ${currentPeriod === '7' ? 'selected' : ''}>Últimos 7 dias</option>
-                  <option value="all" ${currentPeriod === 'all' ? 'selected' : ''}>Todo o histórico</option>
-                </select>
-              </div>
-            </div>
-            <div id="mindsetEvolutionMetricsContainer" class="mindset-evolution-kpis-wrap"></div>
-          </article>
-
-          <!-- Painel 3: Frase do dia -->
-          <article class="mindset-widget mindset-widget-quote">
-            <div class="mindset-quote-media" aria-hidden="true">
-              <img
-                class="mindset-quote-art"
-                data-mindset-art="quote"
-                data-active-theme="${activeTheme}"
-                data-src-black="${MINDSET_YIN_YANG_ASSETS.quote.black}"
-                data-src-white="${MINDSET_YIN_YANG_ASSETS.quote.white}"
-                src="${quoteArtSrc}"
-                style="object-position: ${MINDSET_YIN_YANG_ASSETS.quote.position};"
-                alt=""
-                decoding="async"
-                draggable="false"
-              />
-              <div class="mindset-quote-shade"></div>
-            </div>
-            <div class="mindset-widget-head">
-              <div class="mindset-widget-title-group">
-                <span class="mindset-widget-icon quote-head-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M9.6 10.2a2.9 2.9 0 1 1-2.9-2.9c1.9 0 3.2 1.4 3.2 3.5 0 2.6-1.5 4.6-4 5.8"/>
-                    <path d="M19.2 10.2a2.9 2.9 0 1 1-2.9-2.9c1.9 0 3.2 1.4 3.2 3.5 0 2.6-1.5 4.6-4 5.8"/>
-                  </svg>
-                </span>
-                <h3>Frase do dia</h3>
-              </div>
-              <div class="mindset-quote-nav">
-                <button type="button" onclick="nextMindsetQuote(-1)" aria-label="Frase anterior">‹</button>
-                <span id="mindsetQuotePage">1 / ${quotes.length}</span>
-                <button type="button" onclick="nextMindsetQuote(1)" aria-label="Próxima frase">›</button>
-              </div>
-            </div>
-            <div class="mindset-quote-content">
-              <blockquote id="mindsetQuoteText">“${quotes[0].text}”</blockquote>
-              <cite id="mindsetQuoteAuthor">${quotes[0].author}</cite>
-            </div>
-          </article>
         </section>
       </div>
     `;

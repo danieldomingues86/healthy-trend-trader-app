@@ -392,8 +392,14 @@
           <aside class="mre-decor-column" aria-hidden="true">
             <div class="mre-decor-art-frame">
               <img
-                class="mre-decor-art-img"
+                class="mre-decor-art-img mre-decor-art-dark"
                 src="assets/market-reading/market-reading-trader-tablet.jpg?v=20261216-1"
+                alt=""
+                decoding="async"
+              />
+              <img
+                class="mre-decor-art-img mre-decor-art-light"
+                src="assets/market-reading/market-reading-luz.jpg?v=20261221-1"
                 alt=""
                 decoding="async"
               />
