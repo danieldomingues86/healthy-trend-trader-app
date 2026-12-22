@@ -2,7 +2,7 @@
  * HEALTHY TREND TRADER — GESTÃO DA POSIÇÃO (TRADING COMMAND CENTER V2)
  *
  * Alta fidelidade visual e funcional:
- * - Gráfico Diário real integrado a data.ohlc + SMA 7 e SMA 200 + Abrir gráfico completo (#charts).
+ * - Gráfico Diário real integrado a data.ohlc + SMA 20 e SMA 200 + Abrir gráfico completo (#charts).
  * - Preservação integral de todos os cálculos financeiros, PositionManagementModel,
  *   ScaleInModel, Trading Rubric, histórico de eventos e fluxos operacionais.
  */
@@ -323,7 +323,7 @@
 
     container.innerHTML = `
       <div class="pcc-chart-floating-legend" data-pcc-chart-legend>
-        <span class="pcc-leg-row"><i class="pcc-leg-dot sma7"></i>SMA 7 <b>${sma7ValTxt}</b></span>
+        <span class="pcc-leg-row"><i class="pcc-leg-dot sma7"></i>SMA 20 <b>${sma7ValTxt}</b></span>
         <span class="pcc-leg-row"><i class="pcc-leg-dot sma200"></i>SMA 200 <b>${sma200ValTxt}</b></span>
       </div>
       <div class="pcc-chart-tooltip" data-pcc-tooltip></div>
@@ -355,7 +355,7 @@
         const idx = Math.max(0, Math.min(slice.length - 1, Math.floor(((relX - padL) / plotW) * slice.length)));
         const c = slice[idx];
         if (!c) return;
-        tip.innerHTML = `<strong>${esc(String(c.date).slice(0, 10))}</strong> · Fch <b>${num(c.close, 2)}</b> (Mín ${num(c.low, 2)} / Máx ${num(c.high, 2)})${Number.isFinite(c.sma7) ? ` · SMA 7: ${num(c.sma7, 2)}` : ''}${Number.isFinite(c.sma200) ? ` · SMA 200: ${num(c.sma200, 2)}` : ''}`;
+        tip.innerHTML = `<strong>${esc(String(c.date).slice(0, 10))}</strong> · Fch <b>${num(c.close, 2)}</b> (Mín ${num(c.low, 2)} / Máx ${num(c.high, 2)})${Number.isFinite(c.sma7) ? ` · SMA 20: ${num(c.sma7, 2)}` : ''}${Number.isFinite(c.sma200) ? ` · SMA 200: ${num(c.sma200, 2)}` : ''}`;
         tip.classList.add('visible');
       });
       svg.addEventListener('mouseleave', () => tip.classList.remove('visible'));

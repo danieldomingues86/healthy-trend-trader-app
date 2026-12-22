@@ -813,8 +813,8 @@
         if (itemMarket !== selectedMarket) return false;
       }
       if (condition !== 'ALL') {
-        if (condition === 'OVERSOLD' && item.statusCode !== 'OVERSOLD') return false;
-        if (condition === 'NEAR_OVERSOLD' && item.statusCode !== 'NEAR_OVERSOLD') return false;
+        if (condition === 'OVERSOLD' && (item.statusCode !== 'OVERSOLD' || item.averagesAligned === false)) return false;
+        if (condition === 'NEAR_OVERSOLD' && (item.statusCode !== 'NEAR_OVERSOLD' || item.averagesAligned === false)) return false;
       }
       if (search) {
         const symMatch = String(item.symbol || '').toUpperCase().includes(search);
@@ -828,9 +828,14 @@
   function renderVolatilityContextCard(summary, updatedLabel) {
     const sm = summary || {
       oversoldCount: 0,
-      oversoldLevel: 10,
+      oversoldLevel: 20,
+      stochasticPeriod: 8,
+      keltnerPeriod: 20,
       totalEvaluated: 0
     };
+    const stochP = sm.stochasticPeriod || 8;
+    const osLvl = sm.oversoldLevel || 20;
+    const kP = sm.keltnerPeriod || 20;
 
     return `
       <section class="radar-volatility-context-card" aria-label="Painel de contexto de Volatility Trading">
@@ -839,18 +844,18 @@
             <div class="radar-vol-icon" aria-hidden="true">⚡</div>
             <div>
               <h3>CENÁRIO 01 — CONTRAÇÃO E RETOMADA (VOLATILIDADE)</h3>
-              <p>Métrica de entrada: IFR de 2 períodos ≤ ${sm.oversoldLevel || 10} (gráfico Diário) · Reversão à Média</p>
+              <p>Configuração oficial: Estocástico Lento (${stochP}) ≤ ${osLvl} · SMA 20 / SMA 200 alinhadas · Banda de Keltner (${kP})</p>
             </div>
           </div>
           <div class="radar-vol-context-meta">
-            <span>Critério obrigatório: <strong>IFR(2) ≤ ${sm.oversoldLevel || 10}</strong></span>
+            <span>Critério de sobrevenda: <strong>Estocástico (${stochP}) ≤ ${osLvl}</strong></span>
             <span>Última atualização: <strong>${esc(updatedLabel)}</strong></span>
           </div>
         </div>
         <div class="radar-vol-context-stats">
           <div class="radar-vol-stat is-oversold">
             <span class="radar-vol-stat-num">${sm.oversoldCount || 0}</span>
-            <span class="radar-vol-stat-label">Oportunidades em Sobrevenda (IFR 2 ≤ ${sm.oversoldLevel || 10})</span>
+            <span class="radar-vol-stat-label">Oportunidades em Sobrevenda (Estocástico ${stochP} ≤ ${osLvl})</span>
           </div>
           <div class="radar-vol-stat is-total">
             <span class="radar-vol-stat-num">${sm.totalEvaluated || 0}</span>
@@ -972,7 +977,7 @@
         <div class="radar-empty-state">
           <div class="radar-empty-icon" aria-hidden="true">⚡</div>
           <h3>Nenhum ativo em Sobrevenda no momento</h3>
-          <p>No momento nenhum ativo monitorado com liquidez aprovada apresenta IFR(2) ≤ 10 no gráfico Diário. O Radar de Volatilidade lista exclusivamente oportunidades que atendem 100% o critério de entrada.</p>
+          <p>No momento nenhum ativo monitorado com liquidez aprovada apresenta Estocástico Lento (8) ≤ 20 e médias alinhadas (SMA 20 &gt; SMA 200) no gráfico Diário.</p>
         </div>
       `;
     }
@@ -982,14 +987,65 @@
       const marketLower = String(item.market || 'IBOV').toLowerCase();
       const isSelected = root.OpportunityRadarModel.isSelected(state.selectedTickers, sym);
 
-      const ifrVal = Number(item.ifr2 || 0);
+      const rsVal = Number.isFinite(Number(item.rsScore)) ? Math.round(Number(item.rsScore)) : null;
+      const rsInfoLocal = (rsVal !== null && root.TradingRubrics && typeof root.TradingRubrics.classifyRelativeStrength === 'function' && !item.rsLabel)
+        ? root.TradingRubrics.classifyRelativeStrength(rsVal, null)
+        : null;
+      const rsLabel = item.rsLabel || rsInfoLocal?.label || (rsVal === null ? '—' : (rsVal >= 90 ? 'Líder' : rsVal >= 70 ? 'Forte' : rsVal < 40 ? 'Fraco' : 'Neutro'));
+      const rsStatus = item.rsStatus || rsInfoLocal?.status || (rsVal === null ? 'neutral' : (rsVal >= 70 ? 'good' : rsVal < 40 ? 'bad' : 'neutral'));
+      const rsIsGood = rsStatus === 'good';
+      const rsIsBad = rsStatus === 'bad' || String(rsLabel).toLowerCase().includes('frac');
+      const rsChipText = rsVal !== null ? `${rsLabel} (${rsVal})` : '—';
+      const rsChipColor = rsVal === null ? 'var(--muted, #64748b)' : (rsIsGood ? '#15803d' : (rsIsBad ? '#b91c1c' : '#64748b'));
+      const rsChipBg = rsVal === null ? 'rgba(148, 163, 184, 0.14)' : (rsIsGood ? 'rgba(21, 128, 61, 0.14)' : (rsIsBad ? 'rgba(220, 38, 38, 0.13)' : 'rgba(100, 116, 139, 0.14)'));
+      const rsChipDot = rsVal === null ? '' : `<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:${rsChipColor};margin-right:5px;vertical-align:middle;"></span>`;
+      const rsTooltip = rsVal === null
+        ? 'Força Relativa (3M) indisponível para este ativo'
+        : (rsVal > 80
+          ? `Força Relativa (3M): ${rsChipText} — Acima do critério obrigatório (> 80)`
+          : `Força Relativa (3M): ${rsChipText} — Abaixo do critério obrigatório (> 80)`);
 
-      const dist = Number(item.distanceToOversold ?? (ifrVal - (item.oversoldLevel || 10)));
-      const distFormatted = dist <= 0
-        ? `${Math.abs(dist).toFixed(1)} pts abaixo da linha`
-        : '0.0 pts (no gatilho)';
+      const stochVal = Number(item.stochasticK ?? 0);
+      const hasStoch = Number.isFinite(Number(item.stochasticK));
+      const osLvl = item.oversoldLevel || 20;
 
-      const distColor = '#15803d';
+      const sma20 = Number.isFinite(Number(item.sma20)) ? Number(item.sma20) : null;
+      const sma200 = Number.isFinite(Number(item.sma200)) ? Number(item.sma200) : null;
+      const averagesAligned = Boolean(item.averagesAligned);
+      const maBadgeText = averagesAligned
+        ? 'Alinhadas'
+        : (sma20 !== null && sma200 !== null ? 'Desalinhadas' : 'Sem histórico');
+      const maBadgeColor = averagesAligned ? '#15803d' : '#b45309';
+      const maTooltip = (sma20 !== null && sma200 !== null)
+        ? `SMA 20: ${formatCurrency(sma20)} · SMA 200: ${formatCurrency(sma200)}`
+        : 'Histórico insuficiente para SMA 200';
+
+      const atrVal = Number.isFinite(Number(item.atr21)) ? Number(item.atr21) : null;
+      const atrPctVal = Number.isFinite(Number(item.atrPct)) ? Number(item.atrPct) : null;
+      const atrRegime = item.atrRegime || (atrPctVal !== null ? (atrPctVal < 3.0 ? 'Baixa' : (atrPctVal > 6.0 ? 'Elevada' : 'Normal')) : null);
+      const atrColor = atrRegime === 'Baixa' ? '#15803d' : (atrRegime === 'Normal' ? '#b45309' : (atrRegime === 'Elevada' ? '#b91c1c' : 'var(--muted, #64748b)'));
+      const atrBg = atrRegime === 'Baixa' ? 'rgba(21, 128, 61, 0.14)' : (atrRegime === 'Normal' ? 'rgba(217, 119, 6, 0.14)' : (atrRegime === 'Elevada' ? 'rgba(220, 38, 38, 0.13)' : 'rgba(148, 163, 184, 0.14)'));
+      const atrDot = atrRegime ? `<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:${atrColor};margin-right:5px;vertical-align:middle;"></span>` : '';
+      const atrSub = (atrVal !== null && atrPctVal !== null)
+        ? `ATR ${formatNumberPt(atrVal, 2)} | ${formatNumberPt(atrPctVal, 2)}%`
+        : '';
+      const atrTooltip = atrRegime
+        ? `Volatilidade (ATR 21): ${atrRegime} · ${atrSub} (Baixa < 3% · Normal 3%–6% · Elevada > 6%)`
+        : 'Volatilidade ATR (21) indisponível';
+
+      const keltnerLower = Number.isFinite(Number(item.keltnerLower)) ? Number(item.keltnerLower) : null;
+      const belowKeltner = Boolean(item.belowKeltnerLower);
+      const kDist = Number.isFinite(Number(item.distanceToKeltnerLowerPct)) ? Number(item.distanceToKeltnerLowerPct) : null;
+      const keltnerLabel = keltnerLower !== null
+        ? (belowKeltner
+          ? `Abaixo da banda (${formatSignedPercent(kDist)})`
+          : `${formatSignedPercent(kDist)} da banda inf.`)
+        : '—';
+      const keltnerColor = belowKeltner ? '#15803d' : 'var(--muted, #64748b)';
+      const keltnerTooltip = keltnerLower !== null
+        ? `Banda de Keltner (20): Inferior ${formatCurrency(keltnerLower)}`
+        : 'Banda de Keltner indisponível';
+
       const liqBadgeText = '✓ Aprovada';
       const liqTooltip = 'Liquidez operacional comprovada nos últimos pregões pelo Liquidity Gate global.';
       const tradesCount = resolveDailyTradesCount(item);
@@ -1001,7 +1057,7 @@
       return `
         <tr data-ticker="${esc(sym)}" class="row-oversold">
           <td>
-            <div class="radar-asset-cell" onclick="window.openRadarTickerChart('${esc(sym)}', 'VOLATILITY_TRADING')" style="cursor: pointer;" title="Abrir gráfico diário de ${esc(sym)} com IFR(2)">
+            <div class="radar-asset-cell" onclick="window.openRadarTickerChart('${esc(sym)}', 'VOLATILITY_TRADING')" style="cursor: pointer;" title="Abrir gráfico diário de ${esc(sym)} com Estocástico Lento (8), SMA 20/200 e Keltner (20)">
               ${renderAssetLogo(sym)}
               <div class="radar-asset-info">
                 <div class="radar-asset-title-row">
@@ -1018,16 +1074,28 @@
           <td>
             <span class="radar-price-val">${formatCurrency(item.price || item.close)}</span>
           </td>
-          <td class="col-center">
-            <span class="radar-ifr-val is-oversold">
-              ${formatNumberPt(ifrVal, 2)}
+          <td class="col-center" title="${esc(rsTooltip)}">
+            <span class="radar-oversold-level-tag font-numeric" style="display:inline-flex;align-items:center;white-space:nowrap;padding:3px 9px;border-radius:999px;color:${rsChipColor};background:${rsChipBg};border:1px solid ${rsChipColor}33;font-weight:700;font-size:11.5px;">
+              ${rsChipDot}${esc(rsChipText)}
             </span>
           </td>
           <td class="col-center">
-            <span class="radar-oversold-level-tag">≤ ${item.oversoldLevel || 10}</span>
+            <span class="radar-ifr-val is-oversold" title="Estocástico Lento (8, 3, 3) · Sobrevenda ≤ ${osLvl}">
+              ${hasStoch ? formatNumberPt(stochVal, 1) : '—'}
+            </span>
           </td>
-          <td class="col-center" style="font-size: 12px; font-weight: 600; color: ${distColor};">
-            ${esc(distFormatted)}
+          <td class="col-center" title="${esc(maTooltip)}">
+            <span class="radar-oversold-level-tag" style="color:${maBadgeColor};font-weight:700;">${esc(maBadgeText)}</span>
+            ${sma20 !== null && sma200 !== null ? `<div style="font-size:10px;opacity:0.78;margin-top:2px;">${formatNumberPt(sma20, 2)} / ${formatNumberPt(sma200, 2)}</div>` : ''}
+          </td>
+          <td class="col-center" title="${esc(atrTooltip)}">
+            <span class="radar-oversold-level-tag font-numeric" style="display:inline-flex;align-items:center;white-space:nowrap;padding:3px 9px;border-radius:999px;color:${atrColor};background:${atrBg};border:1px solid ${atrColor}33;font-weight:700;font-size:11.5px;">
+              ${atrDot}${esc(atrRegime || '—')}
+            </span>
+            ${atrSub ? `<div style="font-size:10px;opacity:0.8;margin-top:2px;white-space:nowrap;">${esc(atrSub)}</div>` : ''}
+          </td>
+          <td class="col-center" style="font-size: 12px; font-weight: 600; color: ${keltnerColor};" title="${esc(keltnerTooltip)}">
+            ${esc(keltnerLabel)}
           </td>
           <td class="col-center">
             <span class="radar-liquidity-pill" title="${esc(liqTooltip)}">
@@ -1041,16 +1109,16 @@
             </span>
           </td>
           <td class="col-center">
-            <span class="radar-status-pill is-oversold" title="⚡ SOBREVENDA (Gatilho Ativo)">
+            <span class="radar-status-pill is-oversold" title="⚡ SOBREVENDA (Estocástico ≤ ${osLvl})">
               ⚡ SOBREVENDA
             </span>
           </td>
           <td class="col-actions">
             <div class="radar-row-actions">
-              <button type="button" class="radar-btn-paper-trading" onclick="window.openRadarTradePlan('${esc(sym)}', 'VOLATILITY_TRADING')" title="Planejar trade de reversão à média na tela Novo Trade">
+              <button type="button" class="radar-btn-paper-trading" onclick="window.openRadarTradePlan('${esc(sym)}', 'VOLATILITY_TRADING')" title="Planejar trade na tela Novo Trade">
                 + Planejar Trade
               </button>
-              <button type="button" class="radar-btn-view-chart" onclick="window.openRadarTickerChart('${esc(sym)}', 'VOLATILITY_TRADING')" title="Ver gráfico com IFR (2)">
+              <button type="button" class="radar-btn-view-chart" onclick="window.openRadarTickerChart('${esc(sym)}', 'VOLATILITY_TRADING')" title="Ver gráfico com Estocástico (8), SMA 20/200 e Keltner (20)">
                 Ver gráfico <span aria-hidden="true">→</span>
               </button>
               <button type="button" class="radar-btn-select ${isSelected ? 'selected' : ''}" onclick="window.toggleRadarRowSelection('${esc(sym)}')">
@@ -1064,15 +1132,17 @@
 
     return `
       <div class="radar-table-wrap">
-        <table class="radar-table radar-volatility-table" aria-label="Oportunidades de Volatility Trading (IFR 2)">
+        <table class="radar-table radar-volatility-table" aria-label="Oportunidades de Volatilidade (Estocástico 8, SMA 20/200 e Keltner 20)">
           <thead>
             <tr>
               <th>ATIVO</th>
               <th class="col-center">MERCADO</th>
               <th>PREÇO ATUAL</th>
-              <th class="col-center">IFR (2) ATUAL</th>
-              <th class="col-center">NÍVEL CONFIGURADO</th>
-              <th class="col-center">ZONA DE ENTRADA</th>
+              <th class="col-center" title="Força Relativa (3M) — critério obrigatório: > 80">FORÇA RELATIVA</th>
+              <th class="col-center">ESTOCÁSTICO (8)</th>
+              <th class="col-center">MÉDIAS (20 / 200)</th>
+              <th class="col-center" title="Volatilidade ATR (21): Baixa (< 3%), Normal (3%–6%) ou Elevada (> 6%)">VOLATILIDADE (ATR 21)</th>
+              <th class="col-center">KELTNER (20)</th>
               <th class="col-center">LIQUIDEZ</th>
               <th class="col-center" title="Número de negócios realizados pelo ativo no dia">NEGÓCIOS (DIA)</th>
               <th class="col-center">STATUS DA OPORTUNIDADE</th>
@@ -1178,7 +1248,7 @@
             </span>
           </td>
           <td class="col-center">
-            <span class="radar-green-pill" title="Inclinação da SMA 200: ${esc(item.sma200SlopeLabel || 'Ascendente')} (Δ5p: ${item.sma200Slope != null ? (item.sma200Slope > 0 ? '+' : '') + Number(item.sma200Slope).toFixed(2) : '+0.00'}) • Preço ${esc(item.priceVsSma200 || 'Acima')} da SMA 200 e ${esc(item.priceVsSma7 || 'Acima')} da SMA 7">
+            <span class="radar-green-pill" title="Inclinação da SMA 200: ${esc(item.sma200SlopeLabel || 'Ascendente')} (Δ5p: ${item.sma200Slope != null ? (item.sma200Slope > 0 ? '+' : '') + Number(item.sma200Slope).toFixed(2) : '+0.00'}) • Preço ${esc(item.priceVsSma200 || 'Acima')} da SMA 200 e ${esc(item.priceVsSma7 || 'Acima')} da SMA 20">
               ↗ ${esc(item.sma200SlopeLabel || 'Ascendente')}
             </span>
           </td>
@@ -1255,7 +1325,7 @@
               <th>ATIVO</th>
               <th class="col-center">GRADE</th>
               <th class="col-center">PREÇO</th>
-              <th class="col-center" title="Média Móvel Simples de 7 períodos">SMA 7</th>
+              <th class="col-center" title="Média Móvel Simples de 20 períodos">SMA 20</th>
               <th class="col-center" title="Média Móvel Simples de 200 períodos">SMA 200</th>
               <th class="col-center" title="Estocástico Lento (8 períodos)">ESTOCÁSTICO (8)</th>
               <th class="col-center" title="Inclinação estrutural da SMA 200 comparada a 5 pregões anteriores">ESTRUTURA (SMA 200)</th>
@@ -1891,7 +1961,23 @@
                       ? '<svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#d99a18"/><path d="M10 6v4.5M10 13.8h.01" stroke="white" stroke-width="2.2" stroke-linecap="round"/></svg>'
                       : '<svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#159967"/><path d="M6 10.2L8.7 13 14 7.5" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
                   }</span>
-                  <span>Ciclo de Mercado Positivo: regime de alta e expansão no gráfico Diário (Market Regime Engine oficial)</span>
+                  <span>
+                    Ciclo de Mercado Positivo: regime de alta e expansão no gráfico Diário (Market Regime Engine oficial)
+                    ${(() => {
+                      const activeMkt = String(state.filters?.market || '').toUpperCase();
+                      const bdrConf = state.bdrInternationalConfirmation || state.marketCycles?.BDRs?.bdrInternationalConfirmation || null;
+                      if (activeMkt !== 'BDRS' || !bdrConf) return '';
+                      const bdrxInfo = bdrConf.bdrx ? `BDRX: ${bdrConf.bdrx.isPositive ? 'alta' : 'baixa'} (${bdrConf.bdrx.score ?? '—'})` : '';
+                      const intlParts = Array.isArray(bdrConf.internationalIndices)
+                        ? bdrConf.internationalIndices.map(idx => `${idx.name} (${idx.symbol}): ${idx.isPositive ? 'alta' : 'baixa'} (${idx.score ?? '—'})`)
+                        : [];
+                      const reasonParts = [bdrxInfo, ...intlParts].filter(Boolean).join(' · ');
+                      const outcome = bdrConf.allowNewBuys
+                        ? 'Confirmação internacional positiva.'
+                        : 'Novas compras de BDRs bloqueadas enquanto S&P 500 / Nasdaq-100 não confirmarem alta.';
+                      return `<small style="display:block;margin-top:3px;font-size:11.5px;opacity:0.86;line-height:1.35;">Motivo (BDRs): ${esc(reasonParts)} — ${esc(outcome)}</small>`;
+                    })()}
+                  </span>
                   <span class="radar-criteria-state ${resolveRegimeVisualMode(activeCycle) === 'DEFENSE' ? 'is-defense' : resolveRegimeVisualMode(activeCycle) === 'WAIT' ? 'is-blocked' : 'is-ok'}">${resolveRegimeVisualMode(activeCycle) === 'DEFENSE' ? 'Bloqueado (Defesa)' : resolveRegimeVisualMode(activeCycle) === 'WAIT' ? 'Modo Espera' : 'Autorizado'}</span>
                 </li>
                 <li>

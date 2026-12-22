@@ -732,7 +732,7 @@
       sma7Series = chartInstance.addLineSeries({
         color: SMA_SLOPE_UP_COLOR,
         lineWidth: 1.5,
-        title: 'SMA 7',
+        title: 'SMA 20',
         priceLineVisible: false,
         visible: !!(indicatorPrefs.sma7 ?? indicatorPrefs.ema10)
       });
@@ -2081,14 +2081,43 @@
                 <span class="vision-status ${cycleStatus}">● ${escapeHtml(tickerData.marketCycle.regime)}</span>
               </div>
             </div>
-            <div class="summary-check-row">
-              <div class="summary-check-left">
-                <span class="summary-check-icon">${ICONS.trend}</span> Tendência
-              </div>
-              <div class="summary-check-right">
-                <span class="vision-status ${trendStatus}">● ${escapeHtml(tickerData.trend.formula || tickerData.trend.status)}</span>
-              </div>
-            </div>
+            ${(() => {
+              const s20Arr = tickerData.indicators?.sma20 || tickerData.indicators?.sma7 || [];
+              const s200Arr = tickerData.indicators?.sma200 || [];
+              const calcDir = (arr, backendDir) => {
+                if (backendDir && backendDir !== 'Indisponível') return String(backendDir).toLowerCase();
+                if (Array.isArray(arr) && arr.length >= 2) {
+                  const last = Number(arr[arr.length - 1]?.value);
+                  const prev = Number(arr[arr.length - 2]?.value);
+                  if (Number.isFinite(last) && Number.isFinite(prev)) {
+                    return last > prev ? 'ascendente' : (last < prev ? 'descendente' : 'lateral');
+                  }
+                }
+                return null;
+              };
+              const d20 = calcDir(s20Arr, tickerData.trend?.sma20Direction);
+              const d200 = calcDir(s200Arr, tickerData.trend?.sma200Direction);
+              const clsFor = (d) => d === 'ascendente' ? 'good' : (d === 'descendente' ? 'bad' : 'neutral');
+              const labelFor = (ma, d) => d ? `${ma} ${d}` : `${ma} indisponível`;
+              return `
+                <div class="summary-check-row">
+                  <div class="summary-check-left">
+                    <span class="summary-check-icon">${ICONS.trend}</span> Tendência (Curto)
+                  </div>
+                  <div class="summary-check-right">
+                    <span class="vision-status ${clsFor(d20)}">● ${escapeHtml(labelFor('SMA 20', d20))}</span>
+                  </div>
+                </div>
+                <div class="summary-check-row">
+                  <div class="summary-check-left">
+                    <span class="summary-check-icon">${ICONS.trend}</span> Tendência (Longo)
+                  </div>
+                  <div class="summary-check-right">
+                    <span class="vision-status ${clsFor(d200)}">● ${escapeHtml(labelFor('SMA 200', d200))}</span>
+                  </div>
+                </div>
+              `;
+            })()}
             <div class="summary-check-row">
               <div class="summary-check-left">
                 <span class="summary-check-icon">${ICONS.trigger}</span> Gatilho
@@ -2853,30 +2882,52 @@
 
     wrapper.style.display = 'flex';
 
-    // Calcula ou extrai série Estocástico Lento (8)
-    let kSeriesData = [];
-    let dSeriesData = [];
+    // Alinha as séries do Estocástico 1:1 com cada barra de `data.ohlc` usando pontos
+    // de espaço em branco ({ time }) para barras iniciais sem valor, garantindo que o índice
+    // lógico do oscilador case exatamente com os candlesticks em qualquer zoom/scroll.
+    let rawK = [];
+    let rawD = [];
 
     if (Array.isArray(data.indicators?.stochK) && data.indicators.stochK.length > 0) {
-      kSeriesData = data.indicators.stochK;
-      if (Array.isArray(data.indicators?.stochD)) dSeriesData = data.indicators.stochD;
+      rawK = data.indicators.stochK;
+      if (Array.isArray(data.indicators?.stochD)) rawD = data.indicators.stochD;
     } else if (Array.isArray(data.indicators?.stochastic) && data.indicators.stochastic.length > 0) {
-      kSeriesData = data.indicators.stochastic;
-      if (Array.isArray(data.indicators?.stochD)) dSeriesData = data.indicators.stochD;
+      rawK = data.indicators.stochastic;
+      if (Array.isArray(data.indicators?.stochD)) rawD = data.indicators.stochD;
     } else if (Array.isArray(data.ohlc) && data.ohlc.length > 0) {
       if (window.TechnicalAnalysisConfig && typeof window.TechnicalAnalysisConfig.calculateSlowStochastic === 'function') {
         const calcRes = window.TechnicalAnalysisConfig.calculateSlowStochastic(data.ohlc, 8, 3, 3);
         for (let i = 0; i < data.ohlc.length; i++) {
           const t = data.ohlc[i].time;
-          if (calcRes.k[i] !== null && Number.isFinite(calcRes.k[i])) kSeriesData.push({ time: t, value: calcRes.k[i] });
-          if (calcRes.d[i] !== null && Number.isFinite(calcRes.d[i])) dSeriesData.push({ time: t, value: calcRes.d[i] });
+          if (calcRes.k[i] !== null && Number.isFinite(calcRes.k[i])) rawK.push({ time: t, value: calcRes.k[i] });
+          if (calcRes.d[i] !== null && Number.isFinite(calcRes.d[i])) rawD.push({ time: t, value: calcRes.d[i] });
         }
       } else if (Array.isArray(data.indicators?.ifr2)) {
-        kSeriesData = data.indicators.ifr2;
+        rawK = data.indicators.ifr2;
       }
     }
 
-    if (!kSeriesData.length) return;
+    if (!rawK.length) return;
+
+    const kByTime = new Map(rawK.map(p => [p.time, p.value]));
+    const dByTime = new Map(rawD.map(p => [p.time, p.value]));
+    const kSeriesData = [];
+    const dSeriesData = [];
+
+    if (Array.isArray(data.ohlc) && data.ohlc.length > 0) {
+      for (let i = 0; i < data.ohlc.length; i++) {
+        const t = data.ohlc[i].time;
+        const kv = kByTime.get(t);
+        const dv = dByTime.get(t);
+        kSeriesData.push(Number.isFinite(kv) ? { time: t, value: kv } : { time: t });
+        if (rawD.length > 0) {
+          dSeriesData.push(Number.isFinite(dv) ? { time: t, value: dv } : { time: t });
+        }
+      }
+    } else {
+      kSeriesData.push(...rawK);
+      dSeriesData.push(...rawD);
+    }
 
     const isDark = isDarkTheme();
     const chartBg = isDark ? '#111111' : '#ffffff';
@@ -2913,7 +2964,9 @@
       color: '#38bdf8',
       lineWidth: 2,
       priceScaleId: 'right',
-      title: '%K (8)',
+      title: '',
+      priceLineVisible: false,
+      lastValueVisible: false,
       autoscaleInfoProvider: () => ({
         priceRange: {
           minValue: 0,
@@ -2950,13 +3003,15 @@
         color: '#f59e0b',
         lineWidth: 1.5,
         priceScaleId: 'right',
-        title: '%D (3)'
+        title: '',
+        priceLineVisible: false,
+        lastValueVisible: false
       });
       stochDSeries.setData(dSeriesData);
     }
 
-    const lastK = kSeriesData[kSeriesData.length - 1]?.value;
-    const lastD = dSeriesData[dSeriesData.length - 1]?.value;
+    const lastK = rawK[rawK.length - 1]?.value;
+    const lastD = rawD[rawD.length - 1]?.value;
     updateIfrLegendAndBadge(lastK, lastD);
 
     // Sincroniza faixa visível entre o gráfico principal e o oscilador
@@ -2988,13 +3043,13 @@
       // Sincroniza crosshair move
       chartInstance.subscribeCrosshairMove(param => {
         if (!param || !param.time) {
-          updateIfrLegendAndBadge(kSeriesData[kSeriesData.length - 1]?.value, dSeriesData[dSeriesData.length - 1]?.value);
+          updateIfrLegendAndBadge(rawK[rawK.length - 1]?.value, rawD[rawD.length - 1]?.value);
           return;
         }
-        const matchK = kSeriesData.find(item => item.time === param.time);
-        const matchD = dSeriesData.find(item => item.time === param.time);
-        if (matchK) {
-          updateIfrLegendAndBadge(matchK.value, matchD?.value);
+        const matchK = kByTime.get(param.time);
+        const matchD = dByTime.get(param.time);
+        if (Number.isFinite(matchK)) {
+          updateIfrLegendAndBadge(matchK, matchD);
         }
       });
     }
@@ -3100,12 +3155,12 @@
     const lineData = data.ohlc.map(c => ({ time: c.time, value: c.close }));
     lineSeries.setData(lineData);
 
-    // SMA 7 Line (Média Móvel Simples 7 - Curta / Rastreio)
+    // SMA 20 Line (Média Móvel Simples 7 - Curta / Rastreio)
     const isSma7Vis = !!(indicatorPrefs.sma7 ?? indicatorPrefs.ema10);
     sma7Series = chartInstance.addLineSeries({
       color: SMA_SLOPE_UP_COLOR,
       lineWidth: 1.5,
-      title: 'SMA 7',
+      title: 'SMA 20',
       priceLineVisible: false,
       visible: isSma7Vis
     });
@@ -3213,7 +3268,7 @@
         legendInd.innerHTML = `
           <span class="legend-ema10" style="display: ${isEma10Vis ? 'inline' : 'none'}">EMA 10: ${formatNumber(data.indicators.ema10?.at(-1)?.value ?? data.indicators.ema9?.at(-1)?.value)}</span>
           <span class="legend-ema72" style="display: ${isEma72Vis ? 'inline' : 'none'}">EMA 72: ${formatNumber(data.indicators.ema72?.at(-1)?.value ?? data.indicators.ema30?.at(-1)?.value)}</span>
-          <span class="legend-sma7" style="display: ${indicatorPrefs.sma7 ? 'inline' : 'none'}; color: #f59e0b; font-weight: 700;">SMA 7: ${formatNumber(data.indicators.sma7?.at(-1)?.value ?? (sma7Series ? data.ohlc.at(-1)?.close : null))}</span>
+          <span class="legend-sma7" style="display: ${indicatorPrefs.sma7 ? 'inline' : 'none'}; color: #f59e0b; font-weight: 700;">SMA 20: ${formatNumber(data.indicators.sma7?.at(-1)?.value ?? (sma7Series ? data.ohlc.at(-1)?.close : null))}</span>
           <span class="legend-ema21" style="display: ${indicatorPrefs.ema21 ? 'inline' : 'none'}; color: #3b82f6; font-weight: 700;">EMA 21: ${formatNumber(ema21Series ? data.ohlc.at(-1)?.close : null)}</span>
           <span class="legend-ema50" style="display: ${indicatorPrefs.ema50 ? 'inline' : 'none'}; color: #a855f7; font-weight: 700;">EMA 50: ${formatNumber(ema50Series ? data.ohlc.at(-1)?.close : null)}</span>
           <span class="legend-ema200" style="display: ${indicatorPrefs.ema200 ? 'inline' : 'none'}; color: #ef4444; font-weight: 700;">EMA 200: ${formatNumber(ema200Series ? data.ohlc.at(-1)?.close : null)}</span>
@@ -3250,7 +3305,7 @@
         const isSma7Vis = !!(indicatorPrefs.sma7 ?? indicatorPrefs.ema10);
         const isSma200Vis = !!(indicatorPrefs.sma200 ?? indicatorPrefs.ema72);
         legendInd.innerHTML = `
-          <span class="legend-sma7" style="display: ${isSma7Vis ? 'inline' : 'none'}; color: #0d9488; font-weight: 700;">SMA 7: ${formatNumber(s7?.value ?? e10?.value ?? data.indicators.sma7?.at(-1)?.value)}</span>
+          <span class="legend-sma7" style="display: ${isSma7Vis ? 'inline' : 'none'}; color: #0d9488; font-weight: 700;">SMA 20: ${formatNumber(s7?.value ?? e10?.value ?? data.indicators.sma7?.at(-1)?.value)}</span>
           <span class="legend-sma200" style="display: ${isSma200Vis ? 'inline' : 'none'}; color: #d97706; font-weight: 700;">SMA 200: ${formatNumber(s200?.value ?? e72?.value ?? data.indicators.sma200?.at(-1)?.value)}</span>
           <span class="legend-vol" style="display: ${indicatorPrefs.volume ? 'inline' : 'none'}">Volume: ${vol?.value ? (vol.value / 1e6).toFixed(1) + 'M' : '—'}</span>
           <span id="legendCompareTag" style="display: ${activeBenchmark ? 'inline-block' : 'none'};" class="chart-comparison-active-tag">${activeBenchmark ? 'vs ' + activeBenchmark : ''}</span>

@@ -211,43 +211,44 @@ function calculateATRPercentageSeries(candles, period = 21) {
 }
 
 /**
- * Classifica a Direção técnica oficial unificada com SMA 7 e SMA 200 no Diário:
- * UP: Preço > SMA 7 E Preço > SMA 200 E SMA 7 > SMA 200
- * DOWN: Preço < SMA 7 E Preço < SMA 200 E SMA 7 < SMA 200
+ * Classifica a Direção técnica oficial unificada com SMA 20 e SMA 200 no Diário:
+ * UP: Preço > SMA 20 E Preço > SMA 200 E SMA 20 > SMA 200
+ * DOWN: Preço < SMA 20 E Preço < SMA 200 E SMA 20 < SMA 200
  * SIDEWAYS: Preço entre ou sobre as médias (nem estritamente UP nem estritamente DOWN)
  */
 function classifyDirection(candlesOrReading) {
-  let price, sma7, sma200;
+  let price, sma20, sma200;
 
   if (candlesOrReading && typeof candlesOrReading === 'object' && !Array.isArray(candlesOrReading)) {
     price = (candlesOrReading.price !== null && candlesOrReading.price !== undefined && candlesOrReading.price !== '') ? Number(candlesOrReading.price) : NaN;
-    sma7 = (candlesOrReading.sma7 != null || candlesOrReading.sma_7 != null || candlesOrReading.ema10 != null || candlesOrReading.ema_10 != null || candlesOrReading.ema9 != null)
-      ? Number(candlesOrReading.sma7 ?? candlesOrReading.sma_7 ?? candlesOrReading.ema10 ?? candlesOrReading.ema_10 ?? candlesOrReading.ema9)
+    sma20 = (candlesOrReading.sma20 != null || candlesOrReading.sma_20 != null || candlesOrReading.sma7 != null || candlesOrReading.sma_7 != null || candlesOrReading.ema10 != null || candlesOrReading.ema_10 != null || candlesOrReading.ema9 != null)
+      ? Number(candlesOrReading.sma20 ?? candlesOrReading.sma_20 ?? candlesOrReading.sma7 ?? candlesOrReading.sma_7 ?? candlesOrReading.ema10 ?? candlesOrReading.ema_10 ?? candlesOrReading.ema9)
       : NaN;
     sma200 = (candlesOrReading.sma200 != null || candlesOrReading.sma_200 != null || candlesOrReading.ema30 != null || candlesOrReading.ema_30 != null || candlesOrReading.ema72 != null || candlesOrReading.ema_72 != null)
       ? Number(candlesOrReading.sma200 ?? candlesOrReading.sma_200 ?? candlesOrReading.ema30 ?? candlesOrReading.ema_30 ?? candlesOrReading.ema72 ?? candlesOrReading.ema_72)
       : NaN;
   } else if (Array.isArray(candlesOrReading)) {
     const candles = candlesOrReading;
-    if (candles.length < 7) {
-      return { direction: 'INSUFFICIENT_DATA', price: null, sma7: null, sma200: null, ema10: null, ema30: null, ema72: null, structure: false };
+    if (candles.length < 20) {
+      return { direction: 'INSUFFICIENT_DATA', price: null, sma20: null, sma7: null, sma200: null, ema10: null, ema30: null, ema72: null, structure: false };
     }
     const reading = scoreCycle(candles);
     price = Number(reading?.price);
-    sma7 = Number(reading?.sma7 ?? reading?.ema10 ?? reading?.ema9);
+    sma20 = Number(reading?.sma20 ?? reading?.sma7 ?? reading?.ema10 ?? reading?.ema9);
     sma200 = Number(reading?.sma200 ?? reading?.ema30 ?? reading?.ema72);
   }
 
-  if (!Number.isFinite(price) || !Number.isFinite(sma7) || !Number.isFinite(sma200)) {
-    return { direction: 'INSUFFICIENT_DATA', price: null, sma7: null, sma200: null, ema10: null, ema30: null, ema72: null, structure: false };
+  if (!Number.isFinite(price) || !Number.isFinite(sma20) || !Number.isFinite(sma200)) {
+    return { direction: 'INSUFFICIENT_DATA', price: null, sma20: null, sma7: null, sma200: null, ema10: null, ema30: null, ema72: null, structure: false };
   }
 
-  const res = TechnicalAnalysisConfig.classifyDirection({ price, sma7, sma200 });
+  const res = TechnicalAnalysisConfig.classifyDirection({ price, sma20, sma200 });
 
   return {
     direction: res.direction,
     price: res.price,
-    sma7: res.sma7,
+    sma20: res.sma20,
+    sma7: res.sma20,
     sma200: res.sma200,
     ema10: res.sma7,
     ema30: res.sma200,
@@ -326,13 +327,13 @@ function combineRegime(direction, volatility) {
 
 /**
  * Calcula série diária completa de regimes para um benchmark sem viés de look-ahead.
- * Configuração técnica oficial unificada: SMA 7 e SMA 200 + Estocástico Lento (8).
+ * Configuração técnica oficial unificada: SMA 20 e SMA 200 + Estocástico Lento (8).
  */
 function calculateBenchmarkRegimes(candles, benchmarkId = 'IBOV') {
-  if (!Array.isArray(candles) || candles.length < 7) return [];
+  if (!Array.isArray(candles) || candles.length < 20) return [];
 
   const closes = candles.map(c => Number(c.adjustedClose ?? c.close));
-  const sma7Arr = TechnicalAnalysisConfig.calculateSMA(closes, 7);
+  const sma20Arr = TechnicalAnalysisConfig.calculateSMA(closes, TechnicalAnalysisConfig.SHORT_SMA_PERIOD || 20);
   const sma200Period = Math.min(200, closes.length);
   const sma200Arr = TechnicalAnalysisConfig.calculateSMA(closes, sma200Period);
   const stochData = TechnicalAnalysisConfig.calculateSlowStochastic(candles, 8, 3, 3);
@@ -347,7 +348,7 @@ function calculateBenchmarkRegimes(candles, benchmarkId = 'IBOV') {
     const candle = candles[i];
     const date = formatDateIso(candle.date);
     const price = closes[i];
-    const sma7 = sma7Arr[i];
+    const sma20 = sma20Arr[i];
     const sma200 = sma200Arr[i];
     const atrInfo = atrSeries[i];
     const atrPct = atrInfo?.atrPct;
@@ -360,14 +361,14 @@ function calculateBenchmarkRegimes(candles, benchmarkId = 'IBOV') {
       }
     }
 
-    if (i < 6 || validPcts.length < smaPeriod || !Number.isFinite(sma7) || !Number.isFinite(sma200)) {
+    if (i < 19 || validPcts.length < smaPeriod || !Number.isFinite(sma20) || !Number.isFinite(sma200)) {
       continue;
     }
 
-    // Direção (Ciclo de Mercado Diário: SMA 7 e SMA 200)
-    // Confirmação mandatória: UP exige alinhamento SMA 7 > SMA 200 e preço acima de ambas.
-    // DOWN exige alinhamento SMA 7 < SMA 200 e preço abaixo de ambas.
-    const dirRes = TechnicalAnalysisConfig.classifyDirection({ price, sma7, sma200 });
+    // Direção (Ciclo de Mercado Diário: SMA 20 e SMA 200)
+    // Confirmação mandatória: UP exige alinhamento SMA 20 > SMA 200 e preço acima de ambas.
+    // DOWN exige alinhamento SMA 20 < SMA 200 e preço abaixo de ambas.
+    const dirRes = TechnicalAnalysisConfig.classifyDirection({ price, sma20, sma200 });
     const direction = dirRes.direction;
 
     // Volatilidade
@@ -386,18 +387,19 @@ function calculateBenchmarkRegimes(candles, benchmarkId = 'IBOV') {
       volatility,
       regime,
       close_price: Number(price.toFixed(4)),
-      sma_7: Number(sma7.toFixed(4)),
+      sma_20: Number(sma20.toFixed(4)),
+      sma_7: Number(sma20.toFixed(4)),
       sma_200: Number(sma200.toFixed(4)),
       stoch_k: stochK,
       stoch_d: stochD,
-      ema_10: Number(sma7.toFixed(4)),
+      ema_10: Number(sma20.toFixed(4)),
       ema_30: Number(sma200.toFixed(4)),
       ema_72: Number(sma200.toFixed(4)),
       atr_21: Number((atrInfo.atr || 0).toFixed(4)),
       atr_percentage: Number(atrPct.toFixed(4)),
       atr_percentage_sma_252: Number(atrPctSma252.toFixed(4)),
       volatility_deviation: Number(volatilityDeviation.toFixed(2)),
-      calculation_version: 'v3_sma7_200_stoch8'
+      calculation_version: 'v4_sma20_200_stoch8'
     });
   }
 

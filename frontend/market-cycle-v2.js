@@ -761,26 +761,26 @@
 
     if (isConfirmedFavorable) {
       tfGuidance = t(
-        'Ambiente favorável (SMA 7 e SMA 200 no Diário): médias alinhadas (Média 7 > Média 200) e preço acima das médias para condução, expansão e novos setups em confluência.',
-        'Favorable environment (SMA 7 and SMA 200 on Daily): aligned moving averages (SMA 7 > SMA 200) and price above averages for trend continuation and setups.'
+        'Ambiente favorável (SMA 20 e SMA 200 no Diário): médias alinhadas (Média 20 > Média 200) e preço acima das médias para condução, expansão e novos setups em confluência.',
+        'Favorable environment (SMA 20 and SMA 200 on Daily): aligned moving averages (SMA 20 > SMA 200) and price above averages for trend continuation and setups.'
       );
     } else if (hasSmas && isPriceAboveBoth && !isAlignedUp) {
-      // Divergência clássica: preço repicou acima das médias, mas alinhamento SMA 7/200 ainda negativo
+      // Divergência clássica: preço repicou acima das médias, mas alinhamento SMA 20/200 ainda negativo
       tfGuidance = t(
-        'Regime em repique/recuperação de preços acima das médias, mas alinhamento SMA 7/200 ainda negativo (Média 7 ≤ Média 200 no Diário) — aguardar confirmação do cruzamento para novos setups em confluência.',
-        'Regime in price recovery above moving averages, but SMA 7/200 alignment is still negative (SMA 7 ≤ SMA 200 on Daily) — await crossover confirmation for new trend setups.'
+        'Regime em repique/recuperação de preços acima das médias, mas alinhamento SMA 20/200 ainda negativo (Média 20 ≤ Média 200 no Diário) — aguardar confirmação do cruzamento para novos setups em confluência.',
+        'Regime in price recovery above moving averages, but SMA 20/200 alignment is still negative (SMA 20 ≤ SMA 200 on Daily) — await crossover confirmation for new trend setups.'
       );
       divergenceNotice = `<div class="mre-divergence-alert" title="${t('Divergência entre Preço e Alinhamento de Médias', 'Divergence between Price and Moving Average Alignment')}">
         <span class="mre-divergence-icon">⚠️</span>
         <div class="mre-divergence-text">
           <strong>${t('Repique com Médias Invertidas:', 'Price Bounce with Inverted SMAs:')}</strong>
-          ${t('Preço acima das médias, porém SMA 7 ≤ SMA 200 no Diário. O Ciclo requer alinhamento positivo para autorizar novos setups em confluência.', 'Price is above averages, but SMA 7 ≤ SMA 200 on Daily. Cycle requires positive alignment to authorize new setups.')}
+          ${t('Preço acima das médias, porém SMA 20 ≤ SMA 200 no Diário. O Ciclo requer alinhamento positivo para autorizar novos setups em confluência.', 'Price is above averages, but SMA 20 ≤ SMA 200 on Daily. Cycle requires positive alignment to authorize new setups.')}
         </div>
       </div>`;
     } else {
       tfGuidance = t(
-        'Contexto cauteloso no índice (SMA 7 e SMA 200): dimensionar risco com disciplina, aguardando alinhamento positivo e preço acima das médias.',
-        'Cautious index context (SMA 7 and SMA 200): size risk with discipline, awaiting positive alignment and price above averages.'
+        'Contexto cauteloso no índice (SMA 20 e SMA 200): dimensionar risco com disciplina, aguardando alinhamento positivo e preço acima das médias.',
+        'Cautious index context (SMA 20 and SMA 200): size risk with discipline, awaiting positive alignment and price above averages.'
       );
     }
 
@@ -879,10 +879,10 @@
         </div>
         <div class="mre-distinction-badges">
           <span class="mre-distinction-pill mre-pill-market-emas">
-            <strong>${t('Ciclos de Mercado (Diário):', 'Market Cycles (Daily):')}</strong> SMA 7 e SMA 200
+            <strong>${t('Ciclos de Mercado (Diário):', 'Market Cycles (Daily):')}</strong> SMA 20 e SMA 200
           </span>
           <span class="mre-distinction-pill mre-pill-asset-emas">
-            <strong>${t('Gráficos e Ativos (Diário):', 'Asset Charts (Daily):')}</strong> SMA 7, SMA 200 e Estocástico Lento (8)
+            <strong>${t('Gráficos e Ativos (Diário):', 'Asset Charts (Daily):')}</strong> SMA 20, SMA 200 e Estocástico Lento (8)
           </span>
         </div>
       </div>
@@ -892,8 +892,8 @@
           'The entire NINJA SWING TRADE platform adopts a single unified technical setup to eliminate analytical divergences between market benchmarks and individual assets.'
         )}</p>
         <p>${t(
-          'Utilizamos estritamente a Média Móvel Simples de 7 períodos (SMA 7) para o rastreio rápido da tendência, a Média Móvel Simples de 200 períodos (SMA 200) como filtro direcional estrutural e o Estocástico Lento de 8 períodos (Estocástico 8) como oscilador canônico de sobrecompra e sobrevenda.',
-          'We strictly use the 7-period Simple Moving Average (SMA 7) for responsive trend tracking, the 200-period Simple Moving Average (SMA 200) as the structural directional filter, and the Slow Stochastic (8) as the canonical oscillator.'
+          'Utilizamos estritamente a Média Móvel Simples de 20 períodos (SMA 20) para o rastreio dinâmico da tendência, a Média Móvel Simples de 200 períodos (SMA 200) como filtro direcional estrutural e o Estocástico Lento de 8 períodos (Estocástico 8) como oscilador canônico de sobrecompra e sobrevenda.',
+          'We strictly use the 20-period Simple Moving Average (SMA 20) for trend tracking, the 200-period Simple Moving Average (SMA 200) as the structural directional filter, and the Slow Stochastic (8) as the canonical oscillator.'
         )}</p>
         <p>${t(
           'Essa convergência garante alinhamento absoluto entre a leitura do Ciclo de Mercado, os Gráficos dos Ativos, o Radar de Oportunidades, os Simuladores e as Regras do Trading Rubric.',
@@ -964,16 +964,16 @@
             </span>
           </div>
           <div class="mre-chart-emas-inline">
-            ${showSma7 && hasNumber(sma7Val) ? `<span class="mre-stat-ema mre-stat-ema10">SMA 7 <strong>${number(sma7Val, 2)}</strong></span>` : ''}
+            ${showSma7 && hasNumber(sma7Val) ? `<span class="mre-stat-ema mre-stat-ema10">SMA 20 <strong>${number(sma7Val, 2)}</strong></span>` : ''}
             ${showSma200 && hasNumber(sma200Val) ? `<span class="mre-stat-ema mre-stat-ema200">SMA 200 <strong>${number(sma200Val, 2)}</strong></span>` : ''}
           </div>
         </div>
 
         <div class="mre-chart-toolbar">
-          <label class="mre-toggle-pill mre-toggle-ema10 ${(state.showSma7 ?? state.showEma10) ? 'is-checked' : ''}" title="${t('Habilitar/Desabilitar SMA 7 (Média Curta Oficial)', 'Toggle SMA 7 (Official Short SMA)')}">
+          <label class="mre-toggle-pill mre-toggle-ema10 ${(state.showSma7 ?? state.showEma10) ? 'is-checked' : ''}" title="${t('Habilitar/Desabilitar SMA 20 (Média de Tracking Oficial)', 'Toggle SMA 20 (Official Tracking SMA)')}">
             <input type="checkbox" data-toggle-sma="7" ${(state.showSma7 ?? state.showEma10) ? 'checked' : ''} style="display:none;">
             <span class="mre-toggle-check">${svgIcons.check}</span>
-            <span class="mre-toggle-text">SMA 7</span>
+            <span class="mre-toggle-text">SMA 20</span>
           </label>
 
           <label class="mre-toggle-pill mre-toggle-ema200 ${(state.showSma200 ?? state.showEma200 ?? state.showEma30) ? 'is-checked' : ''}" title="${t('Habilitar/Desabilitar SMA 200 (Média Longa Oficial)', 'Toggle SMA 200 (Official Long SMA)')}">
@@ -1254,7 +1254,7 @@
         const hcSma7 = getCandleSma7(hc);
         if (showSma7 && hasNumber(hcSma7)) {
           tipEmaRows.push(`<div class="mre-tip-row">
-            <span class="mre-tip-ema10" style="color:#10b981;">— SMA 7</span>
+            <span class="mre-tip-ema10" style="color:#10b981;">— SMA 20</span>
             <strong>${number(hcSma7, 2)}</strong>
           </div>`);
         }
@@ -1456,16 +1456,22 @@
 
     const historyCandles = dataEntry?.benchmark?.history || [];
 
-    // 1. Garantir que as médias oficiais (SMA 7 e SMA 200) estejam calculadas para cada candle (nunca EMA)
+    // 1. Garantir que as médias oficiais (SMA 20 e SMA 200) estejam calculadas para cada candle (nunca EMA)
     if (historyCandles.length > 0) {
       const closes = historyCandles.map(c => Number(c.close));
-      const s7 = calculateSmaSeries(closes, 7);
+      const s20 = calculateSmaSeries(closes, 20);
       const s200 = closes.length >= 200 ? calculateSmaSeries(closes, 200) : [];
       for (let i = 0; i < historyCandles.length; i++) {
         const c = historyCandles[i];
-        if (!hasNumber(c.sma7) && hasNumber(s7[i])) c.sma7 = s7[i];
+        if (!hasNumber(c.sma20) && hasNumber(s20[i])) c.sma20 = s20[i];
+        if (hasNumber(c.sma20)) {
+          c.sma7 = Number(c.sma20);
+          c.ema10 = Number(c.sma20);
+        } else if (hasNumber(s20[i])) {
+          c.sma7 = s20[i];
+          c.ema10 = s20[i];
+        }
         if (!hasNumber(c.sma200) && hasNumber(s200[i])) c.sma200 = s200[i];
-        if (hasNumber(c.sma7)) c.ema10 = Number(c.sma7);
         if (hasNumber(c.sma200)) {
           c.ema30 = Number(c.sma200);
           c.ema200 = Number(c.sma200);
@@ -1491,13 +1497,14 @@
         c.regime = match.regime;
         c.direction = match.direction;
         c.volatility = match.volatility;
-        const matchSma7 = hasNumber(match.sma_7) ? Number(match.sma_7) : (hasNumber(match.ema_10) ? Number(match.ema_10) : null);
+        const matchSma20 = hasNumber(match.sma_20) ? Number(match.sma_20) : (hasNumber(match.sma_7) ? Number(match.sma_7) : (hasNumber(match.ema_10) ? Number(match.ema_10) : null));
         const matchSma200 = hasNumber(match.sma_200)
           ? Number(match.sma_200)
           : (hasNumber(match.ema_30) ? Number(match.ema_30) : (hasNumber(match.ema_72) ? Number(match.ema_72) : null));
-        if (hasNumber(matchSma7)) {
-          c.sma7 = matchSma7;
-          c.ema10 = matchSma7;
+        if (hasNumber(matchSma20)) {
+          c.sma20 = matchSma20;
+          c.sma7 = matchSma20;
+          c.ema10 = matchSma20;
         }
         if (hasNumber(matchSma200)) {
           c.sma200 = matchSma200;
