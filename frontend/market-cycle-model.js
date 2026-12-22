@@ -23,7 +23,7 @@
 
   const Tech = TechnicalAnalysisConfig || (typeof globalThis !== 'undefined' && globalThis.TechnicalAnalysisConfig) || {};
 
-  const MARKET_CYCLE_SMA_FAST = Tech.SHORT_SMA_PERIOD || 7;
+  const MARKET_CYCLE_SMA_FAST = Tech.SHORT_SMA_PERIOD || 20;
   const MARKET_CYCLE_SMA_SLOW = Tech.LONG_SMA_PERIOD || 200;
   const ASSET_STRUCTURE_SMA_FAST = MARKET_CYCLE_SMA_FAST;
   const ASSET_STRUCTURE_SMA_SLOW = MARKET_CYCLE_SMA_SLOW;
@@ -127,29 +127,29 @@
 
   /**
    * Calcula o reading oficial do Ciclo de Mercado a partir de candles diários fechados do índice.
-   * Configuração oficial unificada: SMA 7 e SMA 200 + Estocástico Lento (8).
+   * Configuração oficial unificada: SMA 20 e SMA 200 + Estocástico Lento (8).
    */
   function scoreMarketCycleFromCandles(candles) {
-    if (!Array.isArray(candles) || candles.length < 7) return null;
+    if (!Array.isArray(candles) || candles.length < 20) return null;
     if (Tech && typeof Tech.scoreMarketCycleFromCandles === 'function') {
       const reading = Tech.scoreMarketCycleFromCandles(candles);
       if (reading) {
         return {
           ...reading,
-          ema10: reading.sma7,
+          ema10: reading.sma20 ?? reading.sma7,
           ema30: reading.sma200,
           ema72: reading.sma200,
-          above10: reading.above7,
+          above10: reading.above20 ?? reading.above7,
           above30: reading.above200,
           above72: reading.above200,
-          ema10Slope: reading.sma7Slope,
+          ema10Slope: reading.sma20Slope ?? reading.sma7Slope,
           ema30Slope: reading.sma200Slope,
           ema72Slope: reading.sma200Slope,
           isEarlyRecovery: reading.direction === 'SIDEWAYS',
           isFavorable: reading.isFavorable,
-          emaFastPeriod: 7,
+          emaFastPeriod: 20,
           emaSlowPeriod: 200,
-          shortSmaPeriod: 7,
+          shortSmaPeriod: 20,
           longSmaPeriod: 200
         };
       }
@@ -159,10 +159,10 @@
       .map(c => Number(c.adjustedClose != null ? c.adjustedClose : c.close))
       .filter(Number.isFinite);
 
-    if (closes.length < 7) return null;
+    if (closes.length < 20) return null;
 
     const price = closes.at(-1);
-    const sma7Arr = Tech && typeof Tech.calculateSMA === 'function' ? Tech.calculateSMA(closes, 7) : calculateEmaSeries(closes, 7);
+    const sma7Arr = Tech && typeof Tech.calculateSMA === 'function' ? Tech.calculateSMA(closes, 20) : calculateEmaSeries(closes, 20);
     const sma200Arr = Tech && typeof Tech.calculateSMA === 'function' ? Tech.calculateSMA(closes, Math.min(200, closes.length)) : calculateEmaSeries(closes, Math.min(200, closes.length));
 
     const sma7 = sma7Arr[sma7Arr.length - 1];
@@ -187,17 +187,20 @@
     return {
       state,
       price,
+      sma20: sma7,
       sma7,
       sma200,
       ema10: sma7,
       ema30: sma200,
       ema72: sma200,
+      above20: above7,
       above7,
       above200,
       above10: above7,
       above30: above200,
       above72: above200,
       structure,
+      sma20Slope: sma7Slope,
       sma7Slope,
       sma200Slope,
       ema10Slope: sma7Slope,
@@ -205,9 +208,9 @@
       ema72Slope: sma200Slope,
       isEarlyRecovery,
       isFavorable: isExpansion,
-      shortSmaPeriod: 7,
+      shortSmaPeriod: 20,
       longSmaPeriod: 200,
-      emaFastPeriod: 7,
+      emaFastPeriod: 20,
       emaSlowPeriod: 200
     };
   }
@@ -287,9 +290,9 @@
 
     const reasons = [];
     if (!aboveSma7 && !aboveSma200) {
-      reasons.push(`Preço do índice ${benchmarkSymbol} (${price}) abaixo da SMA 7 (${sma7.toFixed(2)}) e da SMA 200 (${sma200.toFixed(2)})`);
+      reasons.push(`Preço do índice ${benchmarkSymbol} (${price}) abaixo da SMA 20 (${sma7.toFixed(2)}) e da SMA 200 (${sma200.toFixed(2)})`);
     } else if (!aboveSma7) {
-      reasons.push(`Preço do índice ${benchmarkSymbol} (${price}) abaixo da SMA 7 (${sma7.toFixed(2)})`);
+      reasons.push(`Preço do índice ${benchmarkSymbol} (${price}) abaixo da SMA 20 (${sma7.toFixed(2)})`);
     } else if (!aboveSma200) {
       reasons.push(`Preço do índice ${benchmarkSymbol} (${price}) abaixo da SMA 200 (${sma200.toFixed(2)})`);
     }
@@ -305,9 +308,9 @@
       if (!isFavorable || isDefensive) {
         reason = 'ENTRADA BLOQUEADA — CICLO DE MERCADO DEFENSIVO';
       } else if (!aboveSma7 && !aboveSma200) {
-        reason = 'ENTRADA BLOQUEADA — ÍNDICE ABAIXO DAS SMAS 7 E 200';
+        reason = 'ENTRADA BLOQUEADA — ÍNDICE ABAIXO DAS SMAS 20 E 200';
       } else if (!aboveSma7) {
-        reason = 'ENTRADA BLOQUEADA — ÍNDICE ABAIXO DA SMA 7';
+        reason = 'ENTRADA BLOQUEADA — ÍNDICE ABAIXO DA SMA 20';
       } else if (!aboveSma200) {
         reason = 'ENTRADA BLOQUEADA — ÍNDICE ABAIXO DA SMA 200';
       } else {
@@ -800,11 +803,11 @@
    * Utiliza a configuração oficial unificada: SMA 7 + SMA 200 + Estocástico Lento (8).
    */
   function buildMarketCycleReadingsSeries(candles) {
-    if (!Array.isArray(candles) || candles.length < 7) return [];
+    if (!Array.isArray(candles) || candles.length < 20) return [];
     const len = candles.length;
     const readings = new Array(len).fill(null);
 
-    for (let i = 6; i < len; i++) {
+    for (let i = 19; i < len; i++) {
       readings[i] = scoreMarketCycleFromCandles(candles.slice(0, i + 1));
     }
 
@@ -813,16 +816,16 @@
 
   /**
    * Texto explicativo canônico exibido na interface do Ciclo de Mercado sobre
-   * a metodologia técnica unificada oficial (SMA 7 + SMA 200 + Estocástico Lento 8).
+   * a metodologia técnica unificada oficial (SMA 20 + SMA 200 + Estocástico Lento 8).
    */
   const METHODOLOGY_DISTINCTION_EXPLANATION = Object.freeze({
-    title: 'Metodologia Técnica Unificada: SMA 7 + SMA 200 + Estocástico Lento (8)',
-    marketCycleRule: 'Ciclo de Mercado (Diário): SMA 7, SMA 200 e Estocástico Lento (8)',
-    assetStructureRule: 'Ciclo dos Ativos / Gráficos (Diário): SMA 7, SMA 200 e Estocástico Lento (8)',
+    title: 'Metodologia Técnica Unificada: SMA 20 + SMA 200 + Estocástico Lento (8)',
+    marketCycleRule: 'Ciclo de Mercado (Diário): SMA 20, SMA 200 e Estocástico Lento (8)',
+    assetStructureRule: 'Ciclo dos Ativos / Gráficos (Diário): SMA 20, SMA 200 e Estocástico Lento (8)',
     paragraphs: Object.freeze([
       'Todo o software utiliza uma metodologia técnica unificada e padronizada. Tanto os índices de mercado (IBOV, IFIX, BDRX, S&P 500, Nasdaq-100) quanto os ativos individuais são avaliados pela mesma configuração técnica global.',
-      'Configuração oficial: Média Móvel Simples de 7 períodos (SMA 7), Média Móvel Simples de 200 períodos (SMA 200) e Estocástico Lento de 8 períodos.',
-      'O alinhamento altista (SMA 7 > SMA 200) com preço acima das médias define os períodos de expansão e tendência favorável, enquanto o Estocástico Lento (8) monitora com precisão os pontos de exaustão, confluência e oportunidade.',
+      'Configuração oficial: Média Móvel Simples de 20 períodos (SMA 20), Média Móvel Simples de 200 períodos (SMA 200) e Estocástico Lento de 8 períodos.',
+      'O alinhamento altista (SMA 20 > SMA 200) com preço acima das médias define os períodos de expansão e tendência favorável, enquanto o Estocástico Lento (8) monitora com precisão os pontos de exaustão, confluência e oportunidade.',
       'Esta padronização elimina divergências entre telas, alinha a leitura do mercado com os ativos e garante rigor estatístico idêntico em gráficos, radar, simulações e gestão de risco.'
     ])
   });
@@ -892,18 +895,18 @@
         ...marketReading,
         role: 'context',
         contextLabel: isMarketFavorable
-          ? 'Expansão (SMA 7 e SMA 200)'
-          : (isMarketEarlyRecovery ? 'Recuperação Inicial (Preço > SMA 7, abaixo da SMA 200)' : 'Defesa / Transição (SMA 7 e SMA 200)')
+          ? 'Expansão (SMA 20 e SMA 200)'
+          : (isMarketEarlyRecovery ? 'Recuperação Inicial (Preço > SMA 20, abaixo da SMA 200)' : 'Defesa / Transição (SMA 20 e SMA 200)')
       } : null,
       assetStructure: assetReading,
-      isUnifiedConfig: MARKET_CYCLE_SMA_FAST === 7 && MARKET_CYCLE_SMA_SLOW === 200,
-      isIndependentConfig: MARKET_CYCLE_SMA_FAST === 7 && MARKET_CYCLE_SMA_SLOW === 200,
+      isUnifiedConfig: MARKET_CYCLE_SMA_FAST === 20 && MARKET_CYCLE_SMA_SLOW === 200,
+      isIndependentConfig: MARKET_CYCLE_SMA_FAST === 20 && MARKET_CYCLE_SMA_SLOW === 200,
       isAssetConfirmed,
       isBlockedByMarketCycle: false,
       canRecognizeOpportunity: isAssetConfirmed,
       riskGuidance: isMarketFavorable
-        ? 'Contexto favorável no índice (SMA 7/200): risco operacional padrão conforme nota da oportunidade.'
-        : 'Contexto cauteloso ou em transição no índice (SMA 7/200): dimensionar exposição com disciplina caso o ativo líder já apresente estrutura própria confirmada (SMA 7/200).'
+        ? 'Contexto favorável no índice (SMA 20/200): risco operacional padrão conforme nota da oportunidade.'
+        : 'Contexto cauteloso ou em transição no índice (SMA 20/200): dimensionar exposição com disciplina caso o ativo líder já apresente estrutura própria confirmada (SMA 20/200).'
     };
   }
 

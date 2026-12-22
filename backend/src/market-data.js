@@ -172,7 +172,7 @@ function calculateEmaSeries(values, period) {
 }
 const TechnicalAnalysisConfig = require('../../frontend/technical-analysis-config');
 
-const MARKET_CYCLE_SMA_FAST = TechnicalAnalysisConfig.SHORT_SMA_PERIOD || 7;
+const MARKET_CYCLE_SMA_FAST = TechnicalAnalysisConfig.SHORT_SMA_PERIOD || 20;
 const MARKET_CYCLE_SMA_SLOW = TechnicalAnalysisConfig.LONG_SMA_PERIOD || 200;
 const ASSET_STRUCTURE_SMA_FAST = MARKET_CYCLE_SMA_FAST;
 const ASSET_STRUCTURE_SMA_SLOW = MARKET_CYCLE_SMA_SLOW;
@@ -188,13 +188,13 @@ const OFFICIAL_EMA_SLOW = OFFICIAL_SMA_SLOW;
 function scoreCycle(history) {
   const candles = history.filter((item) => Number.isFinite(item.adjustedClose ?? item.close));
   const closes = candles.map((item) => item.adjustedClose ?? item.close);
-  if (closes.length < 7) return { state: 'defensive', score: 25, reason: 'Histórico insuficiente para leitura completa (mínimo 7 pregões).' };
+  if (closes.length < 20) return { state: 'defensive', score: 25, reason: 'Histórico insuficiente para leitura completa (mínimo 20 pregões).' };
 
   const reading = TechnicalAnalysisConfig.scoreMarketCycleFromCandles(candles);
   if (!reading) return { state: 'defensive', score: 25, reason: 'Dados insuficientes.' };
 
   const price = reading.price;
-  const sma7 = reading.sma7;
+  const sma20 = reading.sma20 ?? reading.sma7;
   const sma200 = reading.sma200;
 
   const ranges = candles.slice(-21).map((item, index, rows) => {
@@ -210,16 +210,19 @@ function scoreCycle(history) {
     score: reading.score,
     status: reading.status,
     price,
-    sma7,
+    sma20,
+    sma7: sma20,
     sma200,
-    ema10: sma7,
+    ema10: sma20,
     ema30: sma200,
     ema72: sma200,
+    above20: reading.above20 ?? reading.above7,
     above7: reading.above7,
     above200: reading.above200,
     above10: reading.above7,
     above30: reading.above200,
     structure: reading.structure,
+    sma20Slope: reading.sma20Slope ?? reading.sma7Slope,
     sma7Slope: reading.sma7Slope,
     sma200Slope: reading.sma200Slope,
     ema10Slope: reading.sma7Slope,
@@ -233,11 +236,13 @@ function scoreCycle(history) {
     isPositive: reading.isPositive,
     date: candles.at(-1)?.date || null,
     // Compatibilidade retroativa para consumidores que acessam campos legados do ciclo:
-    emaFastPeriod: 7,
+    emaFastPeriod: 20,
     emaSlowPeriod: 200,
+    shortSmaPeriod: 20,
+    longSmaPeriod: 200,
     atrPct: Number.isFinite(atr21) && price > 0 ? (atr21 / price) * 100 : null,
     roc10: null,
-    ema9: sma7,
+    ema9: sma20,
     above9: reading.above7,
     ema9Slope: reading.sma7Slope,
     ema20: sma200,

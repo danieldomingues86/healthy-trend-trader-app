@@ -2,8 +2,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const TechnicalAnalysisConfig = require('./technical-analysis-config');
 
-test('TechnicalAnalysisConfig: expõe configuração técnica oficial única (SMA 7, SMA 200, Estocástico Lento 8)', () => {
-  assert.equal(TechnicalAnalysisConfig.SHORT_SMA_PERIOD, 7);
+test('TechnicalAnalysisConfig: expõe configuração técnica oficial única (SMA 20, SMA 200, Estocástico Lento 8)', () => {
+  assert.equal(TechnicalAnalysisConfig.SHORT_SMA_PERIOD, 20);
   assert.equal(TechnicalAnalysisConfig.LONG_SMA_PERIOD, 200);
   assert.equal(TechnicalAnalysisConfig.STOCHASTIC_PERIOD, 8);
   assert.equal(TechnicalAnalysisConfig.STOCHASTIC_SMOOTH_K, 3);
@@ -12,7 +12,7 @@ test('TechnicalAnalysisConfig: expõe configuração técnica oficial única (SM
   assert.equal(TechnicalAnalysisConfig.STOCHASTIC_OVERBOUGHT_THRESHOLD, 80);
 
   assert.equal(TechnicalAnalysisConfig.MOVING_AVERAGES.short.type, 'SMA');
-  assert.equal(TechnicalAnalysisConfig.MOVING_AVERAGES.short.period, 7);
+  assert.equal(TechnicalAnalysisConfig.MOVING_AVERAGES.short.period, 20);
   assert.equal(TechnicalAnalysisConfig.MOVING_AVERAGES.long.type, 'SMA');
   assert.equal(TechnicalAnalysisConfig.MOVING_AVERAGES.long.period, 200);
 
@@ -67,13 +67,13 @@ test('TechnicalAnalysisConfig.classifyDirection identifica UP, DOWN e SIDEWAYS',
   const up = TechnicalAnalysisConfig.classifyDirection({ price: 110, sma7: 105, sma200: 90 });
   assert.equal(up.direction, 'UP');
   assert.equal(up.structure, true);
-  assert.equal(up.formula, 'Média 7 > Média 200');
+  assert.equal(up.formula, 'Média 20 > Média 200');
 
   // DOWN: Preço < SMA 7 < SMA 200
   const down = TechnicalAnalysisConfig.classifyDirection({ price: 80, sma7: 85, sma200: 100 });
   assert.equal(down.direction, 'DOWN');
   assert.equal(down.structure, false);
-  assert.equal(down.formula, 'Média 7 ≤ Média 200');
+  assert.equal(down.formula, 'Média 20 ≤ Média 200');
 
   // SIDEWAYS: Preço entre médias ou estrutura divergente
   const sideways = TechnicalAnalysisConfig.classifyDirection({ price: 95, sma7: 90, sma200: 100 });

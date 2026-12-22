@@ -146,6 +146,19 @@ test('CorrelationService — FIIs e Futuros respeitam atributos específicos de 
   assert.ok(resFut.relatedPositions[0].dimensions.economic.sharedFactors.includes('Commodities Agrícolas'));
 });
 
+test('CorrelationService — BDRs de índices/negócios distintos (COCA34 vs AMZO34) não geram falso alerta de alta/moderada correlação', () => {
+  const res = correlationService.evaluateAgainstPositions(
+    { symbol: 'COCA34', market: 'BDR' },
+    [{ id: 'pos-amzo34', symbol: 'AMZO34', market: 'BDR', direction: 'long' }],
+    { windowDays: 60 }
+  );
+  assert.equal(res.candidate.benchmarkIndex, 'S&P 500');
+  assert.equal(res.allEvaluations[0].dimensions.market.level, CorrelationModel.LEVELS.LOW);
+  assert.equal(res.allEvaluations[0].dimensions.statistical.status, 'AVAILABLE');
+  assert.equal(res.overallLevel, CorrelationModel.LEVELS.LOW);
+  assert.equal(res.shouldAlert, false);
+});
+
 test('Integração Frontend/Backend — rotas, scripts, CSS e integração Novo Trade Passo 1 presentes', () => {
   const rootDir = path.resolve(__dirname, '..');
   const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');

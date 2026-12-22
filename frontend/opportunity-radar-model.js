@@ -567,7 +567,7 @@
       };
     }
 
-    // Médias móveis canônicas: SMA 7 e SMA 200
+    // Médias móveis canônicas: SMA 20 e SMA 200
     const closes = candles.map((c) => Number(c.close));
     const latestCandle = candles[candles.length - 1];
     const latestClose = Number(latestCandle?.close);
@@ -1837,7 +1837,7 @@
    * Regras:
    * - Somente classifica Cenário 01 ou Cenário 02 quando os critérios são efetivamente identificáveis.
    * - Nunca trata toque ou rompimento de banda isoladamente como gatilho confirmado.
-   * - Nunca usa IFR2/FR2 ou SMA 7.
+   * - Nunca usa IFR2/FR2 ou SMA 20.
    * - Nunca transforma o scanner em recomendação automática.
    */
   function classifyGoldenMethodOpportunity(params = {}) {

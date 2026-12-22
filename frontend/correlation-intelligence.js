@@ -102,19 +102,26 @@
         };
       }
       if (isBdr || /^[A-Z]{1,5}$/.test(t)) {
+        const rawCatalog = BdrModel?.BDR_CATALOG;
+        const catalogList = Array.isArray(rawCatalog)
+          ? rawCatalog
+          : (rawCatalog && typeof rawCatalog === 'object' ? Object.values(rawCatalog) : []);
         const meta = BdrModel?.getBdrMetadata?.(t) ||
-          (Array.isArray(BdrModel?.BDR_CATALOG) ? BdrModel.BDR_CATALOG.find(b => b.usTicker === t) : null);
+          catalogList.find(b => String(b?.underlyingSymbol || b?.usTicker || '').toUpperCase() === t) ||
+          null;
+        const rawCountry = meta?.originCountry || meta?.country || 'Estados Unidos';
+        const originCountry = rawCountry === 'EUA' ? 'Estados Unidos' : rawCountry;
         return {
           symbol: t,
-          underlyingSymbol: meta?.usTicker || t,
+          underlyingSymbol: meta?.underlyingSymbol || meta?.usTicker || t,
           name: meta?.name || t,
           assetClass: isBdr ? 'BDR' : 'STOCK_US',
           market: isBdr ? 'BDR' : 'EUA',
           sector: meta?.sector || 'Mercado Internacional',
           industry: meta?.subsector || null,
-          economicFactors: meta?.sector ? [meta.sector] : [],
-          originCountry: meta?.originCountry || 'Estados Unidos',
-          benchmarkIndex: meta?.benchmarkIndex || 'NASDAQ 100',
+          economicFactors: [],
+          originCountry,
+          benchmarkIndex: meta?.benchmarkName || meta?.benchmarkIndex || null,
           originCurrency: 'USD',
           macroFactors: isBdr ? ['Mercado Americano', 'Câmbio USD/BRL'] : ['Mercado Americano'],
           candles: [],
@@ -436,7 +443,10 @@
 
       const symbol = String(assetInput.value || '').trim().toUpperCase();
       const market = String(marketInput?.value || '').trim();
-      if (!symbol || symbol.length < 2) {
+      const isIncompleteBdr = market.toLowerCase().includes('bdr') &&
+        root.BdrIntelligenceModel?.isBdrTicker &&
+        !root.BdrIntelligenceModel.isBdrTicker(symbol);
+      if (!symbol || symbol.length < 3 || isIncompleteBdr) {
         lastEvaluation = null;
         closeModal({ markDismissed: false });
         return;

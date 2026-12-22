@@ -161,8 +161,10 @@ function deriveUsEconomicFactors(sector, subsector) {
   if (s.includes('energia') || s.includes('energy') || sub.includes('petroleo')) {
     factors.push('Petróleo & Energia Global');
   }
-  if (s.includes('consumo') || s.includes('consumer') || sub.includes('varejo') || sub.includes('e-commerce')) {
-    factors.push('Consumo & Varejo EUA');
+  if (sub.includes('varejo') || sub.includes('retail') || sub.includes('e-commerce') || sub.includes('ecommerce')) {
+    factors.push('Varejo & E-commerce EUA');
+  } else if (sub.includes('bebida') || sub.includes('alimento') || sub.includes('beverage') || sub.includes('staples')) {
+    factors.push('Consumo Básico EUA');
   }
   return factors;
 }
@@ -171,9 +173,12 @@ function findBdrCatalogEntry(sym) {
   const norm = normalizeSymbol(sym);
   const direct = BdrIntelligenceModel.getBdrMetadata(norm);
   if (direct) return direct;
-  // Permite resolver também pelo ticker americano (ex.: MSFT -> MSFT34, GOOGL -> GOGL34)
-  const catalog = Array.isArray(BdrIntelligenceModel.BDR_CATALOG) ? BdrIntelligenceModel.BDR_CATALOG : [];
-  return catalog.find(item => normalizeSymbol(item.usTicker || item.originTicker) === norm) || null;
+  // Permite resolver também pelo ticker americano (ex.: MSFT -> MSFT34, GOOGL -> GOGL34, KO -> COCA34)
+  const rawCatalog = BdrIntelligenceModel.BDR_CATALOG;
+  const catalog = Array.isArray(rawCatalog)
+    ? rawCatalog
+    : (rawCatalog && typeof rawCatalog === 'object' ? Object.values(rawCatalog) : []);
+  return catalog.find(item => normalizeSymbol(item?.underlyingSymbol || item?.usTicker || item?.originTicker) === norm) || null;
 }
 
 function findBdrFundamentalsEntry(sym, usTicker) {
@@ -279,14 +284,16 @@ function resolveAssetProfile(symbol, options = {}) {
     const bdrMeta = findBdrCatalogEntry(sym);
     const usTicker = assetClass === CorrelationModel.ASSET_CLASSES.STOCK_US
       ? sym
-      : normalizeSymbol(bdrMeta?.usTicker || bdrMeta?.originTicker || '');
+      : normalizeSymbol(bdrMeta?.underlyingSymbol || bdrMeta?.usTicker || bdrMeta?.originTicker || '');
     const { entry: bdrFundEntry, updatedAt: bdrUpdatedAt } = findBdrFundamentalsEntry(sym, usTicker);
 
     const sector = bdrFundEntry?.sector || bdrMeta?.sector || 'Mercado Internacional';
     const subsector = bdrFundEntry?.subsector || bdrFundEntry?.industry || bdrMeta?.subsector || bdrMeta?.industry || null;
-    const originExchange = bdrMeta?.originExchange || bdrFundEntry?.exchange || 'NASDAQ';
-    const benchmarkIndex = bdrMeta?.benchmarkIndex || (originExchange === 'NASDAQ' ? 'NASDAQ 100' : 'S&P 500');
-    const originCountry = bdrMeta?.originCountry || 'Estados Unidos';
+    const originExchange = bdrMeta?.exchange || bdrMeta?.originExchange || bdrFundEntry?.exchange || null;
+    const benchmarkIndex = bdrMeta?.benchmarkName || bdrMeta?.benchmarkIndex ||
+      (originExchange === 'NASDAQ' ? 'Nasdaq-100' : originExchange === 'NYSE' ? 'S&P 500' : null);
+    const rawCountry = bdrMeta?.originCountry || bdrMeta?.country || 'Estados Unidos';
+    const originCountry = rawCountry === 'EUA' ? 'Estados Unidos' : rawCountry;
 
     // Prioriza série B3 para BDRs e Nasdaq para ações US (com fallback cruzado se uma estiver vazia)
     let candles = assetClass === CorrelationModel.ASSET_CLASSES.BDR ? getB3Candles(sym) : [];
@@ -310,7 +317,8 @@ function resolveAssetProfile(symbol, options = {}) {
     }
 
     const lastDate = candles.length ? String(candles[candles.length - 1].time || candles[candles.length - 1].date || '').slice(0, 10) : null;
-    const macroFactors = ['Mercado Americano', `Índice ${benchmarkIndex}`];
+    const macroFactors = ['Mercado Americano'];
+    if (benchmarkIndex) macroFactors.push(`Índice ${benchmarkIndex}`);
     if (assetClass === CorrelationModel.ASSET_CLASSES.BDR) {
       macroFactors.push('Câmbio USD/BRL');
     }
