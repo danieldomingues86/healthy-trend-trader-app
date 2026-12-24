@@ -12472,3 +12472,720 @@ html[data-theme="white"] body[data-theme="white"] .sim-env-hero-header .sim-hero
     max-width: none !important;
   }
 }
+
+
+/* ==========================================================================
+   SIMULADOR DE TRADES — REDESIGN V6 (4 REGIÕES · WHITE & BLACK PARITY)
+   ========================================================================== */
+
+/* --- Tokens locais (espelham identidade White & Black + laranja/verde) --- */
+.simulator-page.sim-rebuild-layout {
+  --simv6-orange: #f97316;
+  --simv6-orange-strong: #ea580c;
+  --simv6-orange-soft: rgba(249, 115, 22, 0.1);
+  --simv6-orange-border: rgba(249, 115, 22, 0.55);
+  --simv6-green: #10b981;
+  --simv6-green-soft: rgba(16, 185, 129, 0.14);
+  --simv6-green-text: #047857;
+  --simv6-surface: #ffffff;
+  --simv6-surface-alt: #f8fafc;
+  --simv6-border: #e2e8f0;
+  --simv6-border-strong: #cbd5e1;
+  --simv6-text: #0f172a;
+  --simv6-text-muted: #475569;
+  --simv6-text-soft: #64748b;
+  --simv6-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+html[data-theme="black"] .simulator-page.sim-rebuild-layout,
+body[data-theme="black"] .simulator-page.sim-rebuild-layout {
+  --simv6-orange: #f97316;
+  --simv6-orange-strong: #fb923c;
+  --simv6-orange-soft: rgba(249, 115, 22, 0.12);
+  --simv6-orange-border: rgba(249, 115, 22, 0.72);
+  --simv6-green: #10b981;
+  --simv6-green-soft: rgba(16, 185, 129, 0.18);
+  --simv6-green-text: #34d399;
+  --simv6-surface: #141416;
+  --simv6-surface-alt: #1b1b1f;
+  --simv6-border: rgba(255, 255, 255, 0.1);
+  --simv6-border-strong: rgba(255, 255, 255, 0.16);
+  --simv6-text: #f8fafc;
+  --simv6-text-muted: #cbd5e1;
+  --simv6-text-soft: #94a3b8;
+  --simv6-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* --- REGIÃO 1: 4 cards horizontais de cenários --- */
+.simulator-page.sim-rebuild-layout .sim-methodology-selector-bar.sim-v6-scenario-bar {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-scenario-card {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-start !important;
+  gap: 12px !important;
+  padding: 13px 14px !important;
+  min-height: 76px !important;
+  text-align: left !important;
+  background: var(--simv6-surface) !important;
+  border: 1px solid var(--simv6-border) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--simv6-shadow) !important;
+  color: var(--simv6-text) !important;
+  cursor: pointer !important;
+  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-scenario-card:hover {
+  border-color: var(--simv6-orange-border) !important;
+  transform: translateY(-1px);
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-scenario-card.active {
+  background: linear-gradient(135deg, var(--simv6-orange-soft), var(--simv6-surface) 75%) !important;
+  border: 1.5px solid var(--simv6-orange) !important;
+  box-shadow: 0 6px 20px rgba(249, 115, 22, 0.14) !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-scenario-card .sim-v6-scenario-icon {
+  flex: 0 0 32px !important;
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 9px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: var(--simv6-surface-alt) !important;
+  color: var(--simv6-text-muted) !important;
+  border: 1px solid var(--simv6-border) !important;
+  margin-top: 1px;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-scenario-card.active .sim-v6-scenario-icon {
+  background: rgba(249, 115, 22, 0.14) !important;
+  border-color: rgba(249, 115, 22, 0.35) !important;
+  color: var(--simv6-orange) !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-scenario-texts {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-scenario-head-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-scenario-title {
+  font-size: 13.5px !important;
+  font-weight: 800 !important;
+  line-height: 1.25 !important;
+  color: var(--simv6-text) !important;
+  letter-spacing: -0.01em !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-scenario-subtitle {
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  color: var(--simv6-text) !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-scenario-desc {
+  font-size: 11.5px !important;
+  line-height: 1.35 !important;
+  color: var(--simv6-text-soft) !important;
+  margin-top: 2px !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-active-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 2px 8px !important;
+  border-radius: 999px !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  background: var(--simv6-green-soft) !important;
+  color: var(--simv6-green-text) !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+
+/* --- REGIÕES 2 & 3: Banner compacto + Configuração da Simulação lado a lado --- */
+.simulator-page.sim-rebuild-layout .sim-env-hero-header {
+  position: relative !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.48fr) minmax(360px, 1fr) !important;
+  gap: 16px !important;
+  align-items: stretch !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  min-height: 228px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+/* Banner de apresentação do cenário (esquerda) */
+.simulator-page.sim-rebuild-layout .sim-env-hero-header .sim-hero-left-presentation {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  padding: 24px 28px !important;
+  border-radius: 18px !important;
+  overflow: hidden !important;
+  max-width: none !important;
+  width: 100% !important;
+  background: var(--simv6-surface) !important;
+  border: 1px solid var(--simv6-border) !important;
+  box-shadow: var(--simv6-shadow) !important;
+  z-index: 1;
+}
+
+/* Desativa o bg antigo full-width e move a arte do touro para o lado direito do banner */
+.simulator-page.sim-rebuild-layout .sim-env-hero-header > .sim-hero-art-bg {
+  display: none !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-env-hero-header .sim-hero-left-presentation::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-position: left center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  transform: scaleX(-1);
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* White Mode: touro dourado em céu claro champagne */
+html[data-theme="white"] .simulator-page.sim-rebuild-layout .sim-env-hero-header .sim-hero-left-presentation::before,
+body[data-theme="white"] .simulator-page.sim-rebuild-layout .sim-env-hero-header .sim-hero-left-presentation::before {
+  background-image: url('../assets/daily-routine/banner-bull-light.jpg');
+  opacity: 0.92;
+}
+
+html[data-theme="white"] .simulator-page.sim-rebuild-layout .sim-env-hero-header .sim-hero-left-presentation::after,
+body[data-theme="white"] .simulator-page.sim-rebuild-layout .sim-env-hero-header .sim-hero-left-presentation::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 251, 245, 0.97) 0%,
+    rgba(255, 250, 242, 0.93) 42%,
+    rgba(255, 248, 236, 0.56) 66%,
+    rgba(255, 246, 230, 0.08) 100%
+  );
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Black Mode: touro dourado cinematográfico noturno */
+html[data-theme="black"] .simulator-page.sim-rebuild-layout .sim-env-hero-header .sim-hero-left-presentation::before,
+body[data-theme="black"] .simulator-page.sim-rebuild-layout .sim-env-hero-header .sim-hero-left-presentation::before {
+  background-image: url('../assets/simulator-hero-bull-panorama.jpg');
+  opacity: 0.9;
+}
+
+html[data-theme="black"] .simulator-page.sim-rebuild-layout .sim-env-hero-header .sim-hero-left-presentation::after,
+body[data-theme="black"] .simulator-page.sim-rebuild-layout .sim-env-hero-header .sim-hero-left-presentation::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(12, 12, 14, 0.96) 0%,
+    rgba(14, 14, 17, 0.91) 42%,
+    rgba(16, 15, 18, 0.52) 68%,
+    rgba(16, 15, 18, 0.06) 100%
+  );
+  z-index: 1;
+  pointer-events: none;
+}
+
+.simulator-page.sim-rebuild-layout .sim-env-hero-header .sim-header-titles {
+  position: relative !important;
+  z-index: 2 !important;
+  max-width: 66% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  background: transparent !important;
+  padding: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-env-hero-header .sim-hero-eyebrow {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-env-hero-header .sim-hero-eyebrow-text {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
+  font-size: 10.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.08em !important;
+  background: rgba(249, 115, 22, 0.14) !important;
+  color: var(--simv6-orange-strong) !important;
+  border: 1px solid rgba(249, 115, 22, 0.3) !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-env-hero-header .sim-audit-status-pill {
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  border: 1px solid rgba(59, 130, 246, 0.32) !important;
+  background: rgba(59, 130, 246, 0.12) !important;
+  color: #1d4ed8 !important;
+  cursor: pointer !important;
+}
+
+html[data-theme="black"] .simulator-page.sim-rebuild-layout .sim-env-hero-header .sim-audit-status-pill,
+body[data-theme="black"] .simulator-page.sim-rebuild-layout .sim-env-hero-header .sim-audit-status-pill {
+  color: #93c5fd !important;
+  border-color: rgba(96, 165, 250, 0.35) !important;
+  background: rgba(59, 130, 246, 0.16) !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-env-hero-header .sim-hero-system-title,
+.simulator-page.sim-rebuild-layout .sim-env-hero-header h1 {
+  margin: 0 !important;
+  font-size: clamp(22px, 2.2vw, 28px) !important;
+  font-weight: 800 !important;
+  line-height: 1.18 !important;
+  letter-spacing: -0.02em !important;
+  color: var(--simv6-text) !important;
+  text-shadow: none !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-env-hero-header .sim-hero-desc {
+  margin: 0 !important;
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+  color: var(--simv6-text-muted) !important;
+  max-width: 520px !important;
+  text-shadow: none !important;
+}
+
+/* --- REGIÃO 3: Card Configuração da Simulação (direita) --- */
+.simulator-page.sim-rebuild-layout .sim-env-hero-header .sim-header-right-zone {
+  width: 100% !important;
+  max-width: none !important;
+  display: flex !important;
+  margin: 0 !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-config-card {
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  padding: 16px 18px !important;
+  border-radius: 18px !important;
+  background: var(--simv6-surface) !important;
+  border: 1px solid var(--simv6-border) !important;
+  box-shadow: var(--simv6-shadow) !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-config-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  padding-bottom: 10px !important;
+  border-bottom: 1px solid var(--simv6-border) !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-gear-icon {
+  color: var(--simv6-orange) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-config-card .sim-config-card-title-text {
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  color: var(--simv6-text) !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-config-head-actions {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-edit-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 5px 11px !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--simv6-border-strong) !important;
+  background: var(--simv6-surface-alt) !important;
+  color: var(--simv6-text) !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  transition: border-color 0.15s ease, background-color 0.15s ease !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-edit-btn:hover:not(:disabled) {
+  border-color: var(--simv6-orange) !important;
+  color: var(--simv6-orange-strong) !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-config-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px 14px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-config-grid .sim-config-col {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 9px !important;
+  min-width: 0 !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-config-grid .sim-config-param-item {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-config-grid .sim-param-icon {
+  color: var(--simv6-text-soft) !important;
+  flex-shrink: 0 !important;
+  margin-top: 2px !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-config-grid .sim-param-label {
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+  color: var(--simv6-text-soft) !important;
+  line-height: 1.2 !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-config-grid .sim-param-value {
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: var(--simv6-text) !important;
+  line-height: 1.3 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-config-cta-wrap {
+  margin-top: 2px !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-primary-cta {
+  width: 100% !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  min-height: 40px !important;
+  padding: 10px 18px !important;
+  border-radius: 999px !important;
+  border: none !important;
+  background: linear-gradient(135deg, #f97316, #ea580c) !important;
+  color: #ffffff !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  cursor: pointer !important;
+  box-shadow: 0 6px 18px rgba(249, 115, 22, 0.28) !important;
+  transition: transform 0.14s ease, box-shadow 0.16s ease, opacity 0.16s ease !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-primary-cta:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px rgba(249, 115, 22, 0.36) !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-primary-cta:disabled,
+.simulator-page.sim-rebuild-layout .sim-v6-primary-cta.is-running {
+  opacity: 0.78 !important;
+  cursor: wait !important;
+  transform: none !important;
+}
+
+.sim-v6-btn-spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.38);
+  border-top-color: #ffffff;
+  animation: simV6Spin 0.75s linear infinite;
+}
+
+@keyframes simV6Spin {
+  to { transform: rotate(360deg); }
+}
+
+/* --- REGIÃO 4: Barra de 6 Abas --- */
+.simulator-page.sim-rebuild-layout .sim-screen-tabs-container {
+  background: var(--simv6-surface) !important;
+  border: 1px solid var(--simv6-border) !important;
+  border-bottom: 1px solid var(--simv6-border) !important;
+  border-radius: 14px 14px 0 0 !important;
+  padding: 0 12px !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-screen-tabs-bar {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  overflow-x: auto !important;
+  scrollbar-width: none !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-screen-tabs-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.simulator-page.sim-rebuild-layout .sim-screen-tab-btn {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  padding: 13px 14px !important;
+  border: none !important;
+  border-bottom: 2.5px solid transparent !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--simv6-text-muted) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  transition: color 0.15s ease, border-color 0.15s ease !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-screen-tab-btn:hover {
+  color: var(--simv6-text) !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-screen-tab-btn.active {
+  color: var(--simv6-orange-strong) !important;
+  border-bottom-color: var(--simv6-orange) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-screen-tab-btn .sim-tab-icon svg {
+  width: 16px !important;
+  height: 16px !important;
+}
+
+/* --- Estado inicial vazio (horizontal, minimalista) --- */
+.simulator-page.sim-rebuild-layout .sim-v6-empty-state {
+  display: grid !important;
+  grid-template-columns: auto minmax(220px, 1.2fr) minmax(300px, 1.5fr) !important;
+  align-items: center !important;
+  gap: 28px !important;
+  padding: 36px 32px !important;
+  margin-top: -14px !important;
+  background: var(--simv6-surface) !important;
+  border: 1px solid var(--simv6-border) !important;
+  border-top: none !important;
+  border-radius: 0 0 18px 18px !important;
+  box-shadow: var(--simv6-shadow) !important;
+  text-align: left !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-empty-illus {
+  position: relative;
+  width: 148px;
+  height: 98px;
+  flex-shrink: 0;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-laptop-svg {
+  width: 148px;
+  height: 98px;
+  display: block;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-svg-frame,
+.simulator-page.sim-rebuild-layout .sim-v6-svg-base {
+  stroke: var(--simv6-border-strong);
+  fill: var(--simv6-surface-alt);
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-svg-screen {
+  fill: var(--simv6-surface);
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-svg-line {
+  stroke: var(--simv6-text-soft);
+  opacity: 0.55;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-svg-candle-soft {
+  fill: var(--simv6-text-soft);
+  opacity: 0.3;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-svg-candle-solid {
+  fill: var(--simv6-orange);
+  opacity: 0.72;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-empty-play-badge {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f97316, #ea580c);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 16px rgba(249, 115, 22, 0.35);
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-empty-copy h3 {
+  margin: 0 0 8px 0 !important;
+  font-size: 20px !important;
+  font-weight: 800 !important;
+  line-height: 1.25 !important;
+  color: var(--simv6-text) !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-empty-copy p {
+  margin: 0 !important;
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+  color: var(--simv6-text-muted) !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-empty-hint {
+  margin-top: 8px !important;
+  font-size: 12px !important;
+  color: var(--simv6-text-soft) !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-empty-features {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 0 !important;
+  border-left: 1px solid var(--simv6-border) !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-empty-feature {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 8px !important;
+  padding: 6px 16px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+  color: var(--simv6-text-muted) !important;
+  border-right: 1px solid var(--simv6-border);
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-empty-feature:last-child {
+  border-right: none;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-empty-feature-icon {
+  color: var(--simv6-text);
+  display: inline-flex;
+  align-items: center;
+}
+
+/* --- Responsividade --- */
+@media (max-width: 1220px) {
+  .simulator-page.sim-rebuild-layout .sim-methodology-selector-bar.sim-v6-scenario-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .simulator-page.sim-rebuild-layout .sim-env-hero-header {
+    grid-template-columns: 1fr !important;
+  }
+  .simulator-page.sim-rebuild-layout .sim-v6-empty-state {
+    grid-template-columns: 1fr !important;
+    text-align: center !important;
+    justify-items: center !important;
+  }
+  .simulator-page.sim-rebuild-layout .sim-v6-empty-features {
+    width: 100% !important;
+    border-left: none !important;
+    border-top: 1px solid var(--simv6-border) !important;
+    padding-top: 16px !important;
+  }
+  .simulator-page.sim-rebuild-layout .sim-v6-empty-feature {
+    align-items: center !important;
+  }
+}
+
+@media (max-width: 720px) {
+  .simulator-page.sim-rebuild-layout .sim-methodology-selector-bar.sim-v6-scenario-bar {
+    grid-template-columns: 1fr !important;
+  }
+  .simulator-page.sim-rebuild-layout .sim-env-hero-header .sim-header-titles {
+    max-width: 100% !important;
+  }
+  .simulator-page.sim-rebuild-layout .sim-v6-config-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .simulator-page.sim-rebuild-layout .sim-v6-empty-features {
+    grid-template-columns: 1fr !important;
+  }
+  .simulator-page.sim-rebuild-layout .sim-v6-empty-feature {
+    flex-direction: row !important;
+    border-right: none !important;
+    border-bottom: 1px solid var(--simv6-border);
+    padding: 10px 4px !important;
+    text-align: left !important;
+  }
+  .simulator-page.sim-rebuild-layout .sim-v6-empty-feature:last-child {
+    border-bottom: none;
+  }
+}

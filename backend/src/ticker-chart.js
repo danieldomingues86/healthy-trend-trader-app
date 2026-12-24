@@ -946,18 +946,20 @@ async function getTickerChartData(rawSymbol) {
   const market = fundData?.market || {};
 
   // Avaliação fundamentalista oficial via FundamentalScore
+  const MIN_FUND_COVERAGE_PCT = 50;
   const hasFundMetrics = !isIndex && Boolean(fundData && fundData.metrics && Object.keys(fundData.metrics).length > 0);
   const fundAnalysis = hasFundMetrics ? FundamentalScore.analyze(fundData) : null;
   const hasRealFunds = Boolean(fundAnalysis && fundAnalysis.dataCoveragePct > 0);
-  const fundScore = hasRealFunds ? fundAnalysis.score : null;
-  const fundClassification = isIndex ? 'Não aplicável' : (hasRealFunds ? fundAnalysis.classification : 'Indisponível');
+  const hasSufficientFunds = Boolean(fundAnalysis && fundAnalysis.dataCoveragePct >= MIN_FUND_COVERAGE_PCT);
+  const fundScore = hasSufficientFunds ? fundAnalysis.score : null;
+  const fundClassification = isIndex ? 'Não aplicável' : (hasSufficientFunds ? fundAnalysis.classification : 'Indisponível');
 
-  let fundEvaluation = isIndex ? 'Não aplicável (Índice)' : 'Neutro';
+  let fundEvaluation = isIndex ? 'Não aplicável (Índice)' : 'Não disponível';
   let fundStatus = 'neutral';
   let fundCriteriaStatus = false;
   let rubricFundRating = 'medium';
 
-  if (hasRealFunds) {
+  if (hasSufficientFunds) {
     if (fundClassification === 'EXCELENTE') {
       fundEvaluation = 'Excelente';
       fundStatus = 'good';
@@ -1332,7 +1334,11 @@ async function getTickerChartData(rawSymbol) {
       status: fundStatus,
       dataCoveragePct: fundAnalysis?.dataCoveragePct || 0,
       isPartial: fundAnalysis?.isPartial || false,
-      takeaway: isIndex ? 'Índices de mercado não possuem demonstrações contábeis individuais.' : (fundAnalysis?.takeaway || null),
+      takeaway: isIndex
+        ? 'Índices de mercado não possuem demonstrações contábeis individuais.'
+        : (hasSufficientFunds
+          ? (fundAnalysis?.takeaway || null)
+          : 'Dados fundamentalistas insuficientes ou indisponíveis para classificação confiável.'),
       roe: { value: roeVal, tag: roeTag, status: roeStatus, positive: roeStatus === 'good' },
       netMargin: { value: netMarginVal, tag: netMarginTag, status: netMarginStatus, positive: netMarginStatus === 'good' },
       netDebtToEbitda: { value: netDebtVal, tag: netDebtTag, status: netDebtStatus, positive: netDebtStatus === 'good' },

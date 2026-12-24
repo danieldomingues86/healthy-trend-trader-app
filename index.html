@@ -40,11 +40,13 @@
 <link rel="stylesheet" href="frontend/market-scans-page.css" />
 <link rel="stylesheet" href="frontend/portfolio-heat-page.css" />
 <link rel="stylesheet" href="frontend/today-cockpit.css?v=20261109-capital-efficiency-1" />
-<link rel="stylesheet" href="frontend/forecast-simulator.css" />
+<link rel="stylesheet" href="frontend/forecast-simulator.css?v=20261223-fc-v4" />
 <link rel="stylesheet" href="frontend/navigation-hub-support.css?v=20260927-recursos-compact-1" />
 <link rel="stylesheet" href="frontend/weekly-review.css?v=20260922-grading-abcd-1" />
 <link rel="stylesheet" href="frontend/market-cycle-v2.css?v=20261209-4" />
 <link rel="stylesheet" href="frontend/daily-routine.css?v=20261221-yy-2" />
+<link rel="stylesheet" href="frontend/routine-hub.css?v=20261222-rh-1" />
+<link rel="stylesheet" href="frontend/closed-positions-dashboard.css?v=20261222-cpd-1" />
 <link rel="stylesheet" href="frontend/emerging-leaders.css" />
 <link rel="stylesheet" href="frontend/opportunity-radar.css?v=20261127-fix-1" />
   <link rel="stylesheet" href="frontend/asset-setup-stats.css?v=20261204-2" />
@@ -53,7 +55,7 @@
 <link rel="stylesheet" href="frontend/asset-blacklist.css?v=20260924-fullscreen-1" />
 <link rel="stylesheet" href="frontend/courage-challenge.css" />
 <link rel="stylesheet" href="frontend/login-cinematic.css?v=20261115-fullscreen-4k-1" />
-<link rel="stylesheet" href="frontend/ninja-design-system.css?v=20261213-2" />
+<link rel="stylesheet" href="frontend/ninja-design-system.css?v=20261222-pos-light-3" />
 <link rel="stylesheet" href="frontend/yin-yang-atmosphere.css?v=20261212-7" />
 <link rel="stylesheet" href="frontend/yin-yang-integration.css?v=20261220-zen-bg-6" />
 <link rel="stylesheet" href="frontend/mindset-hub.css?v=20261217-yinyang-gallery-1" />
@@ -64,8 +66,8 @@
 <link rel="stylesheet" href="frontend/trader-rules.css?v=20261220-redesign-1" />
 <link rel="stylesheet" href="frontend/ticker-chart.css?v=20261204-idx-4" />
   <link rel="stylesheet" href="frontend/ticker-chart-price-action.css?v=20261203-pa-2" />
-<link rel="stylesheet" href="frontend/trade-simulator.css?v=20261202-wealth-proj-1" />
-<link rel="stylesheet" href="frontend/research-lab.css?v=20261027-remove-double-ib-1" />
+<link rel="stylesheet" href="frontend/trade-simulator.css?v=20261223-sim-v6" />
+<link rel="stylesheet" href="frontend/research-lab.css?v=20261223-rl-v2" />
 <link rel="stylesheet" href="frontend/mission.css" />
 <link rel="stylesheet" href="frontend/market-central.css?v=20261013-1" />
 <link rel="stylesheet" href="frontend/capital-intelligence.css?v=20261122-ci-art-v1" />
@@ -761,6 +763,7 @@ body[data-theme="black"] #traderprofile .platform-access-panel{border-color:#393
 <div id="marketPauseBannerRoot" class="market-pause-banner-root"></div>
 <div id="marketFocusGuard" aria-live="polite"></div>
 <section class="page" id="today"><div class="hero"><div><div class="eyebrow">Seu ponto de partida</div><h1>Seu dia em<br>três passos simples.</h1></div><div><p>1. Veja se pode operar. 2. Atualize o que já está aberto. 3. Planeje algo novo somente quando fizer sentido.</p><div class="operations-actions"><button class="primary" onclick="go('newtrade')">Planejar trade →</button></div></div></div><div class="grid today-grid"><div class="card"><div class="card-head"><div><h3>1. Como está sua conta</h3><span>Posições em Paper Trading ficam separadas.</span></div><span class="badge good">Pode operar com atenção</span></div><div class="today-summary" id="todaySummary"></div><div class="section-title"><div><h2>2. O que precisa de atenção</h2><p>Abra uma posição para atualizar preço, stop ou registrar uma parcial.</p></div></div><div class="operational-list" id="todayPositions"></div></div><div class="card"><div class="card-head"><div><h3>3. Antes de fazer algo novo</h3><span>Alertas ajudam, mas não bloqueiam sua decisão.</span></div></div><div class="operational-list" id="todayAlerts"></div><div class="section-title"><div><h2>Planos salvos</h2><p id="draftCount">Nenhum plano pendente</p></div></div><div class="alert-item good"><b>Paper Trading:</b> pratique com as mesmas regras, sem alterar a conta real.</div></div></div></section>
+<section class="page" id="routinehub" aria-label="Central de Rotina Livre"></section>
 <section class="page" id="dailyroutine" aria-label="Rotina Diária"><div id="dailyRoutineCardContainer"></div></section>
 <section class="page" id="habits"></section>
 <section class="page" id="marketreading" aria-label="Leitura de Mercado"><div id="marketReadingRoot"></div></section>
@@ -1326,7 +1329,7 @@ body[data-theme="black"][data-navigation-layout="tiles"] .navigation-hub-tile.pl
 <script src="frontend/technical-analysis-config.js?v=20261222-sma20-1"></script>
 <script src="frontend/market-cycle-model.js?v=20261222-sma20-1"></script>
 <script src="frontend/liquidity-gate-model.js"></script>
-<script src="frontend/futures-contracts-model.js?v=20261202-1"></script>
+<script src="frontend/futures-contracts-model.js?v=20261223-fi-v2"></script>
 <script src="frontend/futures-intelligence-model.js?v=20261202-1"></script>
 <script src="frontend/habits-master-path-model.js?v=20261208-1"></script>
 <script src="frontend/trading-rubrics.js?v=20261222-sma20-1"></script>
@@ -2083,7 +2086,7 @@ window.executeDeletePosition=async function(id){const p=(operationalState?.posit
 document.addEventListener('click',e=>{if(!e.target.closest('.position-menu-container')){window.closeAllPositionMenus();}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){window.closeAllPositionMenus();window.closeDeletePositionModal();}});
 
-function renderClosedPositionsView(){const controls=document.getElementById('closedPositionPeriodControls');if(controls){controls.innerHTML=`<span>Organizar por</span>${[['month','Mês'],['quarter','Trimestre'],['semester','Semestre']].map(([key,label])=>`<button class="${positionPeriod===key?'active':''}" data-period="${key}" aria-pressed="${positionPeriod===key}" onclick="setPositionPeriod('${key}')">${label}</button>`).join('')}`};const closed=[...(operationalState.closedPositions||[])].sort((a,b)=>new Date(b.closedAt||b.openedAt)-new Date(a.closedAt||a.openedAt));const subtitle=document.getElementById('closedPositionsSubtitle');if(subtitle)subtitle.textContent=`${closed.length} operação(ões) encerrada(s)`;const card=document.getElementById('closedPositionsCard');const emptyState=document.getElementById('closedPositionsEmptyState');const rows=document.getElementById('closedPositionRows');if(!rows)return;if(closed.length===0){if(card)card.style.display='none';if(emptyState)emptyState.style.display='block';rows.innerHTML='<tr><td colspan="6">Nenhuma posição encerrada registrada.</td></tr>';return;}if(card)card.style.display='block';if(emptyState)emptyState.style.display='none';const groups=new Map();const stratFilter=window.operationalStrategyFilter||'ALL';const filteredClosed=stratFilter==='ALL'?closed:closed.filter(p=>(p.strategyType||'TREND_FOLLOWING')===stratFilter);let closedStratBar=document.getElementById('posClosedStratFilterBar');if(!closedStratBar&&subtitle){closedStratBar=document.createElement('div');closedStratBar.id='posClosedStratFilterBar';closedStratBar.className='positions-strat-filter-bar';subtitle.insertAdjacentElement('afterend',closedStratBar);}if(closedStratBar){closedStratBar.innerHTML=`<button type="button" class="pos-filter-pill ${stratFilter==='ALL'?'is-active':''}" onclick="window.setOperationalStrategyFilter('ALL')">Todas as Estratégias</button><button type="button" class="pos-filter-pill is-trend ${stratFilter==='TREND_FOLLOWING'?'is-active is-trend':''}" onclick="window.setOperationalStrategyFilter('TREND_FOLLOWING')">🌿 Trend Following</button><button type="button" class="pos-filter-pill is-vol ${stratFilter==='VOLATILITY_TRADING'?'is-active is-vol':''}" onclick="window.setOperationalStrategyFilter('VOLATILITY_TRADING')">⚡ Volatility Trading</button>`;}filteredClosed.forEach(position=>{const key=periodLabel(position.closedAt||position.openedAt,positionPeriod);groups.set(key,[...(groups.get(key)||[]),position]);});rows.innerHTML=[...groups.entries()].map(([label,items])=>`<tr class="closed-period-group"><td colspan="6"><b>${label}</b><small>${items.length} operação(ões) encerrada(s) no período</small></td></tr>${items.map(position=>{const metrics=operationMetrics(position),initialRisk=Math.max(1,Math.abs(position.entry-position.initialStop)*position.initialQty),multiple=metrics.realized/initialRisk,finishedAt=position.closedAt||position.openedAt;const trigLabel=(window.SetupTriggersCatalog?window.SetupTriggersCatalog.getTriggerLabel(position.setupTrigger||position.setup):null)||position.setup||'Não informado';return`<tr data-position-id="${safe(position.id)}"><td><div class="asset"><span class="asset-dot">${safe(position.asset).slice(0,4)}</span><div><b>${safe(position.asset)}</b><br><span class="trade-strat-badge ${position.strategyType==='VOLATILITY_TRADING'?'is-vol':'is-trend'}" style="font-size:9px;padding:1px 5px;">${position.strategyType==='VOLATILITY_TRADING'?'⚡ Volatilidade':'🌿 Tendência'}</span></div></div></td><td>${fmtDate(finishedAt)}</td><td>${safe(trigLabel)}</td><td class="money ${metrics.realized>=0?'good':'bad'}">${moneyBR(metrics.realized)}</td><td class="money ${multiple>=0?'good':'bad'}">${multiple>=0?'+':''}${numBR(multiple,1)}R</td><td><span class="badge ${position.grade==='A'?'good':'warn'}">${safe(position.grade||'—')}</span><button type="button" class="secondary position-journal-link" onclick="window.openJournalForTradeReview?.('${safe(position.id)}')">Revisar no Diário →</button></td></tr>`;}).join('')}`).join('');}
+function renderClosedPositionsView(){if(window.ClosedPositionsDashboard&&typeof window.ClosedPositionsDashboard.render==='function'){window.ClosedPositionsDashboard.render();return;}const controls=document.getElementById('closedPositionPeriodControls');if(controls){controls.innerHTML=`<span>Organizar por</span>${[['month','Mês'],['quarter','Trimestre'],['semester','Semestre']].map(([key,label])=>`<button class="${positionPeriod===key?'active':''}" data-period="${key}" aria-pressed="${positionPeriod===key}" onclick="setPositionPeriod('${key}')">${label}</button>`).join('')}`};const closed=[...(operationalState.closedPositions||[])].sort((a,b)=>new Date(b.closedAt||b.openedAt)-new Date(a.closedAt||a.openedAt));const subtitle=document.getElementById('closedPositionsSubtitle');if(subtitle)subtitle.textContent=`${closed.length} operação(ões) encerrada(s)`;const card=document.getElementById('closedPositionsCard');const emptyState=document.getElementById('closedPositionsEmptyState');const rows=document.getElementById('closedPositionRows');if(!rows)return;if(closed.length===0){if(card)card.style.display='none';if(emptyState)emptyState.style.display='block';rows.innerHTML='<tr><td colspan="6">Nenhuma posição encerrada registrada.</td></tr>';return;}if(card)card.style.display='block';if(emptyState)emptyState.style.display='none';const groups=new Map();const stratFilter=window.operationalStrategyFilter||'ALL';const filteredClosed=stratFilter==='ALL'?closed:closed.filter(p=>(p.strategyType||'TREND_FOLLOWING')===stratFilter);let closedStratBar=document.getElementById('posClosedStratFilterBar');if(!closedStratBar&&subtitle){closedStratBar=document.createElement('div');closedStratBar.id='posClosedStratFilterBar';closedStratBar.className='positions-strat-filter-bar';subtitle.insertAdjacentElement('afterend',closedStratBar);}if(closedStratBar){closedStratBar.innerHTML=`<button type="button" class="pos-filter-pill ${stratFilter==='ALL'?'is-active':''}" onclick="window.setOperationalStrategyFilter('ALL')">Todas as Estratégias</button><button type="button" class="pos-filter-pill is-trend ${stratFilter==='TREND_FOLLOWING'?'is-active is-trend':''}" onclick="window.setOperationalStrategyFilter('TREND_FOLLOWING')">🌿 Trend Following</button><button type="button" class="pos-filter-pill is-vol ${stratFilter==='VOLATILITY_TRADING'?'is-active is-vol':''}" onclick="window.setOperationalStrategyFilter('VOLATILITY_TRADING')">⚡ Volatility Trading</button>`;}filteredClosed.forEach(position=>{const key=periodLabel(position.closedAt||position.openedAt,positionPeriod);groups.set(key,[...(groups.get(key)||[]),position]);});rows.innerHTML=[...groups.entries()].map(([label,items])=>`<tr class="closed-period-group"><td colspan="6"><b>${label}</b><small>${items.length} operação(ões) encerrada(s) no período</small></td></tr>${items.map(position=>{const metrics=operationMetrics(position),initialRisk=Math.max(1,Math.abs(position.entry-position.initialStop)*position.initialQty),multiple=metrics.realized/initialRisk,finishedAt=position.closedAt||position.openedAt;const trigLabel=(window.SetupTriggersCatalog?window.SetupTriggersCatalog.getTriggerLabel(position.setupTrigger||position.setup):null)||position.setup||'Não informado';return`<tr data-position-id="${safe(position.id)}"><td><div class="asset"><span class="asset-dot">${safe(position.asset).slice(0,4)}</span><div><b>${safe(position.asset)}</b><br><span class="trade-strat-badge ${position.strategyType==='VOLATILITY_TRADING'?'is-vol':'is-trend'}" style="font-size:9px;padding:1px 5px;">${position.strategyType==='VOLATILITY_TRADING'?'⚡ Volatilidade':'🌿 Tendência'}</span></div></div></td><td>${fmtDate(finishedAt)}</td><td>${safe(trigLabel)}</td><td class="money ${metrics.realized>=0?'good':'bad'}">${moneyBR(metrics.realized)}</td><td class="money ${multiple>=0?'good':'bad'}">${multiple>=0?'+':''}${numBR(multiple,1)}R</td><td><span class="badge ${position.grade==='A'?'good':'warn'}">${safe(position.grade||'—')}</span><button type="button" class="secondary position-journal-link" onclick="window.openJournalForTradeReview?.('${safe(position.id)}')">Revisar no Diário →</button></td></tr>`;}).join('')}`).join('');}
 renderOperationalApp=function(){baseOperationalRender();renderPositionPeriodView();renderClosedPositionsView();};
 setPositionPeriod=function(period){if(!['month','quarter','semester'].includes(period))return;positionPeriod=period;try{localStorage.setItem('healthy-trend-position-period',period)}catch(e){}renderOperationalApp();};
 setupTradePlanner();renderOperationalApp();
@@ -4435,7 +4438,7 @@ window.openPositionFromJournal = function (positionId) {
 };
 </script>
 <script src="frontend/forecast-simulator-model.js"></script>
-<script src="frontend/forecast-simulator.js"></script>
+<script src="frontend/forecast-simulator.js?v=20261223-fc-v4"></script>
 <script src="frontend/workspace-persistence.js?v=20260908-1"></script>
 <script src="frontend/habits-persistence.js?v=20260908-1"></script>
 <script src="frontend/today-cockpit-model.js?v=20260922-grading-abcd-1"></script>
@@ -4468,7 +4471,7 @@ window.openPositionFromJournal = function (positionId) {
 <link rel="stylesheet" href="frontend/relative-strength-stable-colors.css?v=20260909-1" />
 <script src="frontend/settings-experience.js?v=20261205-1"></script>
 <script src="frontend/localization-completeness.js?v=20260923-risk-budget-1"></script>
-<link rel="stylesheet" href="frontend/relative-strength-v3.css?v=20261012-weekly-layout-3" />
+<link rel="stylesheet" href="frontend/relative-strength-v3.css?v=20261222-rs-black-2" />
 <link rel="stylesheet" href="frontend/relative-strength-resilience-12m.css?v=20261101-1" />
 <script src="frontend/market-resilience-model.js"></script>
 <script src="frontend/relative-strength-data-cache.js?v=20261012-1"></script>
@@ -5997,33 +6000,53 @@ ${cycleInfo.description ? '• Status: ' + cycleInfo.description : ''}`;
       window.FuturesIntelligencePage.openFromNewTrade(snapshot);
     }
   };
-  window.restoreNewTradeFromFuturesReturn=function(){
+  window.restoreNewTradeFromFuturesReturn=function(selectedPrefix,selectedSpec){
     const saved=window.FuturesIntelligenceModel?.peekPendingNewTradeReturnState?.();
-    if(!saved)return;
     const setVal=(id,val)=>{const el=document.getElementById(id);if(el&&val!==undefined&&val!==null)el.value=val;};
-    setVal('tradeMarket',saved.market);
-    setVal('tradeAsset',saved.asset);
-    setVal('tradeDirection',saved.direction);
-    if(typeof window.populateTradeSetupOptions==='function')window.populateTradeSetupOptions(undefined,saved.setup,saved.direction);
-    else setVal('tradeSetup',saved.setup);
-    setVal('entry',saved.entry);
-    setVal('stop',saved.stop);
-    setVal('atr',saved.atr);
-    setVal('riskPct',saved.riskPct);
-    setVal('tradeMode',saved.mode);
-    if(typeof window.populateTradeAccountSelect==='function')window.populateTradeAccountSelect(saved.account);
-    if(typeof window.syncFuturesContractField==='function')window.syncFuturesContractField();
-    const multEl=document.getElementById('tradeContractMultiplier');
-    if(multEl&&saved.contractMultiplier){
-      multEl.value=saved.contractMultiplier;
-      if(saved.contractMultiplierManual)multEl.dataset.manualOverride='true';
+    const activePrefix=selectedPrefix?String(selectedPrefix).trim().toUpperCase():'';
+    const savedAsset=saved?.asset?String(saved.asset).trim().toUpperCase():'';
+    const savedPrefix=savedAsset&&window.FuturesContractsModel?.extractContractPrefix?window.FuturesContractsModel.extractContractPrefix(savedAsset):'';
+    const changedContract=Boolean(activePrefix&&activePrefix!==savedPrefix);
+    if(saved){
+      setVal('tradeMarket',changedContract?'Futuros':(saved.market||'Futuros'));
+      setVal('tradeAsset',changedContract?activePrefix:(saved.asset||activePrefix));
+      setVal('tradeDirection',saved.direction);
+      if(typeof window.populateTradeSetupOptions==='function')window.populateTradeSetupOptions(undefined,saved.setup,saved.direction);
+      else setVal('tradeSetup',saved.setup);
+      setVal('entry',saved.entry);
+      setVal('stop',saved.stop);
+      setVal('atr',saved.atr);
+      setVal('riskPct',saved.riskPct);
+      setVal('tradeMode',saved.mode);
+      if(typeof window.populateTradeAccountSelect==='function')window.populateTradeAccountSelect(saved.account);
+      if(typeof window.syncFuturesContractField==='function')window.syncFuturesContractField();
+      const multEl=document.getElementById('tradeContractMultiplier');
+      if(multEl){
+        if(changedContract&&selectedSpec?.multiplier){
+          multEl.value=String(selectedSpec.multiplier);
+          delete multEl.dataset.manualOverride;
+        }else if(saved.contractMultiplier){
+          multEl.value=saved.contractMultiplier;
+          if(saved.contractMultiplierManual)multEl.dataset.manualOverride='true';
+        }
+      }
+      setVal('tradeExecutedQty',saved.executedQty);
+      setVal('tradeThesis',saved.thesis);
+      if(saved.manualRubricRatings&&typeof saved.manualRubricRatings==='object'){
+        manualRubricRatings={...manualRubricRatings,...saved.manualRubricRatings};
+      }
+      window.FuturesIntelligenceModel?.clearPendingNewTradeReturnState?.();
+    }else if(activePrefix){
+      setVal('tradeMarket','Futuros');
+      setVal('tradeAsset',activePrefix);
+      if(typeof window.syncFuturesContractField==='function')window.syncFuturesContractField();
+      const multEl=document.getElementById('tradeContractMultiplier');
+      if(multEl&&selectedSpec?.multiplier){
+        multEl.value=String(selectedSpec.multiplier);
+        delete multEl.dataset.manualOverride;
+      }
+      if(typeof window.populateTradeSetupOptions==='function')window.populateTradeSetupOptions();
     }
-    setVal('tradeExecutedQty',saved.executedQty);
-    setVal('tradeThesis',saved.thesis);
-    if(saved.manualRubricRatings&&typeof saved.manualRubricRatings==='object'){
-      manualRubricRatings={...manualRubricRatings,...saved.manualRubricRatings};
-    }
-    window.FuturesIntelligenceModel?.clearPendingNewTradeReturnState?.();
     rebuildRiskRubric();
     updateTradingRubric();
   };
@@ -6076,6 +6099,9 @@ ${cycleInfo.description ? '• Status: ' + cycleInfo.description : ''}`;
 <script src="frontend/daily-routine-icons.js"></script>
 <script src="frontend/daily-routine-model.js"></script>
 <script src="frontend/daily-routine.js?v=20261221-yy-1"></script>
+<script src="frontend/routine-hub-model.js?v=20261222-rh-1"></script>
+<script src="frontend/routine-hub.js?v=20261222-rh-1"></script>
+<script src="frontend/closed-positions-dashboard.js?v=20261222-cpd-1"></script>
 <script src="frontend/emerging-leaders-model.js"></script>
 <script src="frontend/watchlist-model.js"></script>
 <script src="frontend/watchlist-page.js?v=20261101-pigeon-light-1"></script>
@@ -6083,8 +6109,8 @@ ${cycleInfo.description ? '• Status: ' + cycleInfo.description : ''}`;
 <script src="frontend/about-page.js?v=20260924-centered-canvas-1"></script>
 <link rel="stylesheet" href="frontend/trader-commandments.css?v=20261202-1" />
 <script src="frontend/trader-commandments.js?v=20261202-1"></script>
-<link rel="stylesheet" href="frontend/futures-intelligence.css?v=20261202-1" />
-<script src="frontend/futures-intelligence.js?v=20261202-1"></script>
+<link rel="stylesheet" href="frontend/futures-intelligence.css?v=20261223-fi-v3" />
+<script src="frontend/futures-intelligence.js?v=20261223-fi-v4"></script>
 <link rel="stylesheet" href="frontend/trade-workbench-v2.css?v=20261221-grade-fix-1" />
 <script>
 const goWithAboutPage=go;
@@ -6807,7 +6833,7 @@ go=function(id, ...args){goWithAboutPage(id, ...args);if(id==='about')renderAbou
 <script src="frontend/trade-anatomy.js?v=20260924-2"></script>
 <script src="frontend/strategy-workspace-model.js?v=20261109-capital-efficiency-1"></script>
 <script src="frontend/navigation-system-model.js?v=20261221-mindset-quick-1"></script>
-<script src="frontend/sidebar-navigation.js?v=20261204-1"></script>
+<script src="frontend/sidebar-navigation.js?v=20261222-rh-1"></script>
 <script src="frontend/strategy-workspace.js?v=20261109-capital-efficiency-1"></script>
 <script src="frontend/strategy-configuration-model.js?v=20261109-capital-efficiency-1"></script>
 <script src="frontend/strategy-configuration-center.js?v=20261109-capital-efficiency-1"></script>
@@ -6827,7 +6853,7 @@ go=function(id, ...args){goWithAboutPage(id, ...args);if(id==='about')renderAbou
   <script src="frontend/price-action-rubric-model.js?v=20261203-pa-4"></script>
   <script src="frontend/price-action-rubric-panel.js?v=20261206-2"></script>
   <script src="frontend/ticker-chart-price-action.js?v=20261203-pa-2"></script>
-  <script src="frontend/ticker-chart.js?v=20261222-trend-split-1"></script>
+  <script src="frontend/ticker-chart.js?v=20261224-stoch-ctrl-1"></script>
 <link rel="stylesheet" href="frontend/trader-training.css?v=20261221-opt1-1" />
 <script src="frontend/trader-training-model.js?v=20261215-metodo-ouro-9"></script>
 <script src="frontend/trader-training.js?v=20261221-opt1-1"></script>
@@ -6843,9 +6869,9 @@ go=function(id, ...args){goWithAboutPage(id, ...args);if(id==='about')renderAbou
 <script src="frontend/sma200-stoch-experiment-model.js?v=20261208-sma200-stoch-1"></script>
 <script src="frontend/trade-simulator-export-model.js?v=20261027-remove-double-ib-1"></script>
 <script src="frontend/trade-simulator-wealth-projection-model.js?v=20261202-wealth-proj-1"></script>
-<script src="frontend/trade-simulator.js?v=20261202-wealth-proj-1"></script>
+<script src="frontend/trade-simulator.js?v=20261223-sim-v6"></script>
 <script src="frontend/research-lab-model.js?v=20261027-remove-double-ib-1"></script>
-<script src="frontend/research-lab.js?v=20261027-remove-double-ib-1"></script>
+<script src="frontend/research-lab.js?v=20261223-rl-v2"></script>
 <script src="frontend/event-playbook-model.js?v=20261013-1"></script>
 <script src="frontend/market-central-model.js?v=20261013-1"></script>
 <script src="frontend/market-central.js?v=20261018-1"></script>
@@ -6878,15 +6904,15 @@ go=function(id, ...args){goWithAboutPage(id, ...args);if(id==='about')renderAbou
 <script src="frontend/avatar-customizer.js?v=20261119-avatar-v2"></script>
 <script src="frontend/daily-update-model.js?v=20261202-prev-balance-sync"></script>
 <script src="frontend/daily-update.js?v=20261202-prev-balance-sync"></script>
-<link rel="stylesheet" href="frontend/bdr-intelligence.css?v=20261127-bdr-2" />
+<link rel="stylesheet" href="frontend/bdr-intelligence.css?v=20261223-bdr-v3" />
 <script src="frontend/bdr-intelligence-model.js?v=20261127-bdr-2"></script>
-<script src="frontend/bdr-intelligence.js?v=20261127-bdr-2"></script>
+<script src="frontend/bdr-intelligence.js?v=20261223-bdr-v2"></script>
 <script src="frontend/market-reading-model.js?v=20261215-metodo-ouro-6"></script>
 <script src="frontend/market-reading.js?v=20261221-luz-1"></script>
 <script src="frontend/correlation-intelligence-model.js?v=20261221-corr-fix-1"></script>
 <script src="frontend/correlation-intelligence.js?v=20261221-corr-fix-1"></script>
-<link rel="stylesheet" href="frontend/ninja-theme-complete.css?v=20261221-black-fix-1" />
-<link rel="stylesheet" href="frontend/ninja-design-system.css?v=20261213-2" />
+<link rel="stylesheet" href="frontend/ninja-theme-complete.css?v=20261222-radar-contrast-2" />
+<link rel="stylesheet" href="frontend/ninja-design-system.css?v=20261222-pos-light-3" />
 <link rel="stylesheet" href="frontend/yin-yang-atmosphere.css?v=20261212-7" />
 <link rel="stylesheet" href="frontend/yin-yang-integration.css?v=20261220-zen-bg-6" />
 <link rel="stylesheet" href="frontend/habits-master-path.css?v=20261216-black-1" />

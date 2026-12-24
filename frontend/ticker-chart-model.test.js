@@ -409,11 +409,11 @@ test('TickerChartModel: fins de semana liberam o gráfico para estudos sem modal
   assert.equal(bothDown.hasTrigger, false);
   assert.equal(bothDown.entry, null);
   assert.equal(bothDown.stop, null);
-  assert.equal(bothDown.rejectionReason, 'Rejeitado: SMA 7 e SMA 200 descendentes');
+  assert.equal(bothDown.rejectionReason, 'Rejeitado: SMA 20 e SMA 200 descendentes');
 
   const ema10Down = TickerChartModel.detectSetupTriggers(validPfrCandles, [29.0, 28.5, 28.0], [25.5, 25.8, 26.0]);
   assert.equal(ema10Down.hasTrigger, false);
-  assert.equal(ema10Down.rejectionReason, 'Rejeitado: SMA 7 descendente');
+  assert.equal(ema10Down.rejectionReason, 'Rejeitado: SMA 20 descendente');
 
   const ema72Down = TickerChartModel.detectSetupTriggers(validPfrCandles, [27.5, 27.8, 28.0], [26.8, 26.4, 26.0]);
   assert.equal(ema72Down.hasTrigger, false);
@@ -425,7 +425,7 @@ test('TickerChartModel: fins de semana liberam o gráfico para estudos sem modal
 
   const misaligned = TickerChartModel.detectSetupTriggers(validPfrCandles, [25.5, 25.8, 26.0], [27.5, 27.8, 28.0]);
   assert.equal(misaligned.hasTrigger, false);
-  assert.equal(misaligned.rejectionReason, 'Rejeitado: SMA 7 abaixo da SMA 200');
+  assert.equal(misaligned.rejectionReason, 'Rejeitado: SMA 20 abaixo da SMA 200');
 
   const approved = TickerChartModel.detectSetupTriggers(validPfrCandles, [27.5, 27.8, 28.0], [25.5, 25.8, 26.0]);
   assert.equal(approved.hasTrigger, true);

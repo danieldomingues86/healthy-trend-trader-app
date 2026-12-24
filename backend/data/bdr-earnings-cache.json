@@ -155,7 +155,7 @@
         "dataLinkUrl": null
       }
     },
-    "timestamp": 1797717087794
+    "timestamp": 1797955747921
   },
   "TSLA": {
     "rawPayload": {
@@ -247,12 +247,12 @@
   },
   "KO": {
     "rawPayload": {
-      "reportText": "Our vendor, Zacks Investment Research, hasn't provided us with the upcoming earnings report date.",
+      "reportText": "Coca-Cola Company (The) Common Stock is estimated to report earnings on  02/09/2027. The upcoming earnings date is derived from an algorithm based on a company's historical reporting dates. Our vendor, Zacks Investment Research, might revise this date in the future, once the company announces the actual earnings date. According to Zacks Investment Research, based on  8 analysts' forecasts, the consensus EPS forecast for the quarter is $0.6.  The reported EPS for the same quarter last year was $0.58.",
       "heading": "KO Earnings Date",
-      "announcement": "Earnings announcement* for KO: ",
+      "announcement": "Earnings announcement* for KO: Feb 9, 2027",
       "eQRResposeModel": {
         "text": [
-          "KO has a \"high\" Earnings Quality Ranking (EQR) for the 17th consecutive week. Earnings quality refers to the extent to which current earnings predict future earnings. \"High-quality\" earnings are expected to persist, while \"low-quality\" earnings do not. EQR is a weekly ranking of relative earnings quality for a large universe of publicly traded US equities. Companies are compared to peers in their industry. Find out more about EQR data."
+          "KO has a \"high\" Earnings Quality Ranking (EQR) for the 20th consecutive week. Earnings quality refers to the extent to which current earnings predict future earnings. \"High-quality\" earnings are expected to persist, while \"low-quality\" earnings do not. EQR is a weekly ranking of relative earnings quality for a large universe of publicly traded US equities. Companies are compared to peers in their industry. Find out more about EQR data."
         ],
         "boldText": null,
         "dataLinkUrl": {
@@ -261,7 +261,7 @@
         }
       }
     },
-    "timestamp": 1796233723821
+    "timestamp": 1797976747577
   },
   "MSFT": {
     "rawPayload": {
@@ -375,7 +375,7 @@
         "dataLinkUrl": null
       }
     },
-    "timestamp": 1796688338109
+    "timestamp": 1797895808421
   },
   "PAGS": {
     "rawPayload": {
@@ -388,7 +388,7 @@
         "dataLinkUrl": null
       }
     },
-    "timestamp": 1796688338108
+    "timestamp": 1797895808524
   },
   "DIS": {
     "rawPayload": {
@@ -414,7 +414,7 @@
         "dataLinkUrl": null
       }
     },
-    "timestamp": 1797550619148
+    "timestamp": 1797976747584
   },
   "PLTR": {
     "rawPayload": {
@@ -433,5 +433,18 @@
       }
     },
     "timestamp": 1797469139492
+  },
+  "ANT": {
+    "rawPayload": {
+      "reportText": "Our vendor, Zacks Investment Research, hasn't provided us with the upcoming earnings report date.",
+      "heading": "ANT Earnings Date",
+      "announcement": "Earnings announcement* for ANT: ",
+      "eQRResposeModel": {
+        "text": null,
+        "boldText": null,
+        "dataLinkUrl": null
+      }
+    },
+    "timestamp": 1798107591940
   }
 }

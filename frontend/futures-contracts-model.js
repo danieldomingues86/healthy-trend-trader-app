@@ -95,7 +95,7 @@
       lotSize: 1,
       tickSize: 0.01,
       tickValue: 4.5,
-      imagePath: 'assets/futures/corn.jpg',
+      imagePath: 'assets/futures/soy.jpg',
       ctaLabel: 'Consultar fundamentos da soja'
     },
     WIN: {
@@ -140,7 +140,7 @@
       lotSize: 1,
       tickSize: 0.5,
       tickValue: 5.0,
-      imagePath: 'assets/futures/financial.jpg',
+      imagePath: 'assets/futures/dollar.jpg',
       ctaLabel: 'Consultar fundamentos do mini dólar'
     },
     DOL: {
@@ -155,7 +155,7 @@
       lotSize: 1,
       tickSize: 0.5,
       tickValue: 25.0,
-      imagePath: 'assets/futures/financial.jpg',
+      imagePath: 'assets/futures/dollar.jpg',
       ctaLabel: 'Consultar fundamentos do dólar cheio'
     },
     BIT: {
@@ -170,7 +170,7 @@
       lotSize: 1,
       tickSize: 10,
       tickValue: 0.1,
-      imagePath: 'assets/futures/financial.jpg',
+      imagePath: 'assets/futures/bitcoin.jpg',
       ctaLabel: 'Consultar fundamentos do bitcoin futuro'
     }
   };

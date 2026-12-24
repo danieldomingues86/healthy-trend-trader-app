@@ -619,10 +619,43 @@
         // 1. ACESSO RÁPIDO (Always prominent at top of sidebar)
         if (tree.quickAccess && tree.quickAccess.length > 0) {
           const quickLabel = root.appLanguage === 'en-US' ? 'Quick Access' : 'Acesso Rápido';
+          const routineOrder = ['dailyupdate', 'dailyroutine', 'marketreading', 'journal', 'watchlist', 'habits'];
+          const routineSet = new Set(routineOrder);
+          const routineItems = routineOrder
+            .map(id => tree.quickAccess.find(it => it.page === id || it.id === id))
+            .filter(Boolean);
+          const otherQuickItems = tree.quickAccess.filter(it => !routineSet.has(it.page) && !routineSet.has(it.id));
+
+          let routineGroupHtml = '';
+          if (routineItems.length > 0) {
+            const routineTitle = root.appLanguage === 'en-US' ? 'Daily Routine' : 'Rotina Diária';
+            const isRoutineActive = this.activePageId === 'routinehub' || routineSet.has(this.activePageId);
+            const isOpen = this.routineSubmenuPinned || isRoutineActive;
+            const routineIcon = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`;
+            const chevronIcon = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+            routineGroupHtml = `
+              <div class="sb-routine-group ${isOpen ? 'is-open' : ''}" data-routine-group="true">
+                <div class="sb-routine-head">
+                  <button class="sidebar-btn nav-btn ${this.activePageId === 'routinehub' ? 'active' : ''}" type="button" data-page="routinehub" data-nav-id="routinehub" data-label="${routineTitle}">
+                    <span class="sidebar-btn-ico">${routineIcon}</span>
+                    <span class="sidebar-btn-label">${routineTitle}</span>
+                  </button>
+                  <button class="sb-routine-chevron-btn" type="button" data-routine-toggle="true" aria-label="Expandir ou recolher submenu ${routineTitle}" aria-expanded="${isOpen ? 'true' : 'false'}">
+                    ${chevronIcon}
+                  </button>
+                </div>
+                <div class="sb-routine-submenu" role="group" aria-label="${routineTitle}">
+                  ${routineItems.map(item => this.renderDirectButton(item).replace('class="sidebar-btn nav-btn', 'class="sidebar-btn nav-btn sb-routine-subitem')).join('')}
+                </div>
+              </div>
+            `;
+          }
+
           html += `
             <div class="sidebar-group sidebar-quick-access">
               <span class="sidebar-group-label"><span class="quick-star">★</span> ${quickLabel}</span>
-              ${tree.quickAccess.map((item) => this.renderDirectButton(item)).join('')}
+              ${routineGroupHtml}
+              ${otherQuickItems.map((item) => this.renderDirectButton(item)).join('')}
             </div>
           `;
         }
@@ -740,6 +773,38 @@
           }
         });
         btn.addEventListener('mouseleave', () => this.hideTooltip());
+      });
+
+      // Grupo agrupado "Rotina Diária" (Central de Rotina Livre + submenu de 6 módulos)
+      sidebar.querySelectorAll('[data-routine-group]').forEach((groupEl) => {
+        const toggleBtn = groupEl.querySelector('[data-routine-toggle]');
+        let hoverCloseTimer = null;
+
+        const setOpen = (open) => {
+          groupEl.classList.toggle('is-open', Boolean(open));
+          toggleBtn?.setAttribute('aria-expanded', open ? 'true' : 'false');
+        };
+
+        // Hover apenas revela o submenu — nunca navega automaticamente
+        groupEl.addEventListener('mouseenter', () => {
+          if (this.isCollapsed) return;
+          if (hoverCloseTimer) { clearTimeout(hoverCloseTimer); hoverCloseTimer = null; }
+          setOpen(true);
+        });
+        groupEl.addEventListener('mouseleave', () => {
+          if (this.isCollapsed || this.routineSubmenuPinned) return;
+          const routineSet = new Set(['routinehub', 'dailyupdate', 'dailyroutine', 'marketreading', 'journal', 'watchlist', 'habits']);
+          if (routineSet.has(this.activePageId)) return;
+          hoverCloseTimer = setTimeout(() => setOpen(false), 180);
+        });
+
+        // Clique/toque no chevron alterna submenu (dispositivos touch e desktop)
+        toggleBtn?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const nextOpen = !groupEl.classList.contains('is-open');
+          this.routineSubmenuPinned = nextOpen;
+          setOpen(nextOpen);
+        });
       });
 
       // Category accordion headers (expanded mode)

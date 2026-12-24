@@ -13,6 +13,12 @@
     showEditor: false,
     showNewsEditor: false,
     showPolicy: false,
+    openSections: {
+      fundamentals: false,
+      reading: false,
+      history: false,
+      structure: false
+    },
     serverDataByPrefix: {}
   };
 
@@ -99,6 +105,97 @@
         renderFuturesIntelligencePage();
       }
     } catch (_) {}
+  }
+
+  function renderPillarSparkSvg(points, tone = 'neutral', uid = 'fp') {
+    const colorMap = {
+      good: '#22c55e',
+      warn: '#eab308',
+      bad: '#ef4444',
+      neutral: '#94a3b8'
+    };
+    const stroke = colorMap[tone] || '#94a3b8';
+    const W = 160;
+    const H = 56;
+    const gradId = `fiSpark_${uid}`;
+
+    const vals = Array.isArray(points)
+      ? points.map(Number).filter(Number.isFinite)
+      : [];
+
+    let lineD = '';
+    if (vals.length >= 2) {
+      const minV = Math.min(...vals);
+      const maxV = Math.max(...vals);
+      const range = Math.max(maxV - minV, 5);
+      const stepX = (W - 8) / (vals.length - 1);
+      lineD = vals.map((v, i) => {
+        const x = 4 + i * stepX;
+        const y = 8 + (1 - (v - minV) / range) * (H - 18);
+        return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+    } else if (tone === 'good') {
+      lineD = 'M4,46 C32,42 46,32 72,30 C98,28 118,18 156,10';
+    } else if (tone === 'bad') {
+      lineD = 'M4,12 C34,18 52,26 78,28 C104,30 124,40 156,46';
+    } else {
+      lineD = 'M4,34 C34,26 56,36 82,28 C108,22 132,32 156,26';
+    }
+    const areaD = `${lineD} L${W - 4},${H} L4,${H} Z`;
+
+    return `
+      <svg class="fi-v2-spark-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${stroke}" stop-opacity="0.24" />
+            <stop offset="100%" stop-color="${stroke}" stop-opacity="0.01" />
+          </linearGradient>
+        </defs>
+        <path d="${areaD}" fill="url(#${gradId})" />
+        <path d="${lineD}" fill="none" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>`;
+  }
+
+  function renderDiagnosisIconSvg(tone) {
+    if (tone === 'good') {
+      return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>';
+    }
+    if (tone === 'bad') {
+      return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>';
+    }
+    return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="8" y1="12" x2="16" y2="12"/></svg>';
+  }
+
+  function getNewsSummaryPillar(evaluation) {
+    const list = Array.isArray(evaluation.news) ? evaluation.news : [];
+    if (list.length === 0) {
+      return {
+        tone: 'warn',
+        label: 'Neutro',
+        summary: 'Sem notícias relevantes registradas no momento para alterar o cenário.'
+      };
+    }
+    const fav = list.filter(n => n.impact === 'FAVORAVEL').length;
+    const neg = list.filter(n => n.impact === 'DESFAVORAVEL').length;
+    if (fav > neg) {
+      return {
+        tone: 'good',
+        label: 'Favorável',
+        summary: `${list.length} registro(s): predominância de impacto favorável (${fav}×${neg}).`
+      };
+    }
+    if (neg > fav) {
+      return {
+        tone: 'bad',
+        label: 'Desfavorável',
+        summary: `${list.length} registro(s): predominância de impacto negativo (${neg}×${fav}).`
+      };
+    }
+    return {
+      tone: 'warn',
+      label: 'Neutro',
+      summary: `${list.length} registro(s) auditável(is) com balanço neutro no cenário.`
+    };
   }
 
   function renderGaugeSvg(score, tone) {
@@ -555,59 +652,73 @@
 
     const historyHtml = `${renderHistoryChartSvg(evaluation.history)}${historyListHtml}`;
 
-    const telemetryText = evaluation.isAvailable
-      ? `Cobertura ${evaluation.dataCoveragePct}% · Atualizado ${formatDateShort(evaluation.updatedAt)}`
-      : `Cobertura 0% · Aguardando leitura oficial`;
+    const historyPoints = Array.isArray(evaluation.history) ? evaluation.history.slice(-10).map(h => Number(h.score)).filter(Number.isFinite) : [];
+    const newsPillar = getNewsSummaryPillar(evaluation);
+    const diagTitle = !evaluation.isAvailable
+      ? 'Aguardando leitura oficial'
+      : (evaluation.isStale ? `Cenário desatualizado` : (evaluation.classification?.label ? `Cenário ${evaluation.classification.label.toLowerCase()}` : 'Cenário avaliado'));
+    const diagTone = !evaluation.isAvailable ? 'warn' : (evaluation.isStale ? 'warn' : (evaluation.classification?.tone || 'neutral'));
+    const guidanceLabel = !evaluation.isAvailable
+      ? 'Aguardando'
+      : (evaluation.classification?.label || 'Neutro');
+    const fundSummary = evaluation.isAvailable
+      ? `${evaluation.coveredCriteriaCount} de ${evaluation.totalCriteriaCount} critérios avaliados (nota ${numBR(evaluation.score, 0)}/100).`
+      : `Aguardando 1ª leitura oficial para ${spec.name} (${spec.prefix}).`;
+    const structSummary = evaluation.isAvailable
+      ? `${evaluation.favorableFactors.length} favorável(is) e ${evaluation.attentionFactors.length} ponto(s) de atenção.`
+      : `Cobertura atual de ${evaluation.dataCoveragePct}% para ${spec.commodityClassLabel.toLowerCase()}.`;
+
+    const isFundOpen = Boolean(state.openSections?.fundamentals);
+    const isReadOpen = Boolean(state.openSections?.reading);
+    const isHistOpen = Boolean(state.openSections?.history);
+    const isStructOpen = Boolean(state.openSections?.structure);
+
+    const covShort = evaluation.isAvailable
+      ? `Atualizado ${formatDateShort(evaluation.updatedAt)}`
+      : 'Aguardando leitura oficial';
+
+    const fallbackPhoto = (root.FuturesContractsModel?.COMMODITY_CLASSES?.[spec.commodityClass]?.defaultImage) || 'assets/futures/financial.jpg';
+    const photoSrc = spec.imagePath || fallbackPhoto;
 
     container.innerHTML = `
-      <div class="fi-shell" data-testid="futures-intelligence-page" data-contract="${esc(spec.prefix)}">
+      <div class="fi-shell fi-v2-shell" data-testid="futures-intelligence-page" data-contract="${esc(spec.prefix)}">
         ${returnBarHtml}
 
-        <section class="fi-hero" style="background-image:url('${esc(spec.imagePath)}');" aria-label="Inteligência de Futuros">
-          <div class="fi-hero-overlay"></div>
-          <div class="fi-hero-inner">
-            <div class="fi-hero-head">
-              <div class="fi-hero-brand">
-                <div class="fi-hero-emblem" aria-hidden="true">${spec.commodityClass === 'LIVESTOCK' ? ICONS.cattle : (spec.commodityClass === 'FINANCIAL' ? ICONS.chart : ICONS.leaf)}</div>
-                <div>
-                  <span class="fi-hero-eyebrow">ANÁLISE DE MERCADO · CONTRATOS FUTUROS</span>
-                  <h1 class="fi-hero-title">Inteligência de Futuros</h1>
-                  <p class="fi-hero-sub">Análise fundamentalista por classe de contrato, notícias auditáveis e histórico cronológico de cenário.</p>
-                </div>
-              </div>
-              <div class="fi-hero-actions">
-                <button type="button" class="fi-btn-hero fi-btn-hero-primary" onclick="window.FuturesIntelligencePage.toggleEditor()">
-                  ${ICONS.plus} Registrar Leitura
-                </button>
-                <button type="button" class="fi-btn-hero" onclick="window.FuturesIntelligencePage.toggleNewsEditor()">
-                  ${ICONS.news} Registrar Notícia
-                </button>
-                <button type="button" class="fi-btn-hero" onclick="window.FuturesIntelligencePage.togglePolicy()">
-                  ${ICONS.sliders} Política de Risco
-                </button>
-              </div>
-            </div>
+        <!-- A. CABEÇALHO COMPACTO -->
+        <header class="fi-v2-header">
+          <div class="fi-v2-header-titles">
+            <h1>Inteligência de Futuros</h1>
+            <p>Análise fundamentalista por classe de contrato, notícias, estrutura e histórico de cenário.</p>
+          </div>
+          <div class="fi-v2-header-actions">
+            <button type="button" class="fi-v2-btn fi-v2-btn-gold" onclick="window.FuturesIntelligencePage.returnToNewTrade()">
+              ← Voltar ao Novo Trade
+            </button>
+            <button type="button" class="fi-v2-btn" onclick="window.FuturesIntelligencePage.toggleEditor()">
+              ${ICONS.plus} Registrar Leitura
+            </button>
+            <button type="button" class="fi-v2-btn" onclick="window.FuturesIntelligencePage.toggleNewsEditor()">
+              ${ICONS.news} Registrar Notícia
+            </button>
+            <button type="button" class="fi-v2-btn" onclick="window.FuturesIntelligencePage.togglePolicy()">
+              ${ICONS.sliders} Política de Risco
+            </button>
+          </div>
+        </header>
 
-            <div class="fi-selector-bar">
-              <div class="fi-selector-left">
-                <label class="fi-contract-select-wrap">
-                  <span>Contrato</span>
-                  <select class="fi-contract-select" id="fiContractSelect" onchange="window.FuturesIntelligencePage.selectContract(this.value)">
-                    ${contractsList.map(c => `<option value="${esc(c.prefix)}" ${c.prefix === spec.prefix ? 'selected' : ''}>${esc(c.name.toUpperCase())} (${esc(c.prefix)}) · Mult. ${numBR(c.multiplier, 2)}×</option>`).join('')}
-                  </select>
-                </label>
-                <div class="fi-class-pills" role="group" aria-label="Filtrar por classe de futuro">
-                  <button type="button" class="fi-class-pill ${state.selectedClass === 'ALL' ? 'active' : ''}" onclick="window.FuturesIntelligencePage.selectClass('ALL')">${ICONS.grid} Todos</button>
-                  <button type="button" class="fi-class-pill ${state.selectedClass === 'AGRICULTURAL' ? 'active' : ''}" onclick="window.FuturesIntelligencePage.selectClass('AGRICULTURAL')">${ICONS.leaf} Agrícolas</button>
-                  <button type="button" class="fi-class-pill ${state.selectedClass === 'LIVESTOCK' ? 'active' : ''}" onclick="window.FuturesIntelligencePage.selectClass('LIVESTOCK')">${ICONS.cattle} Pecuários</button>
-                  <button type="button" class="fi-class-pill ${state.selectedClass === 'FINANCIAL' ? 'active' : ''}" onclick="window.FuturesIntelligencePage.selectClass('FINANCIAL')">${ICONS.chart} Financeiros</button>
-                </div>
-              </div>
-              <div class="fi-selector-telemetry ${statusBadgeClass}">
-                <span class="fi-telemetry-dot"></span>
-                <span>${esc(telemetryText)}</span>
-              </div>
-            </div>
+        <!-- B. BARRA DE SELEÇÃO DE CONTRATOS -->
+        <section class="fi-v2-selector-bar" aria-label="Seleção de contrato futuro">
+          <label class="fi-v2-select-wrap">
+            <span>CONTRATO</span>
+            <select class="fi-v2-select" id="fiContractSelect" onchange="window.FuturesIntelligencePage.selectContract(this.value)">
+              ${contractsList.map(c => `<option value="${esc(c.prefix)}" ${c.prefix === spec.prefix ? 'selected' : ''}>${esc(c.name.toUpperCase())} (${esc(c.prefix)}) · Mult. ${numBR(c.multiplier, 2)}×</option>`).join('')}
+            </select>
+          </label>
+          <div class="fi-v2-class-pills" role="group" aria-label="Filtrar por classe de futuro">
+            <button type="button" class="fi-v2-class-pill ${state.selectedClass === 'ALL' ? 'active' : ''}" onclick="window.FuturesIntelligencePage.selectClass('ALL')">${ICONS.grid} Todos</button>
+            <button type="button" class="fi-v2-class-pill ${state.selectedClass === 'AGRICULTURAL' ? 'active' : ''}" onclick="window.FuturesIntelligencePage.selectClass('AGRICULTURAL')">${ICONS.leaf} Agrícolas</button>
+            <button type="button" class="fi-v2-class-pill ${state.selectedClass === 'LIVESTOCK' ? 'active' : ''}" onclick="window.FuturesIntelligencePage.selectClass('LIVESTOCK')">${ICONS.cattle} Pecuários</button>
+            <button type="button" class="fi-v2-class-pill ${state.selectedClass === 'FINANCIAL' ? 'active' : ''}" onclick="window.FuturesIntelligencePage.selectClass('FINANCIAL')">${ICONS.chart} Financeiros</button>
           </div>
         </section>
 
@@ -615,130 +726,246 @@
         ${renderNewsEditorSection(evaluation)}
         ${renderPolicySection()}
 
-        <div class="fi-grid-top">
-          <article class="fi-card fi-identity-card" style="background-image:url('${esc(spec.imagePath)}');">
-            <div class="fi-identity-overlay"></div>
-            <div class="fi-identity-content">
-              <div class="fi-identity-top">
-                <div class="fi-identity-badges">
-                  <span class="fi-code-pill">${esc(spec.prefix)}</span>
-                  <span class="fi-class-badge">${esc(spec.commodityClassLabel)}</span>
-                </div>
-                <h2 class="fi-identity-name">${esc(spec.name.toUpperCase())}</h2>
-                <p class="fi-identity-sub">${esc(spec.fullName)} · ${esc(spec.unit)}</p>
-              </div>
-              <div class="fi-spec-tiles">
-                <div class="fi-spec-tile">
-                  <span class="fi-spec-ico">${ICONS.layers}</span>
-                  <div>
-                    <small>Multiplicador</small>
-                    <strong>${numBR(spec.multiplier, 2)}</strong>
-                  </div>
-                </div>
-                <div class="fi-spec-tile">
-                  <span class="fi-spec-ico">${ICONS.bars}</span>
-                  <div>
-                    <small>Tick Mínimo</small>
-                    <strong>${numBR(spec.tickSize, 2)}</strong>
-                  </div>
-                </div>
-                <div class="fi-spec-tile">
-                  <span class="fi-spec-ico">${ICONS.coins}</span>
-                  <div>
-                    <small>Valor do Tick</small>
-                    <strong>${moneyBR(spec.tickValue)}</strong>
-                  </div>
-                </div>
+        <!-- C. DIAGNÓSTICO DO CENÁRIO (COM FOTOGRAFIA DINÂMICA DO CONTRATO) -->
+        <section class="fi-v2-hero-diag tone-${esc(diagTone)}" aria-label="Diagnóstico do cenário">
+          <img class="fi-v2-hero-photo-img" src="${esc(photoSrc)}" alt="${esc(spec.name)}" loading="eager" decoding="async" onerror="if(this.dataset.fallback!=='1'){this.dataset.fallback='1';this.src='${esc(fallbackPhoto)}';}" />
+          <div class="fi-v2-hero-scrim" aria-hidden="true"></div>
+          <div class="fi-v2-hero-content">
+            <span class="fi-v2-diag-eyebrow">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              DIAGNÓSTICO DO CENÁRIO · ${esc(spec.name.toUpperCase())} (${esc(spec.prefix)})
+            </span>
+            <div class="fi-v2-hero-diag-row">
+              <span class="fi-v2-hero-icon tone-${esc(diagTone)}" aria-hidden="true">${renderDiagnosisIconSvg(diagTone)}</span>
+              <div class="fi-v2-hero-copy">
+                <h2>${esc(diagTitle)}</h2>
+                <p>${esc(evaluation.statusMessage)}</p>
+                ${!evaluation.isAvailable ? `
+                  <button type="button" class="fi-v2-hero-cta" onclick="window.FuturesIntelligencePage.toggleEditor(true)">
+                    ${ICONS.plus} Registrar 1ª Leitura Oficial
+                  </button>
+                ` : ''}
               </div>
             </div>
-          </article>
+          </div>
+        </section>
 
-          <article class="fi-card">
-            <div class="fi-card-head">
-              <div class="fi-card-head-title">
-                <span class="fi-head-ico">${ICONS.medal}</span>
-                <h2>Nota Fundamentalista</h2>
-              </div>
-              <span class="fi-card-head-tag">Cobertura ${evaluation.dataCoveragePct}%</span>
+        <!-- D. INDICADORES ESSENCIAIS (FAIXA HORIZONTAL COMPACTA) -->
+        <section class="fi-v2-metrics-strip" aria-label="Indicadores essenciais do contrato">
+          <div class="fi-v2-metric-item">
+            <small>${esc(spec.name.toUpperCase())} (${esc(spec.prefix)})</small>
+            <strong>${esc(spec.quoteUnit)}</strong>
+          </div>
+          <div class="fi-v2-metric-item">
+            <span class="fi-v2-metric-ico" aria-hidden="true">${ICONS.layers}</span>
+            <div>
+              <small>Multiplicador</small>
+              <strong>${numBR(spec.multiplier, 2)}</strong>
             </div>
-            <div class="fi-card-body fi-score-card-body">
-              <div class="fi-score-layout">
-                ${renderGaugeSvg(evaluation.score, statusBadgeClass)}
-                <div class="fi-score-meta">
-                  <span class="fi-scenario-badge ${statusBadgeClass}">${esc(statusBadgeLabel)}</span>
-                  <p class="fi-score-desc">${esc(evaluation.statusMessage)}</p>
-                  <div class="fi-coverage-row">
-                    <span>Critérios: <b>${evaluation.coveredCriteriaCount}/${evaluation.totalCriteriaCount}</b></span>
-                    <span>Atualizado: <b>${esc(formatDateTime(evaluation.updatedAt))}</b></span>
-                  </div>
+          </div>
+          <div class="fi-v2-metric-item">
+            <span class="fi-v2-metric-ico" aria-hidden="true">${ICONS.bars}</span>
+            <div>
+              <small>Tick Mínimo</small>
+              <strong>${numBR(spec.tickSize, 2)}</strong>
+            </div>
+          </div>
+          <div class="fi-v2-metric-item">
+            <span class="fi-v2-metric-ico" aria-hidden="true">${ICONS.coins}</span>
+            <div>
+              <small>Valor do Tick</small>
+              <strong>${moneyBR(spec.tickValue)}</strong>
+            </div>
+          </div>
+          <div class="fi-v2-metric-item">
+            <span class="fi-v2-metric-ico" aria-hidden="true">${ICONS.shield}</span>
+            <div>
+              <small>Cobertura</small>
+              <strong>${evaluation.dataCoveragePct}% <span class="fi-v2-cov-sub">· ${esc(covShort)}</span></strong>
+            </div>
+          </div>
+        </section>
+
+        <!-- E. PRINCIPAIS FATORES DO CENÁRIO (3 CARDS) -->
+        <section class="fi-v2-pillars-section" aria-label="Principais fatores do cenário">
+          <h3 class="fi-v2-section-title">Principais Fatores do Cenário</h3>
+          <div class="fi-v2-pillars-grid">
+            <article class="fi-v2-pillar-card tone-${esc(diagTone)}">
+              <div class="fi-v2-pillar-head">
+                <span class="fi-v2-pillar-ico" aria-hidden="true">${ICONS.leaf}</span>
+                <strong>Fundamentalista</strong>
+              </div>
+              <span class="fi-v2-pillar-pill tone-${esc(diagTone)}">${esc(evaluation.isAvailable ? (evaluation.classification?.label || 'Avaliado') : 'Sem leitura')}</span>
+              <p>${esc(fundSummary)}</p>
+              <div class="fi-v2-pillar-spark">${renderPillarSparkSvg(historyPoints, diagTone, 'fund')}</div>
+            </article>
+
+            <article class="fi-v2-pillar-card tone-${esc(newsPillar.tone)}">
+              <div class="fi-v2-pillar-head">
+                <span class="fi-v2-pillar-ico" aria-hidden="true">${ICONS.news}</span>
+                <strong>Notícias &amp; Eventos</strong>
+              </div>
+              <span class="fi-v2-pillar-pill tone-${esc(newsPillar.tone)}">${esc(newsPillar.label)}</span>
+              <p>${esc(newsPillar.summary)}</p>
+              <div class="fi-v2-pillar-spark">${renderPillarSparkSvg([], newsPillar.tone, 'news')}</div>
+            </article>
+
+            <article class="fi-v2-pillar-card tone-${esc(diagTone)}">
+              <div class="fi-v2-pillar-head">
+                <span class="fi-v2-pillar-ico" aria-hidden="true">${ICONS.bars}</span>
+                <strong>Estrutura de Mercado</strong>
+              </div>
+              <span class="fi-v2-pillar-pill tone-${esc(diagTone)}">${esc(evaluation.isAvailable ? (evaluation.classification?.label || 'Estruturado') : 'Sem dado')}</span>
+              <p>${esc(structSummary)}</p>
+              <div class="fi-v2-pillar-spark">${renderPillarSparkSvg(historyPoints, diagTone, 'struct')}</div>
+            </article>
+          </div>
+        </section>
+
+        <!-- F. ORIENTAÇÃO OPERACIONAL -->
+        <section class="fi-v2-guidance-card tone-${esc(diagTone)}" aria-label="Orientação Operacional">
+          <img class="fi-v2-guidance-photo-img" src="${esc(photoSrc)}" alt="" aria-hidden="true" loading="lazy" decoding="async" onerror="if(this.dataset.fallback!=='1'){this.dataset.fallback='1';this.src='${esc(fallbackPhoto)}';}" />
+          <div class="fi-v2-guidance-scrim" aria-hidden="true"></div>
+          <div class="fi-v2-guidance-content">
+            <div class="fi-v2-guidance-left">
+              <div class="fi-v2-guidance-head">
+                <span class="fi-v2-guidance-ico" aria-hidden="true">${ICONS.target}</span>
+                <strong>Orientação Operacional</strong>
+              </div>
+              <span class="fi-v2-guidance-pill tone-${esc(diagTone)}">${esc(guidanceLabel)}</span>
+            </div>
+            <div class="fi-v2-guidance-right">
+              <strong>${esc(evaluation.isAvailable ? statusBadgeLabel : 'Aguardando definição do cenário fundamentalista.')}</strong>
+              <p>${esc(evaluation.riskModifier.explanation)}</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- G. ANÁLISE DETALHADA (4 ACCORDIONS RECOLHIDOS POR PADRÃO) -->
+        <section class="fi-v2-details-section" aria-label="Análise detalhada">
+          <div class="fi-v2-details-head">
+            <h3 class="fi-v2-section-title">Análise Detalhada</h3>
+            <span class="fi-v2-optional-badge">Opcional</span>
+          </div>
+
+          <div class="fi-v2-accordions">
+            <!-- 1. Fundamentos do Contrato -->
+            <div class="fi-v2-acc-item ${isFundOpen ? 'is-open' : ''}">
+              <button type="button" class="fi-v2-acc-trigger" aria-expanded="${isFundOpen}" onclick="window.FuturesIntelligencePage.toggleSection('fundamentals')">
+                <span class="fi-v2-acc-ico" aria-hidden="true">${ICONS.layers}</span>
+                <span class="fi-v2-acc-texts">
+                  <strong>Fundamentos do Contrato</strong>
+                  <small>Fatores fundamentais, pesos, fontes e critérios (${evaluation.coveredCriteriaCount}/${evaluation.totalCriteriaCount} registrados)</small>
+                </span>
+                <span class="fi-v2-acc-chevron" aria-hidden="true">›</span>
+              </button>
+              ${isFundOpen ? `
+                <div class="fi-v2-acc-body">
+                  <article class="fi-card">
+                    <div class="fi-card-head">
+                      <div class="fi-card-head-title">
+                        <span class="fi-head-ico">${ICONS.layers}</span>
+                        <h2>Fatores Fundamentais — ${esc(spec.name)} (${esc(spec.prefix)})</h2>
+                      </div>
+                      <button type="button" class="fi-head-action" onclick="window.FuturesIntelligencePage.toggleEditor(true)">Editar fatores</button>
+                    </div>
+                    <div class="fi-card-body fi-factors-body">
+                      <ul class="fi-list fi-factors-list">${factorsHtml}${missingHtml}</ul>
+                    </div>
+                  </article>
                 </div>
-              </div>
-              <div class="fi-alert-box ${evaluation.isStale || !evaluation.isAvailable ? 'warn' : 'info'}">
-                <span class="fi-alert-ico">${ICONS.shield}</span>
-                <div>
-                  <strong>Gestão de Risco (Independente do Rubric Técnico):</strong>
-                  ${esc(evaluation.riskModifier.explanation)}
+              ` : ''}
+            </div>
+
+            <!-- 2. Leitura Oficial -->
+            <div class="fi-v2-acc-item ${isReadOpen ? 'is-open' : ''}">
+              <button type="button" class="fi-v2-acc-trigger" aria-expanded="${isReadOpen}" onclick="window.FuturesIntelligencePage.toggleSection('reading')">
+                <span class="fi-v2-acc-ico" aria-hidden="true">${ICONS.news}</span>
+                <span class="fi-v2-acc-texts">
+                  <strong>Leitura Oficial</strong>
+                  <small>Pontos de atenção do cenário e notícias auditáveis (${evaluation.news.length} registro(s))</small>
+                </span>
+                <span class="fi-v2-acc-chevron" aria-hidden="true">›</span>
+              </button>
+              ${isReadOpen ? `
+                <div class="fi-v2-acc-body fi-v2-split-body">
+                  <article class="fi-card">
+                    <div class="fi-card-head">
+                      <div class="fi-card-head-title">
+                        <span class="fi-head-ico">${ICONS.target}</span>
+                        <h2>Principais Pontos do Cenário</h2>
+                      </div>
+                      <span class="fi-card-head-tag">${esc(spec.commodityClassLabel)}</span>
+                    </div>
+                    <div class="fi-card-body">${highlightsHtml}</div>
+                  </article>
+                  <article class="fi-card">
+                    <div class="fi-card-head">
+                      <div class="fi-card-head-title">
+                        <span class="fi-head-ico">${ICONS.news}</span>
+                        <h2>Notícias e Acontecimentos</h2>
+                      </div>
+                      <button type="button" class="fi-head-action" onclick="window.FuturesIntelligencePage.toggleNewsEditor(true)">+ Adicionar</button>
+                    </div>
+                    <div class="fi-card-body">${newsHtml}</div>
+                  </article>
                 </div>
-              </div>
+              ` : ''}
             </div>
-          </article>
 
-          <article class="fi-card">
-            <div class="fi-card-head">
-              <div class="fi-card-head-title">
-                <span class="fi-head-ico">${ICONS.target}</span>
-                <h2>Principais Pontos do Cenário</h2>
-              </div>
-              <span class="fi-card-head-tag">${esc(spec.commodityClassLabel)}</span>
+            <!-- 3. Histórico e Evolução -->
+            <div class="fi-v2-acc-item ${isHistOpen ? 'is-open' : ''}">
+              <button type="button" class="fi-v2-acc-trigger" aria-expanded="${isHistOpen}" onclick="window.FuturesIntelligencePage.toggleSection('history')">
+                <span class="fi-v2-acc-ico" aria-hidden="true">${ICONS.history}</span>
+                <span class="fi-v2-acc-texts">
+                  <strong>Histórico e Evolução</strong>
+                  <small>Evolução da nota fundamentalista e registro cronológico append-only (${evaluation.history.length} registro(s))</small>
+                </span>
+                <span class="fi-v2-acc-chevron" aria-hidden="true">›</span>
+              </button>
+              ${isHistOpen ? `
+                <div class="fi-v2-acc-body">
+                  <article class="fi-card">
+                    <div class="fi-card-head">
+                      <div class="fi-card-head-title">
+                        <span class="fi-head-ico">${ICONS.medal}</span>
+                        <h2>Nota Fundamentalista &amp; Histórico — ${esc(spec.name)}</h2>
+                      </div>
+                      <span class="fi-card-head-tag">Cobertura ${evaluation.dataCoveragePct}%</span>
+                    </div>
+                    <div class="fi-card-body fi-v2-hist-grid">
+                      <div class="fi-score-layout">
+                        ${renderGaugeSvg(evaluation.score, statusBadgeClass)}
+                        <div class="fi-score-meta">
+                          <span class="fi-scenario-badge ${statusBadgeClass}">${esc(statusBadgeLabel)}</span>
+                          <p class="fi-score-desc">${esc(evaluation.statusMessage)}</p>
+                        </div>
+                      </div>
+                      <div class="fi-history-body">${historyHtml}</div>
+                    </div>
+                  </article>
+                </div>
+              ` : ''}
             </div>
-            <div class="fi-card-body">
-              ${highlightsHtml}
-            </div>
-          </article>
-        </div>
 
-        <div class="fi-grid-bottom">
-          <article class="fi-card">
-            <div class="fi-card-head">
-              <div class="fi-card-head-title">
-                <span class="fi-head-ico">${ICONS.layers}</span>
-                <h2>Fatores Fundamentais</h2>
-              </div>
-              <button type="button" class="fi-head-action" onclick="window.FuturesIntelligencePage.toggleEditor(true)">Editar fatores</button>
+            <!-- 4. Condições Estruturais e Cobertura -->
+            <div class="fi-v2-acc-item ${isStructOpen ? 'is-open' : ''}">
+              <button type="button" class="fi-v2-acc-trigger" aria-expanded="${isStructOpen}" onclick="window.FuturesIntelligencePage.toggleSection('structure')">
+                <span class="fi-v2-acc-ico" aria-hidden="true">${ICONS.sliders}</span>
+                <span class="fi-v2-acc-texts">
+                  <strong>Condições Estruturais e Cobertura</strong>
+                  <small>Andamento da safra, clima, sazonalidade e cobertura dos dados (${evaluation.dataCoveragePct}%)</small>
+                </span>
+                <span class="fi-v2-acc-chevron" aria-hidden="true">›</span>
+              </button>
+              ${isStructOpen ? `
+                <div class="fi-v2-acc-body">
+                  ${renderBottomStrip(evaluation)}
+                </div>
+              ` : ''}
             </div>
-            <div class="fi-card-body fi-factors-body">
-              <ul class="fi-list fi-factors-list">${factorsHtml}${missingHtml}</ul>
-            </div>
-          </article>
-
-          <article class="fi-card">
-            <div class="fi-card-head">
-              <div class="fi-card-head-title">
-                <span class="fi-head-ico">${ICONS.news}</span>
-                <h2>Notícias e Acontecimentos</h2>
-              </div>
-              <button type="button" class="fi-head-action" onclick="window.FuturesIntelligencePage.toggleNewsEditor(true)">+ Adicionar</button>
-            </div>
-            <div class="fi-card-body">
-              ${newsHtml}
-            </div>
-          </article>
-
-          <article class="fi-card">
-            <div class="fi-card-head">
-              <div class="fi-card-head-title">
-                <span class="fi-head-ico">${ICONS.history}</span>
-                <h2>Histórico da Nota Fundamentalista</h2>
-              </div>
-              <span class="fi-card-head-tag">${evaluation.history.length} registro(s)</span>
-            </div>
-            <div class="fi-card-body fi-history-body">
-              ${historyHtml}
-            </div>
-          </article>
-        </div>
-
-        ${renderBottomStrip(evaluation)}
+          </div>
+        </section>
       </div>
     `;
   }
@@ -785,6 +1012,15 @@
         state.showNewsEditor = false;
       }
       renderFuturesIntelligencePage();
+    },
+    toggleSection(key) {
+      if (!state.openSections) {
+        state.openSections = { fundamentals: false, reading: false, history: false, structure: false };
+      }
+      if (Object.prototype.hasOwnProperty.call(state.openSections, key)) {
+        state.openSections[key] = !state.openSections[key];
+        renderFuturesIntelligencePage();
+      }
     },
     async saveManualAssessment() {
       const Fim = root.FuturesIntelligenceModel;
@@ -911,11 +1147,22 @@
       }
     },
     returnToNewTrade() {
+      const Fcm = root.FuturesContractsModel;
+      const activePrefix = String(state.selectedPrefix || 'CCM').trim().toUpperCase();
+      const activeSpec = Fcm ? Fcm.resolveContractSpec(activePrefix) : { prefix: activePrefix, multiplier: 1 };
       if (typeof root.go === 'function') {
         root.go('newtrade');
       }
       if (typeof root.restoreNewTradeFromFuturesReturn === 'function') {
-        root.restoreNewTradeFromFuturesReturn();
+        root.restoreNewTradeFromFuturesReturn(activePrefix, activeSpec);
+      } else {
+        const marketEl = document.getElementById('tradeMarket');
+        const assetEl = document.getElementById('tradeAsset');
+        if (marketEl) marketEl.value = 'Futuros';
+        if (assetEl) assetEl.value = activePrefix;
+        if (typeof root.syncFuturesContractField === 'function') root.syncFuturesContractField();
+        if (typeof root.rebuildRiskRubric === 'function') root.rebuildRiskRubric();
+        if (typeof root.updateTradingRubric === 'function') root.updateTradingRubric();
       }
     },
     getEvaluationForPrefix

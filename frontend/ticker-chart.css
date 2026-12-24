@@ -3800,6 +3800,89 @@ body[data-theme="black"] select.chart-zoom-period-select option {
   font-size: 10px;
 }
 
+.oscillator-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.osc-param-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #64748b;
+  background: rgba(148, 163, 184, 0.1);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 6px;
+  padding: 2px 5px;
+}
+
+.osc-param-field input {
+  width: 34px;
+  padding: 1px 2px;
+  border: none;
+  background: transparent;
+  color: #0f172a;
+  font-size: 10px;
+  font-weight: 700;
+  text-align: center;
+  outline: none;
+}
+
+.osc-param-btn {
+  appearance: none;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 7px;
+  border-radius: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: #f8fafc;
+  color: #475569;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.osc-param-btn:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.osc-param-btn.is-active {
+  background: rgba(16, 185, 129, 0.12);
+  color: #047857;
+  border-color: rgba(16, 185, 129, 0.45);
+}
+
+body[data-theme="black"] .osc-param-field {
+  color: #d6c7a1;
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(212, 175, 55, 0.25);
+}
+
+body[data-theme="black"] .osc-param-field input {
+  color: #f5efe2;
+}
+
+body[data-theme="black"] .osc-param-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(212, 175, 55, 0.25);
+  color: #d6c7a1;
+}
+
+body[data-theme="black"] .osc-param-btn:hover {
+  background: rgba(212, 175, 55, 0.18);
+  color: #f5efe2;
+}
+
+body[data-theme="black"] .osc-param-btn.is-active {
+  background: rgba(16, 185, 129, 0.2);
+  color: #34d399;
+  border-color: rgba(52, 211, 153, 0.45);
+}
+
 .osc-level-tag {
   padding: 1px 6px;
   border-radius: 4px;

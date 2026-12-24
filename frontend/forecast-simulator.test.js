@@ -71,8 +71,8 @@ test('ForecastSimulator UI e Controller: estrutura, 2 fontes de dados e renderiz
     assert.equal(typeof globalThis.renderForecastSimulator, 'function', 'renderForecastSimulator deve ser exportado');
     globalThis.renderForecastSimulator();
 
-    // 3. Validações de UI e Conteúdo
-    assert.ok(rootEl.innerHTML.includes('Simulador de Resultados'), 'Deve exibir o título oficial Simulador de Resultados');
+    // 3. Validações de UI e Conteúdo (novo dashboard 3 regiões)
+    assert.ok(rootEl.innerHTML.includes('Projeção do seu patrimônio'), 'Deve exibir o novo título Projeção do seu patrimônio');
     assert.ok(rootEl.innerHTML.includes('forecast-beta-badge'), 'Deve exibir a badge BETA');
     assert.ok(rootEl.innerHTML.includes('Fonte dos dados'), 'Deve exibir o seletor Fonte dos dados');
 
@@ -82,33 +82,31 @@ test('ForecastSimulator UI e Controller: estrutura, 2 fontes de dados e renderiz
     assert.ok(!rootEl.innerHTML.includes('value="hybrid"'), 'NÃO deve conter fonte híbrida');
     assert.ok(!rootEl.innerHTML.includes('value="both"'), 'NÃO deve conter fonte mista');
 
-    // Valida os 5 nós do processo probabilístico no Hero
-    assert.ok(rootEl.innerHTML.includes('DADOS HISTÓRICOS'), 'Hero deve conter DADOS HISTÓRICOS');
-    assert.ok(rootEl.innerHTML.includes('DISTRIBUIÇÃO DE R'), 'Hero deve conter DISTRIBUIÇÃO DE R');
-    assert.ok(rootEl.innerHTML.includes('MONTE CARLO'), 'Hero deve conter MONTE CARLO');
-    assert.ok(rootEl.innerHTML.includes('PROJEÇÃO'), 'Hero deve conter PROJEÇÃO');
-    assert.ok(rootEl.innerHTML.includes('OBJETIVO'), 'Hero deve conter OBJETIVO');
+    // Valida seções principais do novo dashboard
+    assert.ok(rootEl.innerHTML.includes('Parâmetros da Simulação'), 'Deve exibir painel Parâmetros da Simulação');
+    assert.ok(rootEl.innerHTML.includes('Evolução probabilística do patrimônio (Monte Carlo)'), 'Deve exibir card principal Monte Carlo');
+    assert.ok(rootEl.innerHTML.includes('Resumo da Projeção'), 'Deve exibir card Resumo da Projeção');
+    assert.ok(rootEl.innerHTML.includes('Principais Estatísticas'), 'Deve exibir card Principais Estatísticas');
+    assert.ok(rootEl.innerHTML.includes('Distribuição de Resultados (R)'), 'Deve exibir Distribuição de Resultados (R)');
+    assert.ok(rootEl.innerHTML.includes('Resultado por Gatilho'), 'Deve exibir Resultado por Gatilho');
 
-    // Valida os 7 Cards de KPI
-    assert.ok(rootEl.innerHTML.includes('Expectancy ⓘ'), 'Deve exibir card Expectancy');
-    assert.ok(rootEl.innerHTML.includes('Trades na amostra'), 'Deve exibir card Trades na amostra');
-    assert.ok(rootEl.innerHTML.includes('Trades estimados'), 'Deve exibir card Trades estimados');
-    assert.ok(rootEl.innerHTML.includes('Tempo até a meta'), 'Deve exibir card Tempo até a meta');
+    // Valida os 4 KPIs principais
+    assert.ok(rootEl.innerHTML.includes('Expectativa por trade'), 'Deve exibir card Expectativa por trade');
     assert.ok(rootEl.innerHTML.includes('Probabilidade da meta'), 'Deve exibir card Probabilidade da meta');
+    assert.ok(rootEl.innerHTML.includes('Tempo estimado'), 'Deve exibir card Tempo estimado');
     assert.ok(rootEl.innerHTML.includes('Drawdown provável'), 'Deve exibir card Drawdown provável');
-    assert.ok(rootEl.innerHTML.includes('Equity projetada'), 'Deve exibir card Equity projetada');
 
-    // Valida a contagem da amostra simulada: exatamente 2 trades fechados (sim-1 e sim-2)
-    assert.ok(rootEl.innerHTML.includes('>2</strong>') && rootEl.innerHTML.includes('trades simulados fechados'), 'Deve contar apenas 2 trades simulados fechados');
+    // Valida default = Trades Reais (1 trade real fechado: real-1)
+    assert.ok(rootEl.innerHTML.includes('1 trades reais fechados na amostra.'), 'Default deve ser Trades Reais com 1 trade fechado');
 
-    // 4. Testa a alternância para Trades Reais
-    globalThis.ForecastSimulatorController.setSource('real');
-    assert.ok(rootEl.innerHTML.includes('>1</strong>') && rootEl.innerHTML.includes('trades reais fechados'), 'Fonte real deve conter apenas 1 trade real fechado');
+    // 4. Testa a alternância para Trades Simulados (exatamente 2 trades fechados: sim-1 e sim-2)
+    globalThis.ForecastSimulatorController.setSource('simulated');
+    assert.ok(rootEl.innerHTML.includes('2 trades simulados fechados na amostra.'), 'Deve contar apenas 2 trades simulados fechados');
 
     // 5. Testa comportamento de fonte vazia (0 trades)
     globalThis.TradeSimulator = { getState: () => ({ simulations: [] }) };
     globalThis.ForecastSimulatorController.setSource('simulated');
-    assert.ok(rootEl.innerHTML.includes('>0</strong>') && rootEl.innerHTML.includes('trades simulados fechados'), 'Fonte vazia deve reportar 0 trades fechados sem quebrar');
+    assert.ok(rootEl.innerHTML.includes('0 trades simulados fechados na amostra.'), 'Fonte vazia deve reportar 0 trades fechados sem quebrar');
     assert.ok(rootEl.innerHTML.includes('Nenhum trade encerrado disponível para simulação'), 'Deve exibir mensagem explicativa de estado vazio');
 
   } finally {
