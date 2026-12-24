@@ -6,10 +6,13 @@ const OpportunityRadarModel = require('../../frontend/opportunity-radar-model');
 const MarketCycleModel = require('../../frontend/market-cycle-model');
 const LiquidityGateModel = require('../../frontend/liquidity-gate-model');
 const VolatilityEngineModel = require('../../frontend/volatility-trading-engine-model');
+const TechnicalAnalysisConfig = require('../../frontend/technical-analysis-config');
 const bdrInternational = require('./bdr-international');
 const PriceActionEngineModel = require('../../frontend/price-action-engine-model');
 const assetSetupStats = require('./asset-setup-stats');
 const AssetSetupStatsModel = require('../../frontend/asset-setup-stats-model');
+const TradingRubrics = require('../../frontend/trading-rubrics');
+const TickerChartModel = require('../../frontend/ticker-chart-model');
 
 async function getOpportunityRadarData(cache, options = {}) {
   const strategy = options.strategy ? String(options.strategy).toUpperCase() : 'TREND_FOLLOWING';
@@ -132,6 +135,30 @@ async function getOpportunityRadarData(cache, options = {}) {
       score: 80
     }));
   const bdrItems = [...rawBdrItems, ...extraCatalogBdrs];
+
+  const rsMetaBySymbol = new Map();
+  for (const list of [stockItems, fiiItems, rawBdrItems]) {
+    for (const it of list) {
+      const sym = String(it?.symbol || '').trim().toUpperCase();
+      if (!sym) continue;
+      const rawScore = Number(it?.score ?? it?.rsScore ?? it?.relativeScore);
+      if (Number.isFinite(rawScore) && !rsMetaBySymbol.has(sym)) {
+        const roundedScore = Math.round(rawScore);
+        const rawClass = it?.classification || it?.trendTemplate || null;
+        const rsInfo = TradingRubrics && typeof TradingRubrics.classifyRelativeStrength === 'function'
+          ? TradingRubrics.classifyRelativeStrength(roundedScore, rawClass)
+          : null;
+        rsMetaBySymbol.set(sym, {
+          score: roundedScore,
+          classification: rawClass,
+          label: rsInfo?.label || (roundedScore >= 90 ? 'Líder' : roundedScore >= 70 ? 'Forte' : roundedScore < 40 ? 'Fraco' : 'Neutro'),
+          status: rsInfo?.status || (roundedScore >= 70 ? 'good' : roundedScore < 40 ? 'bad' : 'neutral'),
+          color: rsInfo?.color || (roundedScore >= 70 ? '#15803d' : roundedScore < 40 ? '#b91c1c' : '#64748b'),
+          display: rsInfo?.display || `${roundedScore}`
+        });
+      }
+    }
+  }
 
   const isPositiveCycle = (state) => {
     const s = String(state || '').trim().toLowerCase();
@@ -263,7 +290,11 @@ async function getOpportunityRadarData(cache, options = {}) {
   filteredReadyItems.forEach(item => { item.strategyType = 'TREND_FOLLOWING'; });
 
   const volatilityItems = [];
-  const oversoldLevel = 10;
+  const stochPeriod = TechnicalAnalysisConfig.STOCHASTIC_PERIOD || 8;
+  const stochSmoothK = TechnicalAnalysisConfig.STOCHASTIC_SMOOTH_K || 3;
+  const stochSmoothD = TechnicalAnalysisConfig.STOCHASTIC_SMOOTH_D || 3;
+  const oversoldLevel = TechnicalAnalysisConfig.STOCHASTIC_OVERSOLD_THRESHOLD || 20;
+  const keltnerPeriod = TechnicalAnalysisConfig.KELTNER_PERIOD || 20;
   if (true) {
     for (const [symbol, candles] of b3Histories.entries()) {
       if (!Array.isArray(candles) || candles.length < 21) continue;
@@ -277,33 +308,48 @@ async function getOpportunityRadarData(cache, options = {}) {
       }
 
       const closes = candles.map((c) => c.close);
-      const ifr2Array = VolatilityEngineModel.calculateRSI(closes, 2, 'WILDER');
-      const latestIfr2 = ifr2Array[ifr2Array.length - 1];
-      if (!Number.isFinite(latestIfr2)) continue;
+      const stochRes = TechnicalAnalysisConfig.calculateSlowStochastic(candles, stochPeriod, stochSmoothK, stochSmoothD);
+      const latestStochK = stochRes?.k?.[stochRes.k.length - 1];
+      const latestStochD = stochRes?.d?.[stochRes.d.length - 1];
+      if (!Number.isFinite(latestStochK)) continue;
 
-      const sma7Array = VolatilityEngineModel.calculateSMA(closes, 7);
+      const keltnerRes = TechnicalAnalysisConfig.calculateKeltnerBands(candles, { period: keltnerPeriod, atrPeriod: keltnerPeriod });
+      const latestKeltnerMiddle = keltnerRes?.middle?.[keltnerRes.middle.length - 1];
+      const latestKeltnerUpper = keltnerRes?.upper?.[keltnerRes.upper.length - 1];
+      const latestKeltnerLower = keltnerRes?.lower?.[keltnerRes.lower.length - 1];
+
+      const sma20Array = VolatilityEngineModel.calculateSMA(closes, 20);
       const sma200Array = VolatilityEngineModel.calculateSMA(closes, 200);
-      const latestSma7 = sma7Array[sma7Array.length - 1];
+      const latestSma20 = Number.isFinite(latestKeltnerMiddle) ? latestKeltnerMiddle : sma20Array[sma20Array.length - 1];
       const latestSma200 = sma200Array[sma200Array.length - 1];
+      const averagesAligned = Number.isFinite(latestSma20) && Number.isFinite(latestSma200) && latestSma20 > latestSma200;
 
       const currentCandle = candles[candles.length - 1];
       const currentPrice = currentCandle.close;
       const lastCandleDate = currentCandle.time;
 
-      const ifr2Val = Number(latestIfr2.toFixed(2));
-      const distanceToOversold = Number((latestIfr2 - oversoldLevel).toFixed(2));
+      const stochKVal = Number(latestStochK.toFixed(2));
+      const stochDVal = Number.isFinite(latestStochD) ? Number(latestStochD.toFixed(2)) : null;
+      const distanceToOversold = Number((latestStochK - oversoldLevel).toFixed(2));
+      const keltnerLowerVal = Number.isFinite(latestKeltnerLower) ? Number(latestKeltnerLower.toFixed(2)) : null;
+      const keltnerUpperVal = Number.isFinite(latestKeltnerUpper) ? Number(latestKeltnerUpper.toFixed(2)) : null;
+      const keltnerMiddleVal = Number.isFinite(latestKeltnerMiddle) ? Number(latestKeltnerMiddle.toFixed(2)) : null;
+      const belowKeltnerLower = Number.isFinite(keltnerLowerVal) ? currentPrice <= keltnerLowerVal : false;
+      const distanceToKeltnerLowerPct = Number.isFinite(keltnerLowerVal) && keltnerLowerVal > 0
+        ? Number((((currentPrice - keltnerLowerVal) / keltnerLowerVal) * 100).toFixed(2))
+        : null;
 
       let status = 'SEM OPORTUNIDADE';
       let statusLabel = 'Sem Oportunidade';
       let statusCode = 'NO_OPPORTUNITY';
       let sortPriority = 3;
 
-      if (latestIfr2 <= oversoldLevel) {
+      if (latestStochK <= oversoldLevel) {
         status = 'SOBREVENDA';
         statusLabel = 'Sobrevenda';
         statusCode = 'OVERSOLD';
         sortPriority = 1;
-      } else if (latestIfr2 <= 20) {
+      } else if (latestStochK <= oversoldLevel + 10) {
         status = 'PRÓXIMO DA SOBREVENDA';
         statusLabel = 'Próximo da Sobrevenda';
         statusCode = 'NEAR_OVERSOLD';
@@ -321,6 +367,21 @@ async function getOpportunityRadarData(cache, options = {}) {
         continue;
       }
 
+      const rsMeta = rsMetaBySymbol.has(symbol) ? rsMetaBySymbol.get(symbol) : null;
+      const rsScore = rsMeta ? rsMeta.score : null;
+
+      let atr21 = null;
+      let atrPct = null;
+      let atrRegime = null;
+      if (TickerChartModel && typeof TickerChartModel.calculateAtr === 'function') {
+        const atrRes = TickerChartModel.calculateAtr(candles, 21);
+        if (Number.isFinite(atrRes?.latestAtr)) atr21 = Number(atrRes.latestAtr.toFixed(2));
+        if (Number.isFinite(atrRes?.latestAtrPct)) {
+          atrPct = Number(atrRes.latestAtrPct.toFixed(2));
+          atrRegime = atrPct < 3.0 ? 'Baixa' : (atrPct > 6.0 ? 'Elevada' : 'Normal');
+        }
+      }
+
       volatilityItems.push({
         symbol,
         name: compName,
@@ -329,15 +390,32 @@ async function getOpportunityRadarData(cache, options = {}) {
         strategyType: 'VOLATILITY_TRADING',
         price: currentPrice,
         close: currentPrice,
-        ifr2: ifr2Val,
+        rsScore,
+        rsLabel: rsMeta?.label || null,
+        rsStatus: rsMeta?.status || null,
+        rsColor: rsMeta?.color || null,
+        rsDisplay: rsMeta?.display || null,
+        atr21,
+        atrPct,
+        atrRegime,
+        stochasticK: stochKVal,
+        stochasticD: stochDVal,
+        stochasticPeriod: stochPeriod,
         oversoldLevel,
         distanceToOversold,
         status,
         statusLabel,
         statusCode,
         sortPriority,
-        sma7: latestSma7 != null ? Number(latestSma7.toFixed(2)) : null,
-        sma200: latestSma200 != null ? Number(latestSma200.toFixed(2)) : null,
+        sma20: Number.isFinite(latestSma20) ? Number(latestSma20.toFixed(2)) : null,
+        sma200: Number.isFinite(latestSma200) ? Number(latestSma200.toFixed(2)) : null,
+        averagesAligned,
+        keltnerPeriod,
+        keltnerUpper: keltnerUpperVal,
+        keltnerMiddle: keltnerMiddleVal,
+        keltnerLower: keltnerLowerVal,
+        belowKeltnerLower,
+        distanceToKeltnerLowerPct,
         liquidity: liqCheck,
         liquidityApproved: true,
         tradesCount,
@@ -346,28 +424,30 @@ async function getOpportunityRadarData(cache, options = {}) {
       });
     }
 
-    // Ordenação: primeiro ativos em SOBREVENDA (menor IFR2 primeiro), depois PRÓXIMO DA SOBREVENDA, depois SEM OPORTUNIDADE
+    // Ordenação: primeiro ativos em SOBREVENDA (menor Estocástico %K primeiro), médias alinhadas antes, depois símbolo
     volatilityItems.sort((a, b) => {
       if (a.sortPriority !== b.sortPriority) return a.sortPriority - b.sortPriority;
-      if (a.ifr2 !== b.ifr2) return a.ifr2 - b.ifr2;
+      if (a.averagesAligned !== b.averagesAligned) return a.averagesAligned ? -1 : 1;
+      if (a.stochasticK !== b.stochasticK) return a.stochasticK - b.stochasticK;
       return a.symbol.localeCompare(b.symbol);
     });
   }
 
-  const countOversold = volatilityItems.filter((i) => i.statusCode === 'OVERSOLD').length;
-  const countNear = volatilityItems.filter((i) => i.statusCode === 'NEAR_OVERSOLD').length;
+  // Somente ativos que cumprem os critérios oficiais: Estocástico Lento (8) <= 20 E médias alinhadas (SMA 20 > SMA 200)
+  const oversoldOpportunities = volatilityItems.filter((i) => i.statusCode === 'OVERSOLD' && i.averagesAligned === true);
+  const countOversold = oversoldOpportunities.length;
+  const countNear = volatilityItems.filter((i) => i.statusCode === 'NEAR_OVERSOLD' && i.averagesAligned === true).length;
   const countNoOpp = volatilityItems.filter((i) => i.statusCode === 'NO_OPPORTUNITY').length;
   const volatilitySummary = {
     oversoldCount: countOversold,
     nearOversoldCount: countNear,
     noOpportunityCount: countNoOpp,
-    oversoldLevel: oversoldLevel,
+    oversoldLevel,
+    stochasticPeriod: stochPeriod,
+    keltnerPeriod,
     totalEvaluated: volatilityItems.length,
     updatedAt: cache.updatedAt || cache.historyUpdatedAt || null
   };
-
-  // Somente ativos que cumprem 100% o critério de entrada: SOBREVENDA (IFR 2 <= 10)
-  const oversoldOpportunities = volatilityItems.filter((i) => i.statusCode === 'OVERSOLD');
 
   // Enriquece ativos BDR com dados internacionais e alerta de earnings na janela de 0 a 10 dias corridos
   const allRadarItems = [...filteredReadyItems, ...oversoldOpportunities];

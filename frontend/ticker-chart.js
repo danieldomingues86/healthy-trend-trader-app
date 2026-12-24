@@ -196,6 +196,38 @@
     return 'B3';
   }
 
+  const STOCH_PARAMS_STORAGE_KEY = 'healthy_trend_stoch_params_v1';
+  const DEFAULT_STOCH_PARAMS = Object.freeze({ period: 8, smoothK: 3, smoothD: 3 });
+
+  function clampStochInt(val, min, max, fallback) {
+    const n = Math.round(Number(val));
+    if (!Number.isFinite(n)) return fallback;
+    return Math.max(min, Math.min(max, n));
+  }
+
+  function loadStochParams() {
+    try {
+      const raw = localStorage.getItem(STOCH_PARAMS_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          period: clampStochInt(parsed.period, 2, 100, DEFAULT_STOCH_PARAMS.period),
+          smoothK: clampStochInt(parsed.smoothK, 1, 50, DEFAULT_STOCH_PARAMS.smoothK),
+          smoothD: clampStochInt(parsed.smoothD, 1, 50, DEFAULT_STOCH_PARAMS.smoothD)
+        };
+      }
+    } catch (e) {}
+    return { ...DEFAULT_STOCH_PARAMS };
+  }
+
+  function saveStochParams(p) {
+    try {
+      localStorage.setItem(STOCH_PARAMS_STORAGE_KEY, JSON.stringify(p));
+    } catch (e) {}
+  }
+
+  let stochParams = loadStochParams();
+
   function loadIndicatorPrefs() {
     const defaults = {
       sma200: true,
@@ -454,6 +486,14 @@
     };
   }
 
+  const DEFAULT_CHART_RIGHT_OFFSET_BARS = 6;
+  const CHART_RIGHT_PRICE_SCALE_MIN_WIDTH = 72;
+
+  function getDefaultRightOffsetBars(visibleBars) {
+    const count = Math.max(1, Number(visibleBars) || 0);
+    return Math.max(4, Math.round(count * 0.08));
+  }
+
   function applyZoomPeriodMonths(months) {
     const viewData = activeChartData || tickerData;
     if (!chartInstance || !viewData?.ohlc?.length) return;
@@ -479,9 +519,12 @@
       const approxPerMonth = currentTimeframe === '1M' ? 1 : (currentTimeframe === '1W' ? 4.3 : 21);
       fromIdx = Math.max(0, totalBars - Math.round(m * approxPerMonth));
     }
+    const safeFromIdx = Math.max(0, fromIdx);
+    const visibleBars = Math.max(1, totalBars - safeFromIdx);
+    const rightOffsetBars = getDefaultRightOffsetBars(visibleBars);
     chartInstance.timeScale().setVisibleLogicalRange({
-      from: Math.max(0, fromIdx),
-      to: totalBars + 4
+      from: safeFromIdx,
+      to: totalBars + rightOffsetBars
     });
   }
 
@@ -494,11 +537,12 @@
     }
     const totalBars = viewData.ohlc.length;
     // Exibe aproximadamente 75 barras recentes (~3.5 meses de pregões)
-    // Zoom muito mais próximo para enxergar com clareza candles e médias
+    // com recuo à direita para evitar que rótulos dos indicadores cubram os candles
     const barsToShow = Math.min(totalBars, 75);
+    const rightOffsetBars = getDefaultRightOffsetBars(barsToShow);
     chartInstance.timeScale().setVisibleLogicalRange({
       from: Math.max(0, totalBars - barsToShow),
-      to: totalBars + 4
+      to: totalBars + rightOffsetBars
     });
   }
 
@@ -732,7 +776,7 @@
       sma7Series = chartInstance.addLineSeries({
         color: SMA_SLOPE_UP_COLOR,
         lineWidth: 1.5,
-        title: 'SMA 7',
+        title: 'SMA 20',
         priceLineVisible: false,
         visible: !!(indicatorPrefs.sma7 ?? indicatorPrefs.ema10)
       });
@@ -852,7 +896,8 @@
       rightPriceScale: {
         borderColor: gridColor,
         mode: chartSettings.scale === 'log' ? 1 : 0,
-        scaleMargins: { top: 0.08, bottom: 0.24 }
+        scaleMargins: { top: 0.08, bottom: 0.24 },
+        minimumWidth: CHART_RIGHT_PRICE_SCALE_MIN_WIDTH
       },
       timeScale: {
         borderColor: gridColor
@@ -868,7 +913,7 @@
           vertLines: { color: gridColor },
           horzLines: { color: gridColor }
         },
-        rightPriceScale: { borderColor: gridColor },
+        rightPriceScale: { borderColor: gridColor, minimumWidth: CHART_RIGHT_PRICE_SCALE_MIN_WIDTH },
         timeScale: { borderColor: gridColor }
       });
     }
@@ -1537,8 +1582,9 @@
           : tickerData.fundamentals.classification === 'BOM' ? 'Forte'
           : tickerData.fundamentals.classification === 'MÉDIO' ? 'Médio'
           : tickerData.fundamentals.classification === 'FRACO' ? 'Fraco'
-          : tickerData.fundamentals.classification === 'RUIM' ? 'Ruim' : 'Neutro')
-        : (tickerData.fundamentals?.available !== false ? 'Forte' : 'Neutro'));
+          : tickerData.fundamentals.classification === 'RUIM' ? 'Ruim'
+          : tickerData.fundamentals.classification === 'Indisponível' ? 'Não disponível' : 'Neutro')
+        : (tickerData.fundamentals?.available === false ? 'Não disponível' : 'Não disponível'));
 
     let fundStatus = tickerData.fundamentals?.status;
     if (!fundStatus) {
@@ -2027,17 +2073,33 @@
             </div>
           </div>
 
-          <!-- SUBPAINEL OSCILADOR ESTOCÁSTICO LENTO (8) -->
+          <!-- SUBPAINEL OSCILADOR ESTOCÁSTICO LENTO -->
           <div class="chart-oscillator-wrapper" id="chartOscillatorWrapper" style="display: ${(indicatorPrefs.stochastic ?? indicatorPrefs.ifr2) ? 'flex' : 'none'};">
             <div class="oscillator-head">
               <div class="oscillator-title-row">
-                <span class="oscillator-tag">ESTOCÁSTICO (8)</span>
-                <span class="oscillator-name">Estocástico Lento (8) · %K e %D</span>
+                <span class="oscillator-tag" id="oscillatorTag">ESTOCÁSTICO (${stochParams.period})</span>
+                <span class="oscillator-name" id="oscillatorName">Estocástico Lento (${stochParams.period}, ${stochParams.smoothK}, ${stochParams.smoothD}) · %K e %D</span>
                 <span class="oscillator-current-val" id="oscillatorCurrentVal">—</span>
                 <span class="oscillator-status-badge" id="oscillatorStatusBadge" style="display: none;">⚡ SOBREVENDA (%K ≤ 20)</span>
               </div>
+              <div class="oscillator-controls">
+                <label class="osc-param-field" title="Período do %K rápido">
+                  <span>%K</span>
+                  <input type="number" id="inpStochPeriod" min="2" max="100" step="1" value="${stochParams.period}" aria-label="Período %K do Estocástico" />
+                </label>
+                <label class="osc-param-field" title="Suavização do %K lento (SMA)">
+                  <span>Suav.</span>
+                  <input type="number" id="inpStochSmoothK" min="1" max="50" step="1" value="${stochParams.smoothK}" aria-label="Suavização %K do Estocástico" />
+                </label>
+                <label class="osc-param-field" title="Média de sinal %D (SMA)">
+                  <span>%D</span>
+                  <input type="number" id="inpStochSmoothD" min="1" max="50" step="1" value="${stochParams.smoothD}" aria-label="Período %D do Estocástico" />
+                </label>
+                <button type="button" class="osc-param-btn" id="btnStochResetParams" title="Restaurar padrão (8, 3, 3)">Padrão</button>
+                <button type="button" class="osc-param-btn ${chartSettings.grid !== 'hidden' ? 'is-active' : ''}" id="btnToggleOscGrid" aria-pressed="${chartSettings.grid !== 'hidden'}" title="Mostrar ou ocultar linhas de grade">Grade</button>
+              </div>
               <div class="oscillator-levels-legend">
-                <span style="font-size: 10px; color: #9ca3af;"><span style="color: #38bdf8; font-weight: 600;">%K (8)</span> · <span style="color: #f59e0b; font-weight: 600;">%D (3)</span> · Sobrecompra: <strong style="color: #ef4444;">80</strong> · Sobrevenda: <strong style="color: #10b981;">20</strong></span>
+                <span id="oscillatorLevelsLegend" style="font-size: 10px; color: #9ca3af;"><span style="color: #38bdf8; font-weight: 600;">%K (${stochParams.period})</span> · <span style="color: #f59e0b; font-weight: 600;">%D (${stochParams.smoothD})</span> · Sobrecompra: <strong style="color: #ef4444;">80</strong> · Sobrevenda: <strong style="color: #10b981;">20</strong></span>
               </div>
             </div>
             <div class="chart-oscillator-canvas" id="ifr2SubChartContainer" style="width: 100%; height: 120px;"></div>
@@ -2081,14 +2143,43 @@
                 <span class="vision-status ${cycleStatus}">● ${escapeHtml(tickerData.marketCycle.regime)}</span>
               </div>
             </div>
-            <div class="summary-check-row">
-              <div class="summary-check-left">
-                <span class="summary-check-icon">${ICONS.trend}</span> Tendência
-              </div>
-              <div class="summary-check-right">
-                <span class="vision-status ${trendStatus}">● ${escapeHtml(tickerData.trend.formula || tickerData.trend.status)}</span>
-              </div>
-            </div>
+            ${(() => {
+              const s20Arr = tickerData.indicators?.sma20 || tickerData.indicators?.sma7 || [];
+              const s200Arr = tickerData.indicators?.sma200 || [];
+              const calcDir = (arr, backendDir) => {
+                if (backendDir && backendDir !== 'Indisponível') return String(backendDir).toLowerCase();
+                if (Array.isArray(arr) && arr.length >= 2) {
+                  const last = Number(arr[arr.length - 1]?.value);
+                  const prev = Number(arr[arr.length - 2]?.value);
+                  if (Number.isFinite(last) && Number.isFinite(prev)) {
+                    return last > prev ? 'ascendente' : (last < prev ? 'descendente' : 'lateral');
+                  }
+                }
+                return null;
+              };
+              const d20 = calcDir(s20Arr, tickerData.trend?.sma20Direction);
+              const d200 = calcDir(s200Arr, tickerData.trend?.sma200Direction);
+              const clsFor = (d) => d === 'ascendente' ? 'good' : (d === 'descendente' ? 'bad' : 'neutral');
+              const labelFor = (ma, d) => d ? `${ma} ${d}` : `${ma} indisponível`;
+              return `
+                <div class="summary-check-row">
+                  <div class="summary-check-left">
+                    <span class="summary-check-icon">${ICONS.trend}</span> Tendência (Curto)
+                  </div>
+                  <div class="summary-check-right">
+                    <span class="vision-status ${clsFor(d20)}">● ${escapeHtml(labelFor('SMA 20', d20))}</span>
+                  </div>
+                </div>
+                <div class="summary-check-row">
+                  <div class="summary-check-left">
+                    <span class="summary-check-icon">${ICONS.trend}</span> Tendência (Longo)
+                  </div>
+                  <div class="summary-check-right">
+                    <span class="vision-status ${clsFor(d200)}">● ${escapeHtml(labelFor('SMA 200', d200))}</span>
+                  </div>
+                </div>
+              `;
+            })()}
             <div class="summary-check-row">
               <div class="summary-check-left">
                 <span class="summary-check-icon">${ICONS.trigger}</span> Gatilho
@@ -2853,38 +2944,77 @@
 
     wrapper.style.display = 'flex';
 
-    // Calcula ou extrai série Estocástico Lento (8)
+    // Atualiza rótulos do cabeçalho com os parâmetros configurados do Estocástico
+    const { period: sPeriod, smoothK: sSmoothK, smoothD: sSmoothD } = stochParams;
+    const oscTagEl = document.getElementById('oscillatorTag');
+    if (oscTagEl) oscTagEl.textContent = `ESTOCÁSTICO (${sPeriod})`;
+    const oscNameEl = document.getElementById('oscillatorName');
+    if (oscNameEl) oscNameEl.textContent = `Estocástico Lento (${sPeriod}, ${sSmoothK}, ${sSmoothD}) · %K e %D`;
+    const oscLegEl = document.getElementById('oscillatorLevelsLegend');
+    if (oscLegEl) {
+      oscLegEl.innerHTML = `<span style="color: #38bdf8; font-weight: 600;">%K (${sPeriod})</span> · <span style="color: #f59e0b; font-weight: 600;">%D (${sSmoothD})</span> · Sobrecompra: <strong style="color: #ef4444;">80</strong> · Sobrevenda: <strong style="color: #10b981;">20</strong>`;
+    }
+
+    // Calcula ou extrai série Estocástico Lento com os parâmetros configurados pelo usuário
     let kSeriesData = [];
     let dSeriesData = [];
 
-    if (Array.isArray(data.indicators?.stochK) && data.indicators.stochK.length > 0) {
+    const isDefaultStoch = sPeriod === DEFAULT_STOCH_PARAMS.period
+      && sSmoothK === DEFAULT_STOCH_PARAMS.smoothK
+      && sSmoothD === DEFAULT_STOCH_PARAMS.smoothD;
+
+    if (Array.isArray(data.ohlc) && data.ohlc.length > 0 && window.TechnicalAnalysisConfig && typeof window.TechnicalAnalysisConfig.calculateSlowStochastic === 'function') {
+      const calcRes = window.TechnicalAnalysisConfig.calculateSlowStochastic(data.ohlc, sPeriod, sSmoothK, sSmoothD);
+      for (let i = 0; i < data.ohlc.length; i++) {
+        const t = data.ohlc[i].time;
+        if (calcRes.k[i] !== null && Number.isFinite(calcRes.k[i])) kSeriesData.push({ time: t, value: calcRes.k[i] });
+        if (calcRes.d[i] !== null && Number.isFinite(calcRes.d[i])) dSeriesData.push({ time: t, value: calcRes.d[i] });
+      }
+    } else if (isDefaultStoch && Array.isArray(data.indicators?.stochK) && data.indicators.stochK.length > 0) {
       kSeriesData = data.indicators.stochK;
       if (Array.isArray(data.indicators?.stochD)) dSeriesData = data.indicators.stochD;
-    } else if (Array.isArray(data.indicators?.stochastic) && data.indicators.stochastic.length > 0) {
+    } else if (isDefaultStoch && Array.isArray(data.indicators?.stochastic) && data.indicators.stochastic.length > 0) {
       kSeriesData = data.indicators.stochastic;
       if (Array.isArray(data.indicators?.stochD)) dSeriesData = data.indicators.stochD;
-    } else if (Array.isArray(data.ohlc) && data.ohlc.length > 0) {
-      if (window.TechnicalAnalysisConfig && typeof window.TechnicalAnalysisConfig.calculateSlowStochastic === 'function') {
-        const calcRes = window.TechnicalAnalysisConfig.calculateSlowStochastic(data.ohlc, 8, 3, 3);
-        for (let i = 0; i < data.ohlc.length; i++) {
-          const t = data.ohlc[i].time;
-          if (calcRes.k[i] !== null && Number.isFinite(calcRes.k[i])) kSeriesData.push({ time: t, value: calcRes.k[i] });
-          if (calcRes.d[i] !== null && Number.isFinite(calcRes.d[i])) dSeriesData.push({ time: t, value: calcRes.d[i] });
-        }
-      } else if (Array.isArray(data.indicators?.ifr2)) {
-        kSeriesData = data.indicators.ifr2;
-      }
+    } else if (Array.isArray(data.indicators?.ifr2)) {
+      kSeriesData = data.indicators.ifr2;
     }
 
     if (!kSeriesData.length) return;
 
+    // Alinha os índices lógicos do oscilador 1:1 com data.ohlc (usando whitespace nos bars iniciais)
+    // para que setVisibleLogicalRange mantenha as linhas do Estocástico exatamente sob cada candle.
+    let alignedKData = kSeriesData;
+    let alignedDData = dSeriesData;
+    if (Array.isArray(data.ohlc) && data.ohlc.length > 0) {
+      const kByTime = new Map();
+      for (const item of kSeriesData) {
+        if (item && item.time != null && Number.isFinite(item.value)) kByTime.set(item.time, item.value);
+      }
+      const dByTime = new Map();
+      for (const item of dSeriesData) {
+        if (item && item.time != null && Number.isFinite(item.value)) dByTime.set(item.time, item.value);
+      }
+      alignedKData = data.ohlc.map(bar => (kByTime.has(bar.time) ? { time: bar.time, value: kByTime.get(bar.time) } : { time: bar.time }));
+      if (dByTime.size > 0) {
+        alignedDData = data.ohlc.map(bar => (dByTime.has(bar.time) ? { time: bar.time, value: dByTime.get(bar.time) } : { time: bar.time }));
+      }
+    }
+
     const isDark = isDarkTheme();
     const chartBg = isDark ? '#111111' : '#ffffff';
     const textColor = isDark ? '#a1a1aa' : '#64748b';
-    const gridColor = isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.04)';
+    const gridColor = chartSettings.grid === 'hidden'
+      ? 'transparent'
+      : (isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.04)');
+
+    const mainContainer = document.getElementById('lightweightChartContainer');
+    const initialSubWidth = (mainContainer && mainContainer.clientWidth > 0)
+      ? mainContainer.clientWidth
+      : (subContainer.clientWidth || (wrapper.clientWidth - 20) || 800);
 
     ifrChartInstance = window.LightweightCharts.createChart(subContainer, {
-      width: subContainer.clientWidth || (wrapper.clientWidth - 20) || 800,
+      width: initialSubWidth,
       height: 120,
       layout: {
         background: { type: 'solid', color: chartBg },
@@ -2901,11 +3031,13 @@
       rightPriceScale: {
         borderColor: gridColor,
         scaleMargins: { top: 0.1, bottom: 0.1 },
-        autoScale: true
+        autoScale: true,
+        minimumWidth: CHART_RIGHT_PRICE_SCALE_MIN_WIDTH
       },
       timeScale: {
         borderColor: gridColor,
-        visible: false
+        visible: false,
+        rightOffset: DEFAULT_CHART_RIGHT_OFFSET_BARS
       }
     });
 
@@ -2913,7 +3045,8 @@
       color: '#38bdf8',
       lineWidth: 2,
       priceScaleId: 'right',
-      title: '%K (8)',
+      priceLineVisible: false,
+      title: `%K (${sPeriod})`,
       autoscaleInfoProvider: () => ({
         priceRange: {
           minValue: 0,
@@ -2923,36 +3056,37 @@
     });
     ifrLineSeries = stochKSeries;
 
-    // Linha horizontal de sobrecompra (80)
+    // Linha horizontal sólida de sobrecompra (80)
     stochKSeries.createPriceLine({
       price: 80,
-      color: 'rgba(239, 68, 68, 0.7)',
+      color: 'rgba(239, 68, 68, 0.85)',
       lineWidth: 1,
-      lineStyle: 2, // Dashed
+      lineStyle: 0, // Solid
       axisLabelVisible: true,
       title: '80 (Sobrecompra)'
     });
 
-    // Linha horizontal de sobrevenda (20)
+    // Linha horizontal sólida de sobrevenda (20)
     stochKSeries.createPriceLine({
       price: 20,
       color: '#10b981',
       lineWidth: 1.5,
-      lineStyle: 2, // Dashed
+      lineStyle: 0, // Solid
       axisLabelVisible: true,
       title: '20 (Sobrevenda)'
     });
 
-    stochKSeries.setData(kSeriesData);
+    stochKSeries.setData(alignedKData);
 
-    if (dSeriesData.length > 0) {
+    if (alignedDData.length > 0) {
       stochDSeries = ifrChartInstance.addLineSeries({
         color: '#f59e0b',
         lineWidth: 1.5,
         priceScaleId: 'right',
-        title: '%D (3)'
+        priceLineVisible: false,
+        title: `%D (${sSmoothD})`
       });
-      stochDSeries.setData(dSeriesData);
+      stochDSeries.setData(alignedDData);
     }
 
     const lastK = kSeriesData[kSeriesData.length - 1]?.value;
@@ -3067,12 +3201,14 @@
       },
       rightPriceScale: {
         borderColor: gridColor,
-        scaleMargins: { top: 0.08, bottom: 0.24 }
+        scaleMargins: { top: 0.08, bottom: 0.24 },
+        minimumWidth: CHART_RIGHT_PRICE_SCALE_MIN_WIDTH
       },
       timeScale: {
         borderColor: gridColor,
         timeVisible: true,
-        secondsVisible: false
+        secondsVisible: false,
+        rightOffset: DEFAULT_CHART_RIGHT_OFFSET_BARS
       }
     });
 
@@ -3100,12 +3236,12 @@
     const lineData = data.ohlc.map(c => ({ time: c.time, value: c.close }));
     lineSeries.setData(lineData);
 
-    // SMA 7 Line (Média Móvel Simples 7 - Curta / Rastreio)
+    // SMA 20 Line (Média Móvel Simples 20 - Tracking)
     const isSma7Vis = !!(indicatorPrefs.sma7 ?? indicatorPrefs.ema10);
     sma7Series = chartInstance.addLineSeries({
       color: SMA_SLOPE_UP_COLOR,
       lineWidth: 1.5,
-      title: 'SMA 7',
+      title: 'SMA 20',
       priceLineVisible: false,
       visible: isSma7Vis
     });
@@ -3186,7 +3322,7 @@
       initIfr2Oscillator(data);
     }
 
-    // Zoom inicial próximo (exibe ~75 barras com 4 barras de respiro à direita)
+    // Zoom inicial próximo (exibe ~75 barras com recuo à direita para os rótulos dos indicadores)
     resetChartZoom();
 
     // Atualiza a legenda ao mover o crosshair
@@ -3213,7 +3349,7 @@
         legendInd.innerHTML = `
           <span class="legend-ema10" style="display: ${isEma10Vis ? 'inline' : 'none'}">EMA 10: ${formatNumber(data.indicators.ema10?.at(-1)?.value ?? data.indicators.ema9?.at(-1)?.value)}</span>
           <span class="legend-ema72" style="display: ${isEma72Vis ? 'inline' : 'none'}">EMA 72: ${formatNumber(data.indicators.ema72?.at(-1)?.value ?? data.indicators.ema30?.at(-1)?.value)}</span>
-          <span class="legend-sma7" style="display: ${indicatorPrefs.sma7 ? 'inline' : 'none'}; color: #f59e0b; font-weight: 700;">SMA 7: ${formatNumber(data.indicators.sma7?.at(-1)?.value ?? (sma7Series ? data.ohlc.at(-1)?.close : null))}</span>
+          <span class="legend-sma7" style="display: ${indicatorPrefs.sma7 ? 'inline' : 'none'}; color: #f59e0b; font-weight: 700;">SMA 20: ${formatNumber(data.indicators.sma7?.at(-1)?.value ?? (sma7Series ? data.ohlc.at(-1)?.close : null))}</span>
           <span class="legend-ema21" style="display: ${indicatorPrefs.ema21 ? 'inline' : 'none'}; color: #3b82f6; font-weight: 700;">EMA 21: ${formatNumber(ema21Series ? data.ohlc.at(-1)?.close : null)}</span>
           <span class="legend-ema50" style="display: ${indicatorPrefs.ema50 ? 'inline' : 'none'}; color: #a855f7; font-weight: 700;">EMA 50: ${formatNumber(ema50Series ? data.ohlc.at(-1)?.close : null)}</span>
           <span class="legend-ema200" style="display: ${indicatorPrefs.ema200 ? 'inline' : 'none'}; color: #ef4444; font-weight: 700;">EMA 200: ${formatNumber(ema200Series ? data.ohlc.at(-1)?.close : null)}</span>
@@ -3250,7 +3386,7 @@
         const isSma7Vis = !!(indicatorPrefs.sma7 ?? indicatorPrefs.ema10);
         const isSma200Vis = !!(indicatorPrefs.sma200 ?? indicatorPrefs.ema72);
         legendInd.innerHTML = `
-          <span class="legend-sma7" style="display: ${isSma7Vis ? 'inline' : 'none'}; color: #0d9488; font-weight: 700;">SMA 7: ${formatNumber(s7?.value ?? e10?.value ?? data.indicators.sma7?.at(-1)?.value)}</span>
+          <span class="legend-sma7" style="display: ${isSma7Vis ? 'inline' : 'none'}; color: #0d9488; font-weight: 700;">SMA 20: ${formatNumber(s7?.value ?? e10?.value ?? data.indicators.sma7?.at(-1)?.value)}</span>
           <span class="legend-sma200" style="display: ${isSma200Vis ? 'inline' : 'none'}; color: #d97706; font-weight: 700;">SMA 200: ${formatNumber(s200?.value ?? e72?.value ?? data.indicators.sma200?.at(-1)?.value)}</span>
           <span class="legend-vol" style="display: ${indicatorPrefs.volume ? 'inline' : 'none'}">Volume: ${vol?.value ? (vol.value / 1e6).toFixed(1) + 'M' : '—'}</span>
           <span id="legendCompareTag" style="display: ${activeBenchmark ? 'inline-block' : 'none'};" class="chart-comparison-active-tag">${activeBenchmark ? 'vs ' + activeBenchmark : ''}</span>
@@ -3258,10 +3394,19 @@
       }
     });
 
-    // Resize automático responsivo
+    // Resize automático responsivo (mantém oscilador Estocástico na mesma largura do gráfico principal)
     const resizeObserver = new ResizeObserver(() => {
       if (chartInstance && container) {
         chartInstance.resize(container.clientWidth, container.clientHeight || 480);
+      }
+      if (ifrChartInstance) {
+        const subContainer = document.getElementById('ifr2SubChartContainer');
+        const targetW = (container && container.clientWidth > 0)
+          ? container.clientWidth
+          : (subContainer?.clientWidth || 0);
+        if (targetW > 0) {
+          ifrChartInstance.resize(targetW, 120);
+        }
       }
     });
     resizeObserver.observe(container);
@@ -3580,12 +3725,17 @@
     const selGrid = document.getElementById('selChartGrid');
     const selScale = document.getElementById('selChartScale');
     const btnToggleGrid = document.getElementById('btnToggleChartGrid');
+    const btnToggleOscGrid = document.getElementById('btnToggleOscGrid');
     const syncGridUi = () => {
       const visible = chartSettings.grid !== 'hidden';
       if (selGrid) selGrid.value = chartSettings.grid;
       if (btnToggleGrid) {
         btnToggleGrid.classList.toggle('is-active', visible);
         btnToggleGrid.setAttribute('aria-pressed', String(visible));
+      }
+      if (btnToggleOscGrid) {
+        btnToggleOscGrid.classList.toggle('is-active', visible);
+        btnToggleOscGrid.setAttribute('aria-pressed', String(visible));
       }
     };
     if (selType) selType.onchange = () => { chartSettings.type = selType.value; saveChartSettings(chartSettings); applyChartSettings(); };
@@ -3596,6 +3746,49 @@
         saveChartSettings(chartSettings);
         applyChartSettings();
         syncGridUi();
+      };
+    }
+    if (btnToggleOscGrid) {
+      btnToggleOscGrid.onclick = () => {
+        chartSettings.grid = chartSettings.grid === 'hidden' ? 'smooth' : 'hidden';
+        saveChartSettings(chartSettings);
+        applyChartSettings();
+        syncGridUi();
+      };
+    }
+
+    // Parâmetros configuráveis do Estocástico Lento (%K, Suavização, %D)
+    const inpStochPeriod = document.getElementById('inpStochPeriod');
+    const inpStochSmoothK = document.getElementById('inpStochSmoothK');
+    const inpStochSmoothD = document.getElementById('inpStochSmoothD');
+    const btnStochReset = document.getElementById('btnStochResetParams');
+    const applyStochParamsFromInputs = () => {
+      stochParams = {
+        period: clampStochInt(inpStochPeriod?.value, 2, 100, DEFAULT_STOCH_PARAMS.period),
+        smoothK: clampStochInt(inpStochSmoothK?.value, 1, 50, DEFAULT_STOCH_PARAMS.smoothK),
+        smoothD: clampStochInt(inpStochSmoothD?.value, 1, 50, DEFAULT_STOCH_PARAMS.smoothD)
+      };
+      if (inpStochPeriod) inpStochPeriod.value = String(stochParams.period);
+      if (inpStochSmoothK) inpStochSmoothK.value = String(stochParams.smoothK);
+      if (inpStochSmoothD) inpStochSmoothD.value = String(stochParams.smoothD);
+      saveStochParams(stochParams);
+      if (activeChartData || tickerData) {
+        initIfr2Oscillator(activeChartData || tickerData);
+      }
+    };
+    if (inpStochPeriod) inpStochPeriod.onchange = applyStochParamsFromInputs;
+    if (inpStochSmoothK) inpStochSmoothK.onchange = applyStochParamsFromInputs;
+    if (inpStochSmoothD) inpStochSmoothD.onchange = applyStochParamsFromInputs;
+    if (btnStochReset) {
+      btnStochReset.onclick = () => {
+        stochParams = { ...DEFAULT_STOCH_PARAMS };
+        if (inpStochPeriod) inpStochPeriod.value = String(stochParams.period);
+        if (inpStochSmoothK) inpStochSmoothK.value = String(stochParams.smoothK);
+        if (inpStochSmoothD) inpStochSmoothD.value = String(stochParams.smoothD);
+        saveStochParams(stochParams);
+        if (activeChartData || tickerData) {
+          initIfr2Oscillator(activeChartData || tickerData);
+        }
       };
     }
     const selZoomPeriod = document.getElementById('selChartZoomPeriod');

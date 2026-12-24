@@ -31,10 +31,10 @@ test('Identidade visual por contrato: resolve imagem temática, classe, multipli
 
   const dolar = FuturesContractsModel.resolveContractSpec('WDOF27');
   assert.equal(dolar.commodityClass, 'FINANCIAL');
-  assert.equal(dolar.imagePath, 'assets/futures/financial.jpg');
+  assert.equal(dolar.imagePath, 'assets/futures/dollar.jpg');
 
   // Verifica existência física das imagens temáticas geradas
-  for (const img of ['corn.jpg', 'cattle.jpg', 'coffee.jpg', 'financial.jpg']) {
+  for (const img of ['corn.jpg', 'cattle.jpg', 'coffee.jpg', 'soy.jpg', 'dollar.jpg', 'bitcoin.jpg', 'financial.jpg']) {
     const fullPath = path.join(__dirname, '..', 'assets', 'futures', img);
     assert.ok(fs.existsSync(fullPath), `Imagem temática deve existir: assets/futures/${img}`);
     assert.ok(fs.statSync(fullPath).size > 1000, `Imagem assets/futures/${img} não pode estar vazia`);

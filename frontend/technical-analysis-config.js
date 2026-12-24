@@ -2,7 +2,7 @@
  * Healthy Trend Trader — Technical Analysis Unified Configuration Model
  *
  * FONTE ÚNICA DA METODOLOGIA TÉCNICA GLOBAL:
- * 1. Média Móvel Curta: SMA 7 (Média Móvel Simples de 7 períodos).
+ * 1. Média Móvel Curta / Tracking: SMA 20 (Média Móvel Simples de 20 períodos).
  * 2. Média Móvel Estrutural: SMA 200 (Média Móvel Simples de 200 períodos).
  * 3. Oscilador Oficial: Estocástico Lento (8 períodos, suavização SMA 3 de %K e SMA 3 de %D).
  *
@@ -22,7 +22,7 @@
 
   const TIMEFRAME = 'Diário';
 
-  const SHORT_SMA_PERIOD = 7;
+  const SHORT_SMA_PERIOD = 20;
   const TRACKING_SMA_PERIOD = 20;
   const LONG_SMA_PERIOD = 200;
   const STRUCTURE_SMA_PERIOD = LONG_SMA_PERIOD;
@@ -41,9 +41,9 @@
     short: Object.freeze({
       type: 'SMA',
       period: SHORT_SMA_PERIOD,
-      label: 'SMA 7',
-      shortLabel: 'Média 7',
-      fullName: 'Média Móvel Simples de 7 períodos',
+      label: 'SMA 20',
+      shortLabel: 'Média 20',
+      fullName: 'Média Móvel Simples de 20 períodos',
       color: '#10b981', // Verde / Emerald
       lineWidth: 2
     }),
@@ -305,53 +305,58 @@
   }
 
   /**
-   * Classifica a Direção Técnica oficial com SMA 7 e SMA 200 no timeframe Diário.
+   * Classifica a Direção Técnica oficial com SMA 20 e SMA 200 no timeframe Diário.
    *
    * @param {Object} params
    * @param {number} params.price - Preço de fechamento atual
-   * @param {number} params.sma7 - Valor da SMA 7
+   * @param {number} [params.sma20] - Valor da SMA 20
+   * @param {number} [params.sma7] - Alias retrocompatível para SMA 20
    * @param {number} params.sma200 - Valor da SMA 200
-   * @returns {Object} { direction, price, sma7, sma200, structure, formula }
+   * @returns {Object} { direction, price, sma20, sma7, sma200, structure, formula }
    */
-  function classifyDirection({ price, sma7, sma200 } = {}) {
+  function classifyDirection({ price, sma20, sma7, sma200 } = {}) {
     const p = Number(price);
-    const s7 = Number(sma7);
+    const s20 = Number(sma20 ?? sma7);
     const s200 = Number(sma200);
 
-    if (!Number.isFinite(p) || !Number.isFinite(s7) || !Number.isFinite(s200)) {
+    if (!Number.isFinite(p) || !Number.isFinite(s20) || !Number.isFinite(s200)) {
       return {
         direction: 'INSUFFICIENT_DATA',
         price: Number.isFinite(p) ? p : null,
-        sma7: Number.isFinite(s7) ? s7 : null,
+        sma20: Number.isFinite(s20) ? s20 : null,
+        sma7: Number.isFinite(s20) ? s20 : null,
         sma200: Number.isFinite(s200) ? s200 : null,
         structure: false,
         formula: 'Dados insuficientes'
       };
     }
 
-    const above7 = p > s7;
+    const above20 = p > s20;
     const above200 = p > s200;
-    const below7 = p < s7;
+    const below20 = p < s20;
     const below200 = p < s200;
-    const structure = s7 > s200;
+    const structure = s20 > s200;
 
     let direction = 'SIDEWAYS';
-    if (above7 && above200 && structure) {
+    if (above20 && above200 && structure) {
       direction = 'UP';
-    } else if (below7 && below200 && !structure) {
+    } else if (below20 && below200 && !structure) {
       direction = 'DOWN';
     }
 
-    const formula = structure ? 'Média 7 > Média 200' : 'Média 7 ≤ Média 200';
+    const formula = structure ? 'Média 20 > Média 200' : 'Média 20 ≤ Média 200';
 
     return {
       direction,
       price: round2(p),
-      sma7: round2(s7),
+      sma20: round2(s20),
+      sma7: round2(s20),
       sma200: round2(s200),
-      above7,
+      above20,
+      above7: above20,
       above200,
-      below7,
+      below20,
+      below7: below20,
       below200,
       structure,
       formula
@@ -359,10 +364,10 @@
   }
 
   /**
-   * Classifica a Estrutura do Ativo unificada para SMA 7, SMA 200 e Volatilidade.
+   * Classifica a Estrutura do Ativo unificada para SMA 20, SMA 200 e Volatilidade.
    */
-  function classifyStructure({ price, sma7, sma200, volatility = 'QUIET' } = {}) {
-    const dirRes = classifyDirection({ price, sma7, sma200 });
+  function classifyStructure({ price, sma20, sma7, sma200, volatility = 'QUIET' } = {}) {
+    const dirRes = classifyDirection({ price, sma20: sma20 ?? sma7, sma200 });
     const dir = dirRes.direction;
     const vol = String(volatility || 'QUIET').toUpperCase();
 
@@ -375,40 +380,40 @@
       if (vol === 'QUIET') {
         regimeCode = 'UP_QUIET';
         label = 'Alta com baixa volatilidade (Up & Quiet)';
-        description = 'Tendência de alta com baixa volatilidade no gráfico Diário (Preço > SMA 7 e SMA 200, oscilações controladas).';
+        description = 'Tendência de alta com baixa volatilidade no gráfico Diário (Preço > SMA 20 e SMA 200, oscilações controladas).';
         status = 'good';
       } else if (vol === 'VOLATILE') {
         regimeCode = 'UP_VOLATILE';
         label = 'Alta com alta volatilidade (Up & Volatile)';
-        description = 'Tendência de alta com oscilações amplas no gráfico Diário (Preço > SMA 7 e SMA 200, volatilidade expandida).';
+        description = 'Tendência de alta com oscilações amplas no gráfico Diário (Preço > SMA 20 e SMA 200, volatilidade expandida).';
         status = 'alert';
       } else {
         regimeCode = 'UP_QUIET';
         label = 'Alta (Up)';
-        description = 'Tendência de alta no gráfico Diário (Preço > SMA 7 e SMA 200).';
+        description = 'Tendência de alta no gráfico Diário (Preço > SMA 20 e SMA 200).';
         status = 'good';
       }
     } else if (dir === 'DOWN') {
       if (vol === 'QUIET') {
         regimeCode = 'DOWN_QUIET';
         label = 'Baixa com baixa volatilidade (Down & Quiet)';
-        description = 'Tendência de baixa ordenada e contínua no gráfico Diário (Preço < SMA 7 e SMA 200).';
+        description = 'Tendência de baixa ordenada e contínua no gráfico Diário (Preço < SMA 20 e SMA 200).';
         status = 'bad';
       } else if (vol === 'VOLATILE') {
         regimeCode = 'DOWN_VOLATILE';
         label = 'Baixa com alta volatilidade (Down & Volatile)';
-        description = 'Tendência de baixa com forte volatilidade no gráfico Diário (Preço < SMA 7 e SMA 200, amplitude elevada).';
+        description = 'Tendência de baixa com forte volatilidade no gráfico Diário (Preço < SMA 20 e SMA 200, amplitude elevada).';
         status = 'bad';
       } else {
         regimeCode = 'DOWN_QUIET';
         label = 'Baixa (Down)';
-        description = 'Tendência de baixa no gráfico Diário (Preço < SMA 7 e SMA 200).';
+        description = 'Tendência de baixa no gráfico Diário (Preço < SMA 20 e SMA 200).';
         status = 'bad';
       }
     } else if (dir === 'SIDEWAYS') {
       regimeCode = vol === 'VOLATILE' ? 'SIDEWAYS_VOLATILE' : (vol === 'QUIET' ? 'SIDEWAYS_QUIET' : 'SIDEWAYS');
       label = 'Mercado lateral (Sideways)';
-      description = 'Mercado em consolidação ou transição no gráfico Diário (Preço oscilando entre ou cortando as médias SMA 7 e SMA 200).';
+      description = 'Mercado em consolidação ou transição no gráfico Diário (Preço oscilando entre ou cortando as médias SMA 20 e SMA 200).';
       status = 'neutral';
     }
 
@@ -421,7 +426,8 @@
       formula: dirRes.formula,
       condition: dirRes.formula,
       price: dirRes.price,
-      sma7: dirRes.sma7,
+      sma20: dirRes.sma20,
+      sma7: dirRes.sma20,
       sma200: dirRes.sma200,
       structure: dirRes.structure
     };
@@ -429,7 +435,7 @@
 
   /**
    * Avalia o Ciclo de Mercado oficial a partir de candles diários.
-   * Regra oficial unificada: SMA 7 e SMA 200 + Estocástico Lento (8).
+   * Regra oficial unificada: SMA 20 e SMA 200 + Estocástico Lento (8).
    */
   function scoreMarketCycleFromCandles(candles) {
     if (!Array.isArray(candles) || candles.length < SHORT_SMA_PERIOD) return null;
@@ -441,45 +447,45 @@
     if (closes.length < SHORT_SMA_PERIOD) return null;
 
     const price = closes.at(-1);
-    const sma7Arr = calculateSMA(closes, SHORT_SMA_PERIOD);
+    const sma20Arr = calculateSMA(closes, SHORT_SMA_PERIOD);
     const sma200Arr = calculateSMA(closes, Math.min(LONG_SMA_PERIOD, closes.length));
 
-    const sma7 = sma7Arr.at(-1);
+    const sma20 = sma20Arr.at(-1);
     // Se histórico < 200 candles, usa SMA disponível do histórico
     const sma200 = closes.length >= LONG_SMA_PERIOD
       ? sma200Arr.at(-1)
       : calculateSMA(closes, Math.max(20, Math.min(50, closes.length))).at(-1);
 
-    if (!Number.isFinite(sma7) || !Number.isFinite(sma200) || !Number.isFinite(price)) {
+    if (!Number.isFinite(sma20) || !Number.isFinite(sma200) || !Number.isFinite(price)) {
       return null;
     }
 
-    const prevSma7 = sma7Arr.length > 1 ? sma7Arr[sma7Arr.length - 2] : sma7;
+    const prevSma20 = sma20Arr.length > 1 ? sma20Arr[sma20Arr.length - 2] : sma20;
     const prevSma200 = sma200Arr.length > 1 ? sma200Arr[sma200Arr.length - 2] : sma200;
-    const sma7Slope = round4(sma7 - (prevSma7 ?? sma7));
+    const sma20Slope = round4(sma20 - (prevSma20 ?? sma20));
     const sma200Slope = round4(sma200 - (prevSma200 ?? sma200));
 
-    const dirRes = classifyDirection({ price, sma7, sma200 });
+    const dirRes = classifyDirection({ price, sma20, sma200 });
     const stochRes = calculateSlowStochastic(candles, STOCHASTIC_PERIOD, STOCHASTIC_SMOOTH_K, STOCHASTIC_SMOOTH_D);
 
     const isExpansion = dirRes.direction === 'UP';
     const state = isExpansion ? 'healthy' : 'defensive';
     const status = isExpansion ? 'good' : (dirRes.direction === 'SIDEWAYS' ? 'neutral' : 'bad');
 
-    // Score de 0 a 100 baseado na confluência de SMA 7, SMA 200 e Estocástico
+    // Score de 0 a 100 baseado na confluência de SMA 20, SMA 200 e Estocástico
     let score = 50;
     if (state === 'healthy') {
       score = 75;
       if (dirRes.structure) score += 5;
-      if (sma7Slope > 0) score += 5;
+      if (sma20Slope > 0) score += 5;
       if (sma200Slope > 0) score += 5;
       if (stochRes.currentK > 20 && stochRes.currentK < 80) score += 5;
       score = Math.min(95, score);
     } else {
       score = 25;
-      if (dirRes.above7) score += 7;
+      if (dirRes.above20) score += 7;
       if (dirRes.above200) score += 8;
-      if (sma7Slope > 0) score += 4;
+      if (sma20Slope > 0) score += 4;
       if (stochRes.isOversold) score += 5; // Sobrevenda oferece potencial de repique
       score = Math.max(10, Math.min(48, score));
     }
@@ -489,12 +495,15 @@
       score,
       status,
       price: round2(price),
-      sma7: round2(sma7),
+      sma20: round2(sma20),
+      sma7: round2(sma20),
       sma200: round2(sma200),
-      above7: dirRes.above7,
+      above20: dirRes.above20,
+      above7: dirRes.above20,
       above200: dirRes.above200,
       structure: dirRes.structure,
-      sma7Slope,
+      sma20Slope,
+      sma7Slope: sma20Slope,
       sma200Slope,
       direction: dirRes.direction,
       formula: dirRes.formula,

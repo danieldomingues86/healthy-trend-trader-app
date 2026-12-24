@@ -1362,8 +1362,8 @@ html[data-theme="black"] body[data-theme="black"] .radar-ready-count { backgroun
 html[data-theme="white"] body[data-theme="white"] .radar-ready-count { background: #ffffff !important; color: #111111 !important; }
 html[data-theme="black"] body[data-theme="black"] .radar-earnings-pill { color: #ffffff !important; }
 html[data-theme="white"] body[data-theme="white"] .radar-earnings-pill { color: #111111 !important; }
-html[data-theme="black"] body[data-theme="black"] .radar-market-badge.market-ifix { color: #ffffff !important; }
-html[data-theme="white"] body[data-theme="white"] .radar-market-badge.market-ifix { color: #111111 !important; }
+html[data-theme="black"] body[data-theme="black"] .radar-market-badge.market-ifix { color: #fef08a !important; background: rgba(234, 179, 8, 0.18) !important; border-color: rgba(250, 204, 21, 0.35) !important; }
+html[data-theme="white"] body[data-theme="white"] .radar-market-badge.market-ifix { color: #854d0e !important; background: #fef9c3 !important; border-color: #fde047 !important; }
 html[data-theme="black"] body[data-theme="black"] .radar-btn-view-chart { background: #18181b !important; border-color: #2a2a2e !important; color: #ffffff !important; }
 html[data-theme="white"] body[data-theme="white"] .radar-btn-view-chart { background: #ffffff !important; border-color: #e4e4e7 !important; color: #111111 !important; }
 html[data-theme="black"] body[data-theme="black"] .radar-btn-view-chart:hover { background: #18181b !important; border-color: #2a2a2e !important; }
@@ -1470,6 +1470,25 @@ html[data-theme="black"] body[data-theme="black"] .radar-filter-card select, htm
 html[data-theme="white"] body[data-theme="white"] .radar-filter-card select, html[data-theme="white"] body[data-theme="white"] .radar-search-input-wrap { background: #ffffff !important; color: #111111 !important; }
 html[data-theme="black"] body[data-theme="black"] .radar-search-input-wrap input { color: #ffffff !important; }
 html[data-theme="white"] body[data-theme="white"] .radar-search-input-wrap input { color: #111111 !important; }
+html[data-theme="black"] body[data-theme="black"] .radar-updated-info span,
+html[data-theme="black"] body[data-theme="black"] .radar-updated-info small,
+html[data-theme="black"] body[data-theme="black"] .radar-updated-label,
+html[data-theme="black"] body[data-theme="black"] .radar-updated-icon,
+html[data-theme="black"] body[data-theme="black"] .radar-asset-name,
+html[data-theme="black"] body[data-theme="black"] .radar-filter-card label,
+html[data-theme="black"] body[data-theme="black"] .radar-filter-card label span,
+html[data-theme="black"] body[data-theme="black"] .radar-search-input-wrap svg { color: #d4d4d8 !important; }
+html[data-theme="black"] body[data-theme="black"] .radar-search-input-wrap input::placeholder { color: #a1a1aa !important; opacity: 1 !important; }
+html[data-theme="black"] body[data-theme="black"] .radar-filter-card select option { background: #18181b; color: #f4f4f5; }
+html[data-theme="white"] body[data-theme="white"] .radar-updated-info span,
+html[data-theme="white"] body[data-theme="white"] .radar-updated-info small,
+html[data-theme="white"] body[data-theme="white"] .radar-updated-label,
+html[data-theme="white"] body[data-theme="white"] .radar-updated-icon,
+html[data-theme="white"] body[data-theme="white"] .radar-asset-name,
+html[data-theme="white"] body[data-theme="white"] .radar-filter-card label,
+html[data-theme="white"] body[data-theme="white"] .radar-filter-card label span,
+html[data-theme="white"] body[data-theme="white"] .radar-search-input-wrap svg { color: #52525b !important; }
+html[data-theme="white"] body[data-theme="white"] .radar-search-input-wrap input::placeholder { color: #71717a !important; opacity: 1 !important; }
 html[data-theme="black"] body[data-theme="black"] .radar-ready-banner { background: #18181b !important; }
 html[data-theme="white"] body[data-theme="white"] .radar-ready-banner { background: #ffffff !important; }
 html[data-theme="black"] body[data-theme="black"] .radar-table thead th { background: #18181b !important; color: #ffffff !important; }

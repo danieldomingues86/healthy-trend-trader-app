@@ -6,7 +6,8 @@
   'use strict';
 
   let currentDashboard = null;
-  let activeMainTab = 'TRIGGER_GRADES'; // 'TRIGGER_GRADES' | 'RISK_SCENARIOS' | 'MFE_POLICIES'
+  let activeMainTab = 'OVERVIEW'; // 'OVERVIEW' | 'COMPARE' | 'GRADES' | 'TEMPORAL' | 'RISK'
+  let compareSort = { key: 'totalR', dir: 'desc' };
   let activeTab = 'HOLD';
   let isModalOpen = false;
 
@@ -62,68 +63,372 @@
     const exitPolicies = d.exitPolicies;
 
     container.innerHTML = `
-      <div class="research-lab-page env-research-mode">
-        <!-- Header & Top Bar -->
-        <div class="rl-header-wrap">
+      <div class="research-lab-page env-research-mode rlv2-shell">
+        <header class="rlv2-header">
           <div>
             <div class="rl-breadcrumb">
               <a href="#" onclick="window.go && window.go('tradesimulator'); return false;">Simuladores</a>
               <span>&rsaquo;</span>
               <span>Laboratório de Pesquisa</span>
             </div>
-            <div class="rl-title-row">
-              <h1 class="rl-title">Laboratório de Pesquisa Quantitativa</h1>
-              <span class="rl-beta-badge">Modo Aberto</span>
+            <div class="rlv2-title-row">
+              <h1 class="rlv2-title">Laboratório de Pesquisa Quantitativa</h1>
+              <span class="rlv2-mode-pill">Modo Pesquisa</span>
             </div>
-            <div class="rl-subtitle">
-              Descobertas & Regras Candidatas — Investigando padrões, testando filtros alternativos e validando hipóteses com base em evidências.
-            </div>
+            <p class="rlv2-subtitle">Descubra a força estatística dos seus gatilhos e setups, testando hipóteses com base em evidências.</p>
           </div>
-          <button class="rl-export-btn" id="rlExportReportBtn" onclick="window.ResearchLab.exportReport()">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            Exportar Relatório
-          </button>
-        </div>
-
-        <!-- Mandatory Persistent Isolation Banner (Card #188) -->
-        <div class="rl-research-mode-banner">
-          <div class="rl-banner-content">
-            <div class="rl-banner-seal">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10 2v7.31M14 9.3V1.99M8.5 2h7M14 9.3a6.5 6.5 0 1 1-4 0"/></svg>
-              ${d.modeBadge}
-            </div>
-            <div class="rl-banner-text">
-              <strong>Ambiente Experimental Isolado:</strong> ${d.disclaimer}
-            </div>
+          <div class="rlv2-header-actions">
+            <button type="button" class="rlv2-btn-secondary" id="rlExportReportBtn" onclick="window.ResearchLab.exportReport()">
+              ↓ Exportar Relatório
+            </button>
+            <button type="button" class="rlv2-btn-primary" onclick="window.go && window.go('tradesimulator')">
+              ▷ Ir para o Simulador
+            </button>
           </div>
-          <a href="#" class="rl-banner-back-link" onclick="window.go && window.go('tradesimulator'); return false;">
-            &larr; Ir para o Simulador de Trades (Modo Oficial)
-          </a>
-        </div>
+        </header>
 
-        <!-- Main Navigation Tabs Bar -->
-        <div class="rl-main-tabs-bar">
-          <button class="rl-main-tab-btn ${activeMainTab === 'TRIGGER_GRADES' ? 'active' : ''}" onclick="window.ResearchLab.setMainTab('TRIGGER_GRADES')">
-            <span class="rl-tab-num">1</span> Análise de Grade por Gatilho (A+, A, B, C)
-          </button>
-          <button class="rl-main-tab-btn ${activeMainTab === 'RISK_SCENARIOS' ? 'active' : ''}" onclick="window.ResearchLab.setMainTab('RISK_SCENARIOS')">
-            <span class="rl-tab-num">2</span> Cenários de Risco, RS & Dimensionamento
-          </button>
-          <button class="rl-main-tab-btn ${activeMainTab === 'MFE_POLICIES' ? 'active' : ''}" onclick="window.ResearchLab.setMainTab('MFE_POLICIES')">
-            <span class="rl-tab-num">3</span> MFE, Giveback & Políticas de Saída
-          </button>
-        </div>
+        <nav class="rlv2-tabs" aria-label="Abas do Laboratório de Pesquisa">
+          <button type="button" class="rlv2-tab ${activeMainTab === 'OVERVIEW' ? 'is-active' : ''}" onclick="window.ResearchLab.setMainTab('OVERVIEW')">Visão Geral</button>
+          <button type="button" class="rlv2-tab ${activeMainTab === 'COMPARE' ? 'is-active' : ''}" onclick="window.ResearchLab.setMainTab('COMPARE')">Comparativo de Gatilhos</button>
+          <button type="button" class="rlv2-tab ${activeMainTab === 'GRADES' ? 'is-active' : ''}" onclick="window.ResearchLab.setMainTab('GRADES')">Análise por Graduação</button>
+          <button type="button" class="rlv2-tab ${activeMainTab === 'TEMPORAL' ? 'is-active' : ''}" onclick="window.ResearchLab.setMainTab('TEMPORAL')">Consistência Temporal</button>
+          <button type="button" class="rlv2-tab ${activeMainTab === 'RISK' ? 'is-active' : ''}" onclick="window.ResearchLab.setMainTab('RISK')">Risco & Dimensionamento</button>
+        </nav>
 
-        <!-- Active Tab Content -->
         <div class="rl-tab-content">
-          ${activeMainTab === 'TRIGGER_GRADES' ? renderTriggerGradesTab(d) :
-            activeMainTab === 'RISK_SCENARIOS' ? renderRiskScenariosTab(d) :
-            renderMfePoliciesTab(d, mfeRows, extremeCases, signals, candidateRules, rejectedRules, exitPolicies)}
+          ${activeMainTab === 'OVERVIEW' ? renderOverviewTab(d) :
+            activeMainTab === 'COMPARE' ? renderCompareTab(d) :
+            activeMainTab === 'GRADES' ? renderTriggerGradesTab(d) :
+            activeMainTab === 'TEMPORAL' ? renderTemporalConsistencyTab(d) :
+            renderRiskScenariosTab(d)}
         </div>
 
-        <!-- Modal Nova Hipótese -->
         ${renderModal()}
       </div>
+    `;
+  }
+
+  function getTriggerSummaryRows(d) {
+    const triggerData = d.gradeByTrigger || {};
+    const names = Object.keys(triggerData).length > 0
+      ? Object.keys(triggerData)
+      : ['1-2-3 de Compra', 'PFR de Compra', 'Inside Bar', 'Barra Vermelha Ignorada'];
+    return names.map(name => {
+      const map = triggerData[name] || {};
+      const st = map.ALL || {};
+      const opp = Number(st.opportunitiesCount || 0);
+      const exec = Number(st.executedCount || 0);
+      const blocked = Number(st.blockedCount || 0);
+      const tc = st.temporalConsistency || {};
+      const hasTc = tc.inSampleExpectancyR != null && tc.outOfSampleExpectancyR != null;
+      return {
+        name,
+        signals: opp,
+        executed: exec,
+        blocked,
+        blockRate: opp > 0 ? (blocked / opp) * 100 : 0,
+        winRate: Number(st.winRate || 0),
+        totalR: Number(st.totalR || 0),
+        expectancyR: Number(st.expectancyR || 0),
+        isLowSample: Boolean(st.isLowSample || opp < 30),
+        hasTc,
+        isConsistent: Boolean(tc.isConsistent),
+        isExp: hasTc ? Number(tc.inSampleExpectancyR) : null,
+        oosExp: hasTc ? Number(tc.outOfSampleExpectancyR) : null,
+        grades: {
+          A: map.A || null,
+          B: map.B || null,
+          C: map.C || null
+        }
+      };
+    });
+  }
+
+  function fmtR(val) {
+    const n = Number(val) || 0;
+    return `${n > 0 ? '+' : ''}${n.toFixed(2).replace('.', ',')}R`;
+  }
+
+  function renderOverviewTab(d) {
+    const rows = getTriggerSummaryRows(d);
+    const totalSignals = rows.reduce((s, r) => s + r.signals, 0);
+    const totalR = rows.reduce((s, r) => s + r.totalR, 0);
+    const totalExecuted = rows.reduce((s, r) => s + r.executed, 0);
+    const weightedWin = totalExecuted > 0
+      ? rows.reduce((s, r) => s + (r.winRate * r.executed), 0) / totalExecuted
+      : (rows.length ? rows.reduce((s, r) => s + r.winRate, 0) / rows.length : 0);
+    const avgExp = totalExecuted > 0
+      ? totalR / totalExecuted
+      : (rows.length ? rows.reduce((s, r) => s + r.expectancyR, 0) / rows.length : 0);
+
+    const ranked = [...rows].sort((a, b) => b.totalR - a.totalR);
+    const maxAbsR = Math.max(1, ...ranked.map(r => Math.abs(r.totalR)));
+
+    // Insights dinâmicos reais (nunca texto estático inventado)
+    const insights = [];
+    if (ranked.length && totalSignals > 0) {
+      const bestTotal = ranked[0];
+      insights.push({
+        good: bestTotal.totalR >= 0,
+        html: `O gatilho <strong>${bestTotal.name}</strong> lidera em resultado acumulado com <strong>${fmtR(bestTotal.totalR)}</strong>.`
+      });
+      const bestExp = [...rows].sort((a, b) => b.expectancyR - a.expectancyR)[0];
+      if (bestExp) {
+        insights.push({
+          good: bestExp.expectancyR >= 0,
+          html: `Maior expectativa por operação: <strong>${bestExp.name}</strong> (<strong>${fmtR(bestExp.expectancyR)}</strong> · taxa de acerto ${bestExp.winRate.toFixed(1).replace('.', ',')}%).`
+        });
+      }
+      const divergent = rows.filter(r => r.hasTc && !r.isConsistent);
+      if (divergent.length) {
+        insights.push({
+          good: false,
+          html: `Consistência temporal divergente em <strong>${divergent.map(r => r.name).join(', ')}</strong> — revise na aba Consistência Temporal.`
+        });
+      }
+      const lowSample = rows.filter(r => r.isLowSample);
+      if (lowSample.length) {
+        insights.push({
+          good: false,
+          html: `Amostra reduzida (n &lt; 30) em <strong>${lowSample.map(r => r.name).join(', ')}</strong>; trate conclusões com cautela.`
+        });
+      }
+    } else {
+      insights.push({
+        good: false,
+        html: 'Sem sinais encerrados suficientes na amostra atual. Execute estudos no Simulador de Trades para gerar insights estatísticos reais.'
+      });
+    }
+
+    // Donut estritamente com Grades oficiais (A, B, C — Grade A+ não existe no método)
+    const gradeCounts = { A: 0, B: 0, C: 0 };
+    rows.forEach(r => {
+      gradeCounts.A += Number(r.grades.A?.opportunitiesCount || 0);
+      gradeCounts.B += Number(r.grades.B?.opportunitiesCount || 0);
+      gradeCounts.C += Number(r.grades.C?.opportunitiesCount || 0);
+    });
+    const gradeTotal = gradeCounts.A + gradeCounts.B + gradeCounts.C;
+    const donutColors = { A: '#16a34a', B: '#84cc16', C: '#f59e0b' };
+    const radius = 64;
+    const circumference = 2 * Math.PI * radius;
+    let offset = 0;
+    const arcsHtml = gradeTotal > 0
+      ? ['A', 'B', 'C'].map(gr => {
+          const val = gradeCounts[gr];
+          const len = (val / gradeTotal) * circumference;
+          const seg = `<circle cx="85" cy="85" r="${radius}" fill="none" stroke="${donutColors[gr]}" stroke-width="22" stroke-dasharray="${len.toFixed(2)} ${circumference.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 85 85)"><title>Grade ${gr}: ${val} (${((val / gradeTotal) * 100).toFixed(1)}%)</title></circle>`;
+          offset += len;
+          return seg;
+        }).join('')
+      : `<circle cx="85" cy="85" r="${radius}" fill="none" stroke="rgba(148,163,184,0.28)" stroke-width="22" />`;
+
+    return `
+      <section class="rlv2-kpis">
+        <article class="rlv2-kpi">
+          <span class="rlv2-kpi-ico" aria-hidden="true">◎</span>
+          <div><span class="rlv2-kpi-lbl">Total de Sinais</span><strong class="rlv2-kpi-val">${totalSignals}</strong></div>
+        </article>
+        <article class="rlv2-kpi">
+          <span class="rlv2-kpi-ico is-green" aria-hidden="true">✓</span>
+          <div><span class="rlv2-kpi-lbl">Taxa de Acerto</span><strong class="rlv2-kpi-val">${weightedWin.toFixed(1).replace('.', ',')}%</strong></div>
+        </article>
+        <article class="rlv2-kpi">
+          <span class="rlv2-kpi-ico is-green" aria-hidden="true">▥</span>
+          <div><span class="rlv2-kpi-lbl">Resultado Acumulado (R)</span><strong class="rlv2-kpi-val ${totalR >= 0 ? 'rlv2-pos' : 'rlv2-neg'}">${fmtR(totalR)}</strong></div>
+        </article>
+        <article class="rlv2-kpi">
+          <span class="rlv2-kpi-ico is-amber" aria-hidden="true">↗</span>
+          <div><span class="rlv2-kpi-lbl">Expectativa por Trade (R)</span><strong class="rlv2-kpi-val ${avgExp >= 0 ? 'rlv2-pos' : 'rlv2-neg'}">${fmtR(avgExp)}</strong></div>
+        </article>
+      </section>
+
+      <div class="rlv2-mid-grid">
+        <section class="rlv2-card">
+          <h2 class="rlv2-card-title">Comparativo dos Gatilhos</h2>
+          <p class="rlv2-card-sub">Ranking dinâmico pelo resultado acumulado (R) de cada gatilho.</p>
+          <div class="rlv2-rank-list">
+            ${ranked.map((r, i) => {
+              const pct = Math.max(4, Math.min(100, (Math.abs(r.totalR) / maxAbsR) * 100));
+              const isPos = r.totalR >= 0;
+              return `
+                <div class="rlv2-rank-row">
+                  <span class="rlv2-medal pos-${i + 1}">${i + 1}</span>
+                  <span class="rlv2-rank-name">${r.name}</span>
+                  <div class="rlv2-rank-track"><div class="rlv2-rank-fill ${isPos ? '' : 'is-neg'}" style="width:${pct.toFixed(1)}%;"></div></div>
+                  <span class="rlv2-rank-val ${isPos ? 'rlv2-pos' : 'rlv2-neg'}">${fmtR(r.totalR)}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+
+        <section class="rlv2-card rlv2-insights-card">
+          <h2 class="rlv2-card-title">Insights da Pesquisa</h2>
+          <p class="rlv2-card-sub">Leitura automática baseada exclusivamente nos dados reais carregados.</p>
+          <ul class="rlv2-insights-list">
+            ${insights.map(ins => `
+              <li>
+                <span class="rlv2-insight-ico ${ins.good ? 'is-good' : 'is-warn'}">${ins.good ? '✓' : '!'}</span>
+                <span>${ins.html}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </section>
+      </div>
+
+      <div class="rlv2-bot-grid">
+        <section class="rlv2-card">
+          <h2 class="rlv2-card-title">Distribuição dos Sinais por Graduação</h2>
+          <p class="rlv2-card-sub">Grades oficiais do método (A, B e C).</p>
+          <div class="rlv2-donut-wrap">
+            <svg class="rlv2-donut-svg" viewBox="0 0 170 170" role="img" aria-label="Distribuição de sinais por graduação">
+              ${arcsHtml}
+              <text x="85" y="82" text-anchor="middle" class="rlv2-donut-center-val">${gradeTotal}</text>
+              <text x="85" y="100" text-anchor="middle" class="rlv2-donut-center-lbl">sinais</text>
+            </svg>
+            <div class="rlv2-donut-legend">
+              ${['A', 'B', 'C'].map(gr => {
+                const cnt = gradeCounts[gr];
+                const pct = gradeTotal > 0 ? ((cnt / gradeTotal) * 100).toFixed(1).replace('.', ',') : '0,0';
+                return `
+                  <div class="rlv2-donut-leg-row">
+                    <span class="rlv2-donut-leg-left"><span class="rlv2-donut-swatch" style="background:${donutColors[gr]};"></span>Grade ${gr}</span>
+                    <strong>${cnt} <span style="opacity:0.7;font-weight:600;">(${pct}%)</span></strong>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </section>
+
+        <section class="rlv2-card">
+          <h2 class="rlv2-card-title">Resumo por Gatilho</h2>
+          <p class="rlv2-card-sub">Principais métricas de desempenho em leitura rápida.</p>
+          <div class="rlv2-table-wrap">
+            <table class="rlv2-table">
+              <thead>
+                <tr>
+                  <th>Gatilho</th>
+                  <th>Sinais</th>
+                  <th>Acerto</th>
+                  <th>Resultado (R)</th>
+                  <th>Expectativa (R)</th>
+                  <th>Consistência</th>
+                  <th>Amostra</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${ranked.map(r => `
+                  <tr>
+                    <td><strong>${r.name}</strong></td>
+                    <td>${r.signals}</td>
+                    <td>${r.winRate.toFixed(1).replace('.', ',')}%</td>
+                    <td class="${r.totalR >= 0 ? 'rlv2-pos' : 'rlv2-neg'}"><strong>${fmtR(r.totalR)}</strong></td>
+                    <td class="${r.expectancyR >= 0 ? 'rlv2-pos' : 'rlv2-neg'}"><strong>${fmtR(r.expectancyR)}</strong></td>
+                    <td>${r.hasTc
+                      ? `<span class="rlv2-pill ${r.isConsistent ? 'is-good' : 'is-warn'}">${r.isConsistent ? '✓ Consistente' : '⚠ Divergente'}</span>`
+                      : '<span class="rlv2-pill is-neutral">—</span>'}</td>
+                    <td><span class="rlv2-pill ${r.isLowSample ? 'is-warn' : 'is-neutral'}">n = ${r.signals}</span></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    `;
+  }
+
+  function renderCompareTab(d) {
+    const rows = getTriggerSummaryRows(d).sort((a, b) => {
+      const av = a[compareSort.key] ?? 0;
+      const bv = b[compareSort.key] ?? 0;
+      return compareSort.dir === 'asc' ? av - bv : bv - av;
+    });
+    const sortHeader = (key, label) => {
+      const arrow = compareSort.key === key ? (compareSort.dir === 'asc' ? ' ↑' : ' ↓') : '';
+      return `<th class="is-sortable" onclick="window.ResearchLab.sortCompare('${key}')">${label}${arrow}</th>`;
+    };
+    return `
+      <section class="rlv2-card">
+        <h2 class="rlv2-card-title">Comparativo Detalhado de Gatilhos</h2>
+        <p class="rlv2-card-sub">Clique em qualquer coluna para ordenar os resultados pelas principais métricas.</p>
+        <div class="rlv2-table-wrap">
+          <table class="rlv2-table">
+            <thead>
+              <tr>
+                <th>Gatilho</th>
+                ${sortHeader('signals', 'Oportunidades')}
+                ${sortHeader('executed', 'Executados')}
+                ${sortHeader('blockRate', 'Taxa Bloqueio')}
+                ${sortHeader('winRate', 'Taxa Acerto')}
+                ${sortHeader('totalR', 'Resultado (R)')}
+                ${sortHeader('expectancyR', 'Expectativa (R)')}
+                <th>Consistência</th>
+                <th>Amostra</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map(r => `
+                <tr>
+                  <td><strong>${r.name}</strong></td>
+                  <td>${r.signals}</td>
+                  <td>${r.executed}</td>
+                  <td>${r.blockRate.toFixed(0)}%</td>
+                  <td><strong>${r.winRate.toFixed(1).replace('.', ',')}%</strong></td>
+                  <td class="${r.totalR >= 0 ? 'rlv2-pos' : 'rlv2-neg'}"><strong>${fmtR(r.totalR)}</strong></td>
+                  <td class="${r.expectancyR >= 0 ? 'rlv2-pos' : 'rlv2-neg'}"><strong>${fmtR(r.expectancyR)}</strong></td>
+                  <td>${r.hasTc
+                    ? `<span class="rlv2-pill ${r.isConsistent ? 'is-good' : 'is-warn'}">${r.isConsistent ? '✓ Consistente' : '⚠ Divergente'}</span>`
+                    : '<span class="rlv2-pill is-neutral">—</span>'}</td>
+                  <td><span class="rlv2-pill ${r.isLowSample ? 'is-warn' : 'is-good'}">${r.isLowSample ? `n < 30 (${r.signals})` : `✓ n = ${r.signals}`}</span></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderTemporalConsistencyTab(d) {
+    const rows = getTriggerSummaryRows(d);
+    return `
+      <section class="rlv2-card">
+        <h2 class="rlv2-card-title">Consistência Temporal (IS vs OOS)</h2>
+        <p class="rlv2-card-sub">Estabilidade estatística entre período de desenvolvimento (In-Sample) e fora da amostra (Out-of-Sample).</p>
+        <div class="rlv2-table-wrap">
+          <table class="rlv2-table">
+            <thead>
+              <tr>
+                <th>Gatilho</th>
+                <th>Status</th>
+                <th>IS (Expectativa)</th>
+                <th>OOS (Expectativa)</th>
+                <th>Diferença (OOS − IS)</th>
+                <th>Amostra</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map(r => {
+                const diff = r.hasTc ? (r.oosExp - r.isExp) : null;
+                return `
+                  <tr>
+                    <td><strong>${r.name}</strong></td>
+                    <td>${r.hasTc
+                      ? `<span class="rlv2-pill ${r.isConsistent ? 'is-good' : 'is-warn'}">${r.isConsistent ? '✓ Consistente' : '⚠ Divergente'}</span>`
+                      : '<span class="rlv2-pill is-neutral">Sem dados IS/OOS</span>'}</td>
+                    <td class="${r.isExp != null && r.isExp >= 0 ? 'rlv2-pos' : 'rlv2-neg'}">${r.isExp != null ? fmtR(r.isExp) : '—'}</td>
+                    <td class="${r.oosExp != null && r.oosExp >= 0 ? 'rlv2-pos' : 'rlv2-neg'}">${r.oosExp != null ? fmtR(r.oosExp) : '—'}</td>
+                    <td class="${diff != null && diff >= 0 ? 'rlv2-pos' : 'rlv2-neg'}">${diff != null ? fmtR(diff) : '—'}</td>
+                    <td><span class="rlv2-pill ${r.isLowSample ? 'is-warn' : 'is-neutral'}">n = ${r.signals}</span></td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </section>
     `;
   }
 
@@ -1201,8 +1506,18 @@
     activeMainTab = tab;
     render();
   }
+  function sortCompare(key) {
+    if (compareSort.key === key) {
+      compareSort.dir = compareSort.dir === 'asc' ? 'desc' : 'asc';
+    } else {
+      compareSort.key = key;
+      compareSort.dir = 'desc';
+    }
+    render();
+  }
 window.ResearchLab = {
     setMainTab,
+    sortCompare,
     init,
     render,
     updateFilter,

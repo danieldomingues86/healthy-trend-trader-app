@@ -902,13 +902,13 @@
   }
 
   /**
-   * Validação Oficial de Alinhamento das Médias no Diário (SMA 7 e SMA 200)
+   * Validação Oficial de Alinhamento das Médias no Diário (SMA 20 e SMA 200)
    *
    * Regra Obrigatória e Inviolável:
-   * 1. Preço de fechamento estritamente acima da SMA 7 e acima da SMA 200 no momento do sinal.
-   * 2. SMA 7 acima da SMA 200 (SMA7[t] > SMA200[t]).
+   * 1. Preço de fechamento estritamente acima da SMA 20 e acima da SMA 200 no momento do sinal.
+   * 2. SMA 20 acima da SMA 200 (SMA7[t] > SMA200[t]).
    * 3. Inclinação positiva confirmada em ambas as médias móveis simples:
-   *    - SMA 7 ascendente no momento do sinal (SMA7[t] > SMA7[t-1]).
+   *    - SMA 20 ascendente no momento do sinal (SMA7[t] > SMA7[t-1]).
    *    - SMA 200 ascendente no momento do sinal (SMA200[t] > SMA200[t-1]).
    *
    * Se qualquer condição falhar, bloqueia o sinal de compra e retorna motivo explícito para auditoria.
@@ -919,7 +919,7 @@
       : (Array.isArray(candles) ? candles.length : 0);
 
     if (!Array.isArray(candles) || len < 2) {
-      const msg = 'Rejeitado: Histórico diário insuficiente para validar alinhamento das SMAs 7 e 200';
+      const msg = 'Rejeitado: Histórico diário insuficiente para validar alinhamento das SMAs 20 e 200';
       return {
         isValid: false,
         reason: msg,
@@ -1023,12 +1023,12 @@
 
     const reasons = [];
     if (sma7Descending && sma200Descending) {
-      reasons.push('Rejeitado: SMA 7 e SMA 200 descendentes');
+      reasons.push('Rejeitado: SMA 20 e SMA 200 descendentes');
     } else {
       if (sma7Descending) {
-        reasons.push('Rejeitado: SMA 7 descendente');
+        reasons.push('Rejeitado: SMA 20 descendente');
       } else if (!sma7Ascending) {
-        reasons.push('Rejeitado: Médias sem inclinação altista confirmada (SMA 7 sem inclinação positiva)');
+        reasons.push('Rejeitado: Médias sem inclinação altista confirmada (SMA 20 sem inclinação positiva)');
       }
       if (sma200Descending) {
         reasons.push('Rejeitado: SMA 200 descendente');
@@ -1038,11 +1038,11 @@
     }
 
     if (!sma7AboveSma200) {
-      reasons.push('Rejeitado: SMA 7 abaixo da SMA 200');
+      reasons.push('Rejeitado: SMA 20 abaixo da SMA 200');
     }
 
     if (!priceAboveSma7 || !priceAboveSma200) {
-      reasons.push('Rejeitado: Preço abaixo da SMA 7 ou SMA 200');
+      reasons.push('Rejeitado: Preço abaixo da SMA 20 ou SMA 200');
     }
 
     const isValid = priceAboveSma7 && priceAboveSma200 && sma7AboveSma200 && bothAscending;
@@ -1087,7 +1087,7 @@
   }
 
   /**
-   * Validação de Alinhamento das EMAs no Diário (wrapper de compatibilidade com SMA 7 e SMA 200)
+   * Validação de Alinhamento das EMAs no Diário (wrapper de compatibilidade com SMA 20 e SMA 200)
    */
   function validateDailyEmaAlignment(candles, ema10Values = [], ema72Values = [], endIndex = null) {
     return validateDailySmaAlignment(candles, ema10Values, ema72Values, endIndex);
@@ -1096,7 +1096,7 @@
   /**
    * Detecção de Gatilhos Técnicos Oficiais nos últimos candles
    * Regra Obrigatória: Para ser considerado um gatilho válido de compra,
-   * o preço precisa estar acima da SMA 7 e da SMA 200, com SMA 7 > SMA 200
+   * o preço precisa estar acima da SMA 20 e da SMA 200, com SMA 20 > SMA 200
    * e ambas as médias ascendentes no gráfico Diário.
    * Se qualquer condição falhar, retorna "Nenhum gatilho encontrado" (sem falsos positivos).
    */
@@ -1132,7 +1132,7 @@
 
     function buildRejectedTrigger(patternName, defaultBelowMsg, extra = {}) {
       const rejReason = !isAboveBothSmas
-        ? (smaAlignment && smaAlignment.reason ? smaAlignment.reason : 'Rejeitado: Preço abaixo da SMA 7 ou SMA 200')
+        ? (smaAlignment && smaAlignment.reason ? smaAlignment.reason : 'Rejeitado: Preço abaixo da SMA 20 ou SMA 200')
         : (smaAlignment && smaAlignment.reason ? smaAlignment.reason : 'Rejeitado: Médias sem alinhamento altista');
       const patternDetected = !isAboveBothSmas
         ? `${patternName} (rejeitado: abaixo das médias)`
@@ -1160,7 +1160,7 @@
       if (!isTrendAligned) {
         return buildRejectedTrigger(
           'Inside Bar',
-          'Padrão Inside Bar abaixo da SMA 7 ou SMA 200 não qualifica como gatilho de compra pelo método.'
+          'Padrão Inside Bar abaixo da SMA 20 ou SMA 200 não qualifica como gatilho de compra pelo método.'
         );
       }
       return {
@@ -1169,7 +1169,7 @@
         grade: 'A+',
         hasTrigger: true,
         description: 'Candle dentro do candle anterior.',
-        detail: 'Contração de volatilidade acima da SMA 7 e SMA 200. Rompimento da máxima ativa compra.',
+        detail: 'Contração de volatilidade acima da SMA 20 e SMA 200. Rompimento da máxima ativa compra.',
         entry: Number((c1.high + 0.01).toFixed(2)),
         stop: Number((c2.low - 0.01).toFixed(2)),
         entryLabel: '1 tick acima da máxima do Inside Bar',
@@ -1184,7 +1184,7 @@
       if (!isTrendAligned) {
         return buildRejectedTrigger(
           '1-2-3 de Compra',
-          'Formação 1-2-3 de compra abaixo da SMA 7 ou SMA 200 não qualifica como gatilho pelo método.',
+          'Formação 1-2-3 de compra abaixo da SMA 20 ou SMA 200 não qualifica como gatilho pelo método.',
           { audit: s123Validation.audit }
         );
       }
@@ -1194,7 +1194,7 @@
         grade: 'A',
         hasTrigger: true,
         description: 'Formação de fundo de 3 candles.',
-        detail: 'Candle 2 fez o fundo e candle 3 confirmou sustentação acima da SMA 7 e SMA 200.',
+        detail: 'Candle 2 fez o fundo e candle 3 confirmou sustentação acima da SMA 20 e SMA 200.',
         entry: s123Validation.entryPrice,
         stop: s123Validation.stopLoss,
         entryLabel: '1 tick acima da máxima do candle 3',
@@ -1210,7 +1210,7 @@
       if (!isTrendAligned) {
         return buildRejectedTrigger(
           'PFR de Compra',
-          'Padrão PFR de Compra confirmado geometricamente, porém rejeitado por estar abaixo da SMA 7 ou SMA 200.',
+          'Padrão PFR de Compra confirmado geometricamente, porém rejeitado por estar abaixo da SMA 20 ou SMA 200.',
           { audit: pfrValidation }
         );
       }
@@ -1220,7 +1220,7 @@
         grade: 'A',
         hasTrigger: true,
         description: 'Padrão de Fechamento de Reversão de fundo.',
-        detail: 'Reversão de fundo com menor mínima dos 3 candles e fechamento acima do candle anterior, confirmado acima da SMA 7 e SMA 200.',
+        detail: 'Reversão de fundo com menor mínima dos 3 candles e fechamento acima do candle anterior, confirmado acima da SMA 20 e SMA 200.',
         entry: Number((c1.high + 0.01).toFixed(2)),
         stop: Number((c1.low - 0.01).toFixed(2)),
         entryLabel: '1 tick acima da máxima do candle de reversão',
@@ -1236,7 +1236,7 @@
       if (!isTrendAligned) {
         return buildRejectedTrigger(
           'Barra Vermelha Ignorada',
-          'Superação abaixo da SMA 7 ou SMA 200 não qualifica como gatilho pelo método.',
+          'Superação abaixo da SMA 20 ou SMA 200 não qualifica como gatilho pelo método.',
           { audit: rbiValidation }
         );
       }
@@ -1246,7 +1246,7 @@
         grade: 'A',
         hasTrigger: true,
         description: 'Retomada imediata após breve correção.',
-        detail: 'Superação imediata da máxima da barra vendedora acima da SMA 7 e SMA 200.',
+        detail: 'Superação imediata da máxima da barra vendedora acima da SMA 20 e SMA 200.',
         entry: rbiValidation.entryPrice,
         stop: rbiValidation.stopLoss,
         entryLabel: '1 tick acima da máxima da barra compradora',
@@ -1263,7 +1263,7 @@
       grade: 'Neutro',
       hasTrigger: false,
       description: 'Nenhum padrão de entrada válido identificado no gráfico Diário.',
-      detail: 'Aguarde a formação de um padrão com fechamento acima da SMA 7 e SMA 200.',
+      detail: 'Aguarde a formação de um padrão com fechamento acima da SMA 20 e SMA 200.',
       entry: null,
       stop: null,
       entryLabel: null,

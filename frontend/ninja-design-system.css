@@ -334,11 +334,126 @@ body[data-theme="white"] .calc,
 body[data-theme="white"] .result-panel,
 body[data-theme="white"] .three-layer-hero,
 body[data-theme="white"] .health-score,
-body[data-theme="white"] .position-top,
 body[data-theme="white"] .flow-box.final {
   background: #111111;
   border: 1px solid #27272a;
   color: #ffffff;
+}
+
+body[data-theme="white"] #positions .positions-account-grid .position-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+body[data-theme="white"] #positions .position-top,
+body[data-theme="white"] .position-top {
+  background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+  border: 0;
+  border-bottom: 1px solid #e2e8f0;
+  border-radius: 0;
+  color: #0f172a;
+}
+
+body[data-theme="white"] .position-top h3 {
+  color: #0f172a;
+}
+
+body[data-theme="white"] .position-top p {
+  color: #64748b;
+}
+
+body[data-theme="white"] .position-top .position-menu-trigger {
+  background: rgba(15, 23, 42, 0.05);
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #334155;
+}
+
+body[data-theme="white"] .position-top .position-menu-trigger:hover {
+  background: rgba(15, 23, 42, 0.1);
+  color: #0f172a;
+}
+
+body[data-theme="white"] .position-top .badge,
+body[data-theme="white"] .position-top .mode-badge {
+  color: #0f172a;
+}
+
+/* Strategy filter pills in Posições Abertas / Encerradas */
+.positions-strat-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 6px;
+}
+
+.positions-strat-filter-bar .pos-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.positions-strat-filter-bar .pos-filter-pill:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+  color: #0f172a;
+}
+
+.positions-strat-filter-bar .pos-filter-pill.is-active {
+  background: #111827;
+  border-color: #111827;
+  color: #ffffff;
+}
+
+.positions-strat-filter-bar .pos-filter-pill.is-active.is-trend {
+  background: #065f46;
+  border-color: #065f46;
+  color: #ffffff;
+}
+
+.positions-strat-filter-bar .pos-filter-pill.is-active.is-vol {
+  background: #92400e;
+  border-color: #92400e;
+  color: #ffffff;
+}
+
+body[data-theme="black"] .positions-strat-filter-bar .pos-filter-pill {
+  background: #18181b;
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #d4d4d8;
+}
+
+body[data-theme="black"] .positions-strat-filter-bar .pos-filter-pill:hover {
+  background: #27272a;
+  color: #ffffff;
+}
+
+body[data-theme="black"] .positions-strat-filter-bar .pos-filter-pill.is-active {
+  background: #f4f4f5;
+  border-color: #f4f4f5;
+  color: #09090b;
+}
+
+body[data-theme="black"] .positions-strat-filter-bar .pos-filter-pill.is-active.is-trend {
+  background: #10b981;
+  border-color: #10b981;
+  color: #052e16;
+}
+
+body[data-theme="black"] .positions-strat-filter-bar .pos-filter-pill.is-active.is-vol {
+  background: #f59e0b;
+  border-color: #f59e0b;
+  color: #451a03;
 }
 
 body[data-theme="black"] .tabs,

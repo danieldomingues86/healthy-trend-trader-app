@@ -383,17 +383,26 @@
     const sharedMacro = intersectNormalized(profileA.macroFactors, profileB.macroFactors);
 
     // Exposição internacional / FX / commodities / classe específica tem peso maior do que apenas "ambos listados na B3"
-    const hasSpecificMacro = sharedMacro.some(f => {
+    // ou tags base genéricas compartilhadas por todos os BDRs/ações americanas.
+    const BASE_MARKET_FACTORS = new Set([
+      'mercado brasileiro',
+      'bolsa b3',
+      'moeda brl',
+      'mercado americano',
+      'cambio usd/brl'
+    ]);
+    const isSpecificMacroFactor = (f) => {
       const nf = normalizeText(f);
-      return !['mercado brasileiro', 'bolsa b3', 'moeda brl'].includes(nf);
-    });
+      return Boolean(nf) && !BASE_MARKET_FACTORS.has(nf) && !nf.startsWith('indice ');
+    };
+    const hasSpecificMacro = sharedMacro.some(isSpecificMacroFactor);
 
     let level = LEVELS.LOW;
     const parts = [];
 
     if (sameCountry) parts.push(profileA.originCountry || profileA.country);
     if (sameBenchmark) parts.push(`índice ${profileA.benchmarkIndex}`);
-    if (hasSpecificMacro) parts.push(sharedMacro.filter(f => !['mercado brasileiro', 'bolsa b3', 'moeda brl'].includes(normalizeText(f))).join(', '));
+    if (hasSpecificMacro) parts.push(sharedMacro.filter(isSpecificMacroFactor).join(', '));
 
     if (hasSpecificMacro && (sameCountry || sameBenchmark)) {
       level = LEVELS.HIGH;
@@ -454,18 +463,21 @@
     }
 
     let overallLevel = LEVELS.LOW;
+    const statConfirmedLow = statistical.status === 'AVAILABLE' && statistical.level === LEVELS.LOW;
     if (
       economic.sameIssuer ||
       statistical.level === LEVELS.HIGH ||
-      (economic.level === LEVELS.HIGH && (market.level === LEVELS.HIGH || market.sameCountry)) ||
-      (economic.level === LEVELS.HIGH && statistical.level === LEVELS.MODERATE)
+      (economic.level === LEVELS.HIGH && !statConfirmedLow && (market.level === LEVELS.HIGH || market.sameCountry)) ||
+      (economic.level === LEVELS.HIGH && statistical.level === LEVELS.MODERATE) ||
+      (economic.sameIndustry && (market.sameCountry || market.sameBenchmark))
     ) {
       overallLevel = LEVELS.HIGH;
     } else if (
       statistical.level === LEVELS.MODERATE ||
       economic.level === LEVELS.HIGH ||
-      economic.level === LEVELS.MODERATE ||
-      market.level === LEVELS.HIGH
+      (economic.level === LEVELS.MODERATE && (!statConfirmedLow || market.sameBenchmark || market.level === LEVELS.HIGH)) ||
+      market.level === LEVELS.HIGH ||
+      (market.level === LEVELS.MODERATE && !statConfirmedLow)
     ) {
       overallLevel = LEVELS.MODERATE;
     }

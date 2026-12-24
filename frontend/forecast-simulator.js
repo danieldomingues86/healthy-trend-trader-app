@@ -12,7 +12,7 @@
 
   // Estado da aplicação para o Simulador de Resultados
   const state = {
-    source: 'simulated', // 'simulated' | 'real' (ESTRITAMENTE DUAS FONTES)
+    source: 'real',      // 'real' (default) | 'simulated' (ESTRITAMENTE DUAS FONTES)
     period: 'ALL',       // 'ALL' | '30d' | '90d' | '180d' | '365d' | 'ytd'
     trigger: 'ALL',      // 'ALL' | string
     mode: 'target',      // 'target' (Quero chegar em X%) | 'horizon' (Depois de X trades)
@@ -24,7 +24,12 @@
     runs: 5000,
     customEquity: null,
     showHelpModal: false,
-    showSampleModal: false
+    showSampleModal: false,
+    isSimulating: false,
+    simStage: 0, // 0=idle, 1=dados, 2=distribuição, 3=monte carlo, 4=consolidando
+    simError: null,
+    simSuccessAt: null,
+    lastSnapshot: null
   };
 
   // Formatadores de valores
@@ -253,98 +258,101 @@
       return `
         <div class="forecast-chart-empty-state">
           <div class="forecast-empty-icon">∿</div>
-          <h3>Nenhum trade encerrado disponível para simulação</h3>
+          <h3>Nenhum trade encerrado disponível para simulação.</h3>
           <p>
             ${state.source === 'real'
-              ? 'Registre e encerre operações no Diário de Trades para compor a distribuição empírica de R.'
-              : 'O Simulador de Trades ainda não possui simulações encerradas. Execute e encerre estudos para visualizar projeções probabilísticas.'}
+              ? 'Registre e encerre operações para construir sua distribuição histórica e visualizar as projeções probabilísticas.'
+              : 'Execute e encerre simulações no Simulador de Trades para construir sua distribuição histórica e visualizar as projeções probabilísticas.'}
           </p>
           <button type="button" class="forecast-empty-btn" onclick="go('${state.source === 'real' ? 'positions' : 'tradesimulator'}')">
-            ${state.source === 'real' ? 'Ver Posições e Diário →' : 'Ir para o Simulador de Trades →'}
+            ${state.source === 'real' ? 'Ir para Posições e Diário →' : 'Ir para o Simulador de Trades →'}
           </button>
         </div>
       `;
     }
 
     const bands = result.bands;
-    const paths = result.paths || [];
-    const width = 1000;
-    const height = 320;
-    const pad = { l: 85, r: 40, t: 30, b: 40 };
+    const width = 1120;
+    const height = 340;
+    const pad = { l: 88, r: 22, t: 28, b: 36 };
 
-    const allValues = bands.flatMap(p => [p.p10, p.p90, targetVal]);
-    const minVal = Math.min(...allValues) * 0.96;
-    const maxVal = Math.max(...allValues) * 1.04;
+    const allValues = bands.flatMap(p => [p.p10, p.p90, targetVal].filter(Number.isFinite));
+    const rawMin = Math.min(...allValues);
+    const rawMax = Math.max(...allValues);
+    const rawSpan = Math.max(rawMax - rawMin, Math.max(1, rawMax * 0.02));
+    const minVal = rawMin - rawSpan * 0.08;
+    const maxVal = rawMax + rawSpan * 0.12;
     const range = maxVal - minVal || 1;
+    const maxIdx = Math.max(1, bands.length - 1);
 
-    const x = i => pad.l + (i / (bands.length - 1)) * (width - pad.l - pad.r);
+    const x = i => pad.l + (i / maxIdx) * (width - pad.l - pad.r);
     const y = v => pad.t + ((maxVal - v) / range) * (height - pad.t - pad.b);
 
     const linePath = values => values.map((v, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
-
     const bandPath = `M${bands.map((p, i) => `${x(i).toFixed(1)},${y(p.p90).toFixed(1)}`).join(' L')} L${[...bands].reverse().map((p, i) => `${x(bands.length - 1 - i).toFixed(1)},${y(p.p10).toFixed(1)}`).join(' L')} Z`;
 
-    // 5 linhas horizontais de grade
     const yTicks = [0, 0.25, 0.5, 0.75, 1];
     const gridLines = yTicks.map(t => {
       const yPos = pad.t + t * (height - pad.t - pad.b);
       const val = maxVal - t * range;
       return `
         <line class="forecast-grid-line" x1="${pad.l}" x2="${width - pad.r}" y1="${yPos}" y2="${yPos}" />
-        <text class="forecast-axis-y" x="${pad.l - 12}" y="${yPos + 4}" text-anchor="end">${formatMoney(val)}</text>
+        <text class="forecast-axis-y" x="${pad.l - 10}" y="${yPos + 4}" text-anchor="end">${formatMoney(val)}</text>
       `;
     }).join('');
 
-    // Ticks do eixo X (número de trades)
-    const maxTrades = bands.length - 1;
-    const stepCount = 8;
-    const xStep = Math.max(1, Math.round(maxTrades / stepCount));
+    const totalMonths = Math.max(1, Math.round(maxIdx / Math.max(1, state.tradesPerMonth)));
+    const tickCount = Math.min(8, maxIdx);
     const xTicks = [];
-    for (let t = 0; t <= maxTrades; t += xStep) {
-      xTicks.push(t);
+    for (let k = 0; k <= tickCount; k++) {
+      xTicks.push(Math.round((k / tickCount) * maxIdx));
     }
-    if (xTicks[xTicks.length - 1] !== maxTrades) {
-      xTicks.push(maxTrades);
-    }
+    const uniqueXTicks = Array.from(new Set(xTicks));
+    const xAxisLabels = uniqueXTicks.map(idx => {
+      const monthsAt = Math.round((idx / maxIdx) * totalMonths);
+      const lbl = idx === 0 ? '0' : `${monthsAt} ${monthsAt === 1 ? 'mês' : 'meses'}`;
+      return `<text class="forecast-axis-x" x="${x(idx).toFixed(1)}" y="${height - 12}" text-anchor="middle">${lbl}</text>`;
+    }).join('');
 
-    const xAxisLabels = xTicks.map(tradeNum => `
-      <text class="forecast-axis-x" x="${x(tradeNum).toFixed(1)}" y="${height - 12}" text-anchor="middle">${tradeNum}</text>
-    `).join('');
-
+    const startVal = bands[0]?.p50 ?? getEquity();
+    const endVal = bands[bands.length - 1]?.p50 ?? startVal;
+    const startX = x(0);
+    const startY = y(startVal);
+    const endX = x(maxIdx);
+    const endY = y(endVal);
     const targetY = y(targetVal);
 
     return `
-      <svg class="forecast-chart-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" role="img" aria-label="Curvas de Patrimônio Monte Carlo">
-        <defs>
-          <linearGradient id="pBandGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#10b981" stop-opacity="0.18" />
-            <stop offset="100%" stop-color="#10b981" stop-opacity="0.04" />
-          </linearGradient>
-        </defs>
-
-        <!-- Grade horizontal e labels Y -->
-        ${gridLines}
-
-        <!-- Faixa de confiança P10-P90 -->
-        <path class="forecast-band-area" d="${bandPath}" fill="url(#pBandGrad)" />
-
-        <!-- Amostras de trajetórias individuais (linhas orgânicas finas) -->
-        ${paths.slice(0, 22).map(p => `<path class="forecast-single-path" d="${linePath(p)}" />`).join('')}
-
-        <!-- Linha da Mediana (P50) -->
-        <path class="forecast-median-line" d="${linePath(bands.map(p => p.p50))}" />
-
-        <!-- Linha de Meta -->
-        ${targetVal ? `
-          <line class="forecast-target-dash" x1="${pad.l}" x2="${width - pad.r}" y1="${targetY}" y2="${targetY}" />
-          <rect class="forecast-target-badge-bg" x="${pad.l + 8}" y="${Math.max(6, targetY - 22)}" width="145" height="18" rx="4" />
-          <text class="forecast-target-badge-text" x="${pad.l + 14}" y="${Math.max(18, targetY - 9)}">Meta: ${formatMoney(targetVal)}</text>
-        ` : ''}
-
-        <!-- Eixo X labels -->
-        ${xAxisLabels}
-        <text class="forecast-axis-title" x="${(width + pad.l - pad.r) / 2}" y="${height - 2}" text-anchor="middle">Número de trades</text>
-      </svg>
+      <div class="fc-v2-chart-wrap" id="forecastChartWrap">
+        <svg class="forecast-chart-svg" id="forecastChartSvg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Evolução probabilística do patrimônio (Monte Carlo)">
+          <defs>
+            <linearGradient id="pBandGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#16a34a" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="#16a34a" stop-opacity="0.06" />
+            </linearGradient>
+          </defs>
+          ${gridLines}
+          <path class="forecast-band-area" d="${bandPath}" fill="url(#pBandGrad)" />
+          <path class="forecast-median-line fc-v2-median-strong" d="${linePath(bands.map(p => p.p50))}" />
+          ${targetVal ? `<line class="forecast-target-dash" x1="${pad.l}" x2="${width - pad.r}" y1="${targetY}" y2="${targetY}" />` : ''}
+          <line id="forecastHoverLine" class="fc-v2-hover-line" x1="0" x2="0" y1="${pad.t}" y2="${height - pad.b}" hidden />
+          <circle id="forecastHoverDot" class="fc-v2-hover-dot" cx="0" cy="0" r="4.5" hidden />
+          <circle cx="${startX.toFixed(1)}" cy="${startY.toFixed(1)}" r="4.5" class="fc-v2-dot-start" />
+          <circle cx="${endX.toFixed(1)}" cy="${endY.toFixed(1)}" r="5" class="fc-v2-dot-end" />
+          <g class="fc-v2-pin">
+            <rect x="${(startX + 8).toFixed(1)}" y="${Math.max(8, startY - 40).toFixed(1)}" width="112" height="34" rx="8" />
+            <text x="${(startX + 64).toFixed(1)}" y="${Math.max(21, startY - 26).toFixed(1)}" text-anchor="middle" class="fc-v2-pin-lbl">Início</text>
+            <text x="${(startX + 64).toFixed(1)}" y="${Math.max(35, startY - 12).toFixed(1)}" text-anchor="middle" class="fc-v2-pin-val">${formatMoney(startVal)}</text>
+          </g>
+          <g class="fc-v2-pin is-end">
+            <rect x="${Math.max(pad.l, endX - 118).toFixed(1)}" y="${Math.max(8, endY - 44).toFixed(1)}" width="114" height="34" rx="8" />
+            <text x="${Math.max(pad.l + 57, endX - 61).toFixed(1)}" y="${Math.max(21, endY - 30).toFixed(1)}" text-anchor="middle" class="fc-v2-pin-lbl">Mediana (${totalMonths}m)</text>
+            <text x="${Math.max(pad.l + 57, endX - 61).toFixed(1)}" y="${Math.max(35, endY - 16).toFixed(1)}" text-anchor="middle" class="fc-v2-pin-val">${formatMoney(endVal)}</text>
+          </g>
+          ${xAxisLabels}
+        </svg>
+        <div class="fc-v2-tooltip" id="forecastChartTooltip" hidden></div>
+      </div>
     `;
   }
 
@@ -646,412 +654,264 @@
     // Cálculos de tempo até a meta
     const monthsUntilTarget = estimatedTrades != null ? (estimatedTrades / Math.max(1, state.tradesPerMonth)) : null;
 
-    // 5. Construção do HTML da tela
+    // 5. Resumo final derivado diretamente da banda real de Monte Carlo (sem dados fictícios)
+    const lastBand = (simResult && Array.isArray(simResult.bands) && simResult.bands.length > 0)
+      ? simResult.bands[simResult.bands.length - 1]
+      : null;
+    if (simResult && Array.isArray(simResult.bands) && simResult.bands.length > 0 && !state.isSimulating) {
+      state.lastSnapshot = { bands: simResult.bands };
+    }
+    const medianEnd = lastBand?.p50 ?? projectedEquity;
+    const p10End = lastBand?.p10 ?? null;
+    const p90End = lastBand?.p90 ?? null;
+    const varPct = (medianEnd != null && equity > 0) ? ((medianEnd - equity) / equity) * 100 : null;
+
+    // 6. Construção do HTML da tela (Dashboard Quantitativo 3 Regiões)
     rootEl.innerHTML = `
-      <div class="forecast-page-container">
-        <!-- Topo da página: Título, Badge Beta, Subtítulo e Filtros -->
-        <header class="forecast-header-bar">
+      <div class="forecast-page-container fc-v2-page">
+        <!-- Cabeçalho horizontal compacto -->
+        <header class="forecast-header-bar fc-v2-header">
           <div class="forecast-title-group">
-            <div class="forecast-title-row">
-              <h1>Simulador de Resultados</h1>
+            <div class="fc-v2-eyebrow">
+              <span>SIMULADOR DE RESULTADOS</span>
               <span class="forecast-beta-badge">BETA</span>
             </div>
-            <p class="forecast-subtitle">Projete a evolução do seu patrimônio com base no desempenho histórico do seu método.</p>
+            <h1>Projeção do seu patrimônio</h1>
+            <p class="forecast-subtitle">Entenda os cenários possíveis para a evolução do seu patrimônio com base no seu método.</p>
           </div>
 
           <div class="forecast-top-controls">
             <button type="button" class="forecast-help-pill" id="forecastHelpBtn">
               <span class="forecast-help-icon">?</span> Como funciona?
             </button>
-
-            <!-- Dropdown 1: Fonte dos Dados (ESTRITAMENTE DUAS OPÇÕES) -->
             <div class="forecast-filter-item">
               <label>Fonte dos dados</label>
-              <div class="forecast-select-wrapper">
-                <select id="forecastSourceSelect" class="forecast-top-select">
-                  <option value="simulated" ${state.source === 'simulated' ? 'selected' : ''}>Trades Simulados</option>
-                  <option value="real" ${state.source === 'real' ? 'selected' : ''}>Trades Reais</option>
-                </select>
-              </div>
+              <select id="forecastSourceSelect" class="forecast-top-select">
+                <option value="simulated" ${state.source === 'simulated' ? 'selected' : ''}>Trades Simulados</option>
+                <option value="real" ${state.source === 'real' ? 'selected' : ''}>Trades Reais</option>
+              </select>
             </div>
-
-            <!-- Dropdown 2: Período -->
             <div class="forecast-filter-item">
               <label>Período</label>
-              <div class="forecast-select-wrapper">
-                <select id="forecastPeriodSelect" class="forecast-top-select">
-                  <option value="ALL" ${state.period === 'ALL' ? 'selected' : ''}>Todos os períodos</option>
-                  <option value="30d" ${state.period === '30d' ? 'selected' : ''}>Últimos 30 dias</option>
-                  <option value="90d" ${state.period === '90d' ? 'selected' : ''}>Últimos 90 dias</option>
-                  <option value="180d" ${state.period === '180d' ? 'selected' : ''}>Últimos 6 meses</option>
-                  <option value="365d" ${state.period === '365d' ? 'selected' : ''}>Último 1 ano</option>
-                  <option value="ytd" ${state.period === 'ytd' ? 'selected' : ''}>Ano atual (YTD)</option>
-                </select>
-              </div>
+              <select id="forecastPeriodSelect" class="forecast-top-select">
+                <option value="ALL" ${state.period === 'ALL' ? 'selected' : ''}>Todos os períodos</option>
+                <option value="30d" ${state.period === '30d' ? 'selected' : ''}>Últimos 30 dias</option>
+                <option value="90d" ${state.period === '90d' ? 'selected' : ''}>Últimos 90 dias</option>
+                <option value="180d" ${state.period === '180d' ? 'selected' : ''}>Últimos 6 meses</option>
+                <option value="365d" ${state.period === '365d' ? 'selected' : ''}>Último 1 ano</option>
+                <option value="ytd" ${state.period === 'ytd' ? 'selected' : ''}>Ano atual (YTD)</option>
+              </select>
             </div>
-
-            <!-- Dropdown 3: Gatilho -->
             <div class="forecast-filter-item">
               <label>Gatilho</label>
-              <div class="forecast-select-wrapper">
-                <select id="forecastTriggerSelect" class="forecast-top-select">
-                  <option value="ALL" ${state.trigger === 'ALL' ? 'selected' : ''}>Todos os gatilhos</option>
-                  ${availableTriggers.map(trig => `
-                    <option value="${trig}" ${state.trigger === trig ? 'selected' : ''}>${trig}</option>
-                  `).join('')}
-                </select>
-              </div>
+              <select id="forecastTriggerSelect" class="forecast-top-select">
+                <option value="ALL" ${state.trigger === 'ALL' ? 'selected' : ''}>Todos os gatilhos</option>
+                ${availableTriggers.map(trig => `<option value="${trig}" ${state.trigger === trig ? 'selected' : ''}>${trig}</option>`).join('')}
+              </select>
             </div>
-
-            <!-- Botão Mais Opções -->
-            <button type="button" class="forecast-more-btn" id="forecastMoreBtn" title="Mais opções">•••</button>
           </div>
         </header>
 
-        <!-- Banner Hero Artístico — Processo Probabilístico -->
-        <section class="forecast-hero-banner">
-          <div class="forecast-hero-content">
-            <div class="forecast-hero-eyebrow">— PROCESSO PROBABILÍSTICO</div>
-            <h2 class="forecast-hero-title">Simulador de<br>Resultados</h2>
-            <p class="forecast-hero-desc">
-              Transforme o comportamento do seu método em milhares de trajetórias possíveis — com compounding, Position Sizing e tempo operacional.
-            </p>
-          </div>
+        <!-- Dashboard principal: Esquerda (Parâmetros) | Centro (4 KPIs + Monte Carlo) | Direita (Resumo + Estatísticas) -->
+        <div class="fc-v2-grid">
+          <!-- COLUNA ESQUERDA: Parâmetros da Simulação -->
+          <aside class="fc-v2-panel">
+            <h2 class="fc-v2-panel-title">Parâmetros da Simulação</h2>
 
-          <div class="forecast-hero-nodes">
-            <div class="forecast-node-item">
-              <div class="forecast-node-circle">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
-              </div>
-              <div class="forecast-node-title">DADOS HISTÓRICOS</div>
-              <div class="forecast-node-sub">Trades fechados (${state.source === 'real' ? 'reais' : 'simulados'})</div>
+            <div class="forecast-mode-switch fc-v2-mode-switch">
+              <button type="button" class="forecast-mode-btn ${state.mode === 'target' ? 'active' : ''}" data-mode="target">Meta (%)</button>
+              <button type="button" class="forecast-mode-btn ${state.mode === 'horizon' ? 'active' : ''}" data-mode="horizon">Horizonte</button>
             </div>
 
-            <div class="forecast-node-connector"></div>
-
-            <div class="forecast-node-item">
-              <div class="forecast-node-circle">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-              </div>
-              <div class="forecast-node-title">DISTRIBUIÇÃO DE R</div>
-              <div class="forecast-node-sub">Baseada no histórico selecionado</div>
+            <div class="fc-v2-param-list">
+              <label class="fc-v2-param-row">
+                <span>Patrimônio atual</span>
+                <input type="text" id="forecastEquityInput" class="forecast-input" value="${formatMoney(equity, 2)}" />
+              </label>
+              <label class="fc-v2-param-row">
+                <span>${state.mode === 'target' ? 'Objetivo (meta %)' : 'Trades'}</span>
+                ${state.mode === 'target'
+                  ? `<input type="number" id="forecastTargetPctInput" class="forecast-input" min="1" max="500" value="${state.targetPct}" />`
+                  : `<select id="forecastTradesInput" class="forecast-select">${[50, 100, 200, 300, 500].map(cnt => `<option value="${cnt}" ${state.trades === cnt ? 'selected' : ''}>${cnt}</option>`).join('')}</select>`}
+              </label>
+              <label class="fc-v2-param-row">
+                <span>Trades por mês</span>
+                <input type="number" id="forecastTradesPerMonthInput" class="forecast-input" min="1" max="100" value="${state.tradesPerMonth}" />
+              </label>
+              <label class="fc-v2-param-row">
+                <span>Política de risco</span>
+                <select id="forecastProfileSelect" class="forecast-select">
+                  <option value="conservative" ${state.profile === 'conservative' ? 'selected' : ''}>Conservador (${formatPct(getRisks().conservative, 2)})</option>
+                  <option value="current" ${state.profile === 'current' ? 'selected' : ''}>Atual (${formatPct(getRisks().current, 2)})</option>
+                  <option value="aggressive" ${state.profile === 'aggressive' ? 'selected' : ''}>Agressivo (${formatPct(getRisks().aggressive, 2)})</option>
+                </select>
+              </label>
+              <label class="fc-v2-param-row">
+                <span>Nº de simulações</span>
+                <select id="forecastRunsSelect" class="forecast-select">
+                  ${[1000, 2500, 5000, 10000].map(n => `<option value="${n}" ${state.runs === n ? 'selected' : ''}>${n.toLocaleString('pt-BR')}</option>`).join('')}
+                </select>
+              </label>
             </div>
 
-            <div class="forecast-node-connector"></div>
+            <button type="button" class="fc-v2-run-btn ${state.isSimulating ? 'is-loading' : ''}" id="forecastRunBtn" ${state.isSimulating ? 'disabled' : ''}>
+              ${state.isSimulating ? '<span class="fc-v2-spinner" aria-hidden="true"></span> Simulando...' : '▷ Simular Resultados'}
+            </button>
 
-            <div class="forecast-node-item">
-              <div class="forecast-node-circle">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12c4-8 8-8 12 0s8 8 12 0"/></svg>
-              </div>
-              <div class="forecast-node-title">MONTE CARLO</div>
-              <div class="forecast-node-sub">Múltiplas trajetórias (5.000 simulações)</div>
-            </div>
-
-            <div class="forecast-node-connector"></div>
-
-            <div class="forecast-node-item">
-              <div class="forecast-node-circle">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="7 7 17 7 17 17"/><line x1="7" y1="17" x2="17" y2="7"/></svg>
-              </div>
-              <div class="forecast-node-title">PROJEÇÃO</div>
-              <div class="forecast-node-sub">Faixa provável de resultados</div>
-            </div>
-
-            <div class="forecast-node-connector"></div>
-
-            <div class="forecast-node-item">
-              <div class="forecast-node-circle">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-              </div>
-              <div class="forecast-node-title">OBJETIVO</div>
-              <div class="forecast-node-sub">Tempo e probabilidade de atingir a meta</div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Faixa de 7 Cards KPI -->
-        <section class="forecast-kpi-row">
-          <!-- 1. Expectancy -->
-          <article class="forecast-kpi-card">
-            <header class="forecast-kpi-head">
-              <span class="forecast-kpi-label">Expectancy ⓘ</span>
-              <span class="forecast-kpi-ico green">◎</span>
-            </header>
-            <strong class="forecast-kpi-val ${summary.expectancy >= 0 ? 'pos' : 'neg'}">
-              ${sampleCount ? formatR(summary.expectancy) : '—'}
-            </strong>
-            <small class="forecast-kpi-sub">média por trade</small>
-          </article>
-
-          <!-- 2. Trades na amostra -->
-          <article class="forecast-kpi-card">
-            <header class="forecast-kpi-head">
-              <span class="forecast-kpi-label">Trades na amostra</span>
-              <span class="forecast-kpi-ico blue">▥</span>
-            </header>
-            <strong class="forecast-kpi-val">${sampleCount}</strong>
-            <small class="forecast-kpi-sub">trades ${state.source === 'real' ? 'reais' : 'simulados'} fechados</small>
-          </article>
-
-          <!-- 3. Trades estimados -->
-          <article class="forecast-kpi-card">
-            <header class="forecast-kpi-head">
-              <span class="forecast-kpi-label">Trades estimados</span>
-              <span class="forecast-kpi-ico gray">⏳</span>
-            </header>
-            <strong class="forecast-kpi-val">
-              ${estimatedTrades ? `~${Math.round(estimatedTrades)}` : '—'}
-            </strong>
-            <small class="forecast-kpi-sub">
-              ${tradeRange ? `faixa ${Math.round(tradeRange[0])}–${Math.round(tradeRange[1])}` : (sampleCount ? `${state.trades} trades` : '—')}
-            </small>
-          </article>
-
-          <!-- 4. Tempo até a meta -->
-          <article class="forecast-kpi-card">
-            <header class="forecast-kpi-head">
-              <span class="forecast-kpi-label">Tempo até a meta</span>
-              <span class="forecast-kpi-ico green">⏱</span>
-            </header>
-            <strong class="forecast-kpi-val">
-              ${timeLabel(monthsUntilTarget)}
-            </strong>
-            <small class="forecast-kpi-sub">${state.tradesPerMonth} trades/mês</small>
-          </article>
-
-          <!-- 5. Probabilidade da meta -->
-          <article class="forecast-kpi-card">
-            <header class="forecast-kpi-head">
-              <span class="forecast-kpi-label">Probabilidade da meta</span>
-              <span class="forecast-kpi-ico coral">🎯</span>
-            </header>
-            <strong class="forecast-kpi-val">
-              ${hitProb != null ? formatPct(hitProb, 0) : '—'}
-            </strong>
-            <small class="forecast-kpi-sub">5.000 simulações</small>
-          </article>
-
-          <!-- 6. Drawdown provável -->
-          <article class="forecast-kpi-card">
-            <header class="forecast-kpi-head">
-              <span class="forecast-kpi-label">Drawdown provável</span>
-              <span class="forecast-kpi-ico red">📉</span>
-            </header>
-            <strong class="forecast-kpi-val neg">
-              ${probableDd != null ? `-${formatPct(probableDd, 1)}` : '—'}
-            </strong>
-            <small class="forecast-kpi-sub">mediana das trajetórias</small>
-          </article>
-
-          <!-- 7. Equity projetada -->
-          <article class="forecast-kpi-card">
-            <header class="forecast-kpi-head">
-              <span class="forecast-kpi-label">Equity projetada</span>
-              <span class="forecast-kpi-ico emerald">💰</span>
-            </header>
-            <strong class="forecast-kpi-val">
-              ${projectedEquity ? formatMoney(projectedEquity) : '—'}
-            </strong>
-            <small class="forecast-kpi-sub">resultado mediano</small>
-          </article>
-        </section>
-
-        <!-- Workbench Principal: Controles à esquerda, Gráfico e Cards à direita -->
-        <div class="forecast-workbench-grid">
-          <!-- Coluna Esquerda: Controles de Configuração -->
-          <aside class="forecast-sidebar-col">
-            <div class="forecast-panel-card">
-              <div class="forecast-panel-overline">CONFIGURE A SIMULAÇÃO</div>
-              <h3 class="forecast-panel-heading">O que você quer descobrir?</h3>
-              <p class="forecast-panel-desc">
-                Os resultados são recalculados a partir da distribuição de R do histórico selecionado.
-              </p>
-
-              <!-- Alternador de Modo -->
-              <div class="forecast-mode-switch">
-                <button type="button" class="forecast-mode-btn ${state.mode === 'target' ? 'active' : ''}" data-mode="target">
-                  Quero chegar em X%
-                </button>
-                <button type="button" class="forecast-mode-btn ${state.mode === 'horizon' ? 'active' : ''}" data-mode="horizon">
-                  Depois de X trades
-                </button>
-              </div>
-
-              <!-- Formulário de Parâmetros -->
-              <div class="forecast-form-fields">
-                <div class="forecast-form-row">
-                  <div class="forecast-input-group">
-                    <label>Patrimônio atual</label>
-                    <input type="text" id="forecastEquityInput" class="forecast-input" value="${formatMoney(equity)}" />
-                  </div>
-                  <div class="forecast-input-group">
-                    <label>${state.mode === 'target' ? 'Objetivo (%)' : 'Quantidade de trades'}</label>
-                    ${state.mode === 'target' ? `
-                      <input type="number" id="forecastTargetPctInput" class="forecast-input" min="1" max="500" value="${state.targetPct}" />
-                    ` : `
-                      <select id="forecastTradesInput" class="forecast-select">
-                        ${[50, 100, 200, 300, 500].map(cnt => `
-                          <option value="${cnt}" ${state.trades === cnt ? 'selected' : ''}>${cnt} trades</option>
-                        `).join('')}
-                      </select>
-                    `}
-                  </div>
-                </div>
-
-                <div class="forecast-form-row">
-                  <div class="forecast-input-group">
-                    <label>Trades por mês</label>
-                    <input type="number" id="forecastTradesPerMonthInput" class="forecast-input" min="1" max="100" value="${state.tradesPerMonth}" />
-                  </div>
-                  <div class="forecast-input-group">
-                    <label>Política de risco</label>
-                    <select id="forecastProfileSelect" class="forecast-select">
-                      <option value="conservative" ${state.profile === 'conservative' ? 'selected' : ''}>Conservador (${formatPct(getRisks().conservative, 2)})</option>
-                      <option value="current" ${state.profile === 'current' ? 'selected' : ''}>Atual (${formatPct(getRisks().current, 2)})</option>
-                      <option value="aggressive" ${state.profile === 'aggressive' ? 'selected' : ''}>Agressivo (${formatPct(getRisks().aggressive, 2)})</option>
-                    </select>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Botão Principal de Simulação -->
-              <button type="button" class="forecast-action-btn" id="forecastRunBtn">
-                Simular 5.000 trajetórias →
-              </button>
-            </div>
-
-            <!-- Card Fonte dos dados atual -->
-            <div class="forecast-source-info-card">
-              <div class="forecast-source-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-              </div>
-              <div class="forecast-source-details">
-                <strong>Fonte dos dados atual</strong>
-                <p>
-                  ${sampleCount} trades ${state.source === 'real' ? 'reais' : 'simulados'} fechados compõem a distribuição empírica.
-                </p>
-                <a href="javascript:void(0)" class="forecast-source-link" id="forecastViewSampleBtn">
-                  Ver detalhes da amostra →
-                </a>
-              </div>
+            <div class="fc-v2-sample-note">
+              <span>${sampleCount} trades ${state.source === 'real' ? 'reais' : 'simulados'} fechados na amostra.</span>
+              <a href="javascript:void(0)" class="forecast-source-link" id="forecastViewSampleBtn">Ver amostra →</a>
             </div>
           </aside>
 
-          <!-- Coluna Direita: Gráfico de Curvas + Grid de 3 Cards Inferiores -->
-          <main class="forecast-main-col">
-            <!-- Card Principal: Curvas de Patrimônio (Monte Carlo) -->
-            <section class="forecast-chart-card">
-              <header class="forecast-chart-header">
+          <!-- REGIÃO CENTRAL: 4 KPIs + Gráfico Principal Monte Carlo -->
+          <main class="fc-v2-center">
+            <section class="fc-v2-kpis">
+              <article class="fc-v2-kpi">
+                <span class="fc-v2-kpi-ico" aria-hidden="true">◎</span>
                 <div>
-                  <div class="forecast-panel-overline">CURVAS DE PATRIMÔNIO (MONTE CARLO)</div>
-                  <h3 class="forecast-chart-title">Não existe uma única trajetória futura.</h3>
-                  <p class="forecast-chart-desc">
-                    A área mostra a faixa entre os percentis 10 e 90; a linha central representa a mediana.
-                  </p>
+                  <span class="fc-v2-kpi-lbl">Expectativa por trade</span>
+                  <strong class="fc-v2-kpi-val ${summary.expectancy >= 0 ? 'pos' : 'neg'}">${sampleCount ? formatR(summary.expectancy) : '—'}</strong>
                 </div>
+              </article>
+              <article class="fc-v2-kpi">
+                <span class="fc-v2-kpi-ico" aria-hidden="true">▥</span>
+                <div>
+                  <span class="fc-v2-kpi-lbl">Probabilidade da meta</span>
+                  <strong class="fc-v2-kpi-val ${hitProb != null && hitProb >= 0.5 ? 'pos' : ''}">${hitProb != null ? formatPct(hitProb, 1) : '—'}</strong>
+                </div>
+              </article>
+              <article class="fc-v2-kpi">
+                <span class="fc-v2-kpi-ico" aria-hidden="true">⏱</span>
+                <div>
+                  <span class="fc-v2-kpi-lbl">Tempo estimado</span>
+                  <strong class="fc-v2-kpi-val">${timeLabel(monthsUntilTarget)}</strong>
+                </div>
+              </article>
+              <article class="fc-v2-kpi">
+                <span class="fc-v2-kpi-ico" aria-hidden="true">∿</span>
+                <div>
+                  <span class="fc-v2-kpi-lbl">Drawdown provável</span>
+                  <strong class="fc-v2-kpi-val neg">${probableDd != null ? `-${formatPct(probableDd, 1)}` : '—'}</strong>
+                </div>
+              </article>
+            </section>
 
+            <section class="fc-v2-card fc-v2-chart-card ${state.isSimulating ? 'is-processing' : ''}">
+              <header class="fc-v2-chart-head">
+                <h3>Evolução probabilística do patrimônio (Monte Carlo)</h3>
                 <div class="forecast-chart-legend">
-                  <div class="forecast-legend-item">
-                    <span class="forecast-legend-line median"></span>
-                    <span>Mediana</span>
-                  </div>
-                  <div class="forecast-legend-item">
-                    <span class="forecast-legend-box range"></span>
-                    <span>Faixa provável (P10 - P90)</span>
-                  </div>
-                  <div class="forecast-legend-item">
-                    <span class="forecast-legend-line target"></span>
-                    <span>Meta</span>
-                  </div>
+                  <div class="forecast-legend-item"><span class="forecast-legend-line median"></span><span>Mediana</span></div>
+                  <div class="forecast-legend-item"><span class="forecast-legend-box range"></span><span>Faixa P10 – P90</span></div>
+                  <div class="forecast-legend-item"><span class="forecast-legend-line target"></span><span>Meta (${state.targetPct}%)</span></div>
                 </div>
               </header>
-
+              ${state.isSimulating ? `
+                <div class="fc-v2-loading-panel" role="status" aria-live="polite">
+                  <div class="fc-v2-loading-head">
+                    <span class="fc-v2-spinner is-lg" aria-hidden="true"></span>
+                    <div>
+                      <strong>Calculando cenários probabilísticos</strong>
+                      <p>Estamos processando suas operações históricas para projetar possíveis trajetórias do seu patrimônio. Isso pode levar alguns instantes.</p>
+                    </div>
+                  </div>
+                  <div class="fc-v2-indeterminate-bar" aria-label="Processando simulação"><span></span></div>
+                  <ul class="fc-v2-stage-list">
+                    ${[
+                      'Preparando dados históricos',
+                      'Calculando distribuição de resultados',
+                      'Executando simulações de Monte Carlo',
+                      'Consolidando projeções e estatísticas'
+                    ].map((lbl, idx) => {
+                      const stepNum = idx + 1;
+                      const stCls = state.simStage > stepNum ? 'is-done' : (state.simStage === stepNum ? 'is-active' : '');
+                      const icon = state.simStage > stepNum ? '✓' : (state.simStage === stepNum ? '●' : stepNum);
+                      return `<li class="${stCls}"><span class="fc-v2-stage-ico">${icon}</span><span>${lbl}</span></li>`;
+                    }).join('')}
+                  </ul>
+                </div>
+              ` : ''}
+              ${state.simError ? `
+                <div class="fc-v2-feedback is-error" role="alert">
+                  <span>Não foi possível concluir a simulação: ${state.simError}</span>
+                  <button type="button" class="fc-v2-retry-btn" id="forecastRetryBtn">Tentar novamente</button>
+                </div>
+              ` : (state.simSuccessAt && !state.isSimulating ? `
+                <div class="fc-v2-feedback is-success" role="status">
+                  <span>✓ Simulação concluída com sucesso.</span>
+                </div>
+              ` : '')}
               <div class="forecast-chart-body">
                 ${renderChart(simResult, target, sampleCount)}
               </div>
             </section>
-
-            <!-- Grid com os 3 Cards Inferiores -->
-            <section class="forecast-bottom-grid">
-              <!-- Card 1: Distribuição de Resultados (R) -->
-              <article class="forecast-subcard">
-                <header class="forecast-subcard-head">
-                  <span class="forecast-subcard-icon">📊</span>
-                  <div>
-                    <h4>Distribuição de Resultados (R)</h4>
-                    <p>Frequência empírica por faixa de R-Multiple</p>
-                  </div>
-                </header>
-                <div class="forecast-subcard-content">
-                  ${renderDistributionHistogram(buckets, sampleCount)}
-                </div>
-              </article>
-
-              <!-- Card 2: Principais Estatísticas -->
-              <article class="forecast-subcard">
-                <header class="forecast-subcard-head">
-                  <span class="forecast-subcard-icon">⚡</span>
-                  <div>
-                    <h4>Principais Estatísticas</h4>
-                    <p>Métricas do período selecionado</p>
-                  </div>
-                </header>
-                <div class="forecast-subcard-content">
-                  <div class="forecast-stats-grid">
-                    <div class="forecast-stat-cell">
-                      <span>Win Rate</span>
-                      <strong>${sampleCount ? `${stats.winRate.toFixed(1)}%` : '—'}</strong>
-                    </div>
-                    <div class="forecast-stat-cell">
-                      <span>Loss Rate</span>
-                      <strong class="neg">${sampleCount ? `${stats.lossRate.toFixed(1)}%` : '—'}</strong>
-                    </div>
-                    <div class="forecast-stat-cell">
-                      <span>R Médio (wins)</span>
-                      <strong class="pos">${sampleCount && stats.avgWinR ? formatR(stats.avgWinR) : '—'}</strong>
-                    </div>
-                    <div class="forecast-stat-cell">
-                      <span>R Médio (losses)</span>
-                      <strong class="neg">${sampleCount && stats.avgLossR ? formatR(stats.avgLossR) : '—'}</strong>
-                    </div>
-                    <div class="forecast-stat-cell">
-                      <span>Profit Factor</span>
-                      <strong>${sampleCount ? stats.profitFactor.toFixed(2) : '—'}</strong>
-                    </div>
-                    <div class="forecast-stat-cell">
-                      <span>MFE Médio</span>
-                      <strong class="pos">${sampleCount && stats.avgMfeR ? formatR(stats.avgMfeR) : '—'}</strong>
-                    </div>
-                    <div class="forecast-stat-cell">
-                      <span>MAE Médio</span>
-                      <strong class="neg">${sampleCount && stats.avgMaeR ? formatR(stats.avgMaeR) : '—'}</strong>
-                    </div>
-                    <div class="forecast-stat-cell">
-                      <span>Tempo Médio (dias)</span>
-                      <strong>${sampleCount ? `${stats.avgDuration} pregões` : '—'}</strong>
-                    </div>
-                  </div>
-                </div>
-              </article>
-
-              <!-- Card 3: Resultado por Gatilho -->
-              <article class="forecast-subcard">
-                <header class="forecast-subcard-head">
-                  <span class="forecast-subcard-icon">🎯</span>
-                  <div>
-                    <h4>Resultado por Gatilho</h4>
-                    <p>Distribuição de R por tipo de entrada</p>
-                  </div>
-                </header>
-                <div class="forecast-subcard-content">
-                  ${renderTriggerTable(triggerData)}
-                </div>
-              </article>
-            </section>
           </main>
+
+          <!-- COLUNA DIREITA: Resumo da Projeção + Principais Estatísticas -->
+          <aside class="fc-v2-right">
+            <section class="fc-v2-card">
+              <h3 class="fc-v2-card-title">Resumo da Projeção</h3>
+              <div class="fc-v2-summary-rows">
+                <div class="fc-v2-summary-row">
+                  <span>Patrimônio projetado (mediana)</span>
+                  <strong class="${medianEnd != null && medianEnd >= equity ? 'pos' : 'neg'}">${medianEnd != null ? formatMoney(medianEnd) : '—'}</strong>
+                </div>
+                <div class="fc-v2-summary-row">
+                  <span>Variação estimada</span>
+                  <strong class="${varPct != null && varPct >= 0 ? 'pos' : 'neg'}">${varPct != null ? `${varPct >= 0 ? '+' : ''}${varPct.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%` : '—'}</strong>
+                </div>
+                <div class="fc-v2-summary-row">
+                  <span>Faixa provável (P10 – P90)</span>
+                  <strong>${p10End != null && p90End != null ? `${formatMoney(p10End)} – ${formatMoney(p90End)}` : '—'}</strong>
+                </div>
+              </div>
+            </section>
+
+            <section class="fc-v2-card">
+              <h3 class="fc-v2-card-title">Principais Estatísticas</h3>
+              <div class="forecast-stats-grid">
+                <div class="forecast-stat-cell"><span>Win Rate</span><strong>${sampleCount ? `${stats.winRate.toFixed(1)}%` : '—'}</strong></div>
+                <div class="forecast-stat-cell"><span>Loss Rate</span><strong class="neg">${sampleCount ? `${stats.lossRate.toFixed(1)}%` : '—'}</strong></div>
+                <div class="forecast-stat-cell"><span>R Médio (wins)</span><strong class="pos">${sampleCount && stats.avgWinR ? formatR(stats.avgWinR) : '—'}</strong></div>
+                <div class="forecast-stat-cell"><span>R Médio (losses)</span><strong class="neg">${sampleCount && stats.avgLossR ? formatR(stats.avgLossR) : '—'}</strong></div>
+                <div class="forecast-stat-cell"><span>Profit Factor</span><strong>${sampleCount ? stats.profitFactor.toFixed(2) : '—'}</strong></div>
+                <div class="forecast-stat-cell"><span>MFE Médio</span><strong class="pos">${sampleCount && stats.avgMfeR ? formatR(stats.avgMfeR) : '—'}</strong></div>
+                <div class="forecast-stat-cell"><span>MAE Médio</span><strong class="neg">${sampleCount && stats.avgMaeR ? formatR(stats.avgMaeR) : '—'}</strong></div>
+                <div class="forecast-stat-cell"><span>Tempo Médio (dias)</span><strong>${sampleCount ? `${stats.avgDuration}` : '—'}</strong></div>
+              </div>
+            </section>
+          </aside>
         </div>
 
-        <!-- Modais de Ajuda e Amostra -->
+        <!-- Análises complementares lado a lado -->
+        <section class="fc-v2-bottom-grid">
+          <article class="fc-v2-card">
+            <header class="forecast-subcard-head">
+              <span class="forecast-subcard-icon">▥</span>
+              <div>
+                <h4>Distribuição de Resultados (R)</h4>
+                <p>Frequência empírica por faixa de R-Multiple</p>
+              </div>
+            </header>
+            <div class="forecast-subcard-content">
+              ${renderDistributionHistogram(buckets, sampleCount)}
+            </div>
+          </article>
+
+          <article class="fc-v2-card">
+            <header class="forecast-subcard-head">
+              <span class="forecast-subcard-icon">◎</span>
+              <div>
+                <h4>Resultado por Gatilho</h4>
+                <p>Desempenho da estratégia por tipo de entrada</p>
+              </div>
+            </header>
+            <div class="forecast-subcard-content">
+              ${renderTriggerTable(triggerData)}
+            </div>
+          </article>
+        </section>
+
         ${renderHelpModal()}
         ${renderSampleModal(filteredTrades)}
       </div>
@@ -1147,6 +1007,14 @@
       };
     }
 
+    const runsSel = document.getElementById('forecastRunsSelect');
+    if (runsSel) {
+      runsSel.onchange = () => {
+        state.runs = Math.max(100, Number(runsSel.value) || 5000);
+        render();
+      };
+    }
+
     const profileSel = document.getElementById('forecastProfileSelect');
     if (profileSel) {
       profileSel.onchange = () => {
@@ -1155,12 +1023,79 @@
       };
     }
 
-    // Botão Simular
+    // Botão Simular (execução assíncrona com etapas reais de processamento)
     const runBtn = document.getElementById('forecastRunBtn');
     if (runBtn) {
       runBtn.onclick = () => {
-        render();
+        runSimulationAsync();
       };
+    }
+
+    const retryBtn = document.getElementById('forecastRetryBtn');
+    if (retryBtn) {
+      retryBtn.onclick = () => {
+        runSimulationAsync();
+      };
+    }
+
+    // Tooltip interativo no gráfico Monte Carlo
+    const chartSvg = document.getElementById('forecastChartSvg');
+    const chartWrap = document.getElementById('forecastChartWrap');
+    const tooltipEl = document.getElementById('forecastChartTooltip');
+    const hoverLine = document.getElementById('forecastHoverLine');
+    const hoverDot = document.getElementById('forecastHoverDot');
+    if (chartSvg && chartWrap && tooltipEl && state.lastSnapshot?.bands?.length) {
+      const bands = state.lastSnapshot.bands;
+      const maxIdx = Math.max(1, bands.length - 1);
+      const width = 1120;
+      const height = 340;
+      const pad = { l: 88, r: 22, t: 28, b: 36 };
+      const targetVal = getTargetValue();
+      const allValues = bands.flatMap(p => [p.p10, p.p90, targetVal].filter(Number.isFinite));
+      const rawMin = Math.min(...allValues);
+      const rawMax = Math.max(...allValues);
+      const rawSpan = Math.max(rawMax - rawMin, Math.max(1, rawMax * 0.02));
+      const minVal = rawMin - rawSpan * 0.08;
+      const maxVal = rawMax + rawSpan * 0.12;
+      const range = maxVal - minVal || 1;
+      const yFn = v => pad.t + ((maxVal - v) / range) * (height - pad.t - pad.b);
+
+      chartSvg.addEventListener('pointermove', (e) => {
+        const rect = chartSvg.getBoundingClientRect();
+        if (!rect.width) return;
+        const svgX = ((e.clientX - rect.left) / rect.width) * width;
+        const ratio = Math.max(0, Math.min(1, (svgX - pad.l) / (width - pad.l - pad.r)));
+        const idx = Math.round(ratio * maxIdx);
+        const pt = bands[idx];
+        if (!pt) return;
+        const px = pad.l + (idx / maxIdx) * (width - pad.l - pad.r);
+        const py = yFn(pt.p50);
+        if (hoverLine) {
+          hoverLine.setAttribute('x1', px.toFixed(1));
+          hoverLine.setAttribute('x2', px.toFixed(1));
+          hoverLine.removeAttribute('hidden');
+        }
+        if (hoverDot) {
+          hoverDot.setAttribute('cx', px.toFixed(1));
+          hoverDot.setAttribute('cy', py.toFixed(1));
+          hoverDot.removeAttribute('hidden');
+        }
+        const months = Math.round(idx / Math.max(1, state.tradesPerMonth));
+        tooltipEl.innerHTML = `
+          <strong>Trade ${idx} · ~${months} ${months === 1 ? 'mês' : 'meses'}</strong>
+          <div><span>P90</span><b>${formatMoney(pt.p90)}</b></div>
+          <div><span>Mediana (P50)</span><b>${formatMoney(pt.p50)}</b></div>
+          <div><span>P10</span><b>${formatMoney(pt.p10)}</b></div>
+        `;
+        tooltipEl.removeAttribute('hidden');
+        const leftPct = (px / width) * 100;
+        tooltipEl.style.left = leftPct > 68 ? `calc(${leftPct}% - 178px)` : `calc(${leftPct}% + 12px)`;
+      });
+      chartSvg.addEventListener('pointerleave', () => {
+        tooltipEl.setAttribute('hidden', '');
+        hoverLine?.setAttribute('hidden', '');
+        hoverDot?.setAttribute('hidden', '');
+      });
     }
 
     // Botão "? Como funciona?"
@@ -1214,10 +1149,90 @@
     }
   }
 
+  const yieldToPaint = () => new Promise(resolve => {
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => setTimeout(resolve, 0));
+    } else {
+      setTimeout(resolve, 0);
+    }
+  });
+
+  async function runSimulationAsync() {
+    if (state.isSimulating) return;
+    state.isSimulating = true;
+    state.simError = null;
+    state.simSuccessAt = null;
+    state.simStage = 1;
+    render();
+    await yieldToPaint();
+
+    try {
+      // Etapa 1: Preparando dados históricos
+      const rawTrades = getSourceTrades();
+      const filteredTrades = ForecastSimulator.filterTrades(rawTrades, {
+        period: state.period,
+        trigger: state.trigger
+      });
+      const rValues = filteredTrades.map(t => t.r);
+
+      // Etapa 2: Calculando distribuição de resultados
+      state.simStage = 2;
+      render();
+      await yieldToPaint();
+      ForecastSimulator.distributionBuckets(rValues);
+      ForecastSimulator.triggerBreakdown(filteredTrades);
+      ForecastSimulator.keyStatistics(filteredTrades);
+      ForecastSimulator.summary(rValues);
+
+      // Etapa 3: Executando simulações de Monte Carlo
+      state.simStage = 3;
+      render();
+      await yieldToPaint();
+      const equity = getEquity();
+      const target = getTargetValue();
+      const risk = riskFor(state.profile);
+      if (rValues.length > 0) {
+        if (state.mode === 'target') {
+          const s = ForecastSimulator.simulateTarget({ equity, riskPct: risk, rValues, target, runs: state.runs, maxTrades: 1200, seed: 20260907 });
+          const horizon = Math.min(1200, Math.max(60, Math.ceil((s.tradeRange?.[1] || 250) / 20) * 20));
+          const proxy = ForecastSimulator.simulateFixed({ equity, riskPct: risk, rValues, runs: state.runs, trades: horizon, target, seed: 20260907 });
+          state.lastSnapshot = { bands: proxy.bands };
+        } else {
+          const s = ForecastSimulator.simulateFixed({ equity, riskPct: risk, rValues, trades: state.trades, target, runs: state.runs, seed: 20260907 });
+          state.lastSnapshot = { bands: s.bands };
+        }
+      } else {
+        state.lastSnapshot = { bands: [] };
+      }
+
+      // Etapa 4: Consolidando projeções e estatísticas
+      state.simStage = 4;
+      render();
+      await yieldToPaint();
+
+      state.isSimulating = false;
+      state.simStage = 0;
+      state.simSuccessAt = Date.now();
+      render();
+      setTimeout(() => {
+        if (state.simSuccessAt && !state.isSimulating) {
+          state.simSuccessAt = null;
+          render();
+        }
+      }, 3600);
+    } catch (err) {
+      state.isSimulating = false;
+      state.simStage = 0;
+      state.simError = err?.message || 'Erro inesperado durante a simulação.';
+      render();
+    }
+  }
+
   // Exportação da API no namespace global
   root.renderForecastSimulator = render;
   root.ForecastSimulatorController = {
     render,
+    runSimulationAsync,
     getState: () => state,
     setSource: s => {
       if (s === 'real' || s === 'simulated') {

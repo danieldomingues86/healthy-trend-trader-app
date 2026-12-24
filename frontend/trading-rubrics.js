@@ -600,7 +600,7 @@
       return { rating: 'bad', score: 0, isValid: false, ifr, oversoldLevel, reason: 'Preço abaixo ou igual à SMA estrutural (SMA 200).' };
     }
     if (close !== null && smaShort !== null && Number.isFinite(close) && Number.isFinite(smaShort) && close >= smaShort) {
-      return { rating: 'bad', score: 0, isValid: false, ifr, oversoldLevel, reason: 'Preço acima ou igual à média curta (SMA 7).' };
+      return { rating: 'bad', score: 0, isValid: false, ifr, oversoldLevel, reason: 'Preço acima ou igual à média de tracking (SMA 20).' };
     }
     if (ifr <= 2.0) {
       return { rating: 'good', score: 1.0, isValid: true, ifr, oversoldLevel, reason: 'Sobrevenda extrema (IFR2 ≤ 2).' };

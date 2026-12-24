@@ -2118,27 +2118,60 @@
     const isVol = state.activeStrategyMode === 'VOLATILITY_TRADING' || state.activeStrategyMode === 'EXPERIMENT_SMA200_STOCH';
     const isComp = state.activeStrategyMode === 'SYSTEM_COMPARISON';
     const title = isComp
-      ? 'Execute uma simulação para comparar os sistemas'
+      ? 'Execute uma simulação para comparar os cenários'
       : 'Nenhuma simulação executada ainda';
     const desc = isComp
-      ? 'O Simulador inicia sempre zerado para evitar dados defasados. Execute sua primeira simulação em Trend Following ou Volatility Trading para habilitar os comparativos.'
-      : 'Para evitar resultados defasados, o Simulador de Trades sempre inicia zerado. Configure período, capital, gatilhos e regras de gestão para rodar sua primeira simulação.';
+      ? 'Execute sua primeira simulação em um dos cenários acima para habilitar a comparação lado a lado.'
+      : 'Configure os parâmetros e execute a simulação para visualizar os resultados, análises e projeções deste cenário.';
     return `
-      <section class="sim-zeroed-empty-card" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:20px;padding:44px 28px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 8px 24px rgba(15,23,42,0.04);margin-top:8px;">
-        <div style="width:56px;height:56px;border-radius:16px;background:rgba(16,185,129,0.12);color:#047857;display:flex;align-items:center;justify-content:center;">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+      <section class="sim-zeroed-empty-card sim-v6-empty-state" role="status" aria-live="polite">
+        <div class="sim-v6-empty-illus" aria-hidden="true">
+          <svg class="sim-v6-laptop-svg" viewBox="0 0 148 98" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="20" y="10" width="108" height="68" rx="6" class="sim-v6-svg-frame" stroke-width="2"/>
+            <rect x="27" y="17" width="94" height="54" rx="2.5" class="sim-v6-svg-screen"/>
+            <line x1="40" y1="62" x2="40" y2="38" class="sim-v6-svg-line" stroke-width="1.6"/>
+            <rect x="37" y="46" width="6" height="10" rx="1" class="sim-v6-svg-candle-soft"/>
+            <line x1="54" y1="58" x2="54" y2="30" class="sim-v6-svg-line" stroke-width="1.6"/>
+            <rect x="51" y="36" width="6" height="14" rx="1" class="sim-v6-svg-candle-solid"/>
+            <line x1="68" y1="54" x2="68" y2="34" class="sim-v6-svg-line" stroke-width="1.6"/>
+            <rect x="65" y="40" width="6" height="9" rx="1" class="sim-v6-svg-candle-soft"/>
+            <line x1="82" y1="48" x2="82" y2="24" class="sim-v6-svg-line" stroke-width="1.6"/>
+            <rect x="79" y="29" width="6" height="14" rx="1" class="sim-v6-svg-candle-solid"/>
+            <line x1="96" y1="46" x2="96" y2="26" class="sim-v6-svg-line" stroke-width="1.6"/>
+            <rect x="93" y="31" width="6" height="11" rx="1" class="sim-v6-svg-candle-soft"/>
+            <line x1="110" y1="42" x2="110" y2="21" class="sim-v6-svg-line" stroke-width="1.6"/>
+            <rect x="107" y="25" width="6" height="12" rx="1" class="sim-v6-svg-candle-solid"/>
+            <path d="M10 78H138L133 86C132 87.5 130.5 88.5 128.5 88.5H19.5C17.5 88.5 16 87.5 15 86L10 78Z" class="sim-v6-svg-base" stroke-width="1.8"/>
+          </svg>
+          <span class="sim-v6-empty-play-badge">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+          </span>
         </div>
-        <div style="max-width:560px;">
-          <div style="font-size:11px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#059669;margin-bottom:6px;">SIMULADOR ZERADO · PRONTO PARA RODAR</div>
-          <h3 style="margin:0 0 8px 0;font-size:20px;font-weight:800;color:#0f172a;">${title}</h3>
-          <p style="margin:0;font-size:13.5px;line-height:1.55;color:#475569;">${desc}</p>
+        <div class="sim-v6-empty-copy">
+          <h3>${title}</h3>
+          <p>${desc}</p>
+          ${isVol && !isSma200StochMode() ? '<p class="sim-v6-empty-hint">Use o painel <strong>Configuração da Simulação</strong> acima para executar.</p>' : ''}
         </div>
-        ${(!isVol || isSma200StochMode()) ? `
-          <button type="button" class="sim-btn-primary" onclick="${isSma200StochMode() ? "document.getElementById('simBtnOpenAdvConfig')?.click()" : "window.TradeSimulator.openMassModal()"}" style="margin-top:6px;display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:999px;border:none;background:#059669;color:#ffffff;font-size:13.5px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(5,150,105,0.28);">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-            <span>Configurar e Executar Simulação</span>
-          </button>
-        ` : ''}
+        <div class="sim-v6-empty-features" aria-label="O que você pode fazer no simulador">
+          <div class="sim-v6-empty-feature">
+            <span class="sim-v6-empty-feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1.5"></circle></svg>
+            </span>
+            <span>Teste suas estratégias em dados históricos</span>
+          </div>
+          <div class="sim-v6-empty-feature">
+            <span class="sim-v6-empty-feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="20" x2="6" y2="14"></line><line x1="12" y1="20" x2="12" y2="8"></line><line x1="18" y1="20" x2="18" y2="4"></line></svg>
+            </span>
+            <span>Avalie o desempenho dos gatilhos e setups</span>
+          </div>
+          <div class="sim-v6-empty-feature">
+            <span class="sim-v6-empty-feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+            </span>
+            <span>Compare resultados e refine seu método</span>
+          </div>
+        </div>
       </section>
     `;
   }
@@ -3892,38 +3925,44 @@
       </div>
     `).join('');
 
+    const isRunning = isSimulationRunning();
     return `
       <div class="sim-header-right-zone">
-        <div class="sim-test-config-card sim-active-config-summary" aria-label="Configuração ativa da simulação">
-          <div class="sim-config-card-header">
+        <div class="sim-test-config-card sim-active-config-summary sim-v6-config-card" aria-label="Configuração da simulação">
+          <div class="sim-config-card-header sim-v6-config-head">
             <div class="sim-config-card-title-group">
-              <span class="sim-config-card-badge-icon" aria-hidden="true">${CONFIG_ICONS.gear}</span>
-              <span class="sim-config-card-title-text">Configuração do Teste</span>
+              <span class="sim-config-card-badge-icon sim-v6-gear-icon" aria-hidden="true">${CONFIG_ICONS.gear}</span>
+              <span class="sim-config-card-title-text">Configuração da Simulação</span>
             </div>
-            <div class="sim-header-filters-row sim-header-controls-row sim-header-essential-bar sim-header-clean-bar">
-              <div class="sim-header-actions-row sim-header-actions-group">
-                <button type="button" id="simBtnOpenAdvConfig" class="sim-btn-execute sim-btn-adv-config sim-btn-config-execute" title="${escapeHtml(btnTitle)}" ${isSimulationRunning() ? 'disabled aria-disabled="true"' : ''}>
-                  <span class="sim-btn-play-icon" aria-hidden="true">${CONFIG_ICONS.play}</span>
-                  <span>Configurar e Executar Simulação</span>
+            <div class="sim-header-filters-row sim-v6-config-head-actions">
+              <button type="button" id="simBtnEditConfig" class="sim-v6-edit-btn" title="Editar parâmetros da simulação" ${isRunning ? 'disabled aria-disabled="true"' : ''}>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                <span>Editar Configurações</span>
+              </button>
+              <div class="sim-filter-select-wrap">
+                <button class="sim-filter-btn sim-more-btn sim-config-more-btn" type="button" data-dropdown="more" id="simBtnMoreDropdown" title="Mais opções da simulação" ${isRunning ? 'disabled aria-disabled="true"' : ''}>
+                  <span>⋯</span>
                 </button>
-                <div class="sim-filter-select-wrap">
-                  <button class="sim-filter-btn sim-more-btn sim-config-more-btn" type="button" data-dropdown="more" id="simBtnMoreDropdown" title="Mais opções da simulação">
-                    <span>⋯</span>
-                  </button>
-                  <div class="sim-dropdown-menu sim-more-dropdown ${state.activeDropdown === 'more' ? 'open' : ''}">
-                    ${dropdownHtml}
-                  </div>
+                <div class="sim-dropdown-menu sim-more-dropdown ${state.activeDropdown === 'more' ? 'open' : ''}">
+                  ${dropdownHtml}
                 </div>
               </div>
             </div>
           </div>
-          <div class="sim-config-card-grid">
+          <div class="sim-config-card-grid sim-v6-config-grid">
             <div class="sim-config-col sim-config-col-general">
               ${genHtml}
             </div>
             <div class="sim-config-col sim-config-col-operational">
               ${opHtml}
             </div>
+          </div>
+          <div class="sim-header-actions-row sim-header-actions-group sim-v6-config-cta-wrap">
+            <button type="button" id="simBtnOpenAdvConfig" class="sim-btn-execute sim-btn-adv-config sim-btn-config-execute sim-v6-primary-cta ${isRunning ? 'is-running' : ''}" title="${escapeHtml(btnTitle)}" ${isRunning ? 'disabled aria-disabled="true"' : ''}>
+              ${isRunning
+                ? `<span class="sim-v6-btn-spinner" aria-hidden="true"></span><span>Executando simulação...</span>`
+                : `<span class="sim-btn-play-icon" aria-hidden="true">${CONFIG_ICONS.play}</span><span>Configurar e Executar Simulação</span>`}
+            </button>
           </div>
         </div>
       </div>
@@ -3968,8 +4007,7 @@
     const operationalParams = [
       { icon: CONFIG_ICONS.tag, label: 'Gatilhos', value: 'Estouro da Banda · Keltner' },
       { icon: CONFIG_ICONS.trendingUp, label: 'Médias', value: 'SMA 20 &amp; SMA 200' },
-      { icon: CONFIG_ICONS.shield, label: 'Gestão', value: `${escapeHtml(scenarioMetaObj.shortLabel || '2R Base')} • Liquidez ≥ R$ 500k/dia` },
-      { icon: CONFIG_ICONS.protection, label: 'Proteção', value: 'Eventos Extremos' }
+      { icon: CONFIG_ICONS.shield, label: 'Gestão e Proteção', value: `${escapeHtml(scenarioMetaObj.shortLabel || '2R Base')} • Liq. ≥ R$ 500k/dia • Eventos Extremos` }
     ];
 
     const dropdownHtml = `
@@ -10279,62 +10317,58 @@
    */
   function renderMethodologySelectorBar() {
     const mode = state.activeStrategyMode || 'TREND_FOLLOWING';
+    const cards = [
+      {
+        id: 'TREND_FOLLOWING',
+        cls: 'mode-trend',
+        title: 'Cenário 02',
+        subtitle: 'Rompimento e Expansão',
+        desc: 'Expansão do movimento após rompimento.',
+        icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>'
+      },
+      {
+        id: 'VOLATILITY_TRADING',
+        cls: 'mode-volatility',
+        title: 'Cenário 01',
+        subtitle: 'Contração e Retomada',
+        desc: 'Operações em regiões de contração.',
+        icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>'
+      },
+      {
+        id: 'EXPERIMENT_SMA200_STOCH',
+        cls: 'mode-sma200-stoch',
+        title: 'Método Ouro',
+        subtitle: '(SMA 200 · SMA 20 · Keltner)',
+        desc: 'Framework completo de análise e execução.',
+        icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"></path><path d="M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"></path><path d="M7 15h10"></path></svg>'
+      },
+      {
+        id: 'SYSTEM_COMPARISON',
+        cls: 'mode-comparison',
+        title: 'Comparação entre Cenários',
+        subtitle: '',
+        desc: 'Analise o desempenho dos cenários lado a lado.',
+        icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 16l3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="M2 16l3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="M7 21h10"></path><path d="M12 3v18"></path><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"></path></svg>'
+      }
+    ];
     return `
-      <div class="sim-methodology-selector-bar" role="region" aria-label="Seletor de Metodologia do Simulador de Trades">
-        <button type="button" class="sim-method-card-btn mode-trend ${mode === 'TREND_FOLLOWING' ? 'active' : ''}" data-sim-methodology-btn="TREND_FOLLOWING" aria-pressed="${mode === 'TREND_FOLLOWING'}">
-          <span class="sim-method-icon" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
-              <polyline points="17 6 23 6 23 12"></polyline>
-            </svg>
-          </span>
-          <span class="sim-method-texts">
-            <span class="sim-method-title">Cenário 02 — Rompimento e Expansão</span>
-          </span>
-          <span class="sim-method-active-dot" aria-hidden="true"></span>
-        </button>
-
-        <button type="button" class="sim-method-card-btn mode-volatility ${mode === 'VOLATILITY_TRADING' ? 'active' : ''}" data-sim-methodology-btn="VOLATILITY_TRADING" aria-pressed="${mode === 'VOLATILITY_TRADING'}">
-          <span class="sim-method-icon" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
-            </svg>
-          </span>
-          <span class="sim-method-texts">
-            <span class="sim-method-title">Cenário 01 — Contração e Retomada</span>
-          </span>
-          <span class="sim-method-active-dot" aria-hidden="true"></span>
-        </button>
-
-        <button type="button" class="sim-method-card-btn mode-sma200-stoch ${mode === 'EXPERIMENT_SMA200_STOCH' ? 'active' : ''}" data-sim-methodology-btn="EXPERIMENT_SMA200_STOCH" aria-pressed="${mode === 'EXPERIMENT_SMA200_STOCH'}">
-          <span class="sim-method-icon" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 3h6"></path>
-              <path d="M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"></path>
-              <path d="M7 15h10"></path>
-            </svg>
-          </span>
-          <span class="sim-method-texts">
-            <span class="sim-method-title">Método Ouro (SMA 200 · SMA 20 · Keltner)</span>
-          </span>
-          <span class="sim-method-active-dot" aria-hidden="true"></span>
-        </button>
-
-        <button type="button" class="sim-method-card-btn mode-comparison ${mode === 'SYSTEM_COMPARISON' ? 'active' : ''}" data-sim-methodology-btn="SYSTEM_COMPARISON" aria-pressed="${mode === 'SYSTEM_COMPARISON'}">
-          <span class="sim-method-icon" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M16 16l3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path>
-              <path d="M2 16l3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path>
-              <path d="M7 21h10"></path>
-              <path d="M12 3v18"></path>
-              <path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"></path>
-            </svg>
-          </span>
-          <span class="sim-method-texts">
-            <span class="sim-method-title">Comparação entre Cenários</span>
-          </span>
-          <span class="sim-method-active-dot" aria-hidden="true"></span>
-        </button>
+      <div class="sim-methodology-selector-bar sim-v6-scenario-bar" role="region" aria-label="Seletor de Cenários do Simulador de Trades">
+        ${cards.map(c => {
+          const isActive = mode === c.id;
+          return `
+            <button type="button" class="sim-method-card-btn sim-v6-scenario-card ${c.cls} ${isActive ? 'active' : ''}" data-sim-methodology-btn="${c.id}" aria-pressed="${isActive}">
+              <span class="sim-method-icon sim-v6-scenario-icon" aria-hidden="true">${c.icon}</span>
+              <span class="sim-method-texts sim-v6-scenario-texts">
+                <span class="sim-v6-scenario-head-row">
+                  <span class="sim-method-title sim-v6-scenario-title">${c.title}</span>
+                  ${isActive ? `<span class="sim-v6-active-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>Ativo</span>` : ''}
+                </span>
+                ${c.subtitle ? `<span class="sim-v6-scenario-subtitle">${c.subtitle}</span>` : ''}
+                <span class="sim-v6-scenario-desc">${c.desc}</span>
+              </span>
+            </button>
+          `;
+        }).join('')}
       </div>
     `;
   }
@@ -12411,6 +12445,11 @@
 
     // 1.2 Abertura oficial unificada do Gerador de Massa de Testes ("Configurar e Executar Simulação")
     rootEl.querySelector('#simBtnOpenAdvConfig')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openMassModal();
+    });
+
+    rootEl.querySelector('#simBtnEditConfig')?.addEventListener('click', (e) => {
       e.stopPropagation();
       openMassModal();
     });
