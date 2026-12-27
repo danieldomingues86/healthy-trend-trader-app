@@ -1,9 +1,9 @@
 /* ==========================================================================
    PAINEL DA VERDADE — HEALTHY TREND TRADER
-   Reforma UX/UI completa com 5 Abas e Paleta Exclusiva Pigeon Light
+   Estrutura Institucional com 5 Abas, Gráficos SVG Interativos e Grids Fluidos
    ========================================================================== */
 
-/* ── Tokens Exclusivos Pigeon Light ── */
+/* ── Tokens Base (Pigeon Light / White Mode) ── */
 :root {
   --tp-bg: #F5F8F7;
   --tp-card-bg: #FFFFFF;
@@ -25,6 +25,11 @@
   --tp-radius-sm: 8px;
   --tp-shadow-sm: 0 1px 3px rgba(23, 59, 75, 0.05);
   --tp-shadow-md: 0 4px 16px rgba(23, 59, 75, 0.05);
+  --tp-chart-green: #10B981;
+  --tp-chart-red: #DC2626;
+  --tp-chart-grid: #E2E8F0;
+  --tp-chart-zero: #94A3B8;
+  --tp-surface-subtle: #F8FAFC;
 }
 
 /* ── Layout da Página ── */
@@ -36,11 +41,13 @@
   margin: 0 !important;
   box-sizing: border-box;
   font-family: inherit;
+  width: 100%;
+  max-width: none;
 }
 
 body:has(#analytics.active) .content {
   background-color: var(--tp-bg) !important;
-  padding: 24px var(--workspace-gutter, 32px) 48px !important;
+  padding: 20px clamp(20px, 2.2vw, 36px) 48px !important;
   width: 100% !important;
   max-width: none !important;
   box-sizing: border-box !important;
@@ -49,30 +56,47 @@ body:has(#analytics.active) .content {
 .truth-shell {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
   width: 100%;
   max-width: none;
   box-sizing: border-box;
 }
 
+.truth-tab-content {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+}
+
+.truth-grid-spaced {
+  margin-top: 0;
+}
+
 /* ── 1. Header Hero ── */
 .truth-hero {
+  position: relative;
+  overflow: hidden;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 20px;
+  gap: 24px;
+  min-height: 152px;
   background: #FFFFFF;
   border: 1px solid var(--tp-border);
   border-radius: var(--tp-radius-lg);
-  padding: 24px 28px;
+  padding: 28px 32px;
   box-shadow: var(--tp-shadow-sm);
   box-sizing: border-box;
 }
 
 .truth-hero-main {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
+  max-width: 720px;
 }
 
 .truth-eyebrow {
@@ -81,54 +105,94 @@ body:has(#analytics.active) .content {
   gap: 8px;
   font-size: 11px;
   font-weight: 800;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--tp-green);
+  color: var(--tp-green-dark);
+}
+
+.truth-eyebrow-dot {
+  font-size: 8px;
+  line-height: 1;
 }
 
 .truth-hero h1 {
   margin: 0;
-  font-size: clamp(24px, 2.2vw, 32px);
+  font-size: clamp(26px, 2.4vw, 34px);
   font-weight: 800;
   color: var(--tp-navy);
   letter-spacing: -0.03em;
-  line-height: 1.15;
+  line-height: 1.12;
 }
 
 .truth-hero p {
   margin: 0;
   font-size: 14px;
   color: var(--tp-text-sub);
-  line-height: 1.5;
-  max-width: 720px;
+  line-height: 1.55;
+  max-width: 620px;
+}
+
+.truth-hero-telemetry {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
 }
 
 .truth-hero-badge {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
+  gap: 12px;
+  padding: 12px 18px;
   background: var(--tp-green-light);
-  border: 1px solid rgba(114, 185, 160, 0.4);
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 750;
+  border: 1px solid rgba(114, 185, 160, 0.45);
+  border-radius: 14px;
   color: var(--tp-navy);
   white-space: nowrap;
 }
 
 .truth-badge-dot {
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  background-color: var(--tp-green);
+  background-color: var(--tp-chart-green);
+  flex-shrink: 0;
+}
+
+.truth-hero-badge-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.truth-hero-badge-kicker {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tp-text-sub);
+  line-height: 1.1;
+}
+
+.truth-hero-badge-count {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--tp-navy);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.truth-hero-badge-count strong {
+  font-size: 15px;
+  font-weight: 850;
 }
 
 /* ── 2. Navegação por Abas (5 Abas) ── */
 .truth-tabs-bar {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   background: #FFFFFF;
   border: 1px solid var(--tp-border);
   border-radius: var(--tp-radius-lg);
@@ -143,6 +207,7 @@ body:has(#analytics.active) .content {
 }
 
 .truth-tab-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -152,9 +217,9 @@ body:has(#analytics.active) .content {
   background: transparent;
   color: var(--tp-text-sub);
   font-size: 13px;
-  font-weight: 750;
+  font-weight: 700;
   cursor: pointer;
-  transition: all 0.18s ease;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
   white-space: nowrap;
 }
 
@@ -171,7 +236,7 @@ body:has(#analytics.active) .content {
 }
 
 .truth-tab-icon {
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1;
 }
 
@@ -179,52 +244,74 @@ body:has(#analytics.active) .content {
 .truth-filter-bar {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px 16px;
   background: #FFFFFF;
   border: 1px solid var(--tp-border);
   border-radius: var(--tp-radius-lg);
-  padding: 14px 20px;
+  padding: 16px 20px;
   box-shadow: var(--tp-shadow-sm);
   box-sizing: border-box;
 }
 
 .truth-filter-fields {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(120px, 1fr));
   gap: 12px;
+  flex: 1 1 820px;
+  min-width: 0;
 }
 
 .truth-filter-group {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
+  min-width: 0;
+}
+
+.truth-filter-group.is-wide {
+  grid-column: span 1;
+  min-width: 155px;
 }
 
 .truth-filter-group label {
   font-size: 10px;
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.09em;
   color: var(--tp-text-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .truth-filter-select {
-  height: 36px;
-  padding: 0 28px 0 10px;
+  width: 100%;
+  height: 40px;
+  padding: 0 32px 0 12px;
   border: 1px solid var(--tp-border);
   border-radius: var(--tp-radius-sm);
-  background: #FFFFFF url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%228%22%20viewBox%3D%220%200%2012%208%22%3E%3Cpath%20fill%3D%22%235B707A%22%20d%3D%22M6%208L0%200h12z%22%2F%3E%3C%2Fsvg%3E") no-repeat right 10px center;
-  background-size: 10px;
-  appearance: none;
-  font-size: 12px;
-  font-weight: 650;
+  background-color: #FFFFFF;
+  background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2210%22%20height%3D%226%22%20viewBox%3D%220%200%2010%206%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%235B707A%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20d%3D%22M1%201l4%204%204-4%22%2F%3E%3C%2Fsvg%3E");
+  background-repeat: no-repeat;
+  background-position: right 11px center;
+  background-size: 10px 6px;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 38px;
   color: var(--tp-navy);
   outline: none;
   cursor: pointer;
-  transition: border-color 0.15s ease;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+  text-overflow: ellipsis;
+}
+
+.truth-filter-select::-ms-expand {
+  display: none;
 }
 
 .truth-filter-select:hover,
@@ -236,6 +323,7 @@ body:has(#analytics.active) .content {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
   margin-left: auto;
 }
 
@@ -243,14 +331,16 @@ body:has(#analytics.active) .content {
 .truth-btn-secondary {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 36px;
+  justify-content: center;
+  gap: 7px;
+  height: 40px;
   padding: 0 14px;
   border-radius: var(--tp-radius-sm);
-  font-size: 12px;
-  font-weight: 750;
+  font-size: 12.5px;
+  font-weight: 700;
   cursor: pointer;
-  transition: all 0.15s ease;
+  white-space: nowrap;
+  transition: border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
 }
 
 .truth-btn-ghost {
@@ -291,56 +381,81 @@ body:has(#analytics.active) .content {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 12px;
+  gap: 14px;
   margin-bottom: 16px;
 }
 
 .truth-card-head h3 {
   margin: 0;
-  font-size: 16px;
+  font-size: 15.5px;
   font-weight: 800;
   color: var(--tp-navy);
   letter-spacing: -0.02em;
+  line-height: 1.25;
 }
 
 .truth-card-head span {
   font-size: 12px;
   color: var(--tp-text-sub);
+  line-height: 1.4;
+}
+
+.truth-card-eyebrow {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tp-text-sub);
+  margin-bottom: 4px;
 }
 
 /* ── 5. KPIs Padronizados ── */
 .truth-kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 14px;
 }
 
+.truth-kpi-grid.cols-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.truth-kpi-grid.cols-auto {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
 .truth-kpi-card {
+  position: relative;
+  overflow: hidden;
   background: #FFFFFF;
   border: 1px solid var(--tp-border);
   border-radius: var(--tp-radius-md);
-  padding: 18px 20px;
+  padding: 20px 20px 18px;
   box-shadow: var(--tp-shadow-sm);
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  justify-content: space-between;
+  gap: 6px;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .truth-kpi-label {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   color: var(--tp-text-sub);
 }
 
 .truth-kpi-value {
-  font-size: 26px;
+  font-size: clamp(24px, 1.85vw, 31px);
   font-weight: 800;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.035em;
   color: var(--tp-navy);
-  line-height: 1.15;
-  margin: 4px 0 2px;
+  line-height: 1.1;
+  margin: 6px 0 4px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .truth-kpi-value.positive {
@@ -358,13 +473,27 @@ body:has(#analytics.active) .content {
 .truth-kpi-sub {
   font-size: 12px;
   color: var(--tp-text-sub);
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.truth-unit-inline {
+  font-size: 13px;
+  font-weight: 650;
+  opacity: 0.78;
+}
+
+.truth-unit-suffix {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--tp-text-sub);
 }
 
 /* ── 6. Grids de Conteúdo das Abas ── */
 .truth-section-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
+  gap: 18px;
 }
 
 .truth-section-grid.three-col {
@@ -373,7 +502,7 @@ body:has(#analytics.active) .content {
 
 .truth-section-grid.four-col {
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  align-items: start;
+  align-items: stretch;
 }
 
 .truth-breakdown-card {
@@ -384,8 +513,8 @@ body:has(#analytics.active) .content {
 .truth-breakdown-list {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  max-height: 250px;
+  gap: 2px;
+  max-height: 360px;
   overflow-y: auto;
   padding-right: 4px;
 }
@@ -399,31 +528,123 @@ body:has(#analytics.active) .content {
   border-radius: 4px;
 }
 
+.truth-breakdown-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  padding: 9px 4px;
+  border-bottom: 1px solid var(--tp-border);
+}
+
+.truth-breakdown-row:last-child {
+  border-bottom: none;
+}
+
+.truth-breakdown-row.is-compact {
+  padding: 10px 4px;
+}
+
+.truth-breakdown-title {
+  color: var(--tp-navy);
+  font-weight: 700;
+}
+
+.truth-breakdown-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--tp-text-sub);
+}
+
+.truth-breakdown-val {
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.truth-breakdown-val.positive {
+  color: var(--tp-green-dark);
+}
+
+.truth-breakdown-val.negative {
+  color: var(--tp-red);
+}
+
 .truth-col-full {
   grid-column: 1 / -1;
 }
 
-/* ── 7. Gráficos SVG Nítidos ── */
+/* ── 7. Gráficos SVG Interativos ── */
 .truth-chart-wrap {
   width: 100%;
   position: relative;
-  background: #FFFFFF;
+  background: var(--tp-surface-subtle);
+  border: 1px solid var(--tp-border);
   border-radius: var(--tp-radius-md);
-  padding: 8px 0;
+  padding: 14px 16px 10px;
   box-sizing: border-box;
+}
+
+.truth-chart-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.truth-chart-body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: stretch;
+}
+
+.truth-chart-yaxis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 8px 0;
+  min-width: 70px;
+}
+
+.truth-chart-ytick {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--tp-text-sub);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.truth-chart-plot {
+  position: relative;
+  width: 100%;
+  height: 232px;
+  cursor: crosshair;
 }
 
 .truth-svg-chart {
   width: 100%;
-  height: 230px;
+  height: 100%;
   display: block;
   overflow: visible;
 }
 
 .truth-chart-grid-line {
-  stroke: #E2E8F0;
+  stroke: var(--tp-chart-grid);
   stroke-width: 1;
-  stroke-dasharray: 4 4;
+  stroke-dasharray: 3 4;
+}
+
+.truth-chart-zero-line {
+  stroke: var(--tp-chart-zero);
+  stroke-width: 1;
+  stroke-dasharray: 5 4;
+  opacity: 0.7;
 }
 
 .truth-chart-axis-text {
@@ -433,30 +654,558 @@ body:has(#analytics.active) .content {
   font-family: inherit;
 }
 
+.truth-grad-stop-top.is-green {
+  stop-color: var(--tp-chart-green);
+  stop-opacity: 0.22;
+}
+
+.truth-grad-stop-bottom.is-green {
+  stop-color: var(--tp-chart-green);
+  stop-opacity: 0.0;
+}
+
+.truth-grad-stop-top.is-red {
+  stop-color: var(--tp-chart-red);
+  stop-opacity: 0.22;
+}
+
+.truth-grad-stop-bottom.is-red {
+  stop-color: var(--tp-chart-red);
+  stop-opacity: 0.0;
+}
+
 .truth-chart-line-green {
   fill: none;
-  stroke: var(--tp-green);
-  stroke-width: 3;
+  stroke: var(--tp-chart-green);
+  stroke-width: 2.3;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .truth-chart-area-green {
-  fill: var(--tp-green);
-  opacity: 0.12;
+  opacity: 1;
 }
 
 .truth-chart-line-red {
   fill: none;
-  stroke: var(--tp-red);
-  stroke-width: 2.5;
+  stroke: var(--tp-chart-red);
+  stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .truth-chart-area-red {
-  fill: var(--tp-red);
-  opacity: 0.10;
+  opacity: 1;
+}
+
+.truth-chart-crosshair {
+  stroke: var(--tp-text-sub);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.truth-chart-stage.is-hovering .truth-chart-crosshair {
+  opacity: 0.55;
+}
+
+.truth-chart-hover-dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--tp-chart-green);
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.truth-chart-stage[data-chart-tone="red"] .truth-chart-hover-dot {
+  background: var(--tp-chart-red);
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.22);
+}
+
+.truth-chart-stage.is-hovering .truth-chart-hover-dot {
+  opacity: 1;
+}
+
+.truth-chart-tooltip {
+  position: absolute;
+  top: 10px;
+  transform: translateX(12px);
+  min-width: 158px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid var(--tp-border);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+  z-index: 6;
+}
+
+.truth-chart-tooltip.is-flipped {
+  transform: translateX(calc(-100% - 12px));
+}
+
+.truth-chart-stage.is-hovering .truth-chart-tooltip {
+  opacity: 1;
+}
+
+.truth-tt-head {
+  font-size: 10.5px;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tp-text-sub);
+  margin-bottom: 3px;
+}
+
+.truth-tt-val {
+  font-size: 15px;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.truth-tt-val.is-good,
+.truth-tt-sub strong.is-good {
+  color: var(--tp-green-dark);
+}
+
+.truth-tt-val.is-bad,
+.truth-tt-sub strong.is-bad {
+  color: var(--tp-red);
+}
+
+.truth-tt-sub {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--tp-text-sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.truth-chart-xaxis {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-left: 82px;
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--tp-text-sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.truth-chart-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 220px;
+  color: var(--tp-text-sub);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* Bell Curve */
+.truth-bell-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.truth-bell-svg {
+  height: 210px;
+}
+
+.truth-bell-bar-pos {
+  fill: var(--tp-chart-green);
+  opacity: 0.85;
+}
+
+.truth-bell-bar-neg {
+  fill: var(--tp-chart-red);
+  opacity: 0.85;
+}
+
+.truth-bell-curve-line {
+  fill: none;
+  stroke: var(--tp-navy);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.truth-bell-xaxis {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  text-align: center;
+  padding: 0 12px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--tp-text-sub);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 7.5 Indicadores Complementares (Split Cards) ── */
+.truth-split-card {
+  justify-content: space-between;
+}
+
+.truth-split-ratio {
+  font-size: 11px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--tp-surface-subtle);
+  border: 1px solid var(--tp-border);
+  color: var(--tp-text-sub);
+  white-space: nowrap;
+}
+
+.truth-split-metrics {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  margin-top: 4px;
+}
+
+.truth-split-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.truth-split-col.is-right {
+  text-align: right;
+  align-items: flex-end;
+}
+
+.truth-split-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--tp-text-sub);
+}
+
+.truth-split-value {
+  font-size: clamp(20px, 1.5vw, 24px);
+  font-weight: 850;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.truth-split-value.positive {
+  color: var(--tp-green-dark);
+}
+
+.truth-split-value.negative {
+  color: var(--tp-red);
+}
+
+.truth-split-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  font-size: 11.5px;
+  color: var(--tp-text-sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.truth-ticker-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  background: var(--tp-surface-subtle);
+  border: 1px solid var(--tp-border);
+  color: var(--tp-navy);
+}
+
+.truth-ticker-pill.is-pos {
+  background: var(--tp-green-light);
+  border-color: rgba(21, 128, 61, 0.25);
+  color: var(--tp-green-dark);
+}
+
+.truth-ticker-pill.is-neg {
+  background: var(--tp-red-light);
+  border-color: rgba(220, 38, 38, 0.25);
+  color: var(--tp-red);
+}
+
+/* ── 7.8 Comparativo por Cenário — Método Ouro ── */
+.truth-scenarios-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.truth-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.truth-section-eyebrow {
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tp-text-sub);
+  margin-bottom: 4px;
+}
+
+.truth-section-header h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--tp-navy);
+}
+
+.truth-scenarios-grid,
+.truth-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.truth-scenario-card {
+  position: relative;
+  overflow: hidden;
+  padding: 22px 24px 20px;
+  gap: 14px;
+  border-top: 3px solid var(--tp-green);
+}
+
+.truth-scenario-card.scenario-volatility {
+  border-top-color: #0EA5E9;
+}
+
+.truth-scenario-card.scenario-trend {
+  border-top-color: #10B981;
+}
+
+.truth-scenario-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.truth-scenario-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.truth-scenario-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.truth-scenario-code {
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--tp-surface-subtle);
+  border: 1px solid var(--tp-border);
+  color: var(--tp-navy);
+}
+
+.truth-scenario-class {
+  font-size: 10.5px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--tp-text-sub);
+}
+
+.truth-scenario-sample {
+  font-size: 11.5px;
+  color: var(--tp-text-sub);
+}
+
+.truth-scenario-identity h3 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--tp-navy);
+}
+
+.truth-scenario-winrate {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--tp-surface-subtle);
+  border: 1px solid var(--tp-border);
+}
+
+.truth-scenario-wr-val {
+  font-size: 20px;
+  font-weight: 850;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  color: var(--tp-navy);
+}
+
+.truth-scenario-wr-lbl {
+  font-size: 10px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--tp-text-sub);
+}
+
+.truth-scenario-wr-bar {
+  height: 5px;
+  width: 100%;
+  border-radius: 999px;
+  background: var(--tp-border);
+  overflow: hidden;
+}
+
+.truth-scenario-wr-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: #10B981;
+  transition: width 0.3s ease;
+}
+
+.truth-scenario-card.scenario-volatility .truth-scenario-wr-fill {
+  background: #0EA5E9;
+}
+
+.truth-scenario-warning {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #FEF3C7;
+  border: 1px solid #FDE68A;
+  color: #92400E;
+}
+
+.truth-scenario-warning svg {
+  flex-shrink: 0;
+}
+
+.truth-scenario-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.truth-scenario-metric-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--tp-surface-subtle);
+  border: 1px solid var(--tp-border);
+}
+
+.truth-scenario-metric-tile small {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--tp-text-sub);
+}
+
+.truth-scenario-metric-val {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--tp-navy);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.truth-scenario-metric-val.is-compact {
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.truth-scenario-metric-val.positive {
+  color: var(--tp-green-dark);
+}
+
+.truth-scenario-metric-val.negative {
+  color: var(--tp-red);
+}
+
+.truth-scenario-metric-val.muted {
+  color: var(--tp-text-sub);
+}
+
+.truth-scenario-metric-sub {
+  font-size: 11px;
+  color: var(--tp-text-sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.truth-sep {
+  opacity: 0.45;
+  margin: 0 2px;
+}
+
+.truth-nowrap {
+  white-space: nowrap;
+  display: inline-block;
+}
+
+.truth-legacy-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 12px;
+  background: var(--tp-surface-subtle);
+  border: 1px solid var(--tp-border);
+  color: var(--tp-text-sub);
+}
+
+.truth-legacy-dot {
+  opacity: 0.45;
 }
 
 /* ── 8. Tabelas Institucionais ── */
@@ -473,6 +1222,7 @@ body:has(#analytics.active) .content {
   font-size: 13px;
   text-align: right;
   background: #FFFFFF;
+  font-variant-numeric: tabular-nums;
 }
 
 .truth-table th,
@@ -499,7 +1249,7 @@ body:has(#analytics.active) .content {
   border-bottom: none;
 }
 
-.truth-table tr:hover td {
+.truth-table tbody tr:hover td {
   background: #F8FAFC;
 }
 
@@ -513,15 +1263,29 @@ body:has(#analytics.active) .content {
   font-weight: 750;
 }
 
+.truth-empty-row {
+  text-align: center !important;
+  color: var(--tp-text-sub);
+  padding: 20px !important;
+}
+
+.truth-monthly-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 /* ── 9. Badges e Barras de Progresso ── */
 .truth-badge {
   display: inline-flex;
   align-items: center;
-  padding: 4px 10px;
+  padding: 5px 11px;
   border-radius: 999px;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .truth-badge.good {
@@ -564,11 +1328,16 @@ body:has(#analytics.active) .content {
 }
 
 .truth-progress-track {
-  height: 8px;
+  height: 7px;
   border-radius: 999px;
   background: #E2E8F0;
   overflow: hidden;
-  margin-top: 8px;
+  margin-top: 14px;
+}
+
+.truth-dual-track {
+  display: flex;
+  gap: 2px;
 }
 
 .truth-progress-fill {
@@ -578,12 +1347,28 @@ body:has(#analytics.active) .content {
   transition: width 0.3s ease;
 }
 
-/* ── 10. Super Destaques (Eficiência & ROCE) ── */
+.truth-dual-track .truth-progress-fill {
+  border-radius: 999px;
+}
+
+.truth-progress-fill.is-pos {
+  background: var(--tp-chart-green);
+}
+
+.truth-progress-fill.is-neg {
+  background: var(--tp-chart-red);
+}
+
+.truth-progress-fill.is-dir-short {
+  background: #64748B;
+}
+
+/* ── 10. Super Destaques (Eficiência, SQN, Monte Carlo & Comportamento) ── */
 .truth-hero-metric-card {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 24px;
+  padding: 26px 28px;
   border: 1px solid var(--tp-border);
   border-radius: var(--tp-radius-lg);
   background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%);
@@ -591,67 +1376,253 @@ body:has(#analytics.active) .content {
 }
 
 .truth-hero-metric-title {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--tp-green);
-  margin-bottom: 6px;
+  letter-spacing: 0.12em;
+  color: var(--tp-green-dark);
+  margin-bottom: 8px;
 }
 
 .truth-hero-metric-val {
-  font-size: clamp(32px, 3vw, 42px);
+  font-size: clamp(32px, 3vw, 44px);
   font-weight: 850;
   color: var(--tp-navy);
   letter-spacing: -0.04em;
   line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.truth-hero-metric-val.good {
+  color: var(--tp-green-dark);
+}
+
+.truth-hero-metric-val.bad {
+  color: var(--tp-red);
 }
 
 .truth-hero-metric-desc {
-  font-size: 13px;
+  font-size: 13.5px;
   color: var(--tp-text-sub);
   margin-top: 10px;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
 .truth-hero-metric-footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 8px 14px;
   font-size: 12px;
   color: var(--tp-text-sub);
   border-top: 1px solid var(--tp-border);
-  padding-top: 12px;
-  margin-top: 16px;
+  padding-top: 14px;
+  margin-top: 18px;
+  font-variant-numeric: tabular-nums;
 }
 
-/* ── 11. Responsive Breakpoints ── */
-@media (max-width: 1200px) {
-  .truth-section-grid {
+.truth-sqn-box {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 14px 0;
+}
+
+.truth-sqn-score {
+  font-size: 38px;
+  font-weight: 850;
+  color: var(--tp-navy);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.truth-sqn-badge-wrap {
+  margin-top: 8px;
+}
+
+.truth-sqn-desc {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--tp-text-sub);
+  line-height: 1.55;
+}
+
+.truth-grade-section {
+  margin-top: 16px;
+  border-top: 1px solid var(--tp-border);
+  padding-top: 14px;
+}
+
+.truth-grade-heading {
+  margin: 0 0 10px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--tp-navy);
+}
+
+.truth-grade-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+}
+
+.truth-grade-tile {
+  padding: 12px 13px;
+  border: 1px solid var(--tp-border);
+  border-radius: var(--tp-radius-sm);
+  background: var(--tp-surface-subtle);
+}
+
+.truth-grade-val {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--tp-navy);
+  margin-top: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.truth-grade-val small {
+  font-size: 10.5px;
+  color: var(--tp-text-sub);
+  font-weight: 600;
+}
+
+.truth-grade-meta {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--tp-text-sub);
+}
+
+.truth-mc-heading {
+  margin-top: 4px !important;
+}
+
+.truth-mc-grid {
+  margin-top: 6px;
+}
+
+.truth-mc-tile {
+  padding: 16px 18px;
+  border: 1px solid var(--tp-border);
+  border-radius: var(--tp-radius-md);
+  background: var(--tp-surface-subtle);
+}
+
+.truth-mc-step {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--tp-text-sub);
+}
+
+.truth-mc-subtitle {
+  font-size: 12px;
+  color: var(--tp-text-sub);
+  margin-top: 4px;
+}
+
+.truth-mc-val {
+  font-size: 24px;
+  font-weight: 850;
+  color: var(--tp-navy);
+  display: block;
+  margin: 6px 0 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.truth-mc-val.positive {
+  color: var(--tp-green-dark);
+}
+
+.truth-mc-val.negative {
+  color: var(--tp-red);
+}
+
+.truth-mc-foot {
+  font-size: 11px;
+  color: var(--tp-text-sub);
+}
+
+.truth-process-note {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--tp-text-sub);
+  line-height: 1.65;
+}
+
+/* ── 11. Responsive Breakpoints (Notebook, Widescreen & Ultrawide) ── */
+@media (min-width: 1800px) {
+  .truth-chart-plot {
+    height: 268px;
+  }
+  .truth-hero {
+    min-height: 168px;
+    padding: 32px 38px;
+  }
+}
+
+@media (max-width: 1440px) {
+  .truth-filter-fields {
+    grid-template-columns: repeat(4, minmax(140px, 1fr));
+  }
+}
+
+@media (max-width: 1280px) {
+  .truth-kpi-grid,
+  .truth-kpi-grid.cols-5 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .truth-section-grid,
+  .truth-scenarios-grid,
+  .truth-charts-grid {
     grid-template-columns: 1fr;
   }
   .truth-section-grid.three-col,
   .truth-section-grid.four-col {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 800px) {
+@media (max-width: 860px) {
   .truth-hero {
     flex-direction: column;
     align-items: flex-start;
+    padding: 22px 20px;
   }
   .truth-filter-bar {
     flex-direction: column;
     align-items: stretch;
   }
+  .truth-filter-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    flex-basis: auto;
+  }
   .truth-filter-actions {
     margin-left: 0;
     width: 100%;
+    flex-wrap: wrap;
     justify-content: flex-start;
+  }
+  .truth-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .truth-scenario-metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .truth-section-grid.three-col,
   .truth-section-grid.four-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 540px) {
+  .truth-kpi-grid,
+  .truth-filter-fields,
+  .truth-scenario-metrics-grid {
     grid-template-columns: 1fr;
   }
 }

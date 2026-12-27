@@ -23,7 +23,17 @@ async function list(userId) {
   const [movements, allocations, trades, snapshots, settings, adjustments] = await Promise.all([
     database.query(`SELECT id, movement_type, amount, occurred_at, note FROM app.wealth_movements WHERE user_id = $1 ORDER BY occurred_at DESC, created_at DESC`, [userId]),
     database.query(`SELECT id, label, asset_class, amount, target_pct, sort_order FROM app.wealth_allocations WHERE user_id = $1 ORDER BY sort_order, created_at`, [userId]),
-    database.query(`SELECT t.status, t.direction, t.entry_price, t.executed_quantity, COALESCE(events.items, '[]'::jsonb) AS events FROM app.trades t LEFT JOIN LATERAL (SELECT jsonb_agg(jsonb_build_object('type', e.event_type, 'quantity', e.quantity, 'price', e.price) ORDER BY e.occurred_at, e.created_at) AS items FROM app.trade_events e WHERE e.trade_id = t.id) events ON true WHERE t.user_id = $1`, [userId]),
+    database.query(
+      `SELECT COALESCE(SUM(
+         (COALESCE(e.price, 0) - COALESCE(t.entry_price, 0))
+         * (CASE WHEN t.direction = 'short' THEN -1 ELSE 1 END)
+         * COALESCE(e.quantity, 0)
+       ), 0) AS strategy_result
+       FROM app.trades t
+       JOIN app.trade_events e ON e.trade_id = t.id
+       WHERE t.user_id = $1 AND e.event_type IN ('peeloff', 'close')`,
+      [userId]
+    ),
     database.query(`SELECT snapshot_type, amount, occurred_at FROM app.wealth_snapshots WHERE user_id = $1 ORDER BY occurred_at`, [userId]),
     database.query(`SELECT strategy_base FROM app.wealth_settings WHERE user_id = $1`, [userId]),
     database.query(`SELECT id, previous_amount, new_amount, reason, adjusted_at FROM app.wealth_adjustments WHERE user_id = $1 ORDER BY adjusted_at DESC, created_at DESC`, [userId]).catch(() => ({ rows: [] }))
@@ -31,7 +41,13 @@ async function list(userId) {
   const movementRows = movements.rows.map(row => ({ id: row.id, type: row.movement_type, amount: Number(row.amount), occurredAt: row.occurred_at, note: row.note }));
   const deposited = movementRows.filter(row => row.type === 'deposit').reduce((sum, row) => sum + row.amount, 0);
   const withdrawn = movementRows.filter(row => row.type === 'withdrawal').reduce((sum, row) => sum + row.amount, 0);
-  const strategyResult = trades.rows.reduce((total, trade) => { const sign = trade.direction === 'short' ? -1 : 1; const entry = Number(trade.entry_price || 0); return total + trade.events.filter(event => ['peeloff', 'close'].includes(event.type)).reduce((sum, event) => sum + (Number(event.price || 0) - entry) * sign * Number(event.quantity || 0), 0); }, 0);
+  const strategyResult = trades.rows[0]?.strategy_result != null
+    ? Number(trades.rows[0].strategy_result)
+    : trades.rows.reduce((total, trade) => {
+        const sign = trade.direction === 'short' ? -1 : 1;
+        const entry = Number(trade.entry_price || 0);
+        return total + (trade.events || []).filter(event => ['peeloff', 'close'].includes(event.type)).reduce((sum, event) => sum + (Number(event.price || 0) - entry) * sign * Number(event.quantity || 0), 0);
+      }, 0);
   const snapshotRows = snapshots.rows.map(row => ({ type: row.snapshot_type, amount: Number(row.amount), occurredAt: row.occurred_at }));
   const latest = type => [...snapshotRows].reverse().find(row => row.type === type)?.amount;
   const strategyBase = Number(settings.rows[0]?.strategy_base || 0);

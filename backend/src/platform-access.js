@@ -69,8 +69,17 @@ async function start(userId, payload = {}) {
   });
 }
 
+const HEARTBEAT_WRITE_MIN_INTERVAL_MS = 25000;
+const lastHeartbeatCache = new Map();
+
 async function heartbeat(userId, value) {
   const id = sessionId(value);
+  const cacheKey = `${userId}:${id}`;
+  const cached = lastHeartbeatCache.get(cacheKey);
+  const nowMs = Date.now();
+  if (cached && nowMs - cached.writtenAt < HEARTBEAT_WRITE_MIN_INTERVAL_MS) {
+    return { ...cached.row, last_seen_at: new Date(nowMs).toISOString() };
+  }
   let result = await database.query(`UPDATE app.platform_access_sessions SET last_seen_at = now()
     WHERE id = $1 AND user_id = $2 AND closed_at IS NULL
     RETURNING id, opened_at, last_seen_at`, [id, userId]);
@@ -81,11 +90,17 @@ async function heartbeat(userId, value) {
       RETURNING id, opened_at, last_seen_at`, [id, userId]);
   }
   if (!result.rowCount) throw invalid('Sessão de acesso não está ativa.');
+  if (lastHeartbeatCache.size >= 500) {
+    const oldestKey = lastHeartbeatCache.keys().next().value;
+    if (oldestKey !== undefined) lastHeartbeatCache.delete(oldestKey);
+  }
+  lastHeartbeatCache.set(cacheKey, { writtenAt: nowMs, row: result.rows[0] });
   return result.rows[0];
 }
 
 async function close(userId, value) {
   const id = sessionId(value);
+  lastHeartbeatCache.delete(`${userId}:${id}`);
   const result = await database.query(`UPDATE app.platform_access_sessions
     SET closed_at = now(), last_seen_at = now(),
         duration_seconds = GREATEST(0, EXTRACT(EPOCH FROM (now() - opened_at))::integer)

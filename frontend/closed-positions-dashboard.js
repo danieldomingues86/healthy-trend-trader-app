@@ -116,6 +116,100 @@
     };
   }
 
+  const XRAY_ICON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+
+  function toWorkspaceItem(enriched) {
+    const raw = enriched?.raw || {};
+    const syncList = Array.isArray(root.synchronizedTrades) ? root.synchronizedTrades : [];
+    const matchedTrade = syncList.find(t => t && String(t.id) === String(enriched.id));
+
+    if (matchedTrade && root.TradeAnatomyModel && typeof root.TradeAnatomyModel.analyzeTrade === 'function') {
+      let sourceTrade = matchedTrade;
+      if (!matchedTrade.planningScreenshot && raw.planningScreenshot) {
+        sourceTrade = { ...sourceTrade, planningScreenshot: raw.planningScreenshot };
+      }
+      const matchedSnaps = sourceTrade.metadata?.visualSnapshots;
+      if ((!Array.isArray(matchedSnaps) || !matchedSnaps.length) && Array.isArray(raw.visualSnapshots) && raw.visualSnapshots.length) {
+        sourceTrade = {
+          ...sourceTrade,
+          metadata: { ...(sourceTrade.metadata || {}), visualSnapshots: raw.visualSnapshots }
+        };
+      }
+      return root.TradeAnatomyModel.analyzeTrade(sourceTrade);
+    }
+
+    const openedAt = raw.openedAt ? new Date(raw.openedAt) : null;
+    const closedAt = enriched.finishedAt ? new Date(enriched.finishedAt) : null;
+    const validOpen = openedAt && !Number.isNaN(openedAt.getTime());
+    const validClose = closedAt && !Number.isNaN(closedAt.getTime());
+    const durationDays = (validOpen && validClose)
+      ? Math.max(0, (closedAt - openedAt) / 86400000)
+      : null;
+    const entryPrice = Number(raw.entry || 0);
+    const stopPrice = Number(raw.initialStop || 0);
+    const qty = Number(raw.initialQty || 0);
+    const initialRisk = (entryPrice > 0 && stopPrice > 0 && qty > 0)
+      ? Math.abs(entryPrice - stopPrice) * qty
+      : 0;
+    const atr = Number.isFinite(Number(raw.atr)) ? Number(raw.atr) : null;
+    const atrPct = (atr != null && entryPrice > 0) ? (atr / entryPrice) * 100 : null;
+
+    return {
+      id: enriched.id,
+      trade: {
+        ...raw,
+        id: enriched.id,
+        ticker: enriched.asset,
+        entry_price: entryPrice || null,
+        stop_price: stopPrice || null,
+        executed_quantity: qty || null,
+        events: Array.isArray(raw.events) ? raw.events : []
+      },
+      strategyType: enriched.strategyType || 'TREND_FOLLOWING',
+      strategy_type: enriched.strategyType || 'TREND_FOLLOWING',
+      symbol: enriched.asset || '—',
+      market: raw.market || null,
+      direction: raw.direction || null,
+      setup: enriched.setupLabel,
+      setupTrigger: raw.setupTrigger || raw.setup_trigger || null,
+      triggerLabel: enriched.setupLabel,
+      grade: raw.grade || raw.rubricGrade || raw.rubric_grade || null,
+      score: Number.isFinite(Number(raw.rubricScore ?? raw.rubric_score)) ? Number(raw.rubricScore ?? raw.rubric_score) : null,
+      result: enriched.realized,
+      r: Number.isFinite(enriched.rMultiple) ? enriched.rMultiple : null,
+      initialRisk,
+      openedAt: validOpen ? openedAt : new Date(NaN),
+      closedAt: validClose ? closedAt : new Date(NaN),
+      durationDays,
+      atr,
+      atrPct,
+      assetContext: raw.assetContext || null,
+      marketContext: raw.marketContext || null,
+      relativeStrength: raw.relativeStrength || null,
+      triggerQuality: raw.triggerQuality || null,
+      fundamentals: raw.fundamentals || null,
+      responses: raw.responses || {}
+    };
+  }
+
+  function openWorkspaceForPosition(id, currentFiltered, periodTitle) {
+    const workspace = root.TradeAnalysisWorkspace || root.TradeAnatomyWorkspace;
+    if (workspace && typeof workspace.openFromList === 'function') {
+      const analyzedItems = (currentFiltered || []).map(toWorkspaceItem);
+      workspace.openFromList({
+        items: analyzedItems,
+        selectedId: id,
+        listLabel: periodTitle || 'Posições Encerradas',
+        itemTerm: 'Operação',
+        mode: 'list'
+      });
+      return;
+    }
+    if (typeof root.openPosition === 'function') {
+      root.openPosition(id);
+    }
+  }
+
   function render() {
     const container = document.getElementById('closedPositionsContainer');
     const rawClosed = Array.isArray(root.operationalState?.closedPositions)
@@ -265,7 +359,7 @@
           const isVol = it.strategyType === 'VOLATILITY_TRADING';
           const rSign = it.rMultiple >= 0 ? '+' : '';
           return `
-            <tr data-cpd-pos="${esc(it.id)}">
+            <tr class="cpd-row" data-cpd-pos="${esc(it.id)}" tabindex="0" role="button" aria-label="Abrir Raio-X de ${esc(it.asset)}">
               <td>
                 <div class="cpd-asset-cell">
                   <span class="cpd-asset-dot">${esc(it.asset.slice(0, 2))}</span>
@@ -280,9 +374,14 @@
               <td class="cpd-money ${it.realized >= 0 ? 'is-good' : 'is-bad'}">${esc(formatMoney(it.realized))}</td>
               <td class="cpd-r ${it.rMultiple >= 0 ? 'is-good' : 'is-bad'}">${rSign}${esc(formatNum(it.rMultiple, 1))}R</td>
               <td>
-                <button type="button" class="cpd-journal-btn" data-cpd-journal="${esc(it.id)}">
-                  Revisar no Diário
-                </button>
+                <div class="cpd-actions-cell">
+                  <button type="button" class="cpd-xray-btn" data-cpd-xray="${esc(it.id)}" title="Abrir análise completa (Raio-X)">
+                    ${XRAY_ICON}<span>Raio-X</span>
+                  </button>
+                  <button type="button" class="cpd-journal-btn" data-cpd-journal="${esc(it.id)}">
+                    Revisar no Diário
+                  </button>
+                </div>
               </td>
             </tr>
           `;
@@ -477,6 +576,14 @@
       });
     });
 
+    rootEl.querySelectorAll('[data-cpd-xray]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = btn.getAttribute('data-cpd-xray');
+        openWorkspaceForPosition(id, filtered, periodTitle);
+      });
+    });
+
     rootEl.querySelectorAll('[data-cpd-journal]').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -488,12 +595,15 @@
     });
 
     rootEl.querySelectorAll('[data-cpd-pos]').forEach(row => {
-      row.addEventListener('click', () => {
+      const openRow = (e) => {
+        if (e.type === 'keydown' && !['Enter', ' '].includes(e.key)) return;
+        if (e.target && e.target.closest('button')) return;
+        e.preventDefault();
         const id = row.getAttribute('data-cpd-pos');
-        if (typeof root.openPosition === 'function') {
-          root.openPosition(id);
-        }
-      });
+        openWorkspaceForPosition(id, filtered, periodTitle);
+      };
+      row.addEventListener('click', openRow);
+      row.addEventListener('keydown', openRow);
     });
   }
 

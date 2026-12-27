@@ -969,3 +969,1646 @@ body[data-theme="black"] .ta-title h2 {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   EVOLUÇÃO ESTRUTURAL & LAYOUT RESPONSIVO (#tradeanatomy)
+   Grade 5×2 de rankings sem scroll horizontal, barra 6 filtros + Atualizar,
+   5 cards de gatilhos com equilíbrio vertical, DNA comparativo e estados vazios.
+   ========================================================================== */
+#tradeanatomy .ta-page {
+  padding: clamp(20px, 2.2vw, 32px) clamp(20px, 2.4vw, 36px) 52px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* 1. Cabeçalho Objetivo e Analítico */
+#tradeanatomy .ta-hero {
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px 28px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#tradeanatomy .ta-title {
+  align-items: center;
+  gap: 16px;
+}
+
+#tradeanatomy .ta-logo {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 12px;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+#tradeanatomy .ta-eyebrow {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+}
+
+#tradeanatomy .ta-title h1 {
+  margin: 4px 0 2px;
+  font-family: inherit;
+  font-size: clamp(26px, 2.3vw, 34px);
+  font-weight: 850;
+  line-height: 1.12;
+  letter-spacing: -0.032em;
+}
+
+#tradeanatomy .ta-title h2 {
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+#tradeanatomy .ta-hero-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 440px;
+}
+
+#tradeanatomy .ta-hero-right p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  text-align: right;
+}
+
+#tradeanatomy .ta-slice-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+#tradeanatomy .ta-slice-status-pill i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  display: inline-block;
+}
+
+/* 2. Barra de Filtros (6 seletores + Atualizar em 1 linha limpa no desktop) */
+#tradeanatomy .ta-filterbar {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(120px, 1fr)) auto;
+  gap: 12px;
+  align-items: end;
+  margin: 0;
+  padding: 16px 20px;
+  border-radius: 14px;
+}
+
+#tradeanatomy .ta-filterbar label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#tradeanatomy .ta-filterbar label span {
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+#tradeanatomy .ta-filterbar select {
+  height: 40px;
+  border-radius: 9px;
+  padding: 0 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#tradeanatomy .ta-refresh {
+  height: 40px;
+  min-width: 124px;
+  padding: 0 16px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+/* 3. Resumo Financeiro */
+#tradeanatomy .ta-summary {
+  display: grid;
+  grid-template-columns: minmax(300px, 1.45fr) minmax(420px, 2fr);
+  gap: 18px;
+  padding: 20px 24px;
+  border-radius: 16px;
+}
+
+#tradeanatomy .ta-summary-primary {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 2px 4px;
+}
+
+#tradeanatomy .ta-summary-primary small {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+}
+
+#tradeanatomy .ta-summary-primary strong {
+  font-size: clamp(28px, 2.5vw, 38px);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+#tradeanatomy .ta-summary-gross-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+#tradeanatomy .ta-dot-sep {
+  opacity: 0.45;
+}
+
+#tradeanatomy .ta-summary-split-track {
+  width: 100%;
+  max-width: 340px;
+  height: 5px;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+#tradeanatomy .ta-summary-split-win {
+  height: 100%;
+  border-radius: 999px;
+}
+
+#tradeanatomy .ta-summary-secondary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: stretch;
+}
+
+#tradeanatomy .ta-summary-secondary .ta-summary-item {
+  border-left: 0;
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+
+#tradeanatomy .ta-summary-item small {
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+#tradeanatomy .ta-summary-item strong {
+  margin-top: 2px;
+  font-size: 22px;
+  font-weight: 850;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+#tradeanatomy .ta-summary-sub {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+/* 4 & 5. Rankings Top 10 Vencedores & Perdedores — Grade 5×2 Simétrica */
+#tradeanatomy .ta-ranking,
+#tradeanatomy .ta-triggers-section,
+#tradeanatomy .ta-dna,
+#tradeanatomy .ta-insights {
+  margin-top: 8px;
+  padding: 24px 26px;
+  border-radius: 16px;
+  border-top: 0;
+}
+
+#tradeanatomy .ta-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+#tradeanatomy .ta-section-question {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 6px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+#tradeanatomy .ta-q-ico {
+  display: inline-flex;
+  align-items: center;
+}
+
+#tradeanatomy .ta-section-head h2 {
+  font-size: clamp(18px, 1.5vw, 22px);
+  font-weight: 850;
+  letter-spacing: -0.02em;
+}
+
+#tradeanatomy .ta-section-head p {
+  margin: 5px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  max-width: 660px;
+}
+
+#tradeanatomy .ta-ranking-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+#tradeanatomy .ta-ranking-metrics .ta-summary-item {
+  min-width: 130px;
+  padding: 10px 16px;
+}
+
+#tradeanatomy .ta-ranking-metrics .ta-summary-item strong {
+  font-size: 16px;
+}
+
+/* Grade 5×2 responsiva substituindo o carrossel horizontal */
+#tradeanatomy .ta-card-rail.has-items {
+  display: grid;
+  grid-auto-flow: row;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-auto-columns: unset;
+  align-items: stretch;
+  gap: 14px;
+  overflow-x: visible;
+  padding: 0;
+}
+
+#tradeanatomy .ta-card-rail.is-empty {
+  display: block;
+  overflow: visible;
+  padding: 0;
+}
+
+#tradeanatomy .ta-trade-card {
+  position: relative;
+  min-height: 222px;
+  padding: 16px 16px 14px;
+  border-radius: 13px;
+  gap: 0;
+  overflow: hidden;
+}
+
+#tradeanatomy .ta-trade-card.rank-1,
+#tradeanatomy .ta-trade-card.rank-2,
+#tradeanatomy .ta-trade-card.rank-3 {
+  min-height: 222px;
+}
+
+#tradeanatomy .ta-rank {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+#tradeanatomy .ta-rank-num {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+#tradeanatomy .ta-grade-chip {
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+#tradeanatomy .ta-card-header-id {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+#tradeanatomy .ta-card-symbol {
+  margin-top: 0;
+  font-size: 19px;
+  font-weight: 850;
+  letter-spacing: -0.015em;
+}
+
+#tradeanatomy .ta-card-market {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+#tradeanatomy .ta-result {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+#tradeanatomy .ta-result strong {
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+#tradeanatomy .ta-result-r {
+  display: inline-flex;
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+#tradeanatomy .ta-card-meta {
+  margin-top: 14px;
+  padding-top: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#tradeanatomy .ta-card-trigger,
+#tradeanatomy .ta-card-essential {
+  margin-top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+}
+
+#tradeanatomy .ta-card-trigger small,
+#tradeanatomy .ta-card-essential span {
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+#tradeanatomy .ta-card-trigger b,
+#tradeanatomy .ta-card-essential b {
+  margin-left: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#tradeanatomy .ta-card-link {
+  margin-top: auto;
+  padding: 12px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+#tradeanatomy .ta-card-link span {
+  float: none;
+}
+
+/* 6. Eficiência dos Gatilhos (5 unidades analíticas equilibradas) */
+#tradeanatomy .ta-section-status-chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+#tradeanatomy .ta-triggers-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 4px;
+}
+
+#tradeanatomy .ta-trigger-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 18px;
+  border-radius: 14px;
+  min-height: 256px;
+}
+
+#tradeanatomy .ta-trigger-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 0;
+}
+
+#tradeanatomy .ta-trigger-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+#tradeanatomy .ta-trigger-card-head h3 {
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+#tradeanatomy .ta-trigger-sample-flag {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+#tradeanatomy .ta-trigger-count-pill {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#tradeanatomy .ta-trigger-primary-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+#tradeanatomy .ta-trigger-net small,
+#tradeanatomy .ta-trigger-winrate small {
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+#tradeanatomy .ta-trigger-net strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+
+#tradeanatomy .ta-trigger-winrate {
+  text-align: right;
+}
+
+#tradeanatomy .ta-trigger-winrate strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 17px;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
+
+#tradeanatomy .ta-trigger-ratio-bar {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+#tradeanatomy .ta-trigger-ratio-win {
+  height: 100%;
+  border-radius: 999px;
+}
+
+#tradeanatomy .ta-trigger-card-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 4px;
+  border-top: 0;
+}
+
+#tradeanatomy .ta-trigger-card-stat {
+  padding: 9px 10px;
+  border-radius: 9px;
+}
+
+#tradeanatomy .ta-trigger-card-stat small {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+#tradeanatomy .ta-trigger-card-stat strong {
+  margin-top: 3px;
+  font-size: 14.5px;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 7. DNA dos Vencedores × Perdedores — Painel Comparativo */
+#tradeanatomy .ta-dna-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#tradeanatomy .ta-dna-legend-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+#tradeanatomy .ta-dna-legend-pill i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+#tradeanatomy .ta-dna-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 4px;
+}
+
+#tradeanatomy .ta-dna-row {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 11px;
+  padding: 15px 18px;
+  border-radius: 12px;
+  border-bottom: 0;
+}
+
+#tradeanatomy .ta-dna-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+
+#tradeanatomy .ta-dna-row h3 {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+#tradeanatomy .ta-dna-delta {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+#tradeanatomy .ta-dna-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+#tradeanatomy .ta-dna-bar {
+  display: grid;
+  grid-template-columns: 78px minmax(80px, 1fr) 44px 66px;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+}
+
+#tradeanatomy .ta-dna-side {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+#tradeanatomy .ta-dna-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  display: block;
+}
+
+#tradeanatomy .ta-dna-pct {
+  font-size: 12.5px;
+  font-weight: 850;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#tradeanatomy .ta-dna-obs {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 8. Conclusões deste Recorte — Dossiês de Inteligência */
+#tradeanatomy .ta-insight-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 4px;
+}
+
+#tradeanatomy .ta-insight-grid article {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px 24px;
+  border-radius: 14px;
+  min-height: 0;
+}
+
+#tradeanatomy .ta-insight-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+#tradeanatomy .ta-insight-icon {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#tradeanatomy .ta-insight-grid h3 {
+  margin: 0 0 3px;
+  font-size: 15.5px;
+  font-weight: 850;
+}
+
+#tradeanatomy .ta-insight-grid p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+#tradeanatomy .ta-tags {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#tradeanatomy .ta-tags .ta-pattern-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 1.2fr) minmax(80px, 1fr) 44px 48px;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+#tradeanatomy .ta-pattern-label {
+  font-weight: 750;
+  font-size: 12px;
+}
+
+#tradeanatomy .ta-pattern-bar-wrap {
+  height: 6px;
+  border-radius: 999px;
+  overflow: hidden;
+  display: block;
+}
+
+#tradeanatomy .ta-pattern-bar-wrap em {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+
+#tradeanatomy .ta-pattern-pct {
+  text-align: right;
+  font-size: 12.5px;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
+
+#tradeanatomy .ta-pattern-obs {
+  text-align: right;
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+#tradeanatomy .ta-insight-empty {
+  padding: 16px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* 9. Estado Vazio Institucional Compacto */
+#tradeanatomy .ta-empty-state {
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  text-align: left;
+  gap: 16px;
+  padding: 22px 24px;
+  border-radius: 12px;
+}
+
+#tradeanatomy .ta-empty-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+#tradeanatomy .ta-empty-body {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+#tradeanatomy .ta-empty-tag {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+#tradeanatomy .ta-empty-body h4 {
+  margin: 2px 0 0;
+  font-size: 14.5px;
+  font-weight: 800;
+}
+
+#tradeanatomy .ta-empty-body p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  max-width: 620px;
+}
+
+#tradeanatomy .ta-empty-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+#tradeanatomy .ta-empty-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+#tradeanatomy .ta-empty-chip small {
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Breakpoints Responsivos */
+@media (max-width: 1520px) {
+  #tradeanatomy .ta-triggers-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1420px) {
+  #tradeanatomy .ta-card-rail.has-items {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1200px) {
+  #tradeanatomy .ta-filterbar {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #tradeanatomy .ta-refresh {
+    grid-column: 1 / -1;
+  }
+  #tradeanatomy .ta-card-rail.has-items {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1080px) {
+  #tradeanatomy .ta-hero {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  #tradeanatomy .ta-hero-right {
+    align-items: flex-start;
+    max-width: none;
+  }
+  #tradeanatomy .ta-hero-right p {
+    text-align: left;
+  }
+  #tradeanatomy .ta-summary {
+    grid-template-columns: 1fr;
+  }
+  #tradeanatomy .ta-dna-list,
+  #tradeanatomy .ta-insight-grid {
+    grid-template-columns: 1fr;
+  }
+  #tradeanatomy .ta-triggers-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  #tradeanatomy .ta-filterbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #tradeanatomy .ta-summary-secondary {
+    grid-template-columns: 1fr;
+  }
+  #tradeanatomy .ta-card-rail.has-items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #tradeanatomy .ta-triggers-grid {
+    grid-template-columns: 1fr;
+  }
+  #tradeanatomy .ta-ranking-metrics {
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
+}
+
+@media (max-width: 520px) {
+  #tradeanatomy .ta-card-rail.has-items {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   TRADE ANALYSIS WORKSPACE — SUBSTITUIÇÃO DO DRAWER LATERAL DO RAIO-X
+   Camada dedicada centralizada (~90vw × 90vh), protagonismo da fotografia,
+   zoom/pan/comparação, contexto em 4 grupos e navegação no ranking.
+   ========================================================================== */
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(14px, 2.5vh, 28px) clamp(14px, 2.5vw, 32px);
+  background: rgba(5, 7, 10, 0.72);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  animation: ta-ws-fade-in 0.16s ease both;
+}
+
+#tradeanatomy .ta-ws-modal,
+#tradeAnalysisWorkspaceHost .ta-ws-modal {
+  width: min(92vw, 2320px);
+  height: min(90vh, 1040px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  overflow: hidden;
+  opacity: 1;
+  animation: ta-ws-scale-in 0.16s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes ta-ws-fade-in {
+  from { opacity: 0.78; }
+  to { opacity: 1; }
+}
+
+@keyframes ta-ws-scale-in {
+  from { transform: translateY(6px) scale(0.99); }
+  to { transform: translateY(0) scale(1); }
+}
+
+/* Cabeçalho do Workspace */
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 24px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-id-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-eyebrow-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-eyebrow {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-rank-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-title-row h2 {
+  margin: 0;
+  font-size: clamp(24px, 2vw, 30px);
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-subtitle {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-subtitle i {
+  font-style: normal;
+  opacity: 0.45;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+/* Navegação entre operações do ranking */
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 6px;
+  border-radius: 11px;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-nav-pos {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 6px;
+  min-width: 116px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-nav-pos strong {
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-nav-pos small {
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+/* Resultado Financeiro Protagonista no Cabeçalho */
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-result-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  padding-left: 14px;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-result-hero small {
+  font-size: 9.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-result-nums {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-result-nums strong {
+  font-size: clamp(20px, 1.7vw, 25px);
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-result-r {
+  padding: 3px 9px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-close-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+/* Corpo Principal — Split Amplo (Fotografia + Contexto em 4 Grupos) */
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.42fr) minmax(390px, 0.92fr);
+  overflow: hidden;
+}
+
+/* Painel Esquerdo — Fotografia da Operação */
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-media-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 16px 20px 14px;
+  gap: 12px;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-media-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-media-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-pane-label {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-photo-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 9px;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-photo-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-phase-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-zoom-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 30px;
+  min-width: 30px;
+  padding: 0 9px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-tool-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-zoom-readout {
+  min-width: 44px;
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Stage da Fotografia */
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-photo-stage {
+  flex: 1;
+  min-height: 280px;
+  border-radius: 13px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-photo-viewport {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 12px;
+  user-select: none;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-photo-viewport.is-pannable {
+  cursor: grab;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-photo-viewport.is-dragging {
+  cursor: grabbing;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-photo-viewport.is-contain .ta-ws-photo-img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 6px;
+  transition: transform 0.12s ease-out;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-photo-viewport.is-original .ta-ws-photo-img {
+  max-width: none;
+  max-height: none;
+  width: auto;
+  height: auto;
+  border-radius: 6px;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-photo-viewport.is-dragging .ta-ws-photo-img {
+  transition: none;
+}
+
+/* Comparação lado a lado (Entrada × Saída) */
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-compare-grid {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 12px;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-compare-pane {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 10px;
+  padding: 10px;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-compare-pane figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  flex-wrap: wrap;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-compare-pane-id {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-compare-pane-meta {
+  font-size: 10.5px;
+  opacity: 0.78;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-compare-expand-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.26);
+  background: rgba(255, 255, 255, 0.05);
+  color: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-compare-canvas {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-compare-canvas img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 6px;
+  cursor: zoom-in;
+}
+
+/* Estados de Carregamento, Erro e Ausência de Fotografia */
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-photo-skeleton,
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-photo-empty,
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-photo-error {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 28px;
+  gap: 10px;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-skel-shimmer {
+  width: min(82%, 520px);
+  height: min(62%, 300px);
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.03) 75%);
+  background-size: 200% 100%;
+  animation: ta-ws-shimmer 1.4s infinite linear;
+}
+
+@keyframes ta-ws-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-skel-caption {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-photo-empty-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-photo-empty-tag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-photo-empty h4,
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-photo-error h4 {
+  margin: 2px 0 0;
+  font-size: 15.5px;
+  font-weight: 800;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-photo-empty p,
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-photo-error p {
+  margin: 0;
+  max-width: 460px;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-retry-btn {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-media-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  flex-shrink: 0;
+}
+
+/* Painel Direito — Contexto Operacional em 4 Grupos */
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-context-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px 20px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-group {
+  border-radius: 13px;
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-group-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-group-ico {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-group-head h3 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-group-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-field {
+  border-radius: 9px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-field span {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-field strong {
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  word-break: break-word;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-field.is-empty-val strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-context-footer {
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+:is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-original-btn {
+  width: 100%;
+  height: 42px;
+  padding: 0 16px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+/* Responsividade do Trade Analysis Workspace */
+@media (max-width: 1180px) {
+  :is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-modal {
+    width: 96vw;
+    height: 94vh;
+  }
+  :is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-body {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+  :is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-media-pane {
+    min-height: 420px;
+  }
+  :is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-context-pane {
+    overflow-y: visible;
+    border-left: 0 !important;
+  }
+}
+
+@media (max-width: 760px) {
+  :is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-backdrop {
+    padding: 8px;
+  }
+  :is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-modal {
+    width: 100%;
+    height: 96vh;
+    border-radius: 14px;
+  }
+  :is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-header {
+    padding: 14px 16px;
+  }
+  :is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-header-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+  :is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-result-hero {
+    align-items: flex-start;
+    padding-left: 0;
+  }
+  :is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-compare-grid,
+  :is(#tradeanatomy, #tradeAnalysisWorkspaceHost) .ta-ws-group-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+#tradeAnalysisWorkspaceHost .ta-grade-chip {
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}

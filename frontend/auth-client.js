@@ -1,5 +1,9 @@
 (() => {
-  const API = window.HEALTHY_TREND_API_URL || 'http://localhost:8787';
+  const API = window.HEALTHY_TREND_API_URL || (
+    typeof window !== 'undefined' && /^https?:$/i.test(window.location?.protocol || '')
+      ? window.location.origin
+      : 'http://localhost:8787'
+  );
   const TOKEN_KEY = 'healthy-trend-session-token';
   const ACCESS_SESSION_KEY = 'healthy-trend-platform-access-session';
   const memory = { token: null };
@@ -61,15 +65,33 @@
   async function request(path, options = {}) {
     const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
     if (token()) headers.Authorization = `Bearer ${token()}`;
+    const timeoutMs = Number.isFinite(Number(options.timeoutMs))
+      ? Number(options.timeoutMs)
+      : (path.startsWith('/api/auth/') ? 15000 : 0);
     const fetchOptions = { ...options, headers };
+    delete fetchOptions.timeoutMs;
     if (fetchOptions.body && typeof fetchOptions.body === 'object' && !(fetchOptions.body instanceof FormData) && !(fetchOptions.body instanceof Blob)) {
       fetchOptions.body = JSON.stringify(fetchOptions.body);
+    }
+    let controller = null;
+    let timerId = null;
+    if (timeoutMs > 0 && typeof AbortController !== 'undefined' && !fetchOptions.signal) {
+      controller = new AbortController();
+      fetchOptions.signal = controller.signal;
+      timerId = window.setTimeout(() => controller.abort(), timeoutMs);
     }
     let response;
     try {
       response = await fetch(`${API}${path}`, fetchOptions);
     } catch (networkError) {
+      if (networkError?.name === 'AbortError') {
+        const timeoutErr = new Error('O servidor demorou muito para responder. Tente novamente.');
+        timeoutErr.isNetworkError = true;
+        throw handleApiError(timeoutErr, path, fetchOptions, 0);
+      }
       throw handleApiError(networkError, path, fetchOptions, 0);
+    } finally {
+      if (timerId !== null) window.clearTimeout(timerId);
     }
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) {

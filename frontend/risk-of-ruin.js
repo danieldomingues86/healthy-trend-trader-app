@@ -1207,55 +1207,100 @@
     const ci = sim?.confidenceInterval95;
     const exceeds = isSufficient && sim.ruinProbabilityPct > cfg.ruinProbabilityTolerancePct;
 
+    const survivalProbPct = isSufficient
+      ? Math.max(0, Math.min(100, 100 - Number(sim.ruinProbabilityPct || 0)))
+      : null;
+    const ruinBarPct = isSufficient
+      ? Math.max(2, Math.min(100, Number(sim.ruinProbabilityPct || 0)))
+      : 0;
+    const ddRatioPct = cfg.maxDrawdownLimitPct > 0
+      ? Math.max(0, Math.min(100, (Number(sim.sampleStats.observedCurrentDrawdownPct || 0) / Number(cfg.maxDrawdownLimitPct)) * 100))
+      : 0;
+    const statusTone = !isSufficient ? 'neutral' : (rec.shouldReduceHand ? 'warn' : 'good');
+
     return `
-      <section class="wealth-card wealth-panel ror-wealth-summary-card" style="margin-bottom: 20px; cursor: pointer;" onclick="typeof go==='function'&&go('riskofruin')" role="region" aria-label="Resumo de Proteção Patrimonial Risco de Ruína">
-        <header class="panel-header" style="margin-bottom: 14px;">
-          <div>
-            <span style="font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted, #52665c);">PROTEÇÃO PATRIMONIAL · MONTE CARLO (${cfg.horizonTrades} TRADES)</span>
-            <h2 style="margin-top: 2px;">Risco de Ruína & Sobrevivência Estatística</h2>
+      <section class="wealth-card wealth-panel ror-wealth-summary-card is-tone-${statusTone}" onclick="typeof go==='function'&&go('riskofruin')" role="region" aria-label="Resumo de Proteção Patrimonial Risco de Ruína">
+        <header class="panel-header ror-wealth-header">
+          <div class="ror-wealth-title-group">
+            <span class="ror-wealth-kicker">
+              <span class="ror-wealth-kicker-dot" aria-hidden="true"></span>
+              PROTEÇÃO PATRIMONIAL · MONTE CARLO (${cfg.horizonTrades} TRADES)
+            </span>
+            <h2>Risco de Ruína & Sobrevivência Estatística</h2>
             <p>Estimativa baseada no histórico real encerrado (${sim.sampleStats.count} trade${sim.sampleStats.count === 1 ? '' : 's'}) · Último cálculo: ${esc(fmtDateTimeBR(sim.calculatedAt))}</p>
           </div>
-          <div class="panel-header-actions" style="display: flex; align-items: center; gap: 10px;">
+          <div class="panel-header-actions ror-wealth-actions">
             <span class="ror-tp-status-pill ${!isSufficient ? '' : (rec.shouldReduceHand ? 'warn' : 'good')}">
               ${!isSufficient
                 ? `Amostra insuficiente (${sim.sampleStats.count}/${cfg.minSampleRequired})`
-                : (rec.shouldReduceHand ? `⚠️ Recomendação: reduzir mão p/ ${fmtPct(rec.recommendedRiskPct, 2)}` : '✓ Risco dentro da tolerância')}
+                : (rec.shouldReduceHand ? `Recomendação: reduzir mão p/ ${fmtPct(rec.recommendedRiskPct, 2)}` : '✓ Risco dentro da tolerância')}
             </span>
-            <button type="button" class="btn-policy-link" onclick="event.stopPropagation();typeof go==='function'&&go('riskofruin')">Abrir análise completa →</button>
+            <button type="button" class="btn-policy-link ror-wealth-cta" onclick="event.stopPropagation();typeof go==='function'&&go('riskofruin')">Abrir análise completa →</button>
           </div>
         </header>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px;">
-          <div style="padding: 12px 14px; border-radius: 12px; background: rgba(15,42,32,0.03); border: 1px solid var(--line, #dce6df);">
-            <small style="display:block;font-size:11px;color:var(--muted);">Prob. de atingir ${fmtNum(cfg.maxDrawdownLimitPct, 0)}% DD</small>
-            <strong style="font-size:20px;font-weight:800;color:${!isSufficient ? 'var(--ink)' : (exceeds ? '#dc2626' : '#15803d')};">
+        <div class="ror-wealth-grid">
+          <div class="ror-wealth-kpi is-primary ${exceeds ? 'is-alert' : (isSufficient ? 'is-healthy' : '')}">
+            <div class="ror-wealth-kpi-top">
+              <span class="ror-wealth-kpi-tag">PROJEÇÃO ESTATÍSTICA</span>
+              ${isSufficient ? `<span class="ror-wealth-survival-chip">Sobrevivência: <strong>${fmtPct(survivalProbPct, 1)}</strong></span>` : ''}
+            </div>
+            <small class="ror-wealth-kpi-label">Prob. de atingir ${fmtNum(cfg.maxDrawdownLimitPct, 0)}% DD</small>
+            <strong class="ror-wealth-kpi-val ${!isSufficient ? 'is-neutral' : (exceeds ? 'is-bad' : 'is-good')}">
               ${!isSufficient ? 'Dados insuf.' : (ci?.zeroOccurrences ? `0 ocorr. (≤ ${fmtPct(ci.upperPct, 2)})` : fmtPct(sim.ruinProbabilityPct, 1))}
             </strong>
-            <small style="display:block;font-size:10.5px;color:var(--muted);margin-top:2px;">
-              ${!isSufficient ? `Mínimo de ${cfg.minSampleRequired} trades fechados` : `Tolerância: ${fmtPct(cfg.ruinProbabilityTolerancePct, 1)}`}
+            ${isSufficient ? `
+              <div class="ror-wealth-meter" aria-hidden="true">
+                <div class="ror-wealth-meter-fill ${exceeds ? 'is-bad' : 'is-good'}" style="width:${ruinBarPct.toFixed(1)}%;"></div>
+              </div>
+            ` : ''}
+            <small class="ror-wealth-kpi-sub">
+              ${!isSufficient ? `Mínimo de ${cfg.minSampleRequired} trades fechados` : `Tolerância configurada: ${fmtPct(cfg.ruinProbabilityTolerancePct, 1)}`}
             </small>
           </div>
 
-          <div style="padding: 12px 14px; border-radius: 12px; background: rgba(15,42,32,0.03); border: 1px solid var(--line, #dce6df);">
-            <small style="display:block;font-size:11px;color:var(--muted);">Limite de Drawdown Configurado</small>
-            <strong style="font-size:20px;font-weight:800;">${fmtPct(cfg.maxDrawdownLimitPct, 0)}</strong>
-            <small style="display:block;font-size:10.5px;color:var(--muted);margin-top:2px;">Horizonte de ${cfg.horizonTrades} operações</small>
+          <div class="ror-wealth-kpi is-config">
+            <div class="ror-wealth-kpi-top">
+              <span class="ror-wealth-kpi-tag">LIMITE CONFIGURADO</span>
+            </div>
+            <small class="ror-wealth-kpi-label">Limite de Drawdown Configurado</small>
+            <strong class="ror-wealth-kpi-val">${fmtPct(cfg.maxDrawdownLimitPct, 0)}</strong>
+            <small class="ror-wealth-kpi-sub">Horizonte de ${cfg.horizonTrades} operações</small>
           </div>
 
-          <div style="padding: 12px 14px; border-radius: 12px; background: rgba(15,42,32,0.03); border: 1px solid var(--line, #dce6df);">
-            <small style="display:block;font-size:11px;color:var(--muted);">Drawdown Atual (do Pico Real)</small>
-            <strong style="font-size:20px;font-weight:800;">${fmtPct(sim.sampleStats.observedCurrentDrawdownPct, 1)}</strong>
-            <small style="display:block;font-size:10.5px;color:var(--muted);margin-top:2px;">Máx. histórico: ${fmtPct(sim.sampleStats.observedMaxDrawdownPct, 1)}</small>
+          <div class="ror-wealth-kpi is-live">
+            <div class="ror-wealth-kpi-top">
+              <span class="ror-wealth-kpi-tag">ESTADO ATUAL</span>
+            </div>
+            <small class="ror-wealth-kpi-label">Drawdown Atual (do Pico Real)</small>
+            <strong class="ror-wealth-kpi-val ${sim.sampleStats.observedCurrentDrawdownPct > cfg.maxDrawdownLimitPct * 0.5 ? 'is-bad' : ''}">${fmtPct(sim.sampleStats.observedCurrentDrawdownPct, 1)}</strong>
+            <div class="ror-wealth-meter is-subtle" aria-hidden="true">
+              <div class="ror-wealth-meter-fill is-neutral" style="width:${ddRatioPct.toFixed(1)}%;"></div>
+            </div>
+            <small class="ror-wealth-kpi-sub">Máx. histórico: ${fmtPct(sim.sampleStats.observedMaxDrawdownPct, 1)}</small>
           </div>
 
-          <div style="padding: 12px 14px; border-radius: 12px; background: rgba(15,42,32,0.03); border: 1px solid var(--line, #dce6df);">
-            <small style="display:block;font-size:11px;color:var(--muted);">Risco por Trade Atual</small>
-            <strong style="font-size:20px;font-weight:800;">${fmtPct(cfg.riskPerTradePct, 2)}</strong>
-            <small style="display:block;font-size:10.5px;color:var(--muted);margin-top:2px;">
+          <div class="ror-wealth-kpi is-risk ${rec.shouldReduceHand ? 'is-advisory' : ''}">
+            <div class="ror-wealth-kpi-top">
+              <span class="ror-wealth-kpi-tag">EXPOSIÇÃO POR TRADE</span>
+            </div>
+            <small class="ror-wealth-kpi-label">Risco por Trade Atual</small>
+            <strong class="ror-wealth-kpi-val">${fmtPct(cfg.riskPerTradePct, 2)}</strong>
+            <small class="ror-wealth-kpi-sub ${rec.shouldReduceHand ? 'is-warn' : 'is-good'}">
               ${rec.shouldReduceHand ? `Sugerido: ${fmtPct(rec.recommendedRiskPct, 2)} (consultivo)` : 'Alinhado à Política de Risco'}
             </small>
           </div>
         </div>
+
+        ${isSufficient && rec.shouldReduceHand ? `
+          <div class="ror-wealth-advisory">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M12 8v4m0 4h.01" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span><strong>Gestão Preventiva de Capital:</strong> a probabilidade projetada de drawdown (${fmtPct(sim.ruinProbabilityPct, 1)}) excede a tolerância de ${fmtPct(cfg.ruinProbabilityTolerancePct, 1)}. Reduzir o risco por operação para <strong>${fmtPct(rec.recommendedRiskPct, 2)}</strong> preserva a longevidade da conta no horizonte de ${cfg.horizonTrades} trades.</span>
+          </div>
+        ` : ''}
       </section>
     `;
   }

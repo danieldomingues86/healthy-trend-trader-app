@@ -368,6 +368,74 @@
     }
   ];
 
+  /**
+   * Registro reutilizável de submenus temáticos (mega menus com ilustração à direita).
+   * Para adicionar uma nova categoria no futuro, basta incluir sua entrada aqui
+   * e adicionar as duas ilustrações monocromáticas em assets/menu-themes/.
+   */
+  const FLYOUT_THEME_REGISTRY = Object.freeze({
+    'portfolio-risk': Object.freeze({
+      subtitle: 'Gestão da carteira, controle de risco e proteção do seu capital.',
+      subtitleEn: 'Portfolio management, risk control and capital protection.',
+      bgWhite: 'assets/menu-themes/carteira-risco-bg-white.jpg?v=20261224-2',
+      bgBlack: 'assets/menu-themes/carteira-risco-bg-black.jpg?v=20261224-2',
+      heroWhite: 'assets/menu-themes/carteira-risco-hero-white.png?v=20261224-2',
+      heroBlack: 'assets/menu-themes/carteira-risco-hero-black.png?v=20261224-2',
+      idealWidth: 1360,
+      headerIcon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`
+    }),
+    'training-recovery': Object.freeze({
+      subtitle: 'Conhecimento, prática e evolução contínua para o seu trading.',
+      subtitleEn: 'Knowledge, deliberate practice and continuous evolution for your trading.',
+      bgWhite: 'assets/menu-themes/treinamento-bg-white.jpg?v=20261225-4',
+      bgBlack: 'assets/menu-themes/treinamento-bg-black.jpg?v=20261225-4',
+      heroWhite: 'assets/menu-themes/treinamento-hero-white.png?v=20261225-4',
+      heroBlack: 'assets/menu-themes/treinamento-hero-black.png?v=20261225-4',
+      idealWidth: 1420,
+      headerIcon: `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 3 3 6 3s6-1 6-3v-5"/></svg>`
+    }),
+    'data-performance': Object.freeze({
+      subtitle: 'Métricas, estatísticas e análises para acompanhar sua evolução e a consistência do seu trading.',
+      subtitleEn: 'Metrics, statistics and analytics to track your evolution and trading consistency.',
+      bgWhite: 'assets/menu-themes/dados-performance-bg-white.jpg?v=20261225-1',
+      bgBlack: 'assets/menu-themes/dados-performance-bg-black.jpg?v=20261225-1',
+      heroWhite: 'assets/menu-themes/dados-performance-hero-white.png?v=20261225-1',
+      heroBlack: 'assets/menu-themes/dados-performance-hero-black.png?v=20261225-1',
+      idealWidth: 1420,
+      headerIcon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`
+    }),
+    'simulators': Object.freeze({
+      subtitle: 'Ambiente seguro para testar estratégias, cenários e gerir riscos antes de operar no mercado real.',
+      subtitleEn: 'Safe laboratory to test strategies, scenarios and manage risk before trading live markets.',
+      bgWhite: 'assets/menu-themes/simuladores-bg-white.jpg?v=20261225-1',
+      bgBlack: 'assets/menu-themes/simuladores-bg-black.jpg?v=20261225-1',
+      heroWhite: 'assets/menu-themes/simuladores-hero-white.png?v=20261225-1',
+      heroBlack: 'assets/menu-themes/simuladores-hero-black.png?v=20261225-1',
+      idealWidth: 1380,
+      headerIcon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/><polyline points="6 10 9 7 13 11 18 6"/></svg>`
+    }),
+    'market-intelligence': Object.freeze({
+      subtitle: 'Informação estratégica, contexto global e inteligência de ativos.',
+      subtitleEn: 'Strategic intelligence, global macro context and cross-asset insights.',
+      bgWhite: 'assets/menu-themes/inteligencia-mercado-bg-white.jpg?v=20261225-1',
+      bgBlack: 'assets/menu-themes/inteligencia-mercado-bg-black.jpg?v=20261225-1',
+      heroWhite: 'assets/menu-themes/inteligencia-mercado-hero-white.png?v=20261225-1',
+      heroBlack: 'assets/menu-themes/inteligencia-mercado-hero-black.png?v=20261225-1',
+      idealWidth: 1400,
+      headerIcon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>`
+    }),
+    'market-analysis': Object.freeze({
+      subtitle: 'Visão, contexto e estrutura do mercado para decisões mais assertivas.',
+      subtitleEn: 'Market vision, context and structure for sharper trading decisions.',
+      bgWhite: 'assets/menu-themes/analise-mercado-bg-white.jpg?v=20261225-3',
+      bgBlack: 'assets/menu-themes/analise-mercado-bg-black.jpg?v=20261225-3',
+      heroWhite: 'assets/menu-themes/analise-mercado-hero-white.png?v=20261225-3',
+      heroBlack: 'assets/menu-themes/analise-mercado-hero-black.png?v=20261225-3',
+      idealWidth: 1420,
+      headerIcon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v16M6 8h0M12 2v20M18 6v12"/><rect x="4" y="8" width="4" height="6" rx="0.8" fill="currentColor"/><rect x="10" y="6" width="4" height="8" rx="0.8" fill="currentColor"/><rect x="16" y="10" width="4" height="5" rx="0.8" fill="currentColor"/></svg>`
+    })
+  });
+
   class SidebarNavigation {
     constructor() {
       this.isCollapsed = false;
@@ -527,6 +595,11 @@
 
     ensureFlyoutElement() {
       if (this.flyoutEl) return;
+      this.flyoutBackdropEl = document.createElement('div');
+      this.flyoutBackdropEl.className = 'sidebar-flyout-backdrop';
+      this.flyoutBackdropEl.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(this.flyoutBackdropEl);
+
       this.flyoutEl = document.createElement('div');
       this.flyoutEl.className = 'sidebar-flyout';
       this.flyoutEl.setAttribute('role', 'menu');
@@ -921,41 +994,89 @@
       const isEn = root.appLanguage === 'en-US';
       const items = groupDef.items || [];
       const itemCount = items.length;
+      const themeCfg = FLYOUT_THEME_REGISTRY[groupDef.id] || null;
       // No maximo 3 cards por linha em telas grandes
       const maxCols = Math.min(itemCount, 3);
-      // 3 colunas: ~660px, 2 colunas: ~460px, 1 coluna: ~280px
-      const idealWidth = maxCols === 1 ? 280 : (maxCols === 2 ? 460 : 660);
+      // 3 colunas: ~660px, 2 colunas: ~460px, 1 coluna: ~280px (ou expandido para mega menu temático)
+      const idealWidth = themeCfg
+        ? (themeCfg.idealWidth || 980)
+        : (maxCols === 1 ? 280 : (maxCols === 2 ? 460 : 660));
 
-      // Render flyout content (Responsive Cards Grid — Max 3 colunas)
-      this.flyoutEl.innerHTML = `
-        <div class="flyout-header">
-          <span class="flyout-header-title">${this.localizedLabel(groupDef.id, groupDef.header || groupDef.label)}</span>
-          ${isPinned ? `<span class="flyout-pin-badge" style="font-size:9px; color:#638271; font-weight:600; cursor:pointer;" title="${isEn ? 'Click to unpin (ESC)' : 'Clique para desfixar (ESC)'}">${isEn ? 'PINNED (ESC)' : 'FIXADO (ESC)'}</span>` : ''}
-        </div>
-        <div class="flyout-cards-grid flyout-items-list nav" data-grid-cols="${maxCols}" role="menu">
-          ${items.map((sub) => {
-            const isActive = this.activePageId === sub.page;
-            const isLocked = proPages.has(sub.page) && !isProUser;
-            return `
-              <button class="flyout-card-btn flyout-item-link nav-btn ${isActive ? 'active' : ''} ${isLocked ? 'plan-locked' : ''}" type="button" data-page="${sub.page}" role="menuitem" tabindex="0">
-                <div class="flyout-card-top">
-                  <span class="flyout-card-icon flyout-item-icon">${sub.icon}</span>
-                  <span class="flyout-card-arrow" aria-hidden="true">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-                  </span>
-                </div>
-                <div class="flyout-card-content flyout-item-body">
-                  <div class="flyout-card-title-row flyout-item-title">
-                    <strong class="flyout-card-title"><span>${this.localizedLabel(sub.page, sub.title || sub.label)}</span></strong>
-                    ${isLocked ? '<span class="flyout-badge-pro">PRO</span>' : ''}
+      const cardsMarkup = items.map((sub) => {
+        const isActive = this.activePageId === sub.page;
+        const isLocked = proPages.has(sub.page) && !isProUser;
+        return `
+          <button class="flyout-card-btn flyout-item-link nav-btn ${isActive ? 'active' : ''} ${isLocked ? 'plan-locked' : ''}" type="button" data-page="${sub.page}" role="menuitem" tabindex="0">
+            <div class="flyout-card-top">
+              <span class="flyout-card-icon flyout-item-icon">${sub.icon}</span>
+              <span class="flyout-card-arrow" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              </span>
+            </div>
+            <div class="flyout-card-content flyout-item-body">
+              <div class="flyout-card-title-row flyout-item-title">
+                <strong class="flyout-card-title"><span>${this.localizedLabel(sub.page, sub.title || sub.label)}</span></strong>
+                ${isLocked ? '<span class="flyout-badge-pro">PRO</span>' : ''}
+              </div>
+              <span class="flyout-card-desc flyout-item-desc">${sub.desc || ''}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      if (themeCfg) {
+        this.flyoutEl.classList.add('is-themed-mega');
+        this.flyoutEl.dataset.flyoutGroup = groupDef.id;
+        this.flyoutEl.style.removeProperty('--mega-art-white');
+        this.flyoutEl.style.removeProperty('--mega-art-black');
+
+        const subtitleText = isEn ? (themeCfg.subtitleEn || themeCfg.subtitle) : themeCfg.subtitle;
+        const hasBgLayer = Boolean(themeCfg.bgWhite || themeCfg.bgBlack);
+        this.flyoutEl.innerHTML = `
+          ${hasBgLayer ? `<div class="flyout-mega-bg" aria-hidden="true">
+            <img class="flyout-mega-bg-img is-white" src="${themeCfg.bgWhite}" alt="" loading="eager" decoding="async" />
+            <img class="flyout-mega-bg-img is-black" src="${themeCfg.bgBlack}" alt="" loading="eager" decoding="async" />
+          </div>
+          <div class="flyout-mega-scrim" aria-hidden="true"></div>` : ''}
+          <div class="flyout-mega-layout">
+            <div class="flyout-mega-content">
+              <div class="flyout-mega-header">
+                <div class="flyout-mega-header-main">
+                  <span class="flyout-mega-icon-badge" aria-hidden="true">${themeCfg.headerIcon || groupDef.icon || ''}</span>
+                  <div class="flyout-mega-titles">
+                    <span class="flyout-header-title">${this.localizedLabel(groupDef.id, groupDef.header || groupDef.label)}</span>
+                    ${subtitleText ? `<span class="flyout-mega-subtitle">${subtitleText}</span>` : ''}
                   </div>
-                  <span class="flyout-card-desc flyout-item-desc">${sub.desc || ''}</span>
                 </div>
-              </button>
-            `;
-          }).join('')}
-        </div>
-      `;
+                ${isPinned ? `<span class="flyout-pin-badge" title="${isEn ? 'Click to unpin (ESC)' : 'Clique para desfixar (ESC)'}">${isEn ? 'PINNED (ESC)' : 'FIXADO (ESC)'}</span>` : ''}
+              </div>
+              <div class="flyout-cards-grid flyout-items-list nav" data-grid-cols="${maxCols}" role="menu">
+                ${cardsMarkup}
+              </div>
+            </div>
+            <div class="flyout-mega-hero" aria-hidden="true">
+              <img class="flyout-mega-hero-img is-white" src="${themeCfg.heroWhite}" alt="" loading="eager" decoding="async" />
+              <img class="flyout-mega-hero-img is-black" src="${themeCfg.heroBlack}" alt="" loading="eager" decoding="async" />
+            </div>
+          </div>
+        `;
+      } else {
+        this.flyoutEl.classList.remove('is-themed-mega');
+        delete this.flyoutEl.dataset.flyoutGroup;
+        this.flyoutEl.style.removeProperty('--mega-art-white');
+        this.flyoutEl.style.removeProperty('--mega-art-black');
+
+        // Render flyout content (Responsive Cards Grid — Max 3 colunas)
+        this.flyoutEl.innerHTML = `
+          <div class="flyout-header">
+            <span class="flyout-header-title">${this.localizedLabel(groupDef.id, groupDef.header || groupDef.label)}</span>
+            ${isPinned ? `<span class="flyout-pin-badge" style="font-size:9px; color:#638271; font-weight:600; cursor:pointer;" title="${isEn ? 'Click to unpin (ESC)' : 'Clique para desfixar (ESC)'}">${isEn ? 'PINNED (ESC)' : 'FIXADO (ESC)'}</span>` : ''}
+          </div>
+          <div class="flyout-cards-grid flyout-items-list nav" data-grid-cols="${maxCols}" role="menu">
+            ${cardsMarkup}
+          </div>
+        `;
+      }
 
       // Bind item clicks
       this.flyoutEl.querySelectorAll('.flyout-item-link, .flyout-card-btn').forEach((link) => {
@@ -972,6 +1093,8 @@
       this.positionFlyout(triggerBtn, idealWidth);
 
       this.flyoutEl.classList.add('active');
+      if (this.flyoutBackdropEl) this.flyoutBackdropEl.classList.add('active');
+      document.body.classList?.add?.('has-flyout-open');
     }
 
     positionFlyout(triggerBtn, idealWidth = 660) {
@@ -984,18 +1107,22 @@
       // Colado diretamente na borda direita do menu principal (zero gap)
       const left = Math.round(sidebarRight) - 1;
       
+      const isThemedMega = this.flyoutEl.classList.contains('is-themed-mega');
       const maxAvailableWidth = Math.max(280, windowWidth - left - 24);
       const targetWidth = Math.min(idealWidth, maxAvailableWidth);
       this.flyoutEl.style.width = `${targetWidth}px`;
-      this.flyoutEl.style.maxWidth = `${Math.min(680, maxAvailableWidth)}px`;
+      this.flyoutEl.style.maxWidth = `${isThemedMega ? Math.min(1480, maxAvailableWidth) : Math.min(680, maxAvailableWidth)}px`;
 
-      // Ajusta data-grid-cols conforme largura real disponivel do flyout
+      // Ajusta data-grid-cols conforme largura real disponivel da região de cards
       const gridEl = this.flyoutEl.querySelector('.flyout-cards-grid');
       if (gridEl) {
+        const contentWidth = isThemedMega
+          ? Math.round(targetWidth * 0.64)
+          : targetWidth;
         let cols = 3;
-        if (targetWidth < 360) {
+        if (contentWidth < 360) {
           cols = 1;
-        } else if (targetWidth < 540) {
+        } else if (contentWidth < 620) {
           cols = 2;
         }
         gridEl.dataset.gridCols = String(cols);
@@ -1036,6 +1163,10 @@
       if (this.flyoutEl) {
         this.flyoutEl.classList.remove('active');
       }
+      if (this.flyoutBackdropEl) {
+        this.flyoutBackdropEl.classList.remove('active');
+      }
+      document.body.classList?.remove?.('has-flyout-open');
 
       document.querySelectorAll('.sidebar-group-trigger, .sidebar-category-header').forEach((b) => {
         b.classList.remove('flyout-open');

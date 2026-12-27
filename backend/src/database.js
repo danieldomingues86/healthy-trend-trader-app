@@ -33,7 +33,16 @@ function formatDbError(error) {
 function getPool() {
   if (!configured()) throw new Error('Banco de dados não configurado. Defina DATABASE_URL no .env do backend.');
   if (!pool) {
-    pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } });
+    pool = new Pool({
+      connectionString: process.env.DATABASE_URL,
+      ssl: { rejectUnauthorized: false },
+      max: 10,
+      connectionTimeoutMillis: 10000,
+      idleTimeoutMillis: 20000,
+      query_timeout: 25000,
+      keepAlive: true,
+      keepAliveInitialDelayMillis: 10000
+    });
     pool.on('error', (err) => {
       console.error('[database pool error]', formatDbError(err).message);
     });

@@ -128,8 +128,19 @@ async function refreshTrialStatus(user) {
 }
 
 const SESSION_ERROR_LOG_COOLDOWN_MS = 15000;
+const SESSION_CACHE_TTL_MS = 30000;
+const SESSION_CACHE_MAX_ENTRIES = 500;
+const sessionCache = new Map();
 let lastSessionErrorMessage = '';
 let lastSessionErrorAt = 0;
+
+function invalidateSessionCache(token) {
+  if (token) {
+    sessionCache.delete(hashToken(token));
+  } else {
+    sessionCache.clear();
+  }
+}
 
 function logSessionError(message) {
   const now = Date.now();
@@ -141,14 +152,34 @@ function logSessionError(message) {
 
 async function session(token) {
   if (!token) return null;
+  const tokenHash = hashToken(token);
+  const cached = sessionCache.get(tokenHash);
+  const nowMs = Date.now();
+  if (cached && cached.cacheExpiresAt > nowMs && cached.sessionExpiresAt > nowMs) {
+    return cached.user;
+  }
+  if (cached) sessionCache.delete(tokenHash);
   try {
     const result = await database.query(
-      `SELECT u.id, u.email, u.display_name, u.role, u.plan_type, u.account_status, u.trial_start_date, u.trial_end_date
+      `SELECT u.id, u.email, u.display_name, u.role, u.plan_type, u.account_status, u.trial_start_date, u.trial_end_date, s.expires_at
          FROM app.app_sessions s JOIN app.app_users u ON u.id = s.user_id
         WHERE s.token_hash = $1 AND s.expires_at > now() AND u.active = true`,
-      [hashToken(token)]
+      [tokenHash]
     );
-    return result.rows[0] ? publicUser(await refreshTrialStatus(result.rows[0])) : null;
+    if (!result.rows[0]) return null;
+    const row = result.rows[0];
+    const user = publicUser(await refreshTrialStatus(row));
+    const sessionExpiresAt = row.expires_at ? new Date(row.expires_at).getTime() : (nowMs + SESSION_CACHE_TTL_MS);
+    if (sessionCache.size >= SESSION_CACHE_MAX_ENTRIES) {
+      const oldestKey = sessionCache.keys().next().value;
+      if (oldestKey !== undefined) sessionCache.delete(oldestKey);
+    }
+    sessionCache.set(tokenHash, {
+      user,
+      sessionExpiresAt,
+      cacheExpiresAt: Math.min(sessionExpiresAt, nowMs + SESSION_CACHE_TTL_MS)
+    });
+    return user;
   } catch (error) {
     logSessionError(error.message);
     return null;
@@ -157,6 +188,7 @@ async function session(token) {
 
 async function logout(token) {
   if (token) {
+    invalidateSessionCache(token);
     try {
       await database.query('DELETE FROM app.app_sessions WHERE token_hash = $1', [hashToken(token)]);
     } catch (error) {
@@ -369,6 +401,11 @@ async function resetPassword(token, newPassword) {
     );
   });
 
+  // Invalida sessões em cache do usuário após redefinição de senha
+  for (const [k, entry] of sessionCache.entries()) {
+    if (entry?.user?.id === row.user_id) sessionCache.delete(k);
+  }
+
   return {
     ok: true,
     message: 'Senha redefinida com sucesso. Você já pode acessar seu workspace com a nova senha.'
@@ -389,6 +426,7 @@ module.exports = {
   verifyPasswordResetToken,
   resetPassword,
   resolveResetPasswordUrl,
+  invalidateSessionCache,
   TRIAL_DAYS,
   RESET_TOKEN_MINUTES
 };

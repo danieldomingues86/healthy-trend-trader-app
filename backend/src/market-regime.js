@@ -1111,12 +1111,17 @@ async function syncBenchmarkRegimes(benchmarkId = 'IBOV', options = {}) {
           ]
         );
 
-        for (const r of regimes.slice(-100)) {
+        const batch = regimes.slice(-100);
+        if (batch.length > 0) {
           await client.query(
             `INSERT INTO app.market_regime_daily (
                benchmark_id, reference_date, direction, volatility, regime,
                close_price, ema_10, ema_72, atr_21, atr_percentage, atr_percentage_sma_252, volatility_deviation, calculation_version
-             ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+             )
+             SELECT * FROM unnest(
+               $1::text[], $2::date[], $3::text[], $4::text[], $5::text[],
+               $6::numeric[], $7::numeric[], $8::numeric[], $9::numeric[], $10::numeric[], $11::numeric[], $12::numeric[], $13::text[]
+             )
              ON CONFLICT (benchmark_id, reference_date, calculation_version)
              DO UPDATE SET
                direction = EXCLUDED.direction,
@@ -1131,8 +1136,19 @@ async function syncBenchmarkRegimes(benchmarkId = 'IBOV', options = {}) {
                volatility_deviation = EXCLUDED.volatility_deviation,
                calculated_at = now()`,
             [
-              r.benchmark_id, r.reference_date, r.direction, r.volatility, r.regime,
-              r.close_price, r.ema_10, r.ema_72, r.atr_21, r.atr_percentage, r.atr_percentage_sma_252, r.volatility_deviation, 'v1'
+              batch.map(r => r.benchmark_id),
+              batch.map(r => r.reference_date),
+              batch.map(r => r.direction),
+              batch.map(r => r.volatility),
+              batch.map(r => r.regime),
+              batch.map(r => r.close_price),
+              batch.map(r => r.ema_10),
+              batch.map(r => r.ema_72),
+              batch.map(r => r.atr_21),
+              batch.map(r => r.atr_percentage),
+              batch.map(r => r.atr_percentage_sma_252),
+              batch.map(r => r.volatility_deviation),
+              batch.map(() => 'v1')
             ]
           );
         }

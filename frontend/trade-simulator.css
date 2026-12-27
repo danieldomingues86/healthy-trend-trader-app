@@ -13189,3 +13189,909 @@ body[data-theme="black"] .simulator-page.sim-rebuild-layout .sim-env-hero-header
     border-bottom: none;
   }
 }
+
+/* ============================================================================
+   TRADE SIMULATOR — EVOLUTION V7 (PREMIUM QUANTITATIVE TRADING INTELLIGENCE)
+   Additive structural rules preserving all existing Light/White rules above.
+   ============================================================================ */
+
+.simulator-page.sim-rebuild-layout .sim-v6-modality-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid var(--simv6-border-strong, #cbd5e1);
+  background: var(--simv6-surface-alt, #f8fafc);
+  color: var(--simv6-text-muted, #475569);
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-scenario-card.is-analytical-mode {
+  border-style: solid;
+}
+
+.simulator-page.sim-rebuild-layout .sim-config-group-kicker {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--simv6-text-soft, #64748b);
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--simv6-border, #e2e8f0);
+  margin-bottom: 2px;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-collapse-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--simv6-border-strong, #cbd5e1);
+  background: var(--simv6-surface-alt, #f8fafc);
+  color: var(--simv6-text-muted, #475569);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-config-card.is-config-collapsed .sim-v6-config-grid {
+  display: none !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-empty-cta-row {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-empty-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 11px;
+  border: 1px solid #a67c2e;
+  background: #a67c2e;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-empty-cta-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+/* Active Rules Banner Strip */
+.simulator-page .sim-rules-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  padding: 14px 18px;
+  border-radius: 14px;
+}
+
+.simulator-page .sim-rules-strip-main {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  flex: 1 1 420px;
+  min-width: 0;
+}
+
+.simulator-page .sim-rules-strip-title {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #475569;
+  white-space: nowrap;
+}
+
+.simulator-page .sim-rules-chips-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.simulator-page .sim-sample-validity-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.simulator-page .sim-sample-validity-pill.is-valid {
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: #047857;
+}
+
+.simulator-page .sim-sample-validity-pill.is-limited {
+  background: rgba(217, 119, 6, 0.12);
+  border: 1px solid rgba(217, 119, 6, 0.34);
+  color: #b45309;
+}
+
+/* Semantic table helpers */
+.simulator-page .sim-cell-center {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.simulator-page .sim-cell-primary {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.simulator-page .sim-cell-muted {
+  color: #64748b;
+  font-weight: 600;
+}
+
+.simulator-page .sim-cell-pos {
+  color: #059669;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.simulator-page .sim-cell-neg {
+  color: #dc2626;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.simulator-page .sim-exit-cond-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.simulator-page .sim-exit-code-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.simulator-page .sim-exit-code-badge.code-sma7,
+.simulator-page .sim-exit-code-badge.code-sma20 {
+  background: rgba(37, 99, 235, 0.12);
+  border: 1px solid rgba(37, 99, 235, 0.28);
+  color: #1d4ed8;
+}
+
+.simulator-page .sim-exit-code-badge.code-alvo {
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.34);
+  color: #047857;
+}
+
+.simulator-page .sim-exit-code-badge.code-stop {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.30);
+  color: #b91c1c;
+}
+
+.simulator-page .sim-exit-code-badge.code-be {
+  background: rgba(214, 173, 84, 0.14);
+  border: 1px solid rgba(214, 173, 84, 0.34);
+  color: #92400e;
+}
+
+.simulator-page .sim-exit-code-badge.code-prot {
+  background: rgba(220, 38, 38, 0.12);
+  border: 1px solid rgba(220, 38, 38, 0.28);
+  color: #b91c1c;
+}
+
+.simulator-page .sim-exit-code-badge.code-time,
+.simulator-page .sim-exit-code-badge.code-fim {
+  background: rgba(100, 116, 139, 0.14);
+  border: 1px solid rgba(100, 116, 139, 0.28);
+  color: #334155;
+}
+
+.simulator-page .sim-status-pill.pill-exit-alvo {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+  border: 1px solid rgba(16, 185, 129, 0.32);
+}
+
+.simulator-page .sim-status-pill.pill-exit-sma20 {
+  background: rgba(37, 99, 235, 0.12);
+  color: #1d4ed8;
+  border: 1px solid rgba(37, 99, 235, 0.28);
+}
+
+.simulator-page .sim-status-pill.pill-exit-stop {
+  background: rgba(239, 68, 68, 0.12);
+  color: #b91c1c;
+  border: 1px solid rgba(239, 68, 68, 0.28);
+}
+
+.simulator-page .sim-status-pill.pill-exit-be {
+  background: rgba(214, 173, 84, 0.14);
+  color: #92400e;
+  border: 1px solid rgba(214, 173, 84, 0.34);
+}
+
+.simulator-page .sim-status-pill.pill-exit-fim {
+  background: rgba(100, 116, 139, 0.14);
+  color: #334155;
+  border: 1px solid rgba(100, 116, 139, 0.28);
+}
+
+.simulator-page .sim-exit-row-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.3;
+}
+
+.simulator-page .sim-exit-row-desc {
+  font-size: 11px;
+  color: #64748b;
+  line-height: 1.35;
+  margin-top: 2px;
+}
+
+/* 20 Mandatory Metrics — 5 Conceptual Groups of 4 */
+.simulator-page .sim-metrics-20-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.simulator-page .sim-metric-group-block {
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  padding: 12px 14px 14px;
+}
+
+.simulator-page .sim-metric-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.simulator-page .sim-metric-group-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #475569;
+}
+
+.simulator-page .sim-metric-group-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+/* SQN Structured Controls & Methodology */
+.simulator-page .sim-sqn-unit-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.simulator-page .sim-sqn-unit-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.simulator-page .sim-sqn-unit-select {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.simulator-page .sim-sqn-methodology-note {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #475569;
+  margin-top: 6px;
+}
+
+/* Extreme Event Realized vs Counterfactual Tags */
+.simulator-page .sim-extreme-kind-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.simulator-page .sim-extreme-kind-tag.is-realized {
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  color: #047857;
+}
+
+.simulator-page .sim-extreme-kind-tag.is-hypothetical {
+  background: rgba(217, 119, 6, 0.12);
+  border: 1px solid rgba(217, 119, 6, 0.30);
+  color: #b45309;
+}
+
+/* Comparison View Enhancements */
+.simulator-page .sim-system-meta-line {
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 8px;
+  line-height: 1.5;
+}
+
+.simulator-page .sim-system-side-stats {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.simulator-page .sim-system-side-kicker {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #64748b;
+}
+
+.simulator-page .sim-system-side-val {
+  font-size: 15px;
+  font-weight: 800;
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.simulator-page .sim-system-side-val.is-trend {
+  color: #059669;
+}
+
+.simulator-page .sim-system-side-val.is-vol {
+  color: #0284c7;
+}
+
+.simulator-page .sim-system-side-sub {
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 3px;
+}
+
+.simulator-page .sim-cmp-table-wrap {
+  overflow-x: auto;
+  position: relative;
+}
+
+.simulator-page .sim-cmp-sticky-col {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: inherit;
+}
+
+.simulator-page .sim-cmp-th-trend {
+  text-align: center;
+  color: #047857;
+}
+
+.simulator-page .sim-cmp-th-vol {
+  text-align: center;
+  color: #0369a1;
+}
+
+.simulator-page .sim-cmp-td-trend,
+.simulator-page .sim-cmp-td-vol {
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.simulator-page .sim-low-sample-inline {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  background: rgba(217, 119, 6, 0.14);
+  color: #b45309;
+  border: 1px solid rgba(217, 119, 6, 0.28);
+}
+
+/* Misc semantic boxes previously using inline light backgrounds */
+.simulator-page .sim-rubric-empty-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 36px 24px;
+  text-align: center;
+  color: #475569;
+  font-size: 13.5px;
+}
+
+.simulator-page .sim-metric-box-mfe {
+  background: #f0fdf4;
+}
+
+.simulator-page .sim-metric-box-mae {
+  background: #fef2f2;
+}
+
+.simulator-page .sim-status-pill.pill-exit-sma7 {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.simulator-page .sim-status-pill.pill-exit-time {
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.simulator-page .sim-status-pill.pill-active-filter {
+  margin-left: 6px;
+  background: #059669;
+  color: #ffffff;
+}
+
+.simulator-page tr.sim-row-active-filter {
+  background: #f0fdf4;
+}
+
+.simulator-page .sim-equity-curve-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 20px;
+}
+
+.simulator-page .sim-equity-curve-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  gap: 10px;
+}
+
+.simulator-page .sim-equity-curve-title {
+  font-size: 13px;
+  color: #0f172a;
+}
+
+.simulator-page .sim-equity-curve-tag {
+  font-size: 12px;
+  color: #0284c7;
+  font-weight: 700;
+}
+
+.simulator-page .sim-equity-baseline {
+  stroke: #cbd5e1;
+}
+
+.simulator-page .sim-equity-line {
+  stroke: #0284c7;
+}
+
+.simulator-page .sim-equity-empty {
+  text-align: center;
+  color: #64748b;
+  padding: 30px;
+  margin: 0;
+}
+
+.simulator-page .sim-subsection-heading {
+  font-size: 14px;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 16px 0 10px;
+}
+
+.simulator-page .sim-audit-conditions-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.simulator-page .sim-audit-conditions-title {
+  display: block;
+  font-size: 12px;
+  color: #0f172a;
+  margin-bottom: 8px;
+}
+
+.simulator-page .sim-audit-conditions-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12.5px;
+  color: #334155;
+  line-height: 1.6;
+}
+
+/* Responsive refinements for Evolution V7 */
+@media (max-width: 1180px) {
+  .simulator-page .sim-metric-group-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .simulator-page.sim-rebuild-layout .sim-v6-collapse-toggle {
+    display: inline-flex;
+  }
+  .simulator-page .sim-system-main-kpi {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .simulator-page .sim-system-side-stats {
+    text-align: left;
+  }
+}
+
+@media (max-width: 640px) {
+  .simulator-page .sim-metric-group-grid {
+    grid-template-columns: 1fr;
+  }
+  .simulator-page .sim-rules-strip {
+    padding: 12px 14px;
+  }
+  .simulator-page .sim-v6-empty-cta-row {
+    justify-content: center;
+  }
+}
+
+/* ============================================================================
+   TRADE SIMULATOR — EVOLUTION V8 (SHARED FRAMEWORK + MASS SIMULATION LAB MODAL)
+   ============================================================================ */
+
+.simulator-page.sim-rebuild-layout .sim-architecture-selector-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+/* Shared Framework Banner (Método Ouro) */
+.simulator-page.sim-rebuild-layout .sim-framework-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+  flex-wrap: wrap;
+  padding: 12px 18px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+}
+
+.simulator-page.sim-rebuild-layout .sim-framework-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 260px;
+}
+
+.simulator-page.sim-rebuild-layout .sim-framework-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: rgba(166, 124, 46, 0.12);
+  border: 1px solid rgba(166, 124, 46, 0.30);
+  color: #8a6420;
+}
+
+.simulator-page.sim-rebuild-layout .sim-framework-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.simulator-page.sim-rebuild-layout .sim-framework-title-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.simulator-page.sim-rebuild-layout .sim-framework-kicker {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #8a6420;
+}
+
+.simulator-page.sim-rebuild-layout .sim-framework-name {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.simulator-page.sim-rebuild-layout .sim-framework-signature {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.simulator-page.sim-rebuild-layout .sim-framework-version-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  background: rgba(166, 124, 46, 0.14);
+  border: 1px solid rgba(166, 124, 46, 0.34);
+  color: #8a6420;
+}
+
+.simulator-page.sim-rebuild-layout .sim-framework-pillars-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.simulator-page.sim-rebuild-layout .sim-framework-pillar {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 7px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+}
+
+.simulator-page.sim-rebuild-layout .sim-framework-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.simulator-page.sim-rebuild-layout .sim-framework-action-btn,
+.simulator-page.sim-rebuild-layout .sim-framework-direct-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.simulator-page.sim-rebuild-layout .sim-framework-action-btn:hover,
+.simulator-page.sim-rebuild-layout .sim-framework-direct-btn:hover {
+  border-color: #a67c2e;
+  color: #8a6420;
+}
+
+.simulator-page.sim-rebuild-layout .sim-framework-direct-btn.active {
+  background: rgba(166, 124, 46, 0.14);
+  border-color: #a67c2e;
+  color: #8a6420;
+}
+
+/* 3-card Conceptual Selector Bar: 2 Execution Scenarios + 1 Analytical Tool */
+.simulator-page.sim-rebuild-layout .sim-methodology-selector-bar.sim-v6-scenario-bar.is-conceptual-layout {
+  display: grid !important;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.05fr) !important;
+  gap: 14px !important;
+  align-items: stretch !important;
+}
+
+.simulator-page.sim-rebuild-layout .sim-scenarios-exec-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+
+.simulator-page.sim-rebuild-layout .sim-scenarios-analytic-group {
+  display: flex;
+  min-width: 0;
+  padding-left: 14px;
+  border-left: 1px solid #e2e8f0;
+}
+
+.simulator-page.sim-rebuild-layout .sim-scenarios-analytic-group > .sim-v6-scenario-card {
+  width: 100%;
+}
+
+.simulator-page.sim-rebuild-layout .sim-v6-scenario-fw-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: rgba(166, 124, 46, 0.10);
+  border: 1px solid rgba(166, 124, 46, 0.25);
+  color: #8a6420;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+/* Redesigned Mass Simulation Modal — 3 Independent Regions (Header / Body / Footer) */
+.sim-mass-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+
+.sim-mass-framework-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(166, 124, 46, 0.12);
+  border: 1px solid rgba(166, 124, 46, 0.32);
+  color: #8a6420;
+  line-height: 1.3;
+}
+
+.sim-mass-active-scenario-inline {
+  font-weight: 700;
+}
+
+.sim-mass-coverage-warn {
+  display: block;
+  margin-top: 4px;
+  font-weight: 700;
+  color: #b45309;
+}
+
+.sim-mass-volume-meta-note {
+  margin-top: 8px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: #64748b;
+}
+
+.sim-mass-modal-footer {
+  flex-shrink: 0;
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border-top: 1px solid #e2e8f0;
+  background: #ffffff;
+}
+
+.sim-mass-footer-validation-msg {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #dc2626;
+  max-width: 280px;
+  line-height: 1.3;
+}
+
+/* Shared Framework Config Modal */
+.sim-framework-modal-box {
+  width: min(760px, calc(100vw - 48px)) !important;
+  max-width: 760px !important;
+  max-height: calc(100dvh - 48px) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  padding: 20px 24px !important;
+  overflow: hidden !important;
+}
+
+.sim-framework-params-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.sim-framework-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.sim-framework-field span {
+  font-size: 12px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.sim-framework-field input {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.sim-framework-field small {
+  font-size: 11px;
+  color: #64748b;
+  line-height: 1.35;
+}
+
+@media (max-width: 1100px) {
+  .simulator-page.sim-rebuild-layout .sim-methodology-selector-bar.sim-v6-scenario-bar.is-conceptual-layout {
+    grid-template-columns: 1fr !important;
+  }
+  .simulator-page.sim-rebuild-layout .sim-scenarios-analytic-group {
+    padding-left: 0;
+    border-left: none;
+    padding-top: 4px;
+  }
+}
+
+@media (max-width: 720px) {
+  .simulator-page.sim-rebuild-layout .sim-scenarios-exec-group,
+  .sim-framework-params-grid {
+    grid-template-columns: 1fr;
+  }
+}

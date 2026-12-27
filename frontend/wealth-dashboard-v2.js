@@ -198,11 +198,11 @@
       return '<div class="wealth-chart-empty"><p>Ainda não há histórico mensal suficiente para desenhar esta evolução.<br>Os dados aparecerão conforme snapshots forem registrados.</p></div>';
     }
 
-    const w = 620;
-    const h = 210;
+    const w = 680;
+    const h = 232;
     const pLeft = 72;
-    const pRight = 28;
-    const pTop = 22;
+    const pRight = 24;
+    const pTop = 26;
     const pBottom = 30;
     const plotW = w - pLeft - pRight;
     const plotH = h - pTop - pBottom;
@@ -266,12 +266,12 @@
     }).join('');
 
     // Floating callout badge on latest point
-    const badgeX = Math.min(w - pRight - 65, Math.max(pLeft + 65, lastP.x));
-    const badgeY = Math.max(pTop + 14, lastP.y - 16);
+    const badgeX = Math.min(w - pRight - 64, Math.max(pLeft + 64, lastP.x));
+    const badgeY = Math.max(pTop + 14, lastP.y - 20);
     const latestBadge = `
       <g class="chart-callout-badge" transform="translate(${badgeX}, ${badgeY})">
-        <rect x="-56" y="-12" width="112" height="22" rx="6" class="callout-bg" />
-        <text x="0" y="3" text-anchor="middle" class="callout-text">${fmt(lastP.val)}</text>
+        <rect x="-58" y="-12" width="116" height="23" rx="7" class="callout-bg" />
+        <text x="0" y="3.5" text-anchor="middle" class="callout-text">${fmt(lastP.val)}</text>
       </g>
     `;
 
@@ -280,9 +280,9 @@
         <svg class="wealth-chart-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet">
           <defs>
             <linearGradient id="realWealthAreaGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#2a8656" stop-opacity="0.28" />
-              <stop offset="90%" stop-color="#2a8656" stop-opacity="0.01" />
-              <stop offset="100%" stop-color="#2a8656" stop-opacity="0" />
+              <stop offset="0%" class="wealth-grad-real-top" />
+              <stop offset="92%" class="wealth-grad-real-mid" />
+              <stop offset="100%" class="wealth-grad-real-bottom" />
             </linearGradient>
           </defs>
           ${gridLines}
@@ -292,6 +292,7 @@
           ${latestBadge}
           ${monthLabels}
         </svg>
+        <div class="wealth-chart-tooltip" aria-hidden="true"></div>
       </div>
     `;
   }
@@ -311,11 +312,11 @@
       return '<div class="wealth-chart-empty"><p>Ainda não há dados suficientes para desenhar a comparação.</p></div>';
     }
 
-    const w = 480;
-    const h = 210;
-    const pLeft = 68;
+    const w = 520;
+    const h = 232;
+    const pLeft = 70;
     const pRight = 18;
-    const pTop = 22;
+    const pTop = 24;
     const pBottom = 30;
     const plotW = w - pLeft - pRight;
     const plotH = h - pTop - pBottom;
@@ -355,12 +356,16 @@
     const realPath = realPts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
 
     const stratDots = stratPts.map(p =>
-      `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" class="chart-dot-strategy"><title>${MONTHS_FULL[p.idx]} (Estratégia): ${fmt(p.val)}</title></circle>`
+      `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" class="chart-dot-strategy" data-tooltip="${MONTHS_FULL[p.idx]} · Equity da Estratégia: ${fmt(p.val)}"><title>${MONTHS_FULL[p.idx]} (Estratégia): ${fmt(p.val)}</title></circle>`
     ).join('');
 
     const realDots = realPts.map(p =>
-      `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" class="chart-dot-gold"><title>${MONTHS_FULL[p.idx]} (Patrimônio Real): ${fmt(p.val)}</title></circle>`
+      `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" class="chart-dot-gold" data-tooltip="${MONTHS_FULL[p.idx]} · Patrimônio Real: ${fmt(p.val)}"><title>${MONTHS_FULL[p.idx]} (Patrimônio Real): ${fmt(p.val)}</title></circle>`
     ).join('');
+
+    const stratArea = stratPts.length >= 2
+      ? `${stratPath} L ${stratPts[stratPts.length - 1].x.toFixed(1)} ${pTop + plotH} L ${stratPts[0].x.toFixed(1)} ${pTop + plotH} Z`
+      : '';
 
     const monthLabels = MONTHS.map((m, i) => {
       const x = getX(i);
@@ -377,15 +382,23 @@
 
     return `
       <div class="comparison-split-layout">
-        <div class="comparison-chart-wrapper">
+        <div class="comparison-chart-wrapper wealth-chart-container">
           <svg class="wealth-chart-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <linearGradient id="strategyAreaGradient" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" class="wealth-grad-strat-top" />
+                <stop offset="100%" class="wealth-grad-strat-bottom" />
+              </linearGradient>
+            </defs>
             ${gridLines}
+            ${stratArea ? `<path d="${stratArea}" fill="url(#strategyAreaGradient)" class="chart-area-path" />` : ''}
             <path d="${stratPath}" fill="none" class="chart-line-strategy" />
             <path d="${realPath}" fill="none" class="chart-line-gold" />
             ${stratDots}
             ${realDots}
             ${monthLabels}
           </svg>
+          <div class="wealth-chart-tooltip" aria-hidden="true"></div>
         </div>
 
         <aside class="comparison-side-metrics">
@@ -414,11 +427,11 @@
   // CHART 3: Aportes e Retiradas (Dual-Directional SVG Bars + Summary)
   // ----------------------------------------------------
   function renderDepositsWithdrawalsChart(historyRows, summary) {
-    const w = 460;
-    const h = 210;
+    const w = 520;
+    const h = 232;
     const pLeft = 58;
     const pRight = 16;
-    const pTop = 18;
+    const pTop = 20;
     const pBottom = 30;
     const plotW = w - pLeft - pRight;
     const plotH = h - pTop - pBottom;
@@ -434,7 +447,7 @@
     const halfHeight = plotH / 2;
 
     const colWidth = plotW / 12;
-    const barWidth = Math.min(18, Math.max(10, colWidth * 0.58));
+    const barWidth = Math.min(22, Math.max(12, colWidth * 0.62));
 
     // Zero axis line and grid ticks
     const yGrid = [
@@ -461,14 +474,14 @@
 
       if (r.deposits > 0) {
         const hDep = Math.max(2, (r.deposits / maxVal) * halfHeight);
-        depSvg = `<rect x="${xBar.toFixed(1)}" y="${(yZero - hDep).toFixed(1)}" width="${barWidth}" height="${hDep.toFixed(1)}" rx="2" class="bar-deposit">
+        depSvg = `<rect x="${xBar.toFixed(1)}" y="${(yZero - hDep).toFixed(1)}" width="${barWidth}" height="${hDep.toFixed(1)}" rx="3" class="bar-deposit" data-tooltip="${MONTHS_FULL[i]} · Aporte: +${fmt(r.deposits)}">
           <title>${MONTHS_FULL[i]} · Aporte: ${fmt(r.deposits)}</title>
         </rect>`;
       }
 
       if (r.withdrawals > 0) {
         const hWith = Math.max(2, (r.withdrawals / maxVal) * halfHeight);
-        withSvg = `<rect x="${xBar.toFixed(1)}" y="${yZero.toFixed(1)}" width="${barWidth}" height="${hWith.toFixed(1)}" rx="2" class="bar-withdrawal">
+        withSvg = `<rect x="${xBar.toFixed(1)}" y="${yZero.toFixed(1)}" width="${barWidth}" height="${hWith.toFixed(1)}" rx="3" class="bar-withdrawal" data-tooltip="${MONTHS_FULL[i]} · Retirada: -${fmt(r.withdrawals)}">
           <title>${MONTHS_FULL[i]} · Retirada: -${fmt(r.withdrawals)}</title>
         </rect>`;
       }
@@ -488,12 +501,13 @@
 
     return `
       <div class="flow-split-layout">
-        <div class="flow-chart-wrapper">
+        <div class="flow-chart-wrapper wealth-chart-container">
           <svg class="wealth-chart-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet">
             ${gridSvg}
             ${barsSvg}
             ${monthLabels}
           </svg>
+          <div class="wealth-chart-tooltip" aria-hidden="true"></div>
         </div>
 
         <aside class="flow-summary-metrics">
@@ -532,8 +546,8 @@
       monthlyReturns = defaultReturns;
     }
 
-    const w = 620;
-    const h = 210;
+    const w = 680;
+    const h = 232;
     const pLeft = 58;
     const pRight = 24;
     const pTop = 20;
@@ -548,7 +562,7 @@
     const halfHeight = plotH / 2;
 
     const colWidth = plotW / 12;
-    const barWidth = Math.min(22, Math.max(12, colWidth * 0.62));
+    const barWidth = Math.min(28, Math.max(14, colWidth * 0.64));
 
     // Y ticks: +4,0%, +2,0%, 0,0%, -2,0%, -4,0%
     const yGrid = [
@@ -574,13 +588,13 @@
 
       if (ret >= 0) {
         return `<g class="return-bar-group">
-          <rect x="${xBar.toFixed(1)}" y="${(yZero - hBar).toFixed(1)}" width="${barWidth}" height="${hBar.toFixed(1)}" rx="2" class="bar-return-positive">
+          <rect x="${xBar.toFixed(1)}" y="${(yZero - hBar).toFixed(1)}" width="${barWidth}" height="${hBar.toFixed(1)}" rx="3" class="bar-return-positive" data-tooltip="${MONTHS_FULL[i]} · Retorno da Estratégia: ${pct(ret, true)}">
             <title>${MONTHS_FULL[i]} · Retorno da Estratégia: ${pct(ret, true)}</title>
           </rect>
         </g>`;
       } else {
         return `<g class="return-bar-group">
-          <rect x="${xBar.toFixed(1)}" y="${yZero.toFixed(1)}" width="${barWidth}" height="${hBar.toFixed(1)}" rx="2" class="bar-return-negative">
+          <rect x="${xBar.toFixed(1)}" y="${yZero.toFixed(1)}" width="${barWidth}" height="${hBar.toFixed(1)}" rx="3" class="bar-return-negative" data-tooltip="${MONTHS_FULL[i]} · Retorno da Estratégia: ${pct(ret, true)}">
             <title>${MONTHS_FULL[i]} · Retorno da Estratégia: ${pct(ret, true)}</title>
           </rect>
         </g>`;
@@ -599,6 +613,7 @@
           ${barsSvg}
           ${monthLabels}
         </svg>
+        <div class="wealth-chart-tooltip" aria-hidden="true"></div>
       </div>
     `;
   }
@@ -890,12 +905,15 @@
     // ------------------------------------------------
     // SECTION 1: 4 TOP KPI CARDS
     // ------------------------------------------------
+    const heatUsedPct = limit > 0 ? Math.max(0, Math.min(100, (heat / limit) * 100)) : 0;
+    const heatToneClass = heatUsedPct >= 85 ? 'is-high' : (heatUsedPct >= 55 ? 'is-mid' : 'is-safe');
+
     const kpisMarkup = `
       <section class="wealth-kpis" aria-label="Indicadores principais">
         <!-- CARD 1: PATRIMÔNIO REAL -->
-        <article class="wealth-card wealth-kpi">
+        <article class="wealth-card wealth-kpi kpi-real-wealth">
           <div class="kpi-icon-badge coins">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
               <ellipse cx="12" cy="6" rx="8" ry="3"/>
               <path d="M4 6v6c0 1.66 3.58 3 8 3s8-1.34 8-3V6"/>
               <path d="M4 12v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/>
@@ -911,12 +929,12 @@
         </article>
 
         <!-- CARD 2: EQUITY DA ESTRATÉGIA -->
-        <article class="wealth-card wealth-kpi">
+        <article class="wealth-card wealth-kpi kpi-strategy-equity">
           <div class="kpi-icon-badge chart">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M18 20V10"/>
-              <path d="M12 20V4"/>
-              <path d="M6 20v-6"/>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M18 20V10" stroke-linecap="round"/>
+              <path d="M12 20V4" stroke-linecap="round"/>
+              <path d="M6 20v-6" stroke-linecap="round"/>
             </svg>
           </div>
           <small class="kpi-label">EQUITY DA ESTRATÉGIA</small>
@@ -929,9 +947,9 @@
         </article>
 
         <!-- CARD 3: CAIXA DISPONÍVEL -->
-        <article class="wealth-card wealth-kpi">
+        <article class="wealth-card wealth-kpi kpi-cash">
           <div class="kpi-icon-badge pie">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
               <path d="M21.21 15.89A10 10 0 1 1 8 2.83"/>
               <path d="M22 12A10 10 0 0 0 12 2v10z"/>
             </svg>
@@ -946,15 +964,18 @@
         </article>
 
         <!-- CARD 4: PORTFOLIO HEAT -->
-        <article class="wealth-card wealth-kpi">
+        <article class="wealth-card wealth-kpi kpi-heat ${heatToneClass}">
           <div class="kpi-icon-badge flame">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
               <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
             </svg>
           </div>
           <small class="kpi-label">PORTFOLIO HEAT</small>
           <strong class="kpi-value">${pct(heat)}</strong>
           <p class="kpi-desc">Limite atual de ${pct(limit)}</p>
+          <div class="kpi-heat-track" aria-hidden="true">
+            <div class="kpi-heat-fill ${heatToneClass}" style="width:${heatUsedPct.toFixed(1)}%;"></div>
+          </div>
           <div class="kpi-badge-wrap">
             <span class="kpi-badge-pill good">Restam ${remainingRiskCapacityPct.toFixed(2).replace('.', ',')}pp</span>
             <span class="kpi-badge-subtext">• risco disponível</span>
@@ -1038,35 +1059,57 @@
     // ------------------------------------------------
     // SECTION 4: BOTTOM SUMMARY BLOCKS (As Duas Verdades + Exposição Atual)
     // ------------------------------------------------
+    const netContribVal = Number(s.netContributions ?? 47117.42);
+    const stratResultVal = Number(s.strategyResult ?? 8390.12);
+
     const bottomBlocks = `
-      <section class="wealth-grid-row">
+      <section class="wealth-grid-row wealth-bottom-row">
         <!-- BLOCK 1: As duas verdades da conta -->
-        <article class="wealth-card wealth-panel truth-panel">
+        <article class="wealth-card wealth-panel truth-panel truth-reconciliation-panel">
           <header class="panel-header">
             <div>
+              <span class="wealth-panel-kicker">RECONCILIAÇÃO PATRIMONIAL</span>
               <h2>As duas verdades da conta</h2>
               <p>Equity da estratégia mede o método. Patrimônio real mede quanto dinheiro existe nas contas.</p>
             </div>
           </header>
           <div class="truth-cards-row">
-            <div class="truth-item-card">
-              <div class="truth-icon">⇄</div>
+            <div class="truth-item-card is-flow">
+              <div class="truth-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M17 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M3 8h18" stroke-linecap="round"/>
+                  <path d="M7 20l-4-4 4-4" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M21 16H3" stroke-linecap="round"/>
+                </svg>
+              </div>
               <div class="truth-content">
                 <span class="truth-label">Fluxo financeiro líquido</span>
-                <strong class="truth-val">${fmt(s.netContributions ?? 47117.42)}</strong>
+                <strong class="truth-val ${netContribVal >= 0 ? 'good' : 'bad'}">${fmt(netContribVal)}</strong>
                 <small class="truth-sub">Aportes − Retiradas</small>
               </div>
             </div>
-            <div class="truth-item-card">
-              <div class="truth-icon">📈</div>
+            <div class="truth-item-card is-strategy">
+              <div class="truth-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" stroke-linecap="round" stroke-linejoin="round"/>
+                  <polyline points="16 7 22 7 22 13" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
               <div class="truth-content">
                 <span class="truth-label">Resultado da estratégia</span>
-                <strong class="truth-val">${fmt(s.strategyResult ?? 8390.12)}</strong>
+                <strong class="truth-val ${stratResultVal >= 0 ? 'good' : 'bad'}">${fmt(stratResultVal)}</strong>
                 <small class="truth-sub">Retorno de ${pct(stratYearReturn)} no ano</small>
               </div>
             </div>
-            <div class="truth-item-card">
-              <div class="truth-icon">🏛</div>
+            <div class="truth-item-card is-allocation">
+              <div class="truth-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M3 21h18" stroke-linecap="round"/>
+                  <path d="M5 21V10m14 11V10M9 21V10m6 11V10" stroke-linecap="round"/>
+                  <path d="M3 10l9-6 9 6H3z" stroke-linejoin="round"/>
+                </svg>
+              </div>
               <div class="truth-content">
                 <span class="truth-label">Alocação registrada</span>
                 <strong class="truth-val">${fmt(allocated)}</strong>
@@ -1080,6 +1123,7 @@
         <article class="wealth-card wealth-panel exposure-panel">
           <header class="panel-header">
             <div>
+              <span class="wealth-panel-kicker">CONTROLE DE RISCO & LIQUIDEZ</span>
               <h2>Exposição Atual</h2>
               <p>Capital e risco</p>
             </div>
@@ -1118,7 +1162,7 @@
 
             <aside class="exposure-policy-card">
               <div class="policy-status-header">
-                <span class="policy-check-icon">✓</span>
+                <span class="policy-check-icon" aria-hidden="true">✓</span>
                 <b class="policy-status-title">Dentro da política</b>
               </div>
               <p class="policy-status-desc">A Política de Risco continua definindo quanto pode ser exposto.</p>
@@ -1168,16 +1212,24 @@
             </div>
             
             <div class="wealth-artistic-aside">
-              <button type="button" class="btn-daily-update-shortcut" onclick="go('dailyupdate')" title="Ir para a Central de Atualização Diária">
-                <span class="btn-icon">📅</span> Atualização Diária →
-              </button>
+              <div class="wealth-aside-controls">
+                <button type="button" class="btn-daily-update-shortcut" onclick="go('dailyupdate')" title="Ir para a Central de Atualização Diária">
+                  <svg class="btn-icon-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                    <line x1="16" y1="2" x2="16" y2="6"/>
+                    <line x1="8" y1="2" x2="8" y2="6"/>
+                    <line x1="3" y1="10" x2="21" y2="10"/>
+                  </svg>
+                  <span>Atualização Diária →</span>
+                </button>
+                <select class="wealth-period-select" aria-label="Ano selecionado" data-wealth-year>
+                  ${yearsList.map(y => `<option value="${y}" ${state.year === y ? 'selected' : ''}>${y}${y === currentYear ? ' (Ano Atual)' : ''}</option>`).join('')}
+                </select>
+              </div>
               <p class="artistic-quote">
                 Capital bem gerenciado<br>
                 constrói o trader que você quer ser.
               </p>
-              <select class="wealth-period-select" aria-label="Ano selecionado" data-wealth-year>
-                ${yearsList.map(y => `<option value="${y}" ${state.year === y ? 'selected' : ''}>${y}${y === currentYear ? ' (Ano Atual)' : ''}</option>`).join('')}
-              </select>
             </div>
           </div>
 
@@ -1232,6 +1284,39 @@
       e.preventDefault();
       saveRecord(e.currentTarget, '/api/wealth/allocations');
     });
+
+    // Interactive SVG hover tooltips across all 4 charts
+    if (typeof root.querySelectorAll === 'function') {
+      root.querySelectorAll('.wealth-chart-container').forEach(container => {
+        const tooltip = container.querySelector('.wealth-chart-tooltip');
+        if (!tooltip || typeof container.getBoundingClientRect !== 'function') return;
+        container.querySelectorAll('[data-tooltip]').forEach(target => {
+          target.addEventListener('mouseenter', (ev) => {
+            const text = target.getAttribute('data-tooltip');
+            if (!text) return;
+            tooltip.textContent = text;
+            const rect = container.getBoundingClientRect();
+            const relX = Math.max(12, Math.min(rect.width - 12, ev.clientX - rect.left));
+            const relY = Math.max(10, ev.clientY - rect.top - 12);
+            tooltip.style.left = `${relX}px`;
+            tooltip.style.top = `${relY}px`;
+            tooltip.classList.toggle('is-flipped', relX > rect.width * 0.50);
+            tooltip.classList.add('is-visible');
+          });
+          target.addEventListener('mousemove', (ev) => {
+            const rect = container.getBoundingClientRect();
+            const relX = Math.max(12, Math.min(rect.width - 12, ev.clientX - rect.left));
+            const relY = Math.max(10, ev.clientY - rect.top - 12);
+            tooltip.style.left = `${relX}px`;
+            tooltip.style.top = `${relY}px`;
+            tooltip.classList.toggle('is-flipped', relX > rect.width * 0.50);
+          });
+          target.addEventListener('mouseleave', () => {
+            tooltip.classList.remove('is-visible');
+          });
+        });
+      });
+    }
   }
 
   async function saveRecord(form, apiPath) {
