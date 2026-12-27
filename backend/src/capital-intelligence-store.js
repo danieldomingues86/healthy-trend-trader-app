@@ -152,14 +152,21 @@ class CapitalIntelligenceStore {
 
     if (this._dbEnabled()) {
       try {
+        const CHUNK_SIZE = 200;
         await database.transaction(async (client) => {
-          for (const obs of normalized) {
+          for (let start = 0; start < normalized.length; start += CHUNK_SIZE) {
+            const chunk = normalized.slice(start, start + CHUNK_SIZE);
             await client.query(
               `INSERT INTO app.ci_indicator_series (
                  indicator_id, symbol, market, currency, unit, metric_nature,
                  reference_date, open_value, high_value, low_value, close_value, volume,
                  source_provider, source_timestamp, collected_at, quality_status, metadata
-               ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17::jsonb)
+               )
+               SELECT * FROM unnest(
+                 $1::text[], $2::text[], $3::text[], $4::text[], $5::text[], $6::text[],
+                 $7::date[], $8::numeric[], $9::numeric[], $10::numeric[], $11::numeric[], $12::numeric[],
+                 $13::text[], $14::timestamptz[], $15::timestamptz[], $16::text[], $17::jsonb[]
+               )
                ON CONFLICT (indicator_id, reference_date) DO UPDATE SET
                  symbol = EXCLUDED.symbol,
                  market = EXCLUDED.market,
@@ -177,9 +184,23 @@ class CapitalIntelligenceStore {
                  quality_status = EXCLUDED.quality_status,
                  metadata = EXCLUDED.metadata`,
               [
-                obs.indicatorId, obs.symbol, obs.market, obs.currency, obs.unit, obs.metricNature,
-                obs.referenceDate, obs.openValue, obs.highValue, obs.lowValue, obs.closeValue, obs.volume,
-                obs.sourceProvider, obs.sourceTimestamp, obs.collectedAt, obs.qualityStatus, JSON.stringify(obs.metadata)
+                chunk.map(o => o.indicatorId),
+                chunk.map(o => o.symbol),
+                chunk.map(o => o.market),
+                chunk.map(o => o.currency),
+                chunk.map(o => o.unit),
+                chunk.map(o => o.metricNature),
+                chunk.map(o => o.referenceDate),
+                chunk.map(o => o.openValue),
+                chunk.map(o => o.highValue),
+                chunk.map(o => o.lowValue),
+                chunk.map(o => o.closeValue),
+                chunk.map(o => o.volume),
+                chunk.map(o => o.sourceProvider),
+                chunk.map(o => o.sourceTimestamp),
+                chunk.map(o => o.collectedAt),
+                chunk.map(o => o.qualityStatus),
+                chunk.map(o => JSON.stringify(o.metadata))
               ]
             );
           }
@@ -195,11 +216,22 @@ class CapitalIntelligenceStore {
 
   /**
    * Consulta série histórica ordenada cronologicamente (ASC).
+   * Serve diretamente do cache em memória/disco quando já disponível (reduzindo egress no PostgreSQL).
    */
   async getSeries(indicatorId, { limit = 260, from = null, to = null } = {}) {
     this._ensureLoadedSync();
     const id = String(indicatorId || '').trim();
     if (!id) return [];
+
+    const localBucket = this.state.series[id];
+    if (localBucket && Object.keys(localBucket).length > 0) {
+      let rows = Object.values(localBucket);
+      if (from) rows = rows.filter(r => r.referenceDate >= from);
+      if (to) rows = rows.filter(r => r.referenceDate <= to);
+      rows.sort((a, b) => a.referenceDate.localeCompare(b.referenceDate));
+      const maxRows = Math.max(1, Math.min(1000, Number(limit) || 260));
+      return rows.length > maxRows ? rows.slice(-maxRows) : rows;
+    }
 
     if (this._dbEnabled()) {
       try {

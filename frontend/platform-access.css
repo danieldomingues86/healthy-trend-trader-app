@@ -1,0 +1,1580 @@
+/* ==========================================================================
+   USO DA PLATAFORMA — MONITORAMENTO DO PROFIT TRADER (#platformaccess)
+   Healthy Trend Trader / Ninja Swing Trade — Premium Financial Analytics
+   - Black Theme Reference: #090A0C / #141619 / #191B1F / #292C31 / #D6AD54 / #24B47E / #E45858
+   - Full Theme Parity: Black, White, Healthy, Pigeon
+   ========================================================================== */
+
+body:has(#platformaccess.active) .content {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+body:has(#platformaccess.active) {
+  overflow-x: hidden;
+}
+
+#platformaccess {
+  --pa-canvas: var(--bg, #090A0C);
+  --pa-surface: var(--surface, #141619);
+  --pa-surface-2: var(--surface-2, #191B1F);
+  --pa-surface-hover: var(--hover-surface, #1E2127);
+  --pa-border: var(--border, #262A31);
+  --pa-border-strong: var(--border-strong, #343A44);
+  --pa-text: var(--text, #F2F3F5);
+  --pa-text-soft: var(--text-secondary, #D0D4DC);
+  --pa-muted: var(--muted, #969BA4);
+  --pa-gold: #D6AD54;
+  --pa-gold-bright: #E8C676;
+  --pa-gold-soft: rgba(214, 173, 84, 0.12);
+  --pa-gold-border: rgba(214, 173, 84, 0.34);
+  --pa-good: #24B47E;
+  --pa-good-soft: rgba(36, 180, 126, 0.14);
+  --pa-good-border: rgba(36, 180, 126, 0.36);
+  --pa-bad: #E45858;
+  --pa-bad-soft: rgba(228, 88, 88, 0.13);
+  --pa-bad-border: rgba(228, 88, 88, 0.36);
+  --pa-grid-line: rgba(255, 255, 255, 0.07);
+  --pa-grid-zero: rgba(255, 255, 255, 0.18);
+  --pa-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+  --pa-tooltip-bg: #101216;
+  --pa-tooltip-border: #343A44;
+  --pa-bar-zero: rgba(255, 255, 255, 0.14);
+  --pa-bar-hit-hover: rgba(214, 173, 84, 0.06);
+  --pa-bar-hit-selected: rgba(214, 173, 84, 0.11);
+
+  width: 100%;
+  min-height: calc(100dvh - 76px);
+  background: var(--pa-canvas);
+  color: var(--pa-text);
+  box-sizing: border-box;
+}
+
+#platformaccess *,
+#platformaccess *::before,
+#platformaccess *::after {
+  box-sizing: border-box;
+}
+
+/* Explicit Black Mode refinements (aligned with Truth Panel, Wealth & SQN) */
+html[data-theme="black"] #platformaccess,
+body[data-theme="black"] #platformaccess {
+  --pa-canvas: #090A0C;
+  --pa-surface: #141619;
+  --pa-surface-2: #191B1F;
+  --pa-surface-hover: #202329;
+  --pa-border: #262931;
+  --pa-border-strong: #353A45;
+  --pa-text: #F2F3F5;
+  --pa-text-soft: #CFD4DC;
+  --pa-muted: #969BA4;
+}
+
+/* White / Light / Healthy / Pigeon Themes */
+html[data-theme="white"] #platformaccess,
+body[data-theme="white"] #platformaccess,
+html[data-theme="healthy"] #platformaccess,
+body[data-theme="healthy"] #platformaccess,
+html[data-theme="pigeon"] #platformaccess,
+body[data-theme="pigeon"] #platformaccess {
+  --pa-canvas: #F8FAFC;
+  --pa-surface: #FFFFFF;
+  --pa-surface-2: #F3F6FA;
+  --pa-surface-hover: #EDF2F7;
+  --pa-border: #E2E8F0;
+  --pa-border-strong: #CBD5E1;
+  --pa-text: #0F172A;
+  --pa-text-soft: #334155;
+  --pa-muted: #64748B;
+  --pa-gold: #B07D1E;
+  --pa-gold-bright: #C89228;
+  --pa-gold-soft: rgba(176, 125, 30, 0.1);
+  --pa-gold-border: rgba(176, 125, 30, 0.34);
+  --pa-good: #15803D;
+  --pa-good-soft: rgba(21, 128, 61, 0.1);
+  --pa-good-border: rgba(21, 128, 61, 0.32);
+  --pa-bad: #DC2626;
+  --pa-bad-soft: rgba(220, 38, 38, 0.09);
+  --pa-bad-border: rgba(220, 38, 38, 0.32);
+  --pa-grid-line: rgba(15, 23, 42, 0.08);
+  --pa-grid-zero: rgba(15, 23, 42, 0.2);
+  --pa-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  --pa-tooltip-bg: #0F172A;
+  --pa-tooltip-border: #334155;
+  --pa-bar-zero: rgba(15, 23, 42, 0.14);
+  --pa-bar-hit-hover: rgba(176, 125, 30, 0.07);
+  --pa-bar-hit-selected: rgba(176, 125, 30, 0.12);
+}
+
+#platformaccess .pa-shell {
+  width: 100%;
+  max-width: 2400px;
+  margin: 0 auto;
+  padding: clamp(18px, 2vw, 28px) clamp(16px, 2.2vw, 36px) 76px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* ── 1. Compact Contextual Header (~55-60% shorter than previous hero) ───── */
+#platformaccess .pa-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 6px 0 16px;
+  border-bottom: 1px solid var(--pa-border);
+}
+
+#platformaccess .pa-header-main {
+  min-width: 0;
+  flex: 1 1 360px;
+}
+
+#platformaccess .pa-eyebrow {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pa-gold);
+  margin-bottom: 6px;
+}
+
+#platformaccess .pa-header h1 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(24px, 2.1vw, 32px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+  color: var(--pa-text);
+}
+
+#platformaccess .pa-subtitle {
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--pa-muted);
+  max-width: 720px;
+}
+
+#platformaccess .pa-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ── Semantic Status Pills ───────────────────────────────────────────────── */
+#platformaccess .pa-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid var(--pa-border);
+  background: var(--pa-surface-2);
+  color: var(--pa-muted);
+  white-space: nowrap;
+}
+
+#platformaccess .pa-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+#platformaccess .pa-status-pill.pa-tone-good {
+  background: var(--pa-good-soft);
+  border-color: var(--pa-good-border);
+  color: var(--pa-good);
+}
+
+#platformaccess .pa-status-pill.pa-tone-gold {
+  background: var(--pa-gold-soft);
+  border-color: var(--pa-gold-border);
+  color: var(--pa-gold-bright);
+}
+
+#platformaccess .pa-status-pill.pa-tone-error {
+  background: var(--pa-bad-soft);
+  border-color: var(--pa-bad-border);
+  color: var(--pa-bad);
+}
+
+#platformaccess .pa-status-pill.pa-tone-muted {
+  background: var(--pa-surface-2);
+  border-color: var(--pa-border-strong);
+  color: var(--pa-muted);
+}
+
+/* ── Buttons ─────────────────────────────────────────────────────────────── */
+#platformaccess .pa-icon-btn,
+#platformaccess .pa-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, opacity 0.16s ease;
+  border: 1px solid var(--pa-border-strong);
+  background: var(--pa-surface);
+  color: var(--pa-text);
+}
+
+#platformaccess .pa-icon-btn svg,
+#platformaccess .pa-btn svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+#platformaccess .pa-icon-btn:hover:not(:disabled),
+#platformaccess .pa-btn:hover:not(:disabled) {
+  background: var(--pa-surface-hover);
+  border-color: var(--pa-gold-border);
+}
+
+#platformaccess .pa-btn-primary {
+  background: var(--pa-gold);
+  border-color: var(--pa-gold);
+  color: #0D0E10;
+}
+
+#platformaccess .pa-btn-primary:hover:not(:disabled) {
+  background: var(--pa-gold-bright);
+  border-color: var(--pa-gold-bright);
+  color: #090A0C;
+}
+
+#platformaccess .pa-btn-secondary {
+  background: var(--pa-surface-2);
+  border-color: var(--pa-border-strong);
+  color: var(--pa-text);
+}
+
+#platformaccess .pa-btn-subtle {
+  background: var(--pa-surface-2);
+  border-color: var(--pa-border-strong);
+  color: var(--pa-text-soft);
+  padding: 0 16px;
+  min-height: 40px;
+}
+
+#platformaccess .pa-ghost-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid var(--pa-border);
+  background: var(--pa-surface-2);
+  color: var(--pa-muted);
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+#platformaccess .pa-ghost-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+#platformaccess .pa-ghost-icon:hover:not(:disabled) {
+  color: var(--pa-text);
+  border-color: var(--pa-gold-border);
+  background: var(--pa-surface-hover);
+}
+
+#platformaccess button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+#platformaccess button:focus-visible,
+#platformaccess input:focus-visible,
+#platformaccess [tabindex="0"]:focus-visible {
+  outline: 2px solid var(--pa-gold);
+  outline-offset: 2px;
+}
+
+/* ── 2. KPI Summary Row (4 KPIs on 1 line on desktop/wide) ───────────────── */
+#platformaccess .pa-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+#platformaccess .pa-kpi-card {
+  background: var(--pa-surface);
+  border: 1px solid var(--pa-border);
+  border-radius: 16px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 118px;
+  min-width: 0;
+  box-shadow: var(--pa-shadow);
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+
+#platformaccess .pa-kpi-card:hover {
+  border-color: var(--pa-border-strong);
+}
+
+#platformaccess .pa-kpi-card.pa-kpi-featured {
+  border-color: var(--pa-gold-border);
+  background: linear-gradient(155deg, var(--pa-surface-2) 0%, var(--pa-surface) 70%);
+  position: relative;
+}
+
+#platformaccess .pa-kpi-card.pa-kpi-featured::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 18px;
+  right: 18px;
+  height: 2px;
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(90deg, transparent, var(--pa-gold), transparent);
+  opacity: 0.85;
+}
+
+#platformaccess .pa-kpi-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+#platformaccess .pa-kpi-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--pa-muted);
+}
+
+#platformaccess .pa-kpi-ico {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--pa-surface-2);
+  border: 1px solid var(--pa-border);
+  color: var(--pa-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+#platformaccess .pa-kpi-ico svg {
+  width: 14px;
+  height: 14px;
+}
+
+#platformaccess .pa-kpi-ico-gold {
+  background: var(--pa-gold-soft);
+  border-color: var(--pa-gold-border);
+  color: var(--pa-gold-bright);
+}
+
+#platformaccess .pa-kpi-value {
+  margin: 10px 0 4px;
+  font-size: clamp(26px, 2.2vw, 34px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  font-variant-numeric: tabular-nums;
+  color: var(--pa-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#platformaccess .pa-kpi-value-featured {
+  color: var(--pa-gold-bright);
+}
+
+#platformaccess .pa-kpi-value-compact {
+  font-size: clamp(21px, 1.8vw, 27px);
+}
+
+#platformaccess .pa-kpi-meta {
+  font-size: 12px;
+  color: var(--pa-muted);
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Shared Surface Card ─────────────────────────────────────────────────── */
+#platformaccess .pa-card {
+  background: var(--pa-surface);
+  border: 1px solid var(--pa-border);
+  border-radius: 18px;
+  padding: 22px 24px;
+  box-shadow: var(--pa-shadow);
+  min-width: 0;
+}
+
+#platformaccess .pa-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+#platformaccess .pa-card-eyebrow {
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--pa-gold);
+  margin-bottom: 4px;
+}
+
+#platformaccess .pa-card h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  color: var(--pa-text);
+}
+
+#platformaccess .pa-card-subtitle {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--pa-muted);
+}
+
+/* ── 3. Row 2: 65% Weekly History Chart + 35% Monitor Operational Status ─── */
+#platformaccess .pa-primary-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(330px, 1fr);
+  gap: 18px;
+  align-items: stretch;
+}
+
+#platformaccess .pa-history-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+#platformaccess .pa-week-summary-chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#platformaccess .pa-meta-chip,
+#platformaccess .pa-period-badge,
+#platformaccess .pa-detail-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  color: var(--pa-muted);
+  background: var(--pa-surface-2);
+  border: 1px solid var(--pa-border);
+  font-variant-numeric: tabular-nums;
+}
+
+#platformaccess .pa-meta-chip strong,
+#platformaccess .pa-detail-chip strong {
+  color: var(--pa-text);
+  font-weight: 700;
+}
+
+/* SVG Bar Chart */
+#platformaccess .pa-chart-wrap {
+  position: relative;
+  width: 100%;
+  padding: 6px 2px 0;
+}
+
+#platformaccess .pa-chart-svg {
+  width: 100%;
+  height: auto;
+  max-height: 280px;
+  display: block;
+  overflow: visible;
+}
+
+#platformaccess .pa-grid-line {
+  stroke: var(--pa-grid-line);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+#platformaccess .pa-grid-line.pa-grid-zero {
+  stroke: var(--pa-grid-zero);
+  stroke-dasharray: none;
+}
+
+#platformaccess .pa-axis-y-label {
+  fill: var(--pa-muted);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+#platformaccess .pa-axis-x-day {
+  fill: var(--pa-text-soft);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+#platformaccess .pa-axis-x-date {
+  fill: var(--pa-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+#platformaccess .pa-bar-group {
+  cursor: pointer;
+  outline: none;
+}
+
+#platformaccess .pa-bar-hit {
+  fill: transparent;
+  transition: fill 0.16s ease;
+}
+
+#platformaccess .pa-bar-group:hover .pa-bar-hit,
+#platformaccess .pa-bar-group:focus-visible .pa-bar-hit {
+  fill: var(--pa-bar-hit-hover);
+}
+
+#platformaccess .pa-bar-group.is-selected .pa-bar-hit {
+  fill: var(--pa-bar-hit-selected);
+}
+
+#platformaccess .pa-bar-rect {
+  fill: url(#paBarGold);
+  opacity: 0.86;
+  transition: opacity 0.16s ease, filter 0.16s ease;
+}
+
+#platformaccess .pa-bar-group.is-today .pa-bar-rect {
+  fill: url(#paBarToday);
+  opacity: 0.96;
+  stroke: var(--pa-gold-border);
+  stroke-width: 1;
+}
+
+#platformaccess .pa-bar-group.is-zero .pa-bar-rect {
+  fill: var(--pa-bar-zero);
+  opacity: 1;
+}
+
+#platformaccess .pa-bar-group:hover .pa-bar-rect,
+#platformaccess .pa-bar-group.is-selected .pa-bar-rect {
+  opacity: 1;
+  filter: drop-shadow(0 0 8px rgba(214, 173, 84, 0.28));
+}
+
+#platformaccess .pa-bar-group.is-zero:hover .pa-bar-rect,
+#platformaccess .pa-bar-group.is-zero.is-selected .pa-bar-rect {
+  fill: var(--pa-gold-border);
+  filter: none;
+}
+
+#platformaccess .pa-bar-group.is-today .pa-axis-x-date,
+#platformaccess .pa-bar-group.is-selected .pa-axis-x-day {
+  fill: var(--pa-gold-bright);
+  font-weight: 800;
+}
+
+#platformaccess .pa-bar-val {
+  fill: var(--pa-muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition: fill 0.15s ease;
+}
+
+#platformaccess .pa-bar-group:hover .pa-bar-val,
+#platformaccess .pa-bar-group.is-selected .pa-bar-val {
+  fill: var(--pa-text);
+}
+
+/* Floating Chart Tooltip */
+#platformaccess .pa-chart-tooltip {
+  position: absolute;
+  z-index: 20;
+  min-width: 210px;
+  max-width: 270px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: var(--pa-tooltip-bg);
+  border: 1px solid var(--pa-tooltip-border);
+  color: #F2F3F5;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  font-size: 12px;
+}
+
+#platformaccess .pa-chart-tooltip[hidden] {
+  display: none !important;
+}
+
+#platformaccess .pa-tip-date {
+  font-weight: 700;
+  color: #E8C676;
+  margin-bottom: 7px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  line-height: 1.3;
+}
+
+#platformaccess .pa-tip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 4px;
+  color: #A1A7B3;
+}
+
+#platformaccess .pa-tip-row strong {
+  color: #F2F3F5;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Day Detail Panel */
+#platformaccess .pa-day-detail {
+  border-top: 1px solid var(--pa-border);
+  padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#platformaccess .pa-day-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#platformaccess .pa-day-detail-eyebrow {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pa-muted);
+}
+
+#platformaccess .pa-day-detail-head h3 {
+  margin: 3px 0 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--pa-text);
+}
+
+#platformaccess .pa-day-detail-totals {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#platformaccess .pa-day-sessions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+#platformaccess .pa-session-row {
+  display: grid;
+  grid-template-columns: 44px repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  align-items: center;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--pa-surface-2);
+  border: 1px solid var(--pa-border);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+#platformaccess .pa-session-index {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--pa-gold);
+}
+
+#platformaccess .pa-session-col {
+  min-width: 0;
+}
+
+#platformaccess .pa-session-k {
+  display: block;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--pa-muted);
+}
+
+#platformaccess .pa-session-col strong {
+  display: block;
+  margin-top: 1px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--pa-text);
+}
+
+#platformaccess .pa-session-dur {
+  text-align: right;
+}
+
+#platformaccess .pa-session-live {
+  color: var(--pa-good);
+  font-weight: 700;
+}
+
+#platformaccess .pa-sessions-more,
+#platformaccess .pa-day-empty-note {
+  font-size: 12.5px;
+  color: var(--pa-muted);
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--pa-surface-2);
+  border: 1px dashed var(--pa-border-strong);
+}
+
+/* ── 4. Monitor Local Status Card ────────────────────────────────────────── */
+#platformaccess .pa-monitor-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+#platformaccess .pa-monitor-state-panel {
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--pa-surface-2);
+  border: 1px solid var(--pa-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#platformaccess .pa-monitor-state-panel.pa-tone-good {
+  border-color: var(--pa-good-border);
+  background: linear-gradient(155deg, var(--pa-good-soft) 0%, var(--pa-surface-2) 68%);
+}
+
+#platformaccess .pa-monitor-state-panel.pa-tone-gold {
+  border-color: var(--pa-gold-border);
+  background: linear-gradient(155deg, var(--pa-gold-soft) 0%, var(--pa-surface-2) 68%);
+}
+
+#platformaccess .pa-monitor-state-panel.pa-tone-error {
+  border-color: var(--pa-bad-border);
+  background: linear-gradient(155deg, var(--pa-bad-soft) 0%, var(--pa-surface-2) 68%);
+}
+
+#platformaccess .pa-monitor-headline {
+  font-size: 15px;
+  font-weight: 750;
+  color: var(--pa-text);
+  line-height: 1.3;
+  margin-top: 2px;
+}
+
+#platformaccess .pa-monitor-desc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: var(--pa-muted);
+}
+
+#platformaccess .pa-monitor-diagnostic {
+  margin-top: 4px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid var(--pa-bad-border);
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--pa-text-soft);
+  word-break: break-word;
+}
+
+html[data-theme="white"] #platformaccess .pa-monitor-diagnostic,
+body[data-theme="white"] #platformaccess .pa-monitor-diagnostic,
+html[data-theme="healthy"] #platformaccess .pa-monitor-diagnostic,
+body[data-theme="healthy"] #platformaccess .pa-monitor-diagnostic,
+html[data-theme="pigeon"] #platformaccess .pa-monitor-diagnostic,
+body[data-theme="pigeon"] #platformaccess .pa-monitor-diagnostic {
+  background: rgba(220, 38, 38, 0.06);
+}
+
+#platformaccess .pa-monitor-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+#platformaccess .pa-monitor-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--pa-surface-2);
+  border: 1px solid var(--pa-border);
+  font-size: 12.5px;
+}
+
+#platformaccess .pa-monitor-meta-row span {
+  color: var(--pa-muted);
+}
+
+#platformaccess .pa-monitor-meta-row strong {
+  color: var(--pa-text);
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+#platformaccess .pa-monitor-meta-row code {
+  color: var(--pa-gold-bright);
+  font-weight: 700;
+  text-align: right;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+#platformaccess .pa-monitor-footer {
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+#platformaccess .pa-monitor-footer .pa-btn {
+  width: 100%;
+  min-height: 42px;
+  font-size: 13px;
+}
+
+/* ── 5. Monitor Configuration Card (Separated) ───────────────────────────── */
+#platformaccess .pa-secondary-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+#platformaccess .pa-config-card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+#platformaccess .pa-save-feedback {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#platformaccess .pa-save-feedback svg {
+  width: 14px;
+  height: 14px;
+}
+
+#platformaccess .pa-save-good {
+  background: var(--pa-good-soft);
+  border: 1px solid var(--pa-good-border);
+  color: var(--pa-good);
+}
+
+#platformaccess .pa-save-saving {
+  background: var(--pa-gold-soft);
+  border: 1px solid var(--pa-gold-border);
+  color: var(--pa-gold-bright);
+}
+
+#platformaccess .pa-save-error {
+  background: var(--pa-bad-soft);
+  border: 1px solid var(--pa-bad-border);
+  color: var(--pa-bad);
+}
+
+#platformaccess .pa-target-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+#platformaccess .pa-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+#platformaccess .pa-field label {
+  font-size: 11.5px;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  color: var(--pa-text-soft);
+}
+
+#platformaccess .pa-field input[type="text"] {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 13px;
+  border-radius: 10px;
+  border: 1px solid var(--pa-border-strong);
+  background: var(--pa-surface-2);
+  color: var(--pa-text);
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+#platformaccess .pa-field input[type="text"]:hover {
+  border-color: var(--pa-gold-border);
+}
+
+#platformaccess .pa-field input[type="text"][aria-invalid="true"] {
+  border-color: var(--pa-bad);
+}
+
+#platformaccess .pa-input-action-row {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+
+#platformaccess .pa-input-action-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+#platformaccess .pa-field-hint {
+  font-size: 11.5px;
+  color: var(--pa-muted);
+  line-height: 1.4;
+}
+
+#platformaccess .pa-field-error {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--pa-bad);
+  line-height: 1.4;
+}
+
+#platformaccess .pa-events-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--pa-border);
+}
+
+#platformaccess .pa-events-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#platformaccess .pa-events-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pa-muted);
+}
+
+#platformaccess .pa-events-hint {
+  font-size: 11.5px;
+  color: var(--pa-muted);
+}
+
+#platformaccess .pa-events-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+#platformaccess .pa-event-tile {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 15px 16px;
+  border-radius: 14px;
+  background: var(--pa-surface-2);
+  border: 1px solid var(--pa-border);
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+  user-select: none;
+}
+
+#platformaccess .pa-event-tile:hover {
+  background: var(--pa-surface-hover);
+  border-color: var(--pa-border-strong);
+}
+
+#platformaccess .pa-event-tile.is-enabled {
+  border-color: var(--pa-gold-border);
+}
+
+#platformaccess .pa-event-check {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  flex-shrink: 0;
+}
+
+#platformaccess .pa-event-check input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+#platformaccess .pa-checkbox-visual {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  border: 1.5px solid var(--pa-border-strong);
+  background: var(--pa-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #090A0C;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+#platformaccess .pa-checkbox-visual svg {
+  width: 13px;
+  height: 13px;
+}
+
+#platformaccess .pa-event-tile.is-enabled .pa-checkbox-visual {
+  background: var(--pa-gold);
+  border-color: var(--pa-gold);
+}
+
+#platformaccess .pa-event-check input:focus-visible + .pa-checkbox-visual {
+  outline: 2px solid var(--pa-gold);
+  outline-offset: 2px;
+}
+
+#platformaccess .pa-event-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+#platformaccess .pa-event-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+#platformaccess .pa-event-top strong {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--pa-text);
+  line-height: 1.3;
+}
+
+#platformaccess .pa-event-state {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--pa-surface);
+  border: 1px solid var(--pa-border);
+  color: var(--pa-muted);
+  flex-shrink: 0;
+}
+
+#platformaccess .pa-event-tile.is-enabled .pa-event-state {
+  background: var(--pa-good-soft);
+  border-color: var(--pa-good-border);
+  color: var(--pa-good);
+}
+
+#platformaccess .pa-event-copy small {
+  font-size: 12.2px;
+  line-height: 1.45;
+  color: var(--pa-muted);
+}
+
+/* ── 6. Collapsible Help Section (Compact Graphite, Subtle Gold Accents) ─── */
+#platformaccess .pa-help-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+#platformaccess .pa-help-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 22px;
+  background: transparent;
+  border: 0;
+  color: var(--pa-text);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+
+#platformaccess .pa-help-trigger:hover {
+  background: var(--pa-surface-hover);
+}
+
+#platformaccess .pa-help-trigger-left {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+
+#platformaccess .pa-help-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--pa-gold-soft);
+  border: 1px solid var(--pa-gold-border);
+  color: var(--pa-gold-bright);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+#platformaccess .pa-help-ico svg {
+  width: 17px;
+  height: 17px;
+}
+
+#platformaccess .pa-help-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+#platformaccess .pa-help-titles strong {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--pa-text);
+}
+
+#platformaccess .pa-help-titles span {
+  font-size: 12.5px;
+  color: var(--pa-muted);
+  line-height: 1.35;
+}
+
+#platformaccess .pa-help-chevron {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--pa-border);
+  background: var(--pa-surface-2);
+  color: var(--pa-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.2s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+#platformaccess .pa-help-chevron svg {
+  width: 15px;
+  height: 15px;
+}
+
+#platformaccess .pa-help-card.is-expanded .pa-help-chevron {
+  transform: rotate(180deg);
+  color: var(--pa-gold-bright);
+  border-color: var(--pa-gold-border);
+}
+
+#platformaccess .pa-help-body {
+  border-top: 1px solid var(--pa-border);
+  background: var(--pa-surface-2);
+}
+
+#platformaccess .pa-help-body[hidden] {
+  display: none !important;
+}
+
+#platformaccess .pa-help-body-inner {
+  padding: 18px 22px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+#platformaccess .pa-help-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+}
+
+#platformaccess .pa-help-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: 11px;
+  background: var(--pa-surface);
+  border: 1px solid var(--pa-border);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--pa-text-soft);
+}
+
+#platformaccess .pa-step-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--pa-gold-soft);
+  border: 1px solid var(--pa-gold-border);
+  color: var(--pa-gold-bright);
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+#platformaccess .pa-help-privacy-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 11px;
+  background: var(--pa-surface);
+  border: 1px solid var(--pa-border);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--pa-muted);
+}
+
+#platformaccess .pa-help-privacy-note svg {
+  width: 15px;
+  height: 15px;
+  color: var(--pa-gold);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+#platformaccess .pa-help-privacy-note strong {
+  color: var(--pa-text-soft);
+}
+
+/* ── Inline Alerts & Empty/Error States ──────────────────────────────────── */
+#platformaccess .pa-inline-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 12.2px;
+  line-height: 1.42;
+}
+
+#platformaccess .pa-inline-alert svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+#platformaccess .pa-alert-error {
+  background: var(--pa-bad-soft);
+  border: 1px solid var(--pa-bad-border);
+  color: var(--pa-bad);
+}
+
+#platformaccess .pa-alert-good {
+  background: var(--pa-good-soft);
+  border: 1px solid var(--pa-good-border);
+  color: var(--pa-good);
+}
+
+#platformaccess .pa-state-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+  min-height: 220px;
+  padding: 28px 20px;
+  border-radius: 14px;
+  background: var(--pa-surface-2);
+  border: 1px dashed var(--pa-border-strong);
+}
+
+#platformaccess .pa-state-ico,
+#platformaccess .pa-empty-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--pa-gold-soft);
+  border: 1px solid var(--pa-gold-border);
+  color: var(--pa-gold-bright);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#platformaccess .pa-state-error .pa-state-ico {
+  background: var(--pa-bad-soft);
+  border-color: var(--pa-bad-border);
+  color: var(--pa-bad);
+}
+
+#platformaccess .pa-state-ico svg,
+#platformaccess .pa-empty-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+#platformaccess .pa-state-copy h3,
+#platformaccess .pa-empty-auth h2 {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 750;
+  color: var(--pa-text);
+}
+
+#platformaccess .pa-state-copy p,
+#platformaccess .pa-empty-auth p {
+  margin: 5px 0 0;
+  font-size: 13px;
+  color: var(--pa-muted);
+  max-width: 460px;
+  line-height: 1.5;
+}
+
+#platformaccess .pa-empty-auth {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: 44px 24px;
+}
+
+/* ── Loading Skeletons ───────────────────────────────────────────────────── */
+@keyframes paPulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.85; }
+}
+
+#platformaccess .pa-skel {
+  border-radius: 8px;
+  background: var(--pa-surface-2);
+  animation: paPulse 1.4s ease-in-out infinite;
+}
+
+#platformaccess .pa-skel-label { width: 96px; height: 11px; }
+#platformaccess .pa-skel-value { width: 130px; height: 30px; margin: 12px 0 8px; }
+#platformaccess .pa-skel-sub { width: 160px; height: 12px; }
+#platformaccess .pa-skel-title { width: 200px; height: 20px; }
+#platformaccess .pa-skel-block { width: 100%; border-radius: 12px; }
+
+#platformaccess .pa-chart-skeleton {
+  height: 220px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  align-items: end;
+  gap: 18px;
+  padding: 20px 14px 8px;
+  border-radius: 14px;
+  background: var(--pa-surface-2);
+}
+
+#platformaccess .pa-skel-bar {
+  width: 100%;
+  max-width: 44px;
+  margin: 0 auto;
+  border-radius: 6px 6px 2px 2px;
+  background: var(--pa-border-strong);
+  animation: paPulse 1.4s ease-in-out infinite;
+}
+
+#platformaccess .pa-skel-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+/* Screen Reader Only */
+#platformaccess .pa-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Responsive Breakpoints (Ultrawide, Desktop, Notebook, Tablet, Mobile) ─ */
+@media (max-width: 1200px) {
+  #platformaccess .pa-primary-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 960px) {
+  #platformaccess .pa-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #platformaccess .pa-target-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  #platformaccess .pa-shell {
+    padding: 14px 14px 40px;
+    gap: 14px;
+  }
+
+  #platformaccess .pa-card {
+    padding: 18px 16px;
+    border-radius: 15px;
+  }
+
+  #platformaccess .pa-events-grid,
+  #platformaccess .pa-skel-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  #platformaccess .pa-session-row {
+    grid-template-columns: 36px repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding: 8px 10px;
+  }
+
+  #platformaccess .pa-help-trigger {
+    padding: 14px 16px;
+  }
+
+  #platformaccess .pa-help-body-inner {
+    padding: 14px 16px 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  #platformaccess .pa-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  #platformaccess .pa-kpi-card {
+    padding: 14px 13px;
+    min-height: 104px;
+  }
+
+  #platformaccess .pa-kpi-value {
+    font-size: 22px;
+  }
+
+  #platformaccess .pa-kpi-value-compact {
+    font-size: 17px;
+  }
+
+  #platformaccess .pa-header-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  #platformaccess .pa-input-action-row {
+    flex-direction: column;
+  }
+
+  #platformaccess .pa-btn,
+  #platformaccess .pa-icon-btn {
+    min-height: 40px;
+  }
+}
+
+@media (max-width: 360px) {
+  #platformaccess .pa-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #platformaccess *,
+  #platformaccess *::before,
+  #platformaccess *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

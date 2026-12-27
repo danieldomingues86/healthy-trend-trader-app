@@ -48,6 +48,7 @@ const strategyConfigs = require('./strategy-configs');
 const volatilityEngine = require('./volatility-engine');
 const volatilitySimulator = require('./volatility-simulator');
 const sma200StochExperiment = require('./sma200-stoch-experiment');
+const goldenMethodSimulator = require('./golden-method-simulator');
 const strategyAnalytics = require('./strategy-analytics');
 const capitalIntelligence = require('./capital-intelligence-pipeline');
 
@@ -238,13 +239,15 @@ const server = http.createServer(async (request, response) => {
       if (!database.configured()) return send(response, 503, { error: 'Persistência ainda não configurada no servidor.' });
       const user = await auth.session(bearer(request));
       if (!user) return send(response, 401, { error: 'Sessão inválida ou expirada.' });
-      return send(response, 200, { state: await workspaceState.save(user.id, workspaceStateMatch[1], (await body(request)).value) });
+      await workspaceState.save(user.id, workspaceStateMatch[1], (await body(request)).value);
+      return send(response, 200, { ok: true, key: workspaceStateMatch[1] });
     }
     if (workspaceStateMatch && request.method === 'DELETE') {
       if (!database.configured()) return send(response, 503, { error: 'Persistência ainda não configurada no servidor.' });
       const user = await auth.session(bearer(request));
       if (!user) return send(response, 401, { error: 'Sessão inválida ou expirada.' });
-      return send(response, 200, { state: await workspaceState.remove(user.id, workspaceStateMatch[1]) });
+      await workspaceState.remove(user.id, workspaceStateMatch[1]);
+      return send(response, 200, { ok: true, key: workspaceStateMatch[1] });
     }
     if (request.method === 'GET' && url.pathname === '/api/habits') {
       if (!database.configured()) return send(response, 503, { error: 'Persistência ainda não configurada no servidor.' });
@@ -882,6 +885,66 @@ const server = http.createServer(async (request, response) => {
       const userId = user ? user.id : 'demo-user';
       return send(response, 200, { items: sma200StochExperiment.listHistory(userId) });
     }
+    // Motor Oficial do Simulador — Método Ouro (SMA 200 · SMA 20 · Keltner · Cenários 01 & 02)
+    if (request.method === 'POST' && url.pathname === '/api/trade-simulator/golden-method/run') {
+      const user = await auth.session(bearer(request)).catch(() => null);
+      const userId = user ? user.id : 'demo-user';
+      const payload = await body(request);
+      const result = await goldenMethodSimulator.runSimulation({
+        userId,
+        name: payload.name,
+        scenarioId: payload.scenarioId || payload.scenario || 'CENARIO_01_CONTRACAO_RETOMADA',
+        positionPolicy: payload.positionPolicy || payload.managementPolicy || '2R',
+        framework: payload.framework || payload.frameworkSnapshot || null,
+        universe: payload.universe || 'IBOV',
+        market: payload.market || 'B3',
+        assetClasses: payload.assetClasses,
+        symbols: payload.symbols,
+        period: payload.period || '730',
+        startDate: payload.startDate || payload.start_date,
+        endDate: payload.endDate || payload.end_date,
+        initialCapital: payload.initialCapital || 500000,
+        riskPerTradePct: payload.riskPerTradePct || 1.0,
+        maxPositionPct: payload.maxPositionPct || 20.0,
+        maxConcurrentPositions: payload.maxConcurrentPositions || 10,
+        extremeEventProtectionEnabled: payload.extremeEventProtectionEnabled !== false,
+        costsPerTrade: payload.costsPerTrade || 0,
+        slippagePct: payload.slippagePct ?? 0.05,
+        triggers: payload.triggers || 'ALL',
+        targetVolume: payload.targetVolume || 'MAX'
+      });
+      return send(response, 200, result);
+    }
+    if (request.method === 'POST' && url.pathname === '/api/trade-simulator/golden-method/compare') {
+      const user = await auth.session(bearer(request)).catch(() => null);
+      const userId = user ? user.id : 'demo-user';
+      const payload = await body(request);
+      const result = await goldenMethodSimulator.compareScenarios({
+        userId,
+        positionPolicy: payload.positionPolicy || payload.managementPolicy || '2R',
+        framework: payload.framework || payload.frameworkSnapshot || null,
+        universe: payload.universe || 'IBOV',
+        market: payload.market || 'B3',
+        assetClasses: payload.assetClasses,
+        symbols: payload.symbols,
+        period: payload.period || '730',
+        startDate: payload.startDate || payload.start_date,
+        endDate: payload.endDate || payload.end_date,
+        initialCapital: payload.initialCapital || 500000,
+        riskPerTradePct: payload.riskPerTradePct || 1.0,
+        maxPositionPct: payload.maxPositionPct || 20.0,
+        maxConcurrentPositions: payload.maxConcurrentPositions || 10,
+        extremeEventProtectionEnabled: payload.extremeEventProtectionEnabled !== false,
+        costsPerTrade: payload.costsPerTrade || 0,
+        slippagePct: payload.slippagePct ?? 0.05
+      });
+      return send(response, 200, result);
+    }
+    if (request.method === 'GET' && url.pathname === '/api/trade-simulator/golden-method/history') {
+      const user = await auth.session(bearer(request)).catch(() => null);
+      const userId = user ? user.id : 'demo-user';
+      return send(response, 200, { items: goldenMethodSimulator.listHistory(userId) });
+    }
     // Volatility Trading Simulator & Experiments (PASSO 7)
     if (request.method === 'POST' && (url.pathname === '/api/volatility/simulator/run' || url.pathname === '/api/volatility-simulator/run')) {
       const user = await auth.session(bearer(request)).catch(() => null);
@@ -1100,6 +1163,14 @@ const server = http.createServer(async (request, response) => {
       const user = await auth.session(bearer(request));
       if (!user) return send(response, 401, { error: 'Sessão inválida ou expirada.' });
       const result = await trades.duplicateTrade(user.id, tradeDuplicateMatch[1], await body(request));
+      return send(response, 201, result);
+    }
+    const tradeSnapshotsMatch = url.pathname.match(/^\/api\/trades\/([^/]+)\/visual-snapshots$/);
+    if (tradeSnapshotsMatch && request.method === 'POST') {
+      if (!database.configured()) return send(response, 503, { error: 'Persistência ainda não configurada no servidor.' });
+      const user = await auth.session(bearer(request));
+      if (!user) return send(response, 401, { error: 'Sessão inválida ou expirada.' });
+      const result = await trades.attachVisualSnapshots(user.id, tradeSnapshotsMatch[1], await body(request));
       return send(response, 201, result);
     }
     const tradeDeleteMatch = url.pathname.match(/^\/api\/trades\/([^/]+)$/);

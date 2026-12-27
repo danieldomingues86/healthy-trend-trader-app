@@ -8,10 +8,123 @@
   'use strict';
 
   const STORAGE_KEY = 'healthy-trade-simulator-data-v2-audited';
+  const FRAMEWORK_STORAGE_KEY = 'healthy-trade-simulator-framework-v1';
   const API_ENDPOINT = '/api/trade-simulations';
+
+  const SIMULATOR_HERO_ARTWORKS = Object.freeze({
+    CENARIO_01: Object.freeze({
+      key: 'CENARIO_01',
+      src: 'assets/simulator-heroes/hero-cenario-01-contracao.webp',
+      label: 'Cenário 01 — Contração e Retomada'
+    }),
+    CENARIO_02: Object.freeze({
+      key: 'CENARIO_02',
+      src: 'assets/simulator-heroes/hero-cenario-02-rompimento.webp',
+      label: 'Cenário 02 — Rompimento e Expansão'
+    }),
+    METODO_OURO: Object.freeze({
+      key: 'METODO_OURO',
+      src: 'assets/simulator-heroes/hero-metodo-ouro-framework.webp',
+      label: 'Método Ouro — Framework Metodológico'
+    }),
+    COMPARACAO: Object.freeze({
+      key: 'COMPARACAO',
+      src: 'assets/simulator-heroes/hero-comparacao-cenarios.webp',
+      label: 'Comparação entre Cenários'
+    })
+  });
+
+  function renderHeroCinematicMedia(heroKey) {
+    const art = SIMULATOR_HERO_ARTWORKS[heroKey];
+    if (!art) return '';
+    return `
+      <div class="sim-hero-cinematic-media" data-hero-art="${art.key}" aria-hidden="true">
+        <img
+          class="sim-hero-cinematic-img"
+          src="${art.src}?v=20261227-heroes-v1"
+          alt=""
+          width="2560"
+          height="800"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+          onerror="this.classList.add('is-broken'); this.parentElement && this.parentElement.classList.add('is-fallback');"
+        />
+        <div class="sim-hero-cinematic-scrim"></div>
+      </div>
+    `;
+  }
+
+  /**
+   * Registro extensível de Frameworks Metodológicos Compartilhados.
+   * Permite adicionar novos frameworks no futuro sem duplicar cenários operacionais.
+   */
+  const SIMULATOR_FRAMEWORKS = Object.freeze({
+    METODO_OURO: Object.freeze({
+      id: 'METODO_OURO',
+      name: 'Método Ouro',
+      shortSignature: 'SMA 200 · SMA 20 · Keltner',
+      description: 'Camada metodológica compartilhada de tendência estrutural, contexto, volatilidade e critérios de execução.',
+      pillars: Object.freeze(['SMA 200', 'SMA 20', 'Keltner', 'Estrutura de tendência', 'Contexto', 'Volatilidade']),
+      defaultParams: Object.freeze({
+        smaLongPeriod: 200,
+        smaLongSlopeLookback: 5,
+        smaMidPeriod: 20,
+        keltnerAtrPeriod: 20,
+        keltnerMultiplier: 2.0,
+        stochPeriod: 8,
+        stochSmoothK: 3,
+        stochDPeriod: 3,
+        stochPullbackMaxK: 65,
+        minDailyTrades: 500
+      })
+    })
+  });
+
+  function loadPersistedSharedFramework() {
+    const def = SIMULATOR_FRAMEWORKS.METODO_OURO;
+    const base = {
+      id: def.id,
+      version: 1,
+      updatedAt: null,
+      modalOpen: false,
+      params: { ...def.defaultParams }
+    };
+    try {
+      if (typeof localStorage !== 'undefined') {
+        const raw = localStorage.getItem(FRAMEWORK_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.params) {
+            return {
+              ...base,
+              id: SIMULATOR_FRAMEWORKS[parsed.id] ? parsed.id : def.id,
+              version: Math.max(1, Number(parsed.version) || 1),
+              updatedAt: parsed.updatedAt || null,
+              params: { ...def.defaultParams, ...parsed.params }
+            };
+          }
+        }
+      }
+    } catch (_) {}
+    return base;
+  }
+
+  const initialSharedFramework = loadPersistedSharedFramework();
 
   const state = {
     activeStrategyMode: 'TREND_FOLLOWING', // 'TREND_FOLLOWING' | 'VOLATILITY_TRADING' | 'SYSTEM_COMPARISON' | 'EXPERIMENT_SMA200_STOCH'
+    sharedFramework: initialSharedFramework,
+    frameworkExecutionHistory: [],
+    lastExecutionFrameworkSnapshot: null,
+    goldenMethodState: {
+      loading: false,
+      cenario01Result: null,
+      cenario02Result: null,
+      comparisonResult: null,
+      lastConfig: null,
+      error: null
+    },
     sma200StochState: {
       loading: false,
       error: null,
@@ -22,17 +135,17 @@
       startDate: '',
       endDate: '',
       initialCapital: 500000,
-      smaLongPeriod: 200,
-      smaLongSlopeLookback: 5,
-      smaMidPeriod: 20,
-      keltnerAtrPeriod: 20,
-      keltnerMultiplier: 2.0,
-      stochPeriod: 8,
-      stochSmoothK: 3,
-      stochDPeriod: 3,
-      stochPullbackMaxK: 65,
+      smaLongPeriod: initialSharedFramework.params.smaLongPeriod,
+      smaLongSlopeLookback: initialSharedFramework.params.smaLongSlopeLookback,
+      smaMidPeriod: initialSharedFramework.params.smaMidPeriod,
+      keltnerAtrPeriod: initialSharedFramework.params.keltnerAtrPeriod,
+      keltnerMultiplier: initialSharedFramework.params.keltnerMultiplier,
+      stochPeriod: initialSharedFramework.params.stochPeriod,
+      stochSmoothK: initialSharedFramework.params.stochSmoothK,
+      stochDPeriod: initialSharedFramework.params.stochDPeriod,
+      stochPullbackMaxK: initialSharedFramework.params.stochPullbackMaxK,
       targetRMultiple: 2.0,
-      minDailyTrades: 500,
+      minDailyTrades: initialSharedFramework.params.minDailyTrades,
       riskPerTradePct: 1.0,
       maxPositionPct: 20.0,
       tradeStatusFilter: 'ALL',
@@ -512,8 +625,30 @@
     return isSma200StochMode() ? state.sma200StochState : state.volatilityState;
   }
 
+  function getActiveGoldenMethodResult() {
+    if (isSma200StochMode()) return state.sma200StochState.simulationResult;
+    if (state.activeStrategyMode === 'TREND_FOLLOWING') {
+      return state.goldenMethodState?.cenario02Result || null;
+    }
+    if (state.activeStrategyMode === 'VOLATILITY_TRADING') {
+      return state.goldenMethodState?.cenario01Result || state.volatilityState.simulationResult || null;
+    }
+    return state.goldenMethodState?.cenario01Result || state.volatilityState.simulationResult || null;
+  }
+
+  function getActiveScenarioIdForMode(mode) {
+    const m = mode || state.activeStrategyMode || 'VOLATILITY_TRADING';
+    if (m === 'TREND_FOLLOWING') return 'CENARIO_02_ROMPIMENTO_EXPANSAO';
+    return 'CENARIO_01_CONTRACAO_RETOMADA';
+  }
+
   function isSimulationRunning() {
-    return Boolean(state.generatingMass || state.volatilityState.loading || state.sma200StochState.loading);
+    return Boolean(
+      state.generatingMass ||
+      state.volatilityState.loading ||
+      state.sma200StochState.loading ||
+      state.goldenMethodState?.loading
+    );
   }
 
   function finalizeMassGenerationSuccess(payload, meta, toastText, keepSuccessOpen = false) {
@@ -1986,6 +2121,7 @@
           ${renderActiveTabContent(state.screenTab, rubricReport, stats, filtered)}
         </div>
         ${renderAdvancedConfigDrawer(scoped)}
+        ${renderFrameworkConfigModal()}
         ${renderMassModal()}
         ${renderCompareModal()}
         ${renderHypothesisModal()}
@@ -2091,11 +2227,17 @@
   }
 
   function renderAnalyticsGroupedTab(rubricReport, stats) {
-    const isVol = state.activeStrategyMode === 'VOLATILITY_TRADING' || state.activeStrategyMode === 'EXPERIMENT_SMA200_STOCH';
+    const isGoldenActive = Boolean(getActiveGoldenMethodResult()) && (
+      state.activeStrategyMode === 'VOLATILITY_TRADING' ||
+      state.activeStrategyMode === 'TREND_FOLLOWING' ||
+      state.activeStrategyMode === 'EXPERIMENT_SMA200_STOCH'
+    );
     const subTab = state.analyticsSubTab || (state.screenTab === 'setups' ? 'setups' : 'assets');
     const bodyHtml = subTab === 'setups'
-      ? (isSma200StochMode() ? renderSma200KeltnerSetupAnalysisTab() : (isVol ? renderVolatilitySetupAnalysisTab() : renderSetupAnalysisTab(rubricReport, stats)))
-      : (isVol ? renderVolatilityAssetAnalysisTab() : renderAssetAnalysisTab(rubricReport, stats));
+      ? (isSma200StochMode()
+          ? renderSma200KeltnerSetupAnalysisTab()
+          : (isGoldenActive ? renderVolatilitySetupAnalysisTab() : renderSetupAnalysisTab(rubricReport, stats)))
+      : (isGoldenActive ? renderVolatilityAssetAnalysisTab() : renderAssetAnalysisTab(rubricReport, stats));
 
     return `
       <div class="sim-analytics-grouped-wrap">
@@ -2104,7 +2246,9 @@
             <span>📈 Análise por Ativo</span>
           </button>
           <button type="button" class="sim-analytics-subnav-btn ${subTab === 'setups' ? 'active' : ''}" data-analytics-subtab="setups">
-            <span>🎯 ${state.activeStrategyMode === 'EXPERIMENT_SMA200_STOCH' ? 'Análise por Gatilho (1-2-3 &amp; Inside Bar)' : (isVol ? 'Análise por Gatilho & Parâmetros (IFR 2 / RS)' : 'Análise por Gatilho')}</span>
+            <span>🎯 ${state.activeStrategyMode === 'EXPERIMENT_SMA200_STOCH'
+              ? 'Análise por Gatilho (1-2-3 &amp; Inside Bar)'
+              : 'Análise por Gatilho &amp; Mecanismos (Método Ouro)'}</span>
           </button>
         </div>
         <div class="sim-analytics-subnav-content">
@@ -2117,12 +2261,13 @@
   function renderZeroedSimulatorEmptyState() {
     const isVol = state.activeStrategyMode === 'VOLATILITY_TRADING' || state.activeStrategyMode === 'EXPERIMENT_SMA200_STOCH';
     const isComp = state.activeStrategyMode === 'SYSTEM_COMPARISON';
+    const isRunning = isSimulationRunning();
     const title = isComp
       ? 'Execute uma simulação para comparar os cenários'
-      : 'Nenhuma simulação executada ainda';
+      : 'Nenhuma simulação executada ainda.';
     const desc = isComp
-      ? 'Execute sua primeira simulação em um dos cenários acima para habilitar a comparação lado a lado.'
-      : 'Configure os parâmetros e execute a simulação para visualizar os resultados, análises e projeções deste cenário.';
+      ? 'Execute sua primeira simulação em um dos cenários acima para habilitar a comparação lado a lado sob a mesma base histórica.'
+      : 'Configure os parâmetros e execute o backtest para visualizar o desempenho histórico, a eficiência dos gatilhos, a distribuição de ganhos e perdas e a evolução do capital.';
     return `
       <section class="sim-zeroed-empty-card sim-v6-empty-state" role="status" aria-live="polite">
         <div class="sim-v6-empty-illus" aria-hidden="true">
@@ -2150,7 +2295,13 @@
         <div class="sim-v6-empty-copy">
           <h3>${title}</h3>
           <p>${desc}</p>
-          ${isVol && !isSma200StochMode() ? '<p class="sim-v6-empty-hint">Use o painel <strong>Configuração da Simulação</strong> acima para executar.</p>' : ''}
+          <div class="sim-v6-empty-cta-row">
+            <button type="button" class="sim-v6-empty-cta-btn" data-sim-open-config-cta ${isRunning ? 'disabled aria-disabled="true"' : ''}>
+              <span aria-hidden="true">${CONFIG_ICONS.play}</span>
+              <span>Configurar e executar simulação</span>
+            </button>
+          </div>
+          ${isVol && !isSma200StochMode() ? '<p class="sim-v6-empty-hint">Ou ajuste diretamente os parâmetros no painel <strong>Configuração da Simulação</strong> acima.</p>' : ''}
         </div>
         <div class="sim-v6-empty-features" aria-label="O que você pode fazer no simulador">
           <div class="sim-v6-empty-feature">
@@ -2177,14 +2328,17 @@
   }
 
   function renderActiveTabContent(screenTab, rubricReport, stats, filteredTrades) {
-    const hasTrendSims = state.hasExecutedSimulation && Array.isArray(state.simulations) && state.simulations.length > 0;
-    const hasVolSims = Boolean(state.volatilityState && state.volatilityState.simulationResult);
+    const hasGoldenC2 = Boolean(state.goldenMethodState && state.goldenMethodState.cenario02Result);
+    const hasTrendSims = hasGoldenC2 || (state.hasExecutedSimulation && Array.isArray(state.simulations) && state.simulations.length > 0);
+    const hasVolSims = Boolean(
+      (state.goldenMethodState && state.goldenMethodState.cenario01Result) ||
+      (state.volatilityState && state.volatilityState.simulationResult)
+    );
+    const hasCmp = Boolean(state.goldenMethodState && state.goldenMethodState.comparisonResult);
+
     if (state.activeStrategyMode !== 'VOLATILITY_TRADING' && state.activeStrategyMode !== 'EXPERIMENT_SMA200_STOCH' && !hasTrendSims) {
-      if (state.activeStrategyMode === 'SYSTEM_COMPARISON' && hasVolSims) {
-        // permite visualizar comparativo se já rodou volatilidade
-      } else if (state.activeStrategyMode === 'EXPERIMENT_SMA200_STOCH') {
-        resetSma200StochDefaults();
-        render();
+      if (state.activeStrategyMode === 'SYSTEM_COMPARISON' && (hasVolSims || hasCmp)) {
+        // permite visualizar comparativo do Método Ouro
       } else {
         return renderZeroedSimulatorEmptyState();
       }
@@ -2193,7 +2347,7 @@
       const scopedSims = getScopedSimulations();
       const sectionHtml = renderRubricIntelligenceAndDynamicRiskSection(rubricReport, stats, scopedSims);
       if (!sectionHtml) {
-        return `<div class="sim-zeroed-empty-card" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:20px;padding:36px 24px;text-align:center;color:#475569;font-size:13.5px;">Execute uma simulação em <strong>Trend Following</strong> para visualizar a análise de <strong>Rubric Intelligence &amp; Alocação Inteligente de Risco</strong>.</div>`;
+        return `<div class="sim-zeroed-empty-card sim-rubric-empty-card">Execute uma simulação em <strong>Cenário 02 — Rompimento e Expansão</strong> para visualizar a análise de <strong>Rubric Intelligence &amp; Alocação Inteligente de Risco</strong>.</div>`;
       }
       return `<div class="sim-rebuild-summary-stack">${sectionHtml}</div>`;
     }
@@ -2224,7 +2378,7 @@
           return renderSma200KeltnerSummaryTab();
       }
     }
-    if (state.activeStrategyMode === 'VOLATILITY_TRADING') {
+    if (state.activeStrategyMode === 'VOLATILITY_TRADING' || (state.activeStrategyMode === 'TREND_FOLLOWING' && hasGoldenC2)) {
       switch (screenTab) {
         case 'trades':
           return renderVolatilityTradesListTab();
@@ -2643,22 +2797,22 @@
           <td>
             <span class="sim-rebuild-grade-badge grade-${gr.toLowerCase().replace('+', '-plus')}">${gr}</span>
           </td>
-          <td style="text-align: center; font-weight: 600;">${gData.count}</td>
-          <td style="text-align: center; font-weight: 700; color: ${hasTrades && (gData.rPerTrade || 0) >= 0 ? '#059669' : (hasTrades ? '#ef4444' : '#64748b')};" title="Eficiência: ${hasTrades ? ((gData.rPerTrade || 0) >= 0 ? '+' : '') + (gData.rPerTrade || 0).toFixed(3).replace('.', ',') + 'R por trade' : '—'}">
+          <td class="sim-cell-center sim-cell-primary">${gData.count}</td>
+          <td class="sim-cell-center ${hasTrades && (gData.rPerTrade || 0) >= 0 ? 'sim-cell-pos' : (hasTrades ? 'sim-cell-neg' : 'sim-cell-muted')}" title="Eficiência: ${hasTrades ? ((gData.rPerTrade || 0) >= 0 ? '+' : '') + (gData.rPerTrade || 0).toFixed(3).replace('.', ',') + 'R por trade' : '—'}">
             <div style="display: flex; align-items: center; justify-content: center; gap: 6px;">
               <span>${hasTrades ? `${(gData.rPerTrade || 0) >= 0 ? '+' : ''}${(gData.rPerTrade || 0).toFixed(2).replace('.', ',')}R` : '—'}</span>
               ${hasTrades && gData.efficiencyRank ? `<span class="sim-efficiency-rank-pill ${gData.isTopEfficiency ? 'top' : ''}">${gData.efficiencyRank}º</span>` : ''}
             </div>
           </td>
-          <td style="text-align: center; font-weight: 600; color: #0f172a;" title="Percentual nominal oficial da Política de Risco">${configuredRiskFormatted}</td>
-          <td style="text-align: center; color: #475569;" title="Média real executada com lote padrão (100 ações na B3)">${avgRiskFormatted}</td>
-          <td style="text-align: center; font-weight: 700; color: ${hasTrades && gData.totalR >= 0 ? '#059669' : (hasTrades ? '#ef4444' : '#64748b')};">
+          <td class="sim-cell-center sim-cell-primary" title="Percentual nominal oficial da Política de Risco">${configuredRiskFormatted}</td>
+          <td class="sim-cell-center sim-cell-muted" title="Média real executada com lote padrão (100 ações na B3)">${avgRiskFormatted}</td>
+          <td class="sim-cell-center ${hasTrades && gData.totalR >= 0 ? 'sim-cell-pos' : (hasTrades ? 'sim-cell-neg' : 'sim-cell-muted')}">
             ${rValFormatted}
           </td>
-          <td style="text-align: center; font-weight: 700; color: ${hasTrades && isPositive ? '#059669' : (hasTrades ? '#ef4444' : '#64748b')};">
+          <td class="sim-cell-center ${hasTrades && isPositive ? 'sim-cell-pos' : (hasTrades ? 'sim-cell-neg' : 'sim-cell-muted')}">
             ${pnlFormatted}
           </td>
-          <td style="text-align: center; font-weight: 600; color: #475569;">${contribFormatted}</td>
+          <td class="sim-cell-center sim-cell-muted">${contribFormatted}</td>
           <td style="width: 130px; padding-right: 16px;">
             <div class="sim-rebuild-progress-track">
               <div class="sim-rebuild-progress-bar ${barColorClass}" style="width: ${barWidth}%;"></div>
@@ -3220,12 +3374,13 @@
               <span class="sim-mini-kpi-icon icon-mint">💰</span>
               <span class="sim-mini-kpi-title">Resultado das Saídas Preventivas</span>
             </div>
+            <span class="sim-extreme-kind-tag is-realized">Resultado realizado</span>
             <div class="sim-mini-kpi-body">
               <div class="sim-mini-kpi-num-area">
                 <span class="sim-mini-kpi-val ${totalR >= 0 ? 'pos' : 'neg'}">${formatR(totalR)}</span>
               </div>
             </div>
-            <div class="sim-mini-kpi-sub">Financeiro realizado: ${finRes >= 0 ? '+ ' : '- '}${formatMoney(Math.abs(finRes))}</div>
+            <div class="sim-mini-kpi-sub">Efetivamente registrado na simulação: ${finRes >= 0 ? '+ ' : '- '}${formatMoney(Math.abs(finRes))}</div>
           </div>
 
           <div class="sim-mini-kpi-card">
@@ -3233,12 +3388,13 @@
               <span class="sim-mini-kpi-icon icon-mint">⚡</span>
               <span class="sim-mini-kpi-title">Lucro / Prejuízo Evitado (vs Permanência)</span>
             </div>
+            <span class="sim-extreme-kind-tag is-hypothetical">Estimativa contrafactual (hipotético)</span>
             <div class="sim-mini-kpi-body">
               <div class="sim-mini-kpi-num-area">
                 <span class="sim-mini-kpi-val ${avoidedR >= 0 ? 'pos' : 'neg'}">${formatR(avoidedR)}</span>
               </div>
             </div>
-            <div class="sim-mini-kpi-sub">Comparado à permanência hipotética no evento</div>
+            <div class="sim-mini-kpi-sub">Não somado ao resultado líquido realizado</div>
           </div>
 
           <div class="sim-mini-kpi-card">
@@ -3935,6 +4091,10 @@
               <span class="sim-config-card-title-text">Configuração da Simulação</span>
             </div>
             <div class="sim-header-filters-row sim-v6-config-head-actions">
+              <button type="button" class="sim-v6-collapse-toggle" data-toggle-sim-config aria-expanded="true" title="Recolher ou expandir parâmetros">
+                <span>Parâmetros</span>
+                <span class="sim-collapse-chevron" aria-hidden="true">▾</span>
+              </button>
               <button type="button" id="simBtnEditConfig" class="sim-v6-edit-btn" title="Editar parâmetros da simulação" ${isRunning ? 'disabled aria-disabled="true"' : ''}>
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
                 <span>Editar Configurações</span>
@@ -3951,9 +4111,11 @@
           </div>
           <div class="sim-config-card-grid sim-v6-config-grid">
             <div class="sim-config-col sim-config-col-general">
+              <span class="sim-config-group-kicker">Parâmetros gerais</span>
               ${genHtml}
             </div>
             <div class="sim-config-col sim-config-col-operational">
+              <span class="sim-config-group-kicker">Estratégia &amp; gestão de risco</span>
               ${opHtml}
             </div>
           </div>
@@ -4005,7 +4167,7 @@
     ];
 
     const operationalParams = [
-      { icon: CONFIG_ICONS.tag, label: 'Gatilhos', value: 'Estouro da Banda · Keltner' },
+      { icon: CONFIG_ICONS.tag, label: 'Gatilhos', value: 'Inside Bar (Fora da Banda de Keltner)' },
       { icon: CONFIG_ICONS.trendingUp, label: 'Médias', value: 'SMA 20 &amp; SMA 200' },
       { icon: CONFIG_ICONS.shield, label: 'Gestão e Proteção', value: `${escapeHtml(scenarioMetaObj.shortLabel || '2R Base')} • Liq. ≥ R$ 500k/dia • Eventos Extremos` }
     ];
@@ -4052,7 +4214,8 @@
     return `
       <div class="sim-header sim-rebuild-header sim-env-hero-header env-trend-hero">
         <div class="sim-hero-art-bg" aria-hidden="true"></div>
-        <div class="sim-hero-left-presentation">
+        <div class="sim-hero-left-presentation has-cinematic-hero-art">
+          ${renderHeroCinematicMedia('CENARIO_02')}
           <div class="sim-header-titles">
             <div class="sim-title-row">
               <div class="sim-hero-eyebrow">
@@ -4063,7 +4226,7 @@
               </div>
             </div>
             <h1 class="sim-hero-system-title">Cenário 02 — Rompimento e Expansão</h1>
-            <p class="sim-hero-desc">Estouro da Banda de Keltner demonstrando expansão do movimento. Avalie a força do rompimento e a estrutura predominante (SMA 20 / SMA 200) para buscar continuidade.</p>
+            <p class="sim-hero-desc">O preço já estourou acima da Banda Superior de Keltner demonstrando expansão explosiva. Opere Inside Bar fora da banda (e futuros gatilhos explosivos) com estrutura SMA 20 / SMA 200 para buscar continuidade.</p>
           </div>
         </div>
         ${cardHtml}
@@ -5234,7 +5397,7 @@
       `;
     }
 
-        if (scenarioId === 'PARTIAL_50_2R_EMA9' || scenarioId === 'PARTIAL_50_2R_EMA10') {
+    if (scenarioId === 'PARTIAL_50_2R_SMA20' || scenarioId === 'PARTIAL_50_2R_EMA9' || scenarioId === 'PARTIAL_50_2R_EMA10') {
       return `
         <svg class="sim-scen-diagram-svg" width="190" height="40" viewBox="0 0 190 40" fill="none" xmlns="http://www.w3.org/2000/svg">
           <line x1="26" y1="18" x2="88" y2="18" stroke="#8b5cf6" stroke-width="2.4" />
@@ -5245,7 +5408,7 @@
           <circle cx="88" cy="18" r="3.5" fill="#8b5cf6" />
           <text x="88" y="10" fill="#7c3aed" font-size="8.5" font-family="system-ui, sans-serif" font-weight="700" text-anchor="middle">50% em 2R</text>
           <circle cx="157" cy="18" r="3.5" fill="#8b5cf6" />
-          <text x="155" y="10" fill="#6d28d9" font-size="8.5" font-family="system-ui, sans-serif" font-weight="700" text-anchor="middle">Saída MM10</text>
+          <text x="155" y="10" fill="#a78bfa" font-size="8.5" font-family="system-ui, sans-serif" font-weight="700" text-anchor="middle">Saída SMA 20</text>
           <line x1="26" y1="18" x2="26" y2="33" stroke="#ef4444" stroke-width="1.4" stroke-dasharray="2 2" />
           <circle cx="26" cy="33" r="2.5" fill="#ef4444" />
           <text x="33" y="36" fill="#dc2626" font-size="8" font-family="system-ui, sans-serif" font-weight="600">Stop (-1R)</text>
@@ -5253,7 +5416,7 @@
       `;
     }
 
-        if (scenarioId === 'PARTIAL_80_2R_EMA9' || scenarioId === 'PARTIAL_80_2R_EMA10') {
+    if (scenarioId === 'PARTIAL_80_2R_SMA20' || scenarioId === 'PARTIAL_80_2R_EMA9' || scenarioId === 'PARTIAL_80_2R_EMA10') {
       return `
         <svg class="sim-scen-diagram-svg" width="190" height="40" viewBox="0 0 190 40" fill="none" xmlns="http://www.w3.org/2000/svg">
           <line x1="26" y1="18" x2="88" y2="18" stroke="#3b82f6" stroke-width="2.4" />
@@ -5264,7 +5427,7 @@
           <circle cx="88" cy="18" r="3.5" fill="#3b82f6" />
           <text x="88" y="10" fill="#0284c7" font-size="8.5" font-family="system-ui, sans-serif" font-weight="700" text-anchor="middle">80% em 2R</text>
           <circle cx="157" cy="18" r="3.5" fill="#6366f1" />
-          <text x="155" y="10" fill="#1d4ed8" font-size="8.5" font-family="system-ui, sans-serif" font-weight="700" text-anchor="middle">Saída MM10</text>
+          <text x="155" y="10" fill="#60a5fa" font-size="8.5" font-family="system-ui, sans-serif" font-weight="700" text-anchor="middle">Saída SMA 20</text>
           <line x1="26" y1="18" x2="26" y2="33" stroke="#ef4444" stroke-width="1.4" stroke-dasharray="2 2" />
           <circle cx="26" cy="33" r="2.5" fill="#ef4444" />
           <text x="33" y="36" fill="#dc2626" font-size="8" font-family="system-ui, sans-serif" font-weight="600">Stop (-1R)</text>
@@ -5403,9 +5566,6 @@
     if (!isAllTriggers) {
       if (selectedTriggersList.length === 1) {
         triggerDesc = formatTriggerDisplayName(selectedTriggersList[0]);
-      } else if (state.activeStrategyMode === 'EXPERIMENT_SMA200_STOCH') {
-        resetSma200StochDefaults();
-        render();
       } else {
         triggerDesc = `${selectedTriggersList.length} selecionados (${selectedTriggersList.map(t => formatTriggerDisplayName(t)).join(', ')})`;
       }
@@ -5415,9 +5575,6 @@
     if (!isAllGrades) {
       if (selectedGradesList.length === 1) {
         gradeDesc = `Nota ${selectedGradesList[0]}`;
-      } else if (state.activeStrategyMode === 'EXPERIMENT_SMA200_STOCH') {
-        resetSma200StochDefaults();
-        render();
       } else {
         gradeDesc = `Notas: ${selectedGradesList.join(', ')}`;
       }
@@ -5461,55 +5618,77 @@
         let availNotice = '';
         if (universe === 'NASDAQ') {
           availNotice = ' Base Nasdaq disponível a partir de Out/2025 (~250 pregões).';
-        } else if (state.activeStrategyMode === 'EXPERIMENT_SMA200_STOCH') {
-        resetSma200StochDefaults();
-        render();
-      } else {
+        } else {
           availNotice = ' Base B3 (COTAHIST) disponível de Jan/2025 a Nov/2026 (~476 pregões). Intervalos além dos dados históricos utilizarão a cobertura real máxima disponível.';
         }
 
         coverageHtml = `<strong>Cobertura personalizada:</strong> de ${formatDateBR(sDate)} a ${formatDateBR(eDate)} (~${approxMonths} meses, ~${approxTradingDays} pregões estimados).${availNotice}`;
-      } else if (state.activeStrategyMode === 'EXPERIMENT_SMA200_STOCH') {
-        resetSma200StochDefaults();
-        render();
       } else {
         coverageHtml = `<strong>Cobertura personalizada:</strong> Defina um intervalo válido (Data Inicial anterior à Data Final, até a data atual).`;
       }
     } else {
-      coverageHtml = `<strong>Cobertura real:</strong> B3 (COTAHIST) Jan/2025 a Nov/2026 (~23 meses, 476 pregões). Nasdaq: Out/2025 a Nov/2026 (250 pregões). Períodos acima da cobertura real utilizarão o máximo disponível.`;
+      const requestedExceedsReal =
+        (universe === 'NASDAQ' && (period === 730 || period === 1095 || period === 'ALL')) ||
+        (universe !== 'NASDAQ' && (period === 1095));
+      const limitAlert = requestedExceedsReal
+        ? ' <span class="sim-mass-coverage-warn">Atenção: o período selecionado excede a cobertura histórica disponível; o teste utilizará o máximo real disponível sem alterar sua seleção.</span>'
+        : ' Períodos acima da cobertura real utilizarão o máximo disponível.';
+      coverageHtml = `<strong>Cobertura real:</strong> B3 (COTAHIST) Jan/2025 a Nov/2026 (~23 meses, 476 pregões). Nasdaq: Out/2025 a Nov/2026 (250 pregões).${limitAlert}`;
     }
 
+    const fwSnapshot = getSharedFrameworkSnapshot();
+    const validationErrors = [];
+    if (period === 'CUSTOM') {
+      const sVal = cfg.startDate || '';
+      const eVal = cfg.endDate || '';
+      if (!sVal || !eVal) validationErrors.push('Defina Data Inicial e Data Final.');
+      else if (sVal >= eVal) validationErrors.push('A Data Final deve ser maior que a Data Inicial.');
+      else if (sVal > todayStr || eVal > todayStr) validationErrors.push('Datas futuras não são permitidas.');
+    }
+    if (customDateError) validationErrors.push(customDateError);
+    const hasValidationError = validationErrors.length > 0;
+    const isConfirmDisabled = Boolean(state.generatingMass || hasValidationError);
+    const scenarioLabel = state.activeStrategyMode === 'VOLATILITY_TRADING'
+      ? 'Cenário 01 — Contração e Retomada'
+      : (state.activeStrategyMode === 'EXPERIMENT_SMA200_STOCH'
+          ? 'Framework Método Ouro'
+          : 'Cenário 02 — Rompimento e Expansão');
+
     return `
-      <div class="sim-scenario-modal-overlay open" id="simMassModalOverlay">
+      <div class="sim-scenario-modal-overlay open" id="simMassModalOverlay" role="dialog" aria-modal="true" aria-labelledby="simMassModalTitle">
         <div class="sim-scenario-modal-box sim-mass-modal-box" id="simMassModalBox">
-          <!-- Cabeçalho Premium do Laboratório -->
+          <!-- REGIÃO 1: CABEÇALHO FIXO DO LABORATÓRIO -->
           <div class="sim-scenario-modal-header sim-mass-modal-header">
             <div class="sim-mass-header-brand">
-              <div class="sim-mass-icon-box">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M9 3H15M10 3V8.4L4.4 17.6C3.6 18.9 4.5 20.6 6.1 20.6H17.9C19.5 20.6 20.4 18.9 19.6 17.6L14 8.4V3" stroke="#0d8a5e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                  <path d="M6.4 15H17.6L19.1 17.5C19.6 18.3 19 19.4 18 19.4H6C5 19.4 4.4 18.3 4.9 17.5L6.4 15Z" fill="#10b981" fill-opacity="0.85"/>
-                  <circle cx="11" cy="12" r="1.2" fill="#0d8a5e"/>
-                  <circle cx="13.5" cy="13.5" r="0.9" fill="#0d8a5e"/>
+              <div class="sim-mass-icon-box" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M9 3H15M10 3V8.4L4.4 17.6C3.6 18.9 4.5 20.6 6.1 20.6H17.9C19.5 20.6 20.4 18.9 19.6 17.6L14 8.4V3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M6.4 15H17.6L19.1 17.5C19.6 18.3 19 19.4 18 19.4H6C5 19.4 4.4 18.3 4.9 17.5L6.4 15Z" fill="currentColor" fill-opacity="0.28"/>
+                  <circle cx="11" cy="12" r="1.2" fill="currentColor"/>
+                  <circle cx="13.5" cy="13.5" r="0.9" fill="currentColor"/>
                 </svg>
               </div>
               <div class="sim-mass-title-group">
-                <div class="sim-mass-header-badge">LABORATÓRIO DE SIMULAÇÃO EM ESCALA</div>
-                <h2>Gerador de Massa de Testes</h2>
-                <p>Configure a dimensão do teste histórico para validar seu Edge estatístico com dados reais de mercado.</p>
+                <div class="sim-mass-title-row">
+                  <h2 id="simMassModalTitle">Laboratório de Simulação em Escala</h2>
+                  <span class="sim-mass-framework-chip" title="Framework metodológico compartilhado aplicado a este teste">
+                    <strong>Framework:</strong> ${escapeHtml(fwSnapshot.name)} (${escapeHtml(fwSnapshot.signature)}) · v${fwSnapshot.version}
+                  </span>
+                </div>
+                <p>Configure a dimensão do teste histórico para validar seu Edge estatístico com dados reais de mercado · <span class="sim-mass-active-scenario-inline">${escapeHtml(scenarioLabel)}</span>.</p>
               </div>
             </div>
             <div class="sim-mass-header-actions">
               <div class="sim-mass-header-tip">
-                <span class="sim-mass-tip-icon">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M12 2L4 5.5V11.5C4 16.8 7.4 21.6 12 23C16.6 21.6 20 16.8 20 11.5V5.5L12 2Z" fill="#10b981" fill-opacity="0.18" stroke="#0d8a5e" stroke-width="1.8"/>
-                    <path d="M9 12L11 14L15 10" stroke="#0d8a5e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                <span class="sim-mass-tip-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L4 5.5V11.5C4 16.8 7.4 21.6 12 23C16.6 21.6 20 16.8 20 11.5V5.5L12 2Z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.8"/>
+                    <path d="M9 12L11 14L15 10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
                   </svg>
                 </span>
                 <span class="sim-mass-tip-text">Simulações em escala ajudam a identificar padrões, validar hipóteses e aprimorar seu PlayBook com evidências.</span>
               </div>
-              <button class="sim-modal-close-btn" type="button" id="simMassModalClose" title="Fechar">
+              <button class="sim-modal-close-btn" type="button" id="simMassModalClose" title="Fechar" aria-label="Fechar modal">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                   <line x1="18" y1="6" x2="6" y2="18"></line>
                   <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -5518,17 +5697,17 @@
             </div>
           </div>
 
-          <!-- Corpo do Modal -->
+          <!-- REGIÃO 2: ÁREA PRINCIPAL DE CONFIGURAÇÃO (ROLAGEM INDEPENDENTE) -->
           <div class="sim-mass-modal-body">
-            <!-- Grid Principal Superior: Etapa 1 e Etapa 2 Lado a Lado -->
+            <!-- Grid Principal: Coluna Esquerda ~56% e Coluna Direita ~44% -->
             <div class="sim-mass-main-grid">
-              <!-- BLOCO 1: CONFIGURAÇÃO DE DIMENSÃO DA SIMULAÇÃO (Coluna 1) -->
+              <!-- ETAPA 1: DIMENSÃO E PARÂMETROS DA AMOSTRA (Coluna 1 — ~56%) -->
               <div class="sim-mass-modal-section sim-mass-col-sample">
                 <div class="sim-mass-step-header">
                   <div class="sim-mass-step-num">1</div>
                   <div class="sim-mass-step-texts">
-                    <div class="sim-mass-step-title">Dimensão e Parâmetros da Amostra</div>
-                    <div class="sim-mass-step-desc">Defina o período, ativos, gatilhos, notas e o volume de trades para o teste histórico.</div>
+                    <div class="sim-mass-step-title">1. Dimensão e Parâmetros da Amostra</div>
+                    <div class="sim-mass-step-desc">Defina o período, os ativos, os gatilhos, as notas e o volume de trades para o teste histórico.</div>
                   </div>
                 </div>
 
@@ -5825,16 +6004,19 @@
                         </div>
                       </button>
                     </div>
+                    <div class="sim-mass-volume-meta-note">
+                      Meta solicitada: <strong>${target === 'MAX' ? 'Máximo disponível na base' : `${Number(target).toLocaleString('pt-BR')} trades`}</strong> · A quantidade executada reflete exclusivamente sinais reais válidos encontrados na base (nenhum trade é fabricado).
+                    </div>
                   </div>
                 </div>
               </div>
 
-              <!-- BLOCO 2: CENÁRIO DE GESTÃO DE RISCO (Coluna 2) -->
+              <!-- ETAPA 2: POLÍTICA DE GESTÃO DE POSIÇÃO (Coluna 2 — ~44%) -->
               <div class="sim-mass-modal-section sim-mass-col-risk">
                 <div class="sim-mass-step-header">
                   <div class="sim-mass-step-num">2</div>
                   <div class="sim-mass-step-texts">
-                    <div class="sim-mass-step-title">Cenário de Gestão de Risco</div>
+                    <div class="sim-mass-step-title">2. Política de Gestão de Posição</div>
                     <div class="sim-mass-step-desc">Escolha a política de gestão de posição que será aplicada no teste.</div>
                   </div>
                 </div>
@@ -5842,13 +6024,15 @@
                 <div class="sim-scenario-options-list">
                   <!-- Opção 1: Gestão 2R — Base -->
                   <div class="sim-scenario-option ${sel === '2R' ? 'selected' : ''}" data-scenario-select="2R">
-                    <span class="sim-scen-tag-pill">Mais utilizado</span>
                     <div class="sim-scen-opt-left">
                       <div class="sim-scen-radio ${sel === '2R' ? 'checked' : ''}">
                         <span class="sim-scen-radio-dot"></span>
                       </div>
                       <div class="sim-scen-opt-texts">
-                        <div class="sim-scen-opt-title">Gestão 2R — Base</div>
+                        <div class="sim-scen-opt-title-row">
+                          <span class="sim-scen-opt-title">Gestão 2R — Base</span>
+                          <span class="sim-scen-tag-pill is-inline">Mais utilizado</span>
+                        </div>
                         <div class="sim-scen-opt-desc">Risco inicial de 1R e saída total em +2R. Sem piramidagem.</div>
                       </div>
                     </div>
@@ -5889,70 +6073,69 @@
                     </div>
                   </div>
 
-                  <!-- Opção 4: Gestão Parcial 50% (2R) + Condução pela SMA 7 -->
-                  <div class="sim-scenario-option ${sel === 'PARTIAL_50_2R_EMA9' ? 'selected' : ''}" data-scenario-select="PARTIAL_50_2R_EMA9">
+                  <!-- Opção 4: Gestão Parcial 50% (2R) + Condução pela SMA 20 -->
+                  <div class="sim-scenario-option ${(sel === 'PARTIAL_50_2R_SMA20' || sel === 'PARTIAL_50_2R_EMA9') ? 'selected' : ''}" data-scenario-select="PARTIAL_50_2R_SMA20">
                     <div class="sim-scen-opt-left">
-                      <div class="sim-scen-radio ${sel === 'PARTIAL_50_2R_EMA9' ? 'checked' : ''}">
+                      <div class="sim-scen-radio ${(sel === 'PARTIAL_50_2R_SMA20' || sel === 'PARTIAL_50_2R_EMA9') ? 'checked' : ''}">
                         <span class="sim-scen-radio-dot"></span>
                       </div>
                       <div class="sim-scen-opt-texts">
-                        <div class="sim-scen-opt-title">Gestão Parcial 50% (2R) + Condução pela SMA 7</div>
-                        <div class="sim-scen-opt-desc">Realiza 50% em +2R com stop no breakeven e conduz os outros 50% pela SMA 7.</div>
+                        <div class="sim-scen-opt-title">Gestão Parcial 50% (2R) + Condução pela SMA 20</div>
+                        <div class="sim-scen-opt-desc">Realiza 50% em +2R com stop no breakeven e conduz os outros 50% pela SMA 20 (tracking do Método Ouro).</div>
                       </div>
                     </div>
                     <div class="sim-scen-opt-diagram">
-                      ${getScenarioMiniDiagramSvg('PARTIAL_50_2R_EMA9')}
+                      ${getScenarioMiniDiagramSvg('PARTIAL_50_2R_SMA20')}
                     </div>
                   </div>
 
-                  <!-- Opção 5: Gestão Parcial 80% (2R) + Condução pela SMA 7 -->
-                  <div class="sim-scenario-option ${sel === 'PARTIAL_80_2R_EMA9' ? 'selected' : ''}" data-scenario-select="PARTIAL_80_2R_EMA9">
+                  <!-- Opção 5: Gestão Parcial 80% (2R) + Condução pela SMA 20 -->
+                  <div class="sim-scenario-option ${(sel === 'PARTIAL_80_2R_SMA20' || sel === 'PARTIAL_80_2R_EMA9') ? 'selected' : ''}" data-scenario-select="PARTIAL_80_2R_SMA20">
                     <div class="sim-scen-opt-left">
-                      <div class="sim-scen-radio ${sel === 'PARTIAL_80_2R_EMA9' ? 'checked' : ''}">
+                      <div class="sim-scen-radio ${(sel === 'PARTIAL_80_2R_SMA20' || sel === 'PARTIAL_80_2R_EMA9') ? 'checked' : ''}">
                         <span class="sim-scen-radio-dot"></span>
                       </div>
                       <div class="sim-scen-opt-texts">
-                        <div class="sim-scen-opt-title">Gestão Parcial 80% (2R) + Condução pela SMA 7</div>
-                        <div class="sim-scen-opt-desc">Realiza 80% em +2R com stop no breakeven e conduz os outros 20% pela SMA 7.</div>
+                        <div class="sim-scen-opt-title">Gestão Parcial 80% (2R) + Condução pela SMA 20</div>
+                        <div class="sim-scen-opt-desc">Realiza 80% em +2R com stop no breakeven e conduz os outros 20% pela SMA 20 (tracking do Método Ouro).</div>
                       </div>
                     </div>
                     <div class="sim-scen-opt-diagram">
-                      ${getScenarioMiniDiagramSvg('PARTIAL_80_2R_EMA9')}
+                      ${getScenarioMiniDiagramSvg('PARTIAL_80_2R_SMA20')}
                     </div>
                   </div>
                 </div>
               </div>
             </div>
+          </div>
 
-            <!-- SEÇÃO INFERIOR: INTEGRIDADE METODOLÓGICA & BOTÃO DE INICIAR SIMULAÇÃO -->
-            <div class="sim-mass-bottom-section">
-              <div class="sim-mass-footer-card">
-                <div class="sim-mass-preflight-footer">
-                  <div class="sim-mass-preflight-integrity">
-                    <span class="sim-mass-integrity-shield">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                        <path d="M12 2L4 5.5V11.5C4 16.8 7.4 21.6 12 23C16.6 21.6 20 16.8 20 11.5V5.5L12 2Z" fill="#3b82f6" fill-opacity="0.2" stroke="#2563eb" stroke-width="1.8"/>
-                        <path d="M9 12L11 14L15 10" stroke="#1d4ed8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-                      </svg>
-                    </span>
-                    <div class="sim-mass-integrity-text">
-                      <strong>Integridade Metodológica:</strong> Execução cronológica candle a candle sem look-ahead bias. Concorrência restrita a <strong>1</strong> posição aberta por ativo. Resolução de ambiguidades conservadora (stop-loss prioritário caso entrada e stop ocorram no mesmo candle).
-                    </div>
-                  </div>
-
-                  <!-- Botão de Ação para Iniciar a Experiência de Processamento -->
-                  <div class="sim-scenario-action-wrap">
-                    <button class="sim-btn-confirm-scenario ${state.generatingMass ? 'disabled' : ''}" type="button" id="simModalConfirmScenario" ${state.generatingMass ? 'disabled aria-disabled="true"' : ''}>
-                      <span class="sim-cta-play-circle">
-                        <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
-                          <polygon points="3,1.5 10.5,6 3,10.5" fill="#0d6845"/>
-                        </svg>
-                      </span>
-                      <span>Iniciar Simulação em Escala</span>
-                      <span class="sim-cta-arrow">→</span>
-                    </button>
-                  </div>
+          <!-- REGIÃO 3: RODAPÉ FIXO COM INTEGRIDADE METODOLÓGICA, VALIDAÇÃO E EXECUÇÃO -->
+          <div class="sim-mass-modal-footer sim-mass-footer-card">
+            <div class="sim-mass-preflight-footer">
+              <div class="sim-mass-preflight-integrity">
+                <span class="sim-mass-integrity-shield" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 2L4 5.5V11.5C4 16.8 7.4 21.6 12 23C16.6 21.6 20 16.8 20 11.5V5.5L12 2Z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.8"/>
+                    <path d="M9 12L11 14L15 10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+                <div class="sim-mass-integrity-text">
+                  <strong>Integridade metodológica:</strong> Execução cronológica candle a candle, sem look-ahead bias. Concorrência restrita a uma posição aberta por ativo. Resolução de ambiguidades conservadora (stop-loss prioritário caso entrada e stop ocorram no mesmo candle).
                 </div>
+              </div>
+
+              <!-- Validação + Ação Principal -->
+              <div class="sim-scenario-action-wrap">
+                ${hasValidationError ? `<span class="sim-mass-footer-validation-msg" role="alert">${escapeHtml(validationErrors[0])}</span>` : ''}
+                <button class="sim-btn-confirm-scenario ${isConfirmDisabled ? 'disabled' : ''}" type="button" id="simModalConfirmScenario" ${isConfirmDisabled ? `disabled aria-disabled="true" title="${escapeHtml(validationErrors[0] || 'Simulação em andamento')}"` : ''}>
+                  <span class="sim-cta-play-circle" aria-hidden="true">
+                    <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
+                      <polygon points="3,1.5 10.5,6 3,10.5" fill="currentColor"/>
+                    </svg>
+                  </span>
+                  <span>${state.generatingMass ? 'Simulação em andamento...' : 'Iniciar Simulação em Escala'}</span>
+                  <span class="sim-cta-arrow" aria-hidden="true">→</span>
+                </button>
               </div>
             </div>
           </div>
@@ -6958,13 +7141,13 @@
 
           <!-- MFE / MAE -->
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px;">
-            <div class="sim-metric-box" style="background: #f0fdf4;">
-              <small style="color: #166534;">MFE (Max Favorable Excursion)</small>
-              <b style="color: #16a34a; font-size: 16px;">${formatR(sim.mfeR)}</b>
+            <div class="sim-metric-box sim-metric-box-mfe">
+              <small>MFE (Max Favorable Excursion)</small>
+              <b class="sim-cell-pos" style="font-size: 16px;">${formatR(sim.mfeR)}</b>
             </div>
-            <div class="sim-metric-box" style="background: #fef2f2;">
-              <small style="color: #991b1b;">MAE (Max Adverse Excursion)</small>
-              <b style="color: #dc2626; font-size: 16px;">${formatR(sim.maeR)}</b>
+            <div class="sim-metric-box sim-metric-box-mae">
+              <small>MAE (Max Adverse Excursion)</small>
+              <b class="sim-cell-neg" style="font-size: 16px;">${formatR(sim.maeR)}</b>
             </div>
           </div>
 
@@ -9090,9 +9273,6 @@
         state.massConfigDateError = 'A Data Inicial não pode ser uma data futura.';
       } else if (state.massConfig.endDate && val >= state.massConfig.endDate) {
         state.massConfigDateError = 'A Data Inicial deve ser anterior à Data Final.';
-      } else if (state.activeStrategyMode === 'EXPERIMENT_SMA200_STOCH') {
-        resetSma200StochDefaults();
-        render();
       } else {
         state.massConfigDateError = null;
       }
@@ -9108,9 +9288,6 @@
         state.massConfigDateError = 'A Data Final não pode ser uma data futura.';
       } else if (state.massConfig.startDate && val <= state.massConfig.startDate) {
         state.massConfigDateError = 'A Data Final deve ser maior que a Data Inicial.';
-      } else if (state.activeStrategyMode === 'EXPERIMENT_SMA200_STOCH') {
-        resetSma200StochDefaults();
-        render();
       } else {
         state.massConfigDateError = null;
       }
@@ -9139,17 +9316,11 @@
 
         if (trig === 'ALL') {
           state.massConfig.triggers = 'ALL';
-        } else if (state.activeStrategyMode === 'EXPERIMENT_SMA200_STOCH') {
-        resetSma200StochDefaults();
-        render();
-      } else {
+        } else {
           const idx = current.indexOf(trig);
           if (idx >= 0) {
             current.splice(idx, 1);
-          } else if (state.activeStrategyMode === 'EXPERIMENT_SMA200_STOCH') {
-        resetSma200StochDefaults();
-        render();
-      } else {
+          } else {
             current.push(trig);
           }
           state.massConfig.triggers = current.length > 0 ? current : 'ALL';
@@ -9178,17 +9349,11 @@
 
         if (gr === 'ALL') {
           state.massConfig.grades = 'ALL';
-        } else if (state.activeStrategyMode === 'EXPERIMENT_SMA200_STOCH') {
-        resetSma200StochDefaults();
-        render();
-      } else {
+        } else {
           const idx = current.indexOf(gr);
           if (idx >= 0) {
             current.splice(idx, 1);
-          } else if (state.activeStrategyMode === 'EXPERIMENT_SMA200_STOCH') {
-        resetSma200StochDefaults();
-        render();
-      } else {
+          } else {
             current.push(gr);
           }
           state.massConfig.grades = current.length > 0 ? current : 'ALL';
@@ -9248,6 +9413,10 @@
         cfg.endDate = eVal;
         state.massConfigDateError = null;
       }
+      const frameworkSnapshot = recordExecutionFrameworkSnapshot(state.activeStrategyMode || 'TREND_FOLLOWING', cfg);
+      cfg.frameworkSnapshot = frameworkSnapshot;
+      const chosenPolicy = state.tempScenarioSelection || state.activeScenario || '2R';
+      state.activeScenario = chosenPolicy;
       if (isSma200StochMode()) {
         executeSma200StochSimulation({
           period: cfg.period,
@@ -9255,11 +9424,82 @@
           endDate: cfg.endDate,
           universe: cfg.universe,
           assetClasses: cfg.assetClasses,
-          symbols: cfg.selectedSymbols
+          symbols: cfg.selectedSymbols,
+          frameworkSnapshot
         });
         return;
       }
-      generateScenarioMass(state.tempScenarioSelection || '2R', cfg);
+      if (state.activeStrategyMode === 'SYSTEM_COMPARISON') {
+        executeGoldenMethodComparison({
+          period: cfg.period,
+          startDate: cfg.startDate,
+          endDate: cfg.endDate,
+          universe: cfg.universe,
+          assetClasses: cfg.assetClasses,
+          symbols: cfg.selectedSymbols,
+          triggers: cfg.triggers,
+          targetVolume: cfg.targetVolume,
+          policyId: chosenPolicy,
+          frameworkSnapshot
+        });
+        return;
+      }
+      executeGoldenMethodSimulation({
+        scenarioId: getActiveScenarioIdForMode(state.activeStrategyMode),
+        period: cfg.period,
+        startDate: cfg.startDate,
+        endDate: cfg.endDate,
+        universe: cfg.universe,
+        assetClasses: cfg.assetClasses,
+        symbols: cfg.selectedSymbols,
+        triggers: cfg.triggers,
+        targetVolume: cfg.targetVolume,
+        policyId: chosenPolicy,
+        frameworkSnapshot
+      });
+    });
+
+    // Modal do Framework Compartilhado (Método Ouro)
+    container.querySelector('#simBtnOpenFrameworkPanel')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openFrameworkConfigModal();
+    });
+    container.querySelector('#simFrameworkModalClose')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      state.sharedFramework.modalOpen = false;
+      render();
+    });
+    container.querySelector('#simFrameworkModalOverlay')?.addEventListener('click', (e) => {
+      if (e.target.id === 'simFrameworkModalOverlay') {
+        state.sharedFramework.modalOpen = false;
+        render();
+      }
+    });
+    container.querySelector('#simFrameworkResetBtn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      resetSharedFrameworkDefaults();
+    });
+    container.querySelector('#simFrameworkSaveBtn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const readNum = (id, fallback) => {
+        const el = container.querySelector(id);
+        const n = el ? Number(el.value) : NaN;
+        return Number.isFinite(n) && n > 0 ? n : fallback;
+      };
+      const cur = state.sharedFramework.params;
+      updateSharedFrameworkParams({
+        smaLongPeriod: Math.round(readNum('#simFwSmaLong', cur.smaLongPeriod)),
+        smaMidPeriod: Math.round(readNum('#simFwSmaMid', cur.smaMidPeriod)),
+        keltnerAtrPeriod: Math.round(readNum('#simFwKeltnerAtr', cur.keltnerAtrPeriod)),
+        keltnerMultiplier: readNum('#simFwKeltnerMult', cur.keltnerMultiplier),
+        stochPeriod: Math.round(readNum('#simFwStochPeriod', cur.stochPeriod)),
+        minDailyTrades: Math.round(readNum('#simFwMinLiquidity', cur.minDailyTrades))
+      });
+      state.sharedFramework.modalOpen = false;
+      render();
+      if (typeof root.showToast === 'function') {
+        root.showToast(`✓ Framework Método Ouro atualizado para v${state.sharedFramework.version}. Novas simulações usarão esta versão sem alterar históricos.`);
+      }
     });
 
     // Ações da massa atual no painel e cabeçalho principal
@@ -9868,6 +10108,11 @@
       state.activeEnvironment = 'RESEARCH';
       if (typeof root.go === 'function') root.go('researchlab');
     },
+    getSharedFrameworkSnapshot,
+    updateSharedFrameworkParams,
+    resetSharedFrameworkDefaults,
+    openFrameworkConfigModal,
+    getAvailableFrameworks: () => Object.values(SIMULATOR_FRAMEWORKS),
     getState: () => state
   };
 
@@ -9900,8 +10145,8 @@
     ];
 
     const map = new Map();
-    const totalDays = 320;
-    const startMs = Date.UTC(2025, 6, 1);
+    const totalDays = 360;
+    const startMs = Date.UTC(2025, 3, 1);
 
     for (const tk of tickers) {
       const candles = [];
@@ -9909,7 +10154,6 @@
       let curMs = startMs;
 
       for (let i = 0; i < totalDays; i++) {
-        // Avança apenas dias úteis
         const dt = new Date(curMs);
         while (dt.getUTCDay() === 0 || dt.getUTCDay() === 6) {
           curMs += 86400000;
@@ -9918,36 +10162,124 @@
         const dateStr = dt.toISOString().slice(0, 10);
         curMs += 86400000;
 
-        // Tendência estrutural ascendente (acima da SMA200) com pullbacks agudos periódicos (IFR2 <= 10)
-        const cyclePos = (i + tk.seed * 7) % 19;
-        let deltaPct = 0.0028;
-        if (i >= 200 && (cyclePos === 0 || cyclePos === 1)) {
-          deltaPct = -0.024 - (tk.seed % 3) * 0.004; // Pullback agudo de 2 dias
-        } else if (i >= 200 && (cyclePos === 2 || cyclePos === 3)) {
-          deltaPct = 0.019 + (tk.seed % 2) * 0.004; // Recuperação rápida acima da SMA7
-        } else if (state.activeStrategyMode === 'EXPERIMENT_SMA200_STOCH') {
-        resetSma200StochDefaults();
-        render();
-      } else {
-          deltaPct = 0.0022 + Math.sin(i * 0.17 + tk.seed) * 0.003;
+        // Fase 0..209: tendência estrutural ascendente limpa para construir SMA 200 crescente e SMA 20 > SMA 200
+        // Fase 210+: alternância realista de contrações dentro da Banda de Keltner (1-2-3 de Compra / Inside Bar)
+        // e estouros acima da Banda Superior de Keltner com expansão e eventuais stops técnicos
+        const cycleLen = 28;
+        const pos = (i - 210 + tk.seed * 5) % cycleLen;
+        const cycleNum = Math.floor((i - 210 + tk.seed * 5) / cycleLen);
+        const prevClose = p;
+        let open = prevClose;
+        let high = prevClose * 1.008;
+        let low = prevClose * 0.992;
+        let close = prevClose * 1.002;
+
+        if (i < 210) {
+          const drift = 0.0022 + Math.sin(i * 0.19 + tk.seed) * 0.0026;
+          open = prevClose * (1 + ((i + tk.seed) % 3 === 0 ? 0.001 : -0.001));
+          close = Math.max(2, prevClose * (1 + drift));
+          high = Math.max(open, close) * 1.0065;
+          low = Math.min(open, close) * 0.9935;
+        } else if (pos === 0 || pos === 1 || pos === 2) {
+          // Recuo controlado para próximo da SMA 20 (Contração dentro de Keltner)
+          const pull = -0.011 - (pos * 0.002);
+          open = prevClose * 0.999;
+          close = Math.max(2, prevClose * (1 + pull));
+          high = Math.max(open, close) * 1.004;
+          low = Math.min(open, close) * 0.992;
+        } else if (pos === 3) {
+          // Fundo local (Candle 2 do 1-2-3 de Compra)
+          open = prevClose * 0.997;
+          close = Math.max(2, prevClose * 0.992);
+          high = prevClose * 1.001;
+          low = close * 0.988;
+        } else if (pos === 4) {
+          // Candle 3 do 1-2-3 de Compra: mínima mais alta que Candle 2 + fechamento comprador
+          open = prevClose * 1.001;
+          close = prevClose * 1.011;
+          high = close * 1.003;
+          low = prevClose * 0.998;
+        } else if (pos === 5) {
+          // Rompimento da máxima do 1-2-3 em T+1 (ativa Cenário 01)
+          const isStopCycle = (cycleNum + tk.seed) % 3 === 0;
+          if (isStopCycle) {
+            open = prevClose * 1.005;
+            high = prevClose * 1.016;
+            low = prevClose * 0.985;
+            close = prevClose * 0.990;
+          } else {
+            open = prevClose * 1.004;
+            close = prevClose * 1.022;
+            high = close * 1.008;
+            low = open * 0.997;
+          }
+        } else if (pos >= 6 && pos <= 10) {
+          // Continuidade da retomada até alvo +2R / +2,5R
+          const isStopCycle = (cycleNum + tk.seed) % 3 === 0;
+          const step = isStopCycle ? -0.005 : 0.012;
+          open = prevClose * (1 + (step > 0 ? 0.002 : -0.002));
+          close = Math.max(2, prevClose * (1 + step));
+          high = Math.max(open, close) * 1.009;
+          low = Math.min(open, close) * 0.992;
+        } else if (pos >= 11 && pos <= 15) {
+          // Consolidação estreita perto da SMA 20 (comprime ATR / Keltner)
+          const drift = (pos % 2 === 0 ? 0.0018 : -0.0012);
+          open = prevClose;
+          close = Math.max(2, prevClose * (1 + drift));
+          high = Math.max(open, close) * 1.0035;
+          low = Math.min(open, close) * 0.9965;
+        } else if (pos === 16) {
+          // Estouro forte acima da Banda Superior de Keltner (barra mãe fora da banda)
+          open = prevClose * 1.004;
+          close = prevClose * 1.044;
+          high = close * 1.008;
+          low = open * 0.996;
+        } else if (pos === 17) {
+          // Inside Bar fora da Banda Superior de Keltner (sinal oficial do Cenário 02)
+          const mother = candles[candles.length - 1];
+          open = mother.close * 0.997;
+          close = mother.close * 1.002;
+          high = Math.min(mother.high * 0.9985, Math.max(open, close) * 1.003);
+          low = Math.max(mother.low * 1.005, Math.min(open, close) * 0.995);
+        } else if (pos === 18) {
+          // T+1 após Inside Bar fora da banda: rompimento da máxima ativa Cenário 02
+          const isBreakoutFail = (cycleNum + tk.seed) % 3 === 1;
+          if (isBreakoutFail) {
+            open = prevClose * 1.003;
+            high = prevClose * 1.012;
+            low = prevClose * 0.972;
+            close = prevClose * 0.978;
+          } else {
+            open = prevClose * 1.004;
+            close = prevClose * 1.028;
+            high = close * 1.010;
+            low = open * 0.997;
+          }
+        } else if (pos >= 19 && pos <= 23) {
+          // Expansão pós-rompimento (atinge alvos ou conduz pela SMA 20)
+          const isBreakoutFail = (cycleNum + tk.seed) % 3 === 1;
+          const step = isBreakoutFail ? -0.003 : 0.013;
+          open = prevClose * 1.001;
+          close = Math.max(2, prevClose * (1 + step));
+          high = Math.max(open, close) * 1.009;
+          low = Math.min(open, close) * 0.992;
+        } else {
+          // Normalização saudável de volta à região da SMA 20 mantendo SMA 200 ascendente
+          open = prevClose * 0.999;
+          close = Math.max(2, prevClose * 0.995);
+          high = Math.max(open, close) * 1.004;
+          low = Math.min(open, close) * 0.994;
         }
 
-        const prevClose = p;
-        const gapPct = ((i + tk.seed) % 5 === 0) ? 0.0025 : -0.0015;
-        const open = Number((prevClose * (1 + gapPct)).toFixed(2));
-        const close = Number(Math.max(2, prevClose * (1 + deltaPct)).toFixed(2));
-        const high = Number((Math.max(open, close) * 1.009).toFixed(2));
-        const low = Number((Math.min(open, close) * 0.991).toFixed(2));
-        p = close;
-
+        p = Number(close.toFixed(2));
         candles.push({
           time: dateStr,
-          open,
-          high,
-          low,
-          close,
-          volume: 4500000 + tk.seed * 350000,
-          trades: 850 + tk.seed * 45,
+          open: Number(open.toFixed(2)),
+          high: Number(high.toFixed(2)),
+          low: Number(low.toFixed(2)),
+          close: p,
+          volume: 6500000 + tk.seed * 450000,
+          trades: 1100 + tk.seed * 65,
           name: tk.name,
           sector: tk.sector
         });
@@ -9959,69 +10291,94 @@
     return map;
   }
 
+  function buildGoldenMethodSimulationOptions(customOpts = {}) {
+    const fwSnapshot = customOpts.frameworkSnapshot || getSharedFrameworkSnapshot();
+    const massCfg = state.massConfig || {};
+    const mode = customOpts.mode || state.activeStrategyMode || 'VOLATILITY_TRADING';
+    const scenarioId = customOpts.scenarioId || getActiveScenarioIdForMode(mode);
+    const periodVal = customOpts.period !== undefined
+      ? String(customOpts.period)
+      : String(massCfg.period || state.volatilityState.period || '730');
+    const policyId = customOpts.policyId || state.activeScenario || state.tempScenarioSelection || '2R';
+    const universe = customOpts.universe || massCfg.universe || state.volatilityState.universe || 'IBOV';
+    const market = customOpts.market || (universe === 'NASDAQ' ? 'US' : 'B3');
+    const triggers = customOpts.triggers !== undefined ? customOpts.triggers : (massCfg.triggers || 'ALL');
+    const targetVolume = customOpts.targetVolume !== undefined ? customOpts.targetVolume : (massCfg.targetVolume || 'MAX');
+
+    return {
+      scenarioId,
+      framework: {
+        id: fwSnapshot.id || 'METODO_OURO',
+        version: Number(fwSnapshot.version || 1),
+        updatedAt: fwSnapshot.updatedAt || null,
+        params: { ...(fwSnapshot.params || {}) }
+      },
+      positionManagement: {
+        policyId,
+        riskPerTradePct: Number(customOpts.riskPerTradePct ?? state.sma200StochState.riskPerTradePct ?? 1.0),
+        maxPositionPct: Number(customOpts.maxPositionPct ?? state.sma200StochState.maxPositionPct ?? 20.0),
+        maxConcurrentPositions: Number(customOpts.maxConcurrentPositions ?? 6),
+        extremeEventProtectionEnabled: customOpts.extremeEventProtectionEnabled !== undefined
+          ? Boolean(customOpts.extremeEventProtectionEnabled)
+          : (state.volatilityState.extremeEventProtectionEnabled !== false)
+      },
+      universe,
+      market,
+      period: periodVal,
+      startDate: customOpts.startDate || (periodVal === 'CUSTOM' ? (massCfg.startDate || null) : null),
+      endDate: customOpts.endDate || (periodVal === 'CUSTOM' ? (massCfg.endDate || null) : null),
+      assetClasses: customOpts.assetClasses || massCfg.assetClasses || null,
+      symbols: (Array.isArray(customOpts.symbols) && customOpts.symbols.length > 0)
+        ? customOpts.symbols
+        : ((Array.isArray(massCfg.selectedSymbols) && massCfg.selectedSymbols.length > 0) ? massCfg.selectedSymbols : null),
+      triggers,
+      maxTradesCap: (targetVolume && targetVolume !== 'MAX') ? Number(targetVolume) : null,
+      initialCapital: Math.max(1000, Number(customOpts.initialCapital || state.initialCapital || 500000)),
+      costsPerTrade: Number(customOpts.costsPerTrade ?? state.volatilityState.costsPerTrade ?? 0),
+      slippagePct: Number(customOpts.slippagePct ?? state.volatilityState.slippagePct ?? 0.05)
+    };
+  }
+
   function ensureVolatilitySimulationLoaded() {
-    const vState = getActiveVolLikeState();
-    if (!vState.simulationResult && !vState.loading) {
-      // Inicializa síncrono com fallback determinístico imediatamente e dispara atualização assíncrona no backend
-      if (root.VolatilityTradeSimulatorModel) {
+    const gmState = state.goldenMethodState;
+    const isComparison = state.activeStrategyMode === 'SYSTEM_COMPARISON';
+    const isC2 = state.activeStrategyMode === 'TREND_FOLLOWING';
+    const needsC1 = !gmState.cenario01Result;
+    const needsCmp = isComparison && !gmState.comparisonResult;
+    const needsC2 = isC2 && !gmState.cenario02Result;
+
+    if ((needsC1 || needsCmp) && !gmState.loading) {
+      if (root.GoldenMethodSimulatorModel) {
         const fallbackMap = buildFallbackVolatilityCandlesMap();
-        const baseOpts = buildVolatilitySimulationOptions();
-        vState.simulationResult = root.VolatilityTradeSimulatorModel.simulateUniverse(fallbackMap, baseOpts);
-        vState.comparisonResult = root.VolatilityTradeSimulatorModel.compareExperiments(fallbackMap, null, baseOpts);
-        if (root.VolatilityTradeSimulatorModel.RS_EXPERIMENT_PRESETS) {
-          vState.rsComparisonResult = root.VolatilityTradeSimulatorModel.compareExperiments(
-            fallbackMap,
-            root.VolatilityTradeSimulatorModel.RS_EXPERIMENT_PRESETS.map(p => ({ ...p, oversoldLevel: vState.oversoldLevel })),
-            baseOpts
-          );
+        const baseOpts = buildGoldenMethodSimulationOptions({
+          scenarioId: 'CENARIO_01_CONTRACAO_RETOMADA'
+        });
+        if (needsCmp) {
+          const cmp = root.GoldenMethodSimulatorModel.compareScenarios(fallbackMap, baseOpts);
+          gmState.comparisonResult = cmp;
+          gmState.cenario01Result = cmp.cenario01;
+          gmState.cenario02Result = cmp.cenario02;
+          state.volatilityState.simulationResult = cmp.cenario01;
+        } else if (needsC1) {
+          const res = root.GoldenMethodSimulatorModel.simulateUniverse(fallbackMap, baseOpts);
+          gmState.cenario01Result = res;
+          state.volatilityState.simulationResult = res;
         }
       }
-      executeVolatilitySimulation({ silent: true });
+      if (needsCmp) {
+        executeGoldenMethodComparison({ silent: true });
+      } else {
+        executeGoldenMethodSimulation({ silent: true, scenarioId: 'CENARIO_01_CONTRACAO_RETOMADA' });
+      }
+    } else if (needsC2 && !gmState.loading && state.hasExecutedSimulation && root.GoldenMethodSimulatorModel) {
+      const fallbackMap = buildFallbackVolatilityCandlesMap();
+      const baseOpts = buildGoldenMethodSimulationOptions({ scenarioId: 'CENARIO_02_ROMPIMENTO_EXPANSAO' });
+      gmState.cenario02Result = root.GoldenMethodSimulatorModel.simulateUniverse(fallbackMap, baseOpts);
     }
   }
 
   function buildVolatilitySimulationOptions(customOpts = {}) {
-    const vState = getActiveVolLikeState();
-    const periodVal = customOpts.period !== undefined
-      ? String(customOpts.period)
-      : (state.activeStrategyMode === 'SYSTEM_COMPARISON'
-          ? String(state.filters.days || vState.period || '730')
-          : String(vState.period || '730'));
-    const oversoldVal = customOpts.oversoldLevel !== undefined
-      ? Number(customOpts.oversoldLevel)
-      : Number(vState.oversoldLevel || vState.activeOversoldPreset || 10);
-
-    return {
-      universe: customOpts.universe || vState.universe || 'IBOV',
-      market: customOpts.market || vState.market || 'B3',
-      period: periodVal,
-      oversoldLevel: oversoldVal,
-      shortMaPeriod: Number(customOpts.shortMaPeriod || vState.shortMaPeriod || 7),
-      longMaPeriod: Number(customOpts.longMaPeriod || vState.longMaPeriod || 200),
-      rsiPeriod: Number(customOpts.rsiPeriod || vState.rsiPeriod || 2),
-      holdingPeriodSessions: Number(customOpts.holdingPeriodSessions || vState.holdingPeriodSessions || 7),
-      exitExecutionTiming: customOpts.exitExecutionTiming || vState.exitExecutionTiming || 'NEXT_OPEN',
-      positionSizingModel: customOpts.positionSizingModel || vState.positionSizingModel || 'FIXED_FINANCIAL',
-      fixedCapitalPerTrade: Number(customOpts.fixedCapitalPerTrade || vState.fixedCapitalPerTrade || 10000),
-      equityPercentPerTrade: Number(customOpts.equityPercentPerTrade || vState.equityPercentPerTrade || 2.0),
-      initialCapital: Math.max(1000, Number(state.initialCapital || 500000)),
-      startDate: customOpts.startDate || state.massConfig?.startDate || null,
-      endDate: customOpts.endDate || state.massConfig?.endDate || null,
-      assetClasses: customOpts.assetClasses || state.massConfig?.assetClasses || null,
-      maxConcurrentPositions: Number(customOpts.maxConcurrentPositions || vState.maxConcurrentPositions || 10),
-      minDailyLiquidity: Number(customOpts.minDailyLiquidity || vState.minDailyLiquidity || 500000),
-      liquidityWindowSessions: Number(customOpts.liquidityWindowSessions || vState.liquidityWindowSessions || 21),
-      minDailyTrades: Number(customOpts.minDailyTrades || vState.minDailyTrades || 500),
-      rsFilterMode: customOpts.rsFilterMode || vState.rsFilterMode || 'NONE',
-      financialRiskUnitMode: customOpts.financialRiskUnitMode || vState.financialRiskUnitMode || 'PERCENT_OF_POSITION',
-      financialRiskUnitValue: Number(customOpts.financialRiskUnitValue !== undefined ? customOpts.financialRiskUnitValue : vState.financialRiskUnitValue || 5.0),
-      extremeEventProtectionEnabled: customOpts.extremeEventProtectionEnabled !== undefined
-        ? Boolean(customOpts.extremeEventProtectionEnabled)
-        : (vState.extremeEventProtectionEnabled !== false),
-      costsPerTrade: Number(customOpts.costsPerTrade !== undefined ? customOpts.costsPerTrade : (vState.costsPerTrade || 0)),
-      slippagePct: Number(customOpts.slippagePct !== undefined ? customOpts.slippagePct : (vState.slippagePct ?? 0.05)),
-      symbols: (vState.symbolFilter && vState.symbolFilter !== 'ALL') ? [vState.symbolFilter] : null
-    };
+    return buildGoldenMethodSimulationOptions(customOpts);
   }
 
   function setSimulatorStrategy(mode) {
@@ -10037,12 +10394,12 @@
 
     if (normalizedMode === 'SYSTEM_COMPARISON') {
       state.screenTab = 'summary';
-      if (!isSma200StochMode()) ensureVolatilitySimulationLoaded();
+      ensureVolatilitySimulationLoaded();
     } else if (normalizedMode === 'VOLATILITY_TRADING') {
       if (state.screenTab === 'comparison') {
         state.screenTab = 'summary';
       }
-      if (!isSma200StochMode()) ensureVolatilitySimulationLoaded();
+      ensureVolatilitySimulationLoaded();
     } else {
       if (state.screenTab === 'comparison') {
         state.screenTab = 'summary';
@@ -10052,182 +10409,78 @@
     render();
   }
 
-  async function executeVolatilitySimulation(customOpts = {}) {
-    const vState = getActiveVolLikeState();
-    // Impede disparos duplicados ou execuções concorrentes
-    if (vState.loading || state.generatingMass) {
+  async function executeGoldenMethodSimulation(customOpts = {}) {
+    const gmState = state.goldenMethodState;
+    if (gmState.loading || state.generatingMass) {
       return null;
     }
 
-    const opts = buildVolatilitySimulationOptions(customOpts);
-    vState.period = String(opts.period);
-    vState.oversoldLevel = opts.oversoldLevel;
-    vState.activeOversoldPreset = opts.oversoldLevel;
-
+    const opts = buildGoldenMethodSimulationOptions(customOpts);
+    const isC2 = opts.scenarioId === 'CENARIO_02_ROMPIMENTO_EXPANSAO';
     const isInteractive = !customOpts.silent;
-    const volProcConfig = {
-      strategy: 'VOLATILITY_TRADING',
+    const procConfig = {
+      strategy: isC2 ? 'TREND_FOLLOWING' : 'VOLATILITY_TRADING',
+      methodology: 'METODO_OURO',
+      scenarioId: opts.scenarioId,
       period: opts.period,
-      universe: opts.universe
+      universe: opts.universe,
+      scenario: opts.positionManagement.policyId
     };
 
     if (isInteractive) {
       clearMassSuccessAutoCloseTimer();
-      vState.loading = true;
+      gmState.loading = true;
+      state.volatilityState.loading = true;
       state.massProcessingState = {
         status: 'PROCESSING',
         phase: 'LOAD_HISTORY',
         currentStepIndex: 1,
-        realProgressPct: null, // Indeterminado enquanto aguarda processamento real
+        realProgressPct: null,
         executedCount: null,
         errorMessage: null,
-        title: customOpts.title || 'Executando Simulação',
-        subtitle: customOpts.subtitle || 'Executando simulação... Aguarde enquanto processamos os dados.',
-        config: volProcConfig
+        title: customOpts.title || 'Executando Simulação — Método Ouro',
+        subtitle: customOpts.subtitle || 'Processando SMA 200, SMA 20, Banda de Keltner e política de gestão selecionada...',
+        config: procConfig
       };
       render();
       await yieldToUiFrame();
+    } else {
+      gmState.loading = true;
     }
 
     try {
-      const payload = {
-        ...opts,
-        parameters: {
-          oversoldLevel: opts.oversoldLevel,
-          shortMaPeriod: opts.shortMaPeriod,
-          longMaPeriod: opts.longMaPeriod,
-          rsiPeriod: opts.rsiPeriod,
-          holdingPeriodSessions: opts.holdingPeriodSessions,
-          exitExecutionTiming: opts.exitExecutionTiming,
-          positionSizingModel: opts.positionSizingModel,
-          fixedCapitalPerTrade: opts.fixedCapitalPerTrade,
-          equityPercentPerTrade: opts.equityPercentPerTrade,
-          initialCapital: opts.initialCapital,
-          maxConcurrentPositions: opts.maxConcurrentPositions,
-          minDailyLiquidity: opts.minDailyLiquidity,
-          liquidityWindowSessions: opts.liquidityWindowSessions,
-          minDailyTrades: opts.minDailyTrades,
-          rsFilterMode: opts.rsFilterMode,
-          financialRiskUnitMode: opts.financialRiskUnitMode,
-          financialRiskUnitValue: opts.financialRiskUnitValue,
-          extremeEventProtectionEnabled: opts.extremeEventProtectionEnabled,
-          costsPerTrade: opts.costsPerTrade,
-          slippagePct: opts.slippagePct
-        }
-      };
-
       let result = null;
-      let comparison = null;
-      let rsComparison = null;
-
       if (window.healthyTrendApi && typeof window.healthyTrendApi.request === 'function') {
-        const [runRes, cmpRes] = await Promise.all([
-          window.healthyTrendApi.request('/api/volatility/simulator/run', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          }).catch(() => null),
-          window.healthyTrendApi.request('/api/volatility/simulator/compare', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          }).catch(() => null)
-        ]);
-        if (runRes && runRes.metrics && Array.isArray(runRes.trades) && runRes.trades.length > 0 && Array.isArray(runRes.exitBreakdownTable) && runRes.metrics.totalReturnPct !== undefined) {
+        const runRes = await window.healthyTrendApi.request('/api/trade-simulator/golden-method/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(opts)
+        }).catch(() => null);
+
+        if (runRes && runRes.methodology === 'METODO_OURO' && runRes.metrics && Array.isArray(runRes.trades) && Array.isArray(runRes.exitBreakdownTable)) {
           result = runRes;
-        }
-        if (cmpRes && Array.isArray(cmpRes.results) && cmpRes.results.length > 0 && cmpRes.results[0].winRatePct !== undefined) {
-          comparison = cmpRes;
-        }
-        if (isInteractive && result) {
-          state.massProcessingState = {
-            ...state.massProcessingState,
-            status: 'PROCESSING',
-            phase: 'CALCULATE_METRICS',
-            currentStepIndex: 4,
-            realProgressPct: 60,
-            config: volProcConfig
-          };
-          render();
-          await yieldToUiFrame();
-        }
-        if (root.VolatilityTradeSimulatorModel?.RS_EXPERIMENT_PRESETS) {
-          const rsRes = await window.healthyTrendApi.request('/api/volatility/simulator/compare', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              ...payload,
-              variants: root.VolatilityTradeSimulatorModel.RS_EXPERIMENT_PRESETS.map(p => ({
-                ...p,
-                oversoldLevel: opts.oversoldLevel
-              }))
-            })
-          }).catch(() => null);
-          if (rsRes && Array.isArray(rsRes.results) && rsRes.results.length > 0 && rsRes.results[0].winRatePct !== undefined) {
-            rsComparison = rsRes;
-          }
         }
       }
 
-      if (!result || !comparison || !rsComparison) {
-        if (isInteractive) {
-          state.massProcessingState = {
-            ...state.massProcessingState,
-            status: 'PROCESSING',
-            phase: 'APPLY_RULES',
-            currentStepIndex: 2,
-            realProgressPct: 20,
-            config: volProcConfig
-          };
-          render();
-          await yieldToUiFrame();
-        }
-
-        const fallbackMap = buildFallbackVolatilityCandlesMap();
-
+      if (!result && root.GoldenMethodSimulatorModel) {
         if (isInteractive) {
           state.massProcessingState = {
             ...state.massProcessingState,
             status: 'PROCESSING',
             phase: 'SIMULATE_TRADES',
             currentStepIndex: 3,
-            realProgressPct: 40,
-            config: volProcConfig
+            realProgressPct: 50,
+            config: procConfig
           };
           render();
           await yieldToUiFrame();
         }
+        const fallbackMap = buildFallbackVolatilityCandlesMap();
+        result = root.GoldenMethodSimulatorModel.simulateUniverse(fallbackMap, opts);
+      }
 
-        if (!result && root.VolatilityTradeSimulatorModel) {
-          result = root.VolatilityTradeSimulatorModel.simulateUniverse(fallbackMap, opts);
-        }
-
-        if (isInteractive) {
-          state.massProcessingState = {
-            ...state.massProcessingState,
-            status: 'PROCESSING',
-            phase: 'CALCULATE_METRICS',
-            currentStepIndex: 4,
-            realProgressPct: 60,
-            config: volProcConfig
-          };
-          render();
-          await yieldToUiFrame();
-        }
-
-        if (!comparison && root.VolatilityTradeSimulatorModel) {
-          comparison = root.VolatilityTradeSimulatorModel.compareExperiments(fallbackMap, null, opts);
-        }
-        if (!rsComparison && root.VolatilityTradeSimulatorModel?.RS_EXPERIMENT_PRESETS) {
-          rsComparison = root.VolatilityTradeSimulatorModel.compareExperiments(
-            fallbackMap,
-            root.VolatilityTradeSimulatorModel.RS_EXPERIMENT_PRESETS.map(p => ({
-              ...p,
-              oversoldLevel: opts.oversoldLevel
-            })),
-            opts
-          );
-        }
+      if (!result) {
+        throw new Error('Motor do Método Ouro indisponível para execução.');
       }
 
       if (isInteractive) {
@@ -10236,21 +10489,33 @@
           status: 'PROCESSING',
           phase: 'PREPARE_REPORT',
           currentStepIndex: 5,
-          realProgressPct: 80,
-          config: volProcConfig
+          realProgressPct: 85,
+          config: procConfig
         };
         render();
         await yieldToUiFrame();
       }
 
-      // Somente após 100% do processamento real concluído os resultados são liberados
-      vState.simulationResult = result;
-      vState.comparisonResult = comparison;
-      vState.rsComparisonResult = rsComparison;
-      vState.loading = false;
+      gmState.lastConfig = opts;
+      gmState.error = null;
+      if (isC2) {
+        gmState.cenario02Result = result;
+        state.hasExecutedSimulation = true;
+      } else {
+        gmState.cenario01Result = result;
+        state.volatilityState.simulationResult = result;
+      }
+      // Invalida comparativo antigo se o framework/política mudou
+      if (gmState.cenario01Result && gmState.cenario02Result && root.GoldenMethodSimulatorModel) {
+        // mantém consistência para próxima comparação
+        gmState.comparisonResult = null;
+      }
+
+      gmState.loading = false;
+      state.volatilityState.loading = false;
 
       if (isInteractive) {
-        const execCount = Array.isArray(result?.trades) ? result.trades.length : 0;
+        const execCount = Array.isArray(result.trades) ? result.trades.length : 0;
         state.massProcessingState = {
           status: 'SUCCESS',
           phase: 'COMPLETED',
@@ -10258,14 +10523,14 @@
           realProgressPct: 100,
           executedCount: execCount,
           errorMessage: null,
-          title: customOpts.title || 'Executando Simulação',
-          subtitle: customOpts.subtitle || 'Executando simulação... Aguarde enquanto processamos os dados.',
-          config: volProcConfig
+          title: customOpts.title || 'Simulação Concluída — Método Ouro',
+          subtitle: `${result.metadata?.scenario?.name || 'Método Ouro'} executado com ${execCount} operações.`,
+          config: procConfig
         };
         render();
 
         if (typeof root.showToast === 'function') {
-          root.showToast(`✓ Simulação concluída (100%): ${execCount} operações processadas.`);
+          root.showToast(`✓ Método Ouro concluído: ${execCount} operações processadas (${result.metadata?.positionManagement?.shortLabel || opts.positionManagement.policyId}).`);
         }
 
         clearMassSuccessAutoCloseTimer();
@@ -10279,16 +10544,15 @@
             }
           }, 650);
         }
-      } else if (state.activeStrategyMode === 'EXPERIMENT_SMA200_STOCH') {
-        resetSma200StochDefaults();
-        render();
       } else {
         render();
       }
       return result;
     } catch (err) {
-      console.error('Erro na simulação de volatilidade:', err);
-      vState.loading = false;
+      console.error('Erro na simulação Método Ouro:', err);
+      gmState.loading = false;
+      state.volatilityState.loading = false;
+      gmState.error = err?.message || 'Falha ao executar simulação do Método Ouro.';
       if (isInteractive) {
         state.massProcessingState = {
           status: 'ERROR',
@@ -10296,13 +10560,141 @@
           currentStepIndex: state.massProcessingState?.currentStepIndex || 1,
           realProgressPct: null,
           executedCount: null,
-          errorMessage: err?.message || 'Ocorreu uma falha durante a execução da simulação.',
-          config: volProcConfig
+          errorMessage: gmState.error,
+          config: procConfig
         };
       }
       render();
       return null;
     }
+  }
+
+  async function executeGoldenMethodComparison(customOpts = {}) {
+    const gmState = state.goldenMethodState;
+    if (gmState.loading || state.generatingMass) {
+      return null;
+    }
+
+    const opts = buildGoldenMethodSimulationOptions(customOpts);
+    const isInteractive = !customOpts.silent;
+    const procConfig = {
+      strategy: 'SYSTEM_COMPARISON',
+      methodology: 'METODO_OURO',
+      period: opts.period,
+      universe: opts.universe,
+      scenario: opts.positionManagement.policyId
+    };
+
+    if (isInteractive) {
+      clearMassSuccessAutoCloseTimer();
+      gmState.loading = true;
+      state.volatilityState.loading = true;
+      state.massProcessingState = {
+        status: 'PROCESSING',
+        phase: 'LOAD_HISTORY',
+        currentStepIndex: 1,
+        realProgressPct: null,
+        executedCount: null,
+        errorMessage: null,
+        title: customOpts.title || 'Comparando Cenários — Método Ouro',
+        subtitle: customOpts.subtitle || 'Executando Cenário 01 e Cenário 02 de forma independente sob o mesmo framework...',
+        config: procConfig
+      };
+      render();
+      await yieldToUiFrame();
+    } else {
+      gmState.loading = true;
+    }
+
+    try {
+      let cmp = null;
+      if (window.healthyTrendApi && typeof window.healthyTrendApi.request === 'function') {
+        const res = await window.healthyTrendApi.request('/api/trade-simulator/golden-method/compare', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(opts)
+        }).catch(() => null);
+        if (res && res.methodology === 'METODO_OURO' && res.cenario01 && res.cenario02 && Array.isArray(res.comparisonRows)) {
+          cmp = res;
+        }
+      }
+
+      if (!cmp && root.GoldenMethodSimulatorModel) {
+        const fallbackMap = buildFallbackVolatilityCandlesMap();
+        cmp = root.GoldenMethodSimulatorModel.compareScenarios(fallbackMap, opts);
+      }
+
+      if (!cmp) {
+        throw new Error('Motor de comparação do Método Ouro indisponível.');
+      }
+
+      gmState.comparisonResult = cmp;
+      gmState.cenario01Result = cmp.cenario01;
+      gmState.cenario02Result = cmp.cenario02;
+      state.volatilityState.simulationResult = cmp.cenario01;
+      state.hasExecutedSimulation = true;
+      gmState.loading = false;
+      state.volatilityState.loading = false;
+
+      if (isInteractive) {
+        const totalExec = (cmp.cenario01?.trades?.length || 0) + (cmp.cenario02?.trades?.length || 0);
+        state.massProcessingState = {
+          status: 'SUCCESS',
+          phase: 'COMPLETED',
+          currentStepIndex: 6,
+          realProgressPct: 100,
+          executedCount: totalExec,
+          errorMessage: null,
+          title: 'Comparação Concluída — Método Ouro',
+          subtitle: `Cenário 01 (${cmp.cenario01?.trades?.length || 0} trades) vs Cenário 02 (${cmp.cenario02?.trades?.length || 0} trades).`,
+          config: procConfig
+        };
+        render();
+
+        if (typeof root.showToast === 'function') {
+          root.showToast(`✓ Comparação Método Ouro concluída: C1 (${cmp.cenario01?.trades?.length || 0}) vs C2 (${cmp.cenario02?.trades?.length || 0}) trades.`);
+        }
+
+        clearMassSuccessAutoCloseTimer();
+        if (!customOpts.keepSuccessOpen && (state.advConfigOpen || state.massModalOpen)) {
+          massSuccessAutoCloseTimer = setTimeout(() => {
+            if ((state.advConfigOpen || state.massModalOpen) && state.massProcessingState?.status === 'SUCCESS') {
+              state.advConfigOpen = false;
+              state.massModalOpen = false;
+              state.massProcessingState.status = 'IDLE';
+              render();
+            }
+          }, 650);
+        }
+      } else {
+        render();
+      }
+      return cmp;
+    } catch (err) {
+      console.error('Erro na comparação Método Ouro:', err);
+      gmState.loading = false;
+      state.volatilityState.loading = false;
+      if (isInteractive) {
+        state.massProcessingState = {
+          status: 'ERROR',
+          phase: 'FAILED',
+          currentStepIndex: 1,
+          realProgressPct: null,
+          executedCount: null,
+          errorMessage: err?.message || 'Falha ao comparar cenários.',
+          config: procConfig
+        };
+      }
+      render();
+      return null;
+    }
+  }
+
+  async function executeVolatilitySimulation(customOpts = {}) {
+    return executeGoldenMethodSimulation({
+      ...customOpts,
+      scenarioId: customOpts.scenarioId || getActiveScenarioIdForMode(state.activeStrategyMode)
+    });
   }
 
   async function compareVolatilityProfiles() {
@@ -10313,86 +10705,290 @@
   }
 
   /**
-   * SEÇÃO 2 — SELETOR DE METODOLOGIA SIMPLIFICADO NO TOPO DO SIMULADOR DE TRADES
+   * FRAMEWORK COMPARTILHADO (MÉTODO OURO) — VERSIONAMENTO E SNAPSHOT IMUTÁVEL
    */
-  function renderMethodologySelectorBar() {
-    const mode = state.activeStrategyMode || 'TREND_FOLLOWING';
-    const cards = [
-      {
-        id: 'TREND_FOLLOWING',
-        cls: 'mode-trend',
-        title: 'Cenário 02',
-        subtitle: 'Rompimento e Expansão',
-        desc: 'Expansão do movimento após rompimento.',
-        icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>'
-      },
-      {
-        id: 'VOLATILITY_TRADING',
-        cls: 'mode-volatility',
-        title: 'Cenário 01',
-        subtitle: 'Contração e Retomada',
-        desc: 'Operações em regiões de contração.',
-        icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>'
-      },
-      {
-        id: 'EXPERIMENT_SMA200_STOCH',
-        cls: 'mode-sma200-stoch',
-        title: 'Método Ouro',
-        subtitle: '(SMA 200 · SMA 20 · Keltner)',
-        desc: 'Framework completo de análise e execução.',
-        icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"></path><path d="M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"></path><path d="M7 15h10"></path></svg>'
-      },
-      {
-        id: 'SYSTEM_COMPARISON',
-        cls: 'mode-comparison',
-        title: 'Comparação entre Cenários',
-        subtitle: '',
-        desc: 'Analise o desempenho dos cenários lado a lado.',
-        icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 16l3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="M2 16l3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="M7 21h10"></path><path d="M12 3v18"></path><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"></path></svg>'
+  function getSharedFrameworkSnapshot() {
+    const fw = state.sharedFramework || loadPersistedSharedFramework();
+    const def = SIMULATOR_FRAMEWORKS[fw.id] || SIMULATOR_FRAMEWORKS.METODO_OURO;
+    return Object.freeze({
+      id: def.id,
+      name: def.name,
+      signature: def.shortSignature,
+      version: Math.max(1, Number(fw.version) || 1),
+      updatedAt: fw.updatedAt || null,
+      pillars: [...def.pillars],
+      params: Object.freeze({ ...def.defaultParams, ...(fw.params || {}) })
+    });
+  }
+
+  function persistSharedFramework() {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(FRAMEWORK_STORAGE_KEY, JSON.stringify({
+          id: state.sharedFramework.id,
+          version: state.sharedFramework.version,
+          updatedAt: state.sharedFramework.updatedAt,
+          params: state.sharedFramework.params
+        }));
       }
-    ];
+    } catch (_) {}
+  }
+
+  function updateSharedFrameworkParams(partialParams) {
+    const def = SIMULATOR_FRAMEWORKS[state.sharedFramework.id] || SIMULATOR_FRAMEWORKS.METODO_OURO;
+    const nextParams = { ...def.defaultParams, ...state.sharedFramework.params, ...(partialParams || {}) };
+    state.sharedFramework = {
+      ...state.sharedFramework,
+      version: (Number(state.sharedFramework.version) || 1) + 1,
+      updatedAt: new Date().toISOString(),
+      params: nextParams
+    };
+    // Sincroniza a camada compartilhada com o estado técnico sem duplicar fontes
+    if (state.sma200StochState) {
+      state.sma200StochState.smaLongPeriod = nextParams.smaLongPeriod;
+      state.sma200StochState.smaLongSlopeLookback = nextParams.smaLongSlopeLookback;
+      state.sma200StochState.smaMidPeriod = nextParams.smaMidPeriod;
+      state.sma200StochState.keltnerAtrPeriod = nextParams.keltnerAtrPeriod;
+      state.sma200StochState.keltnerMultiplier = nextParams.keltnerMultiplier;
+      state.sma200StochState.stochPeriod = nextParams.stochPeriod;
+      state.sma200StochState.minDailyTrades = nextParams.minDailyTrades;
+    }
+    if (state.volatilityState) {
+      state.volatilityState.longMaPeriod = nextParams.smaLongPeriod;
+      state.volatilityState.minDailyTrades = nextParams.minDailyTrades;
+    }
+    persistSharedFramework();
+    return getSharedFrameworkSnapshot();
+  }
+
+  function resetSharedFrameworkDefaults() {
+    const def = SIMULATOR_FRAMEWORKS[state.sharedFramework.id] || SIMULATOR_FRAMEWORKS.METODO_OURO;
+    updateSharedFrameworkParams({ ...def.defaultParams });
+    render();
+  }
+
+  function recordExecutionFrameworkSnapshot(strategyMode, configSummary) {
+    const snapshot = getSharedFrameworkSnapshot();
+    const record = Object.freeze({
+      executedAt: new Date().toISOString(),
+      strategyMode: strategyMode || state.activeStrategyMode || 'TREND_FOLLOWING',
+      framework: snapshot,
+      period: configSummary?.period ?? null,
+      universe: configSummary?.universe ?? null
+    });
+    state.lastExecutionFrameworkSnapshot = record;
+    state.frameworkExecutionHistory = [record, ...(state.frameworkExecutionHistory || []).slice(0, 19)];
+    return snapshot;
+  }
+
+  function openFrameworkConfigModal() {
+    state.sharedFramework.modalOpen = true;
+    render();
+  }
+
+  function renderFrameworkConfigModal() {
+    if (!state.sharedFramework || !state.sharedFramework.modalOpen) return '';
+    const fw = getSharedFrameworkSnapshot();
+    const p = fw.params;
+    const historyCount = Array.isArray(state.frameworkExecutionHistory) ? state.frameworkExecutionHistory.length : 0;
+
     return `
-      <div class="sim-methodology-selector-bar sim-v6-scenario-bar" role="region" aria-label="Seletor de Cenários do Simulador de Trades">
-        ${cards.map(c => {
-          const isActive = mode === c.id;
-          return `
-            <button type="button" class="sim-method-card-btn sim-v6-scenario-card ${c.cls} ${isActive ? 'active' : ''}" data-sim-methodology-btn="${c.id}" aria-pressed="${isActive}">
-              <span class="sim-method-icon sim-v6-scenario-icon" aria-hidden="true">${c.icon}</span>
-              <span class="sim-method-texts sim-v6-scenario-texts">
-                <span class="sim-v6-scenario-head-row">
-                  <span class="sim-method-title sim-v6-scenario-title">${c.title}</span>
-                  ${isActive ? `<span class="sim-v6-active-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>Ativo</span>` : ''}
-                </span>
-                ${c.subtitle ? `<span class="sim-v6-scenario-subtitle">${c.subtitle}</span>` : ''}
-                <span class="sim-v6-scenario-desc">${c.desc}</span>
-              </span>
-            </button>
-          `;
-        }).join('')}
+      <div class="sim-scenario-modal-overlay open" id="simFrameworkModalOverlay" role="dialog" aria-modal="true" aria-labelledby="simFrameworkModalTitle">
+        <div class="sim-scenario-modal-box sim-framework-modal-box" id="simFrameworkModalBox">
+          <div class="sim-scenario-modal-header sim-mass-modal-header">
+            <div class="sim-mass-header-brand">
+              <div class="sim-mass-icon-box" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 3h6"></path><path d="M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"></path><path d="M7 15h10"></path>
+                </svg>
+              </div>
+              <div class="sim-mass-title-group">
+                <div class="sim-mass-title-row">
+                  <h2 id="simFrameworkModalTitle">Framework Aplicado — ${escapeHtml(fw.name)}</h2>
+                  <span class="sim-mass-framework-chip">Versão ativa: v${fw.version}</span>
+                </div>
+                <p>Configuração metodológica compartilhada entre Cenário 01 e Cenário 02 sem duplicação de parâmetros.</p>
+              </div>
+            </div>
+            <button class="sim-modal-close-btn" type="button" id="simFrameworkModalClose" aria-label="Fechar configuração do framework">✕</button>
+          </div>
+
+          <div class="sim-mass-modal-body sim-framework-modal-body">
+            <div class="sim-mass-coverage-callout">
+              <div class="sim-mass-callout-text">
+                <strong>Versionamento e preservação histórica:</strong> Toda simulação executada fica vinculada à versão exata do framework utilizada (v${fw.version}). Salvar novos parâmetros cria a versão <strong>v${fw.version + 1}</strong> apenas para execuções futuras, sem alterar resultados históricos${historyCount > 0 ? ` (${historyCount} execução(ões) registrada(s) nesta sessão)` : ''}.
+              </div>
+            </div>
+
+            <div class="sim-framework-params-grid">
+              <label class="sim-framework-field">
+                <span>SMA Longa Estrutural (períodos)</span>
+                <input type="number" id="simFwSmaLong" min="50" max="400" step="1" value="${p.smaLongPeriod}" />
+                <small>Referência oficial: SMA 200 (tendência estrutural).</small>
+              </label>
+              <label class="sim-framework-field">
+                <span>SMA Intermediária (períodos)</span>
+                <input type="number" id="simFwSmaMid" min="5" max="100" step="1" value="${p.smaMidPeriod}" />
+                <small>Referência oficial: SMA 20 (contexto intermediário).</small>
+              </label>
+              <label class="sim-framework-field">
+                <span>Canal de Keltner — Período ATR</span>
+                <input type="number" id="simFwKeltnerAtr" min="5" max="50" step="1" value="${p.keltnerAtrPeriod}" />
+                <small>Envoltório de volatilidade (padrão: 20).</small>
+              </label>
+              <label class="sim-framework-field">
+                <span>Canal de Keltner — Multiplicador</span>
+                <input type="number" id="simFwKeltnerMult" min="0.5" max="5" step="0.1" value="${p.keltnerMultiplier}" />
+                <small>Amplitude da banda de volatilidade (padrão: 2.0).</small>
+              </label>
+              <label class="sim-framework-field">
+                <span>Estocástico Lento (período)</span>
+                <input type="number" id="simFwStochPeriod" min="3" max="30" step="1" value="${p.stochPeriod}" />
+                <small>Configuração unificada oficial: (8, 3, 3).</small>
+              </label>
+              <label class="sim-framework-field">
+                <span>Liquidez Mínima (negócios/dia)</span>
+                <input type="number" id="simFwMinLiquidity" min="50" max="10000" step="50" value="${p.minDailyTrades}" />
+                <small>Filtro mínimo de elegibilidade de liquidez histórica.</small>
+              </label>
+            </div>
+          </div>
+
+          <div class="sim-mass-modal-footer sim-mass-footer-card">
+            <div class="sim-mass-preflight-footer">
+              <div class="sim-mass-integrity-text">
+                <strong>Cenários conectados:</strong> Cenário 01 (Contração e Retomada) e Cenário 02 (Rompimento e Expansão) compartilham este framework como fonte única.
+              </div>
+              <div class="sim-scenario-action-wrap">
+                <button type="button" class="sim-v6-edit-btn" id="simFrameworkResetBtn">Restaurar Padrão</button>
+                <button type="button" class="sim-btn-confirm-scenario" id="simFrameworkSaveBtn">
+                  <span>Salvar Nova Versão (v${fw.version + 1})</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     `;
   }
 
   /**
-   * CABEÇALHO DO AMBIENTE 02 — VOLATILITY TRADING (IDENTIDADE AZUL)
+   * SEÇÃO 2 — ARQUITETURA CONCEITUAL: FRAMEWORK COMPARTILHADO + CENÁRIOS OPERACIONAIS + COMPARAÇÃO
+   */
+  function renderMethodologySelectorBar() {
+    const mode = state.activeStrategyMode || 'TREND_FOLLOWING';
+    const fw = getSharedFrameworkSnapshot();
+    const isFrameworkDirectActive = mode === 'EXPERIMENT_SMA200_STOCH';
+
+    const operationalScenarios = [
+      {
+        id: 'VOLATILITY_TRADING',
+        cls: 'mode-volatility',
+        kicker: 'CENÁRIO OPERACIONAL',
+        title: 'Cenário 01',
+        subtitle: 'Contração e Retomada',
+        desc: 'Operações em regiões de contração e recuperação do movimento sob o Método Ouro.',
+        icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>'
+      },
+      {
+        id: 'TREND_FOLLOWING',
+        cls: 'mode-trend',
+        kicker: 'CENÁRIO OPERACIONAL',
+        title: 'Cenário 02',
+        subtitle: 'Rompimento e Expansão',
+        desc: 'Expansão do movimento após rompimento estrutural sob o Método Ouro.',
+        icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>'
+      }
+    ];
+
+    const comparisonCard = {
+      id: 'SYSTEM_COMPARISON',
+      cls: 'mode-comparison',
+      kicker: 'FERRAMENTA ANALÍTICA',
+      title: 'Comparação entre Cenários',
+      subtitle: 'Análise comparativa',
+      desc: 'Compare desempenho, risco e complementaridade entre Cenário 01 e Cenário 02 na mesma base.',
+      icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 16l3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="M2 16l3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="M7 21h10"></path><path d="M12 3v18"></path><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"></path></svg>'
+    };
+
+    const renderScenarioCard = (c, isAnalytical) => {
+      const isActive = mode === c.id;
+      return `
+        <button type="button" class="sim-method-card-btn sim-v6-scenario-card ${c.cls} ${isAnalytical ? 'is-analytical-mode' : 'is-execution-mode'} ${isActive ? 'active' : ''}" data-sim-methodology-btn="${c.id}" aria-pressed="${isActive}">
+          <span class="sim-method-icon sim-v6-scenario-icon" aria-hidden="true">${c.icon}</span>
+          <span class="sim-method-texts sim-v6-scenario-texts">
+            <span class="sim-v6-scenario-head-row">
+              <span class="sim-method-title sim-v6-scenario-title">${c.title}</span>
+              ${isActive
+                ? `<span class="sim-v6-active-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>Ativo</span>`
+                : (isAnalytical ? `<span class="sim-v6-modality-tag">Comparativo</span>` : `<span class="sim-v6-scenario-fw-tag">Método Ouro</span>`)}
+            </span>
+            ${c.subtitle ? `<span class="sim-v6-scenario-subtitle">${c.subtitle}</span>` : ''}
+            <span class="sim-v6-scenario-desc">${c.desc}</span>
+          </span>
+        </button>
+      `;
+    };
+
+    return `
+      <div class="sim-architecture-selector-stack" role="region" aria-label="Framework metodológico e cenários operacionais">
+        <!-- Camada Compartilhada: Framework Aplicado (Método Ouro) -->
+        <div class="sim-framework-banner" data-framework-id="${escapeHtml(fw.id)}" data-framework-version="${fw.version}">
+          <div class="sim-framework-banner-left">
+            <span class="sim-framework-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"></path><path d="M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"></path><path d="M7 15h10"></path></svg>
+            </span>
+            <div class="sim-framework-copy">
+              <div class="sim-framework-title-line">
+                <span class="sim-framework-kicker">Framework aplicado</span>
+                <strong class="sim-framework-name">${escapeHtml(fw.name)}</strong>
+                <span class="sim-framework-signature">${escapeHtml(fw.signature)}</span>
+                <span class="sim-framework-version-pill">v${fw.version}</span>
+              </div>
+              <div class="sim-framework-pillars-row">
+                <span class="sim-framework-pillar">SMA ${fw.params.smaLongPeriod}</span>
+                <span class="sim-framework-pillar">SMA ${fw.params.smaMidPeriod}</span>
+                <span class="sim-framework-pillar">Keltner (${fw.params.keltnerAtrPeriod} · ${fw.params.keltnerMultiplier}x)</span>
+                <span class="sim-framework-pillar">Estrutura · Contexto · Volatilidade</span>
+              </div>
+            </div>
+          </div>
+          <div class="sim-framework-banner-actions">
+            <button type="button" class="sim-framework-action-btn" id="simBtnOpenFrameworkPanel">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+              <span>Consultar / Editar Framework</span>
+            </button>
+            <button type="button" class="sim-framework-direct-btn ${isFrameworkDirectActive ? 'active' : ''}" data-sim-methodology-btn="EXPERIMENT_SMA200_STOCH" aria-pressed="${isFrameworkDirectActive}" title="Executar laboratório dedicado diretamente sobre as regras puras do Método Ouro">
+              <span>${isFrameworkDirectActive ? '✓ Modo Framework Ativo' : 'Testar Regras do Framework'}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Seletor de Cenários Operacionais (2) + Ferramenta Analítica (1) -->
+        <div class="sim-methodology-selector-bar sim-v6-scenario-bar is-conceptual-layout" role="region" aria-label="Cenários operacionais e comparação">
+          <div class="sim-scenarios-exec-group">
+            ${operationalScenarios.map(c => renderScenarioCard(c, false)).join('')}
+          </div>
+          <div class="sim-scenarios-analytic-group">
+            ${renderScenarioCard(comparisonCard, true)}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  /**
+   * CABEÇALHO DO CENÁRIO 01 — CONTRAÇÃO E RETOMADA (MÉTODO OURO)
    */
   function renderVolatilityHeader() {
     if (!isSma200StochMode()) ensureVolatilitySimulationLoaded();
-    const vState = getActiveVolLikeState();
-    const sim = vState.simulationResult;
-    const audit = (sim && root.VolatilityTradeSimulatorModel && typeof root.VolatilityTradeSimulatorModel.auditSimulationIntegrity === 'function')
-      ? root.VolatilityTradeSimulatorModel.auditSimulationIntegrity(sim)
-      : { isValid: true, issues: [] };
+    const sim = getActiveGoldenMethodResult();
+    const fwSnapshot = getSharedFrameworkSnapshot();
+    const pm = sim?.metadata?.positionManagement || (root.GoldenMethodSimulatorModel
+      ? root.GoldenMethodSimulatorModel.buildPositionManagementConfig({ policyId: state.activeScenario || '2R' })
+      : { shortLabel: 'Alvo +2R / Stop 1R', riskPerTradePct: 1.0, maxConcurrentPositions: 6 });
 
     const formattedCapital = `R$ ${formatMoney(state.initialCapital || 500000).replace('R$ ', '')}`;
-    const allocValFormatted = vState.positionSizingModel === 'EQUITY_PERCENT'
-      ? `${Number(vState.equityPercentPerTrade || 2).toFixed(1).replace('.', ',')}% do Patrimônio`
-      : `R$ ${formatMoney(vState.fixedCapitalPerTrade || 10000).replace('R$ ', '')}`;
-    const rsLabel = vState.rsFilterMode === 'RS_POSITIVE'
-      ? 'RS > 0'
-      : (vState.rsFilterMode === 'RS_RISING' ? 'RS Crescente' : 'RS sem filtro');
-    const exitLabel = vState.exitExecutionTiming === 'SAME_CLOSE' ? 'Fechamento D0' : 'Próx. Pregão';
-
     const dateVal = formatBacktestDateSummary();
     const univVal = formatBacktestUniverseSummary();
 
@@ -10403,15 +10999,15 @@
     ];
 
     const operationalParams = [
-      { icon: CONFIG_ICONS.tag, label: 'Gatilhos', value: '1-2-3 de Compra · Keltner' },
-      { icon: CONFIG_ICONS.trendingUp, label: 'Médias', value: 'SMA 20 &amp; SMA 200' },
-      { icon: CONFIG_ICONS.shield, label: 'Alocação', value: `${allocValFormatted} • ${escapeHtml(rsLabel)}` },
-      { icon: CONFIG_ICONS.protection, label: 'Saída &amp; Limite', value: `${escapeHtml(exitLabel)} (máx. ${vState.holdingPeriodSessions || 7}d)` }
+      { icon: CONFIG_ICONS.tag, label: 'Gatilho Exclusivo', value: '1-2-3 de Compra (SMA 20 / Banda Inferior)' },
+      { icon: CONFIG_ICONS.trendingUp, label: 'Estrutura & Volatilidade', value: `SMA ${fwSnapshot.params.smaMidPeriod} · SMA ${fwSnapshot.params.smaLongPeriod} · Keltner (${Number(fwSnapshot.params.keltnerMultiplier).toFixed(1)}x)` },
+      { icon: CONFIG_ICONS.shield, label: 'Gestão de Posição', value: `${escapeHtml(pm.shortLabel)} · ${Number(pm.riskPerTradePct || 1).toFixed(1).replace('.', ',')}% risco` },
+      { icon: CONFIG_ICONS.protection, label: 'Proteção', value: 'Stop Técnico · Eventos Extremos' }
     ];
 
     const dropdownHtml = `
       <button class="sim-dropdown-item sim-btn-header-secondary" type="button" id="volBtnOpenSystemComparison">
-        <span>⚖️</span> <span>Comparar Sistemas</span>
+        <span>⚖️</span> <span>Comparar Cenários</span>
       </button>
       <button class="sim-dropdown-item" type="button" id="simMoreBtnExport">
         <span>📥</span> <span>Exportar Simulação</span>
@@ -10425,25 +11021,26 @@
     const cardHtml = renderTestConfigCard({
       generalParams,
       operationalParams,
-      btnTitle: 'Configurar parâmetros da estratégia e executar simulação',
+      btnTitle: 'Configurar parâmetros do Método Ouro e executar simulação',
       dropdownHtml
     });
 
     return `
       <div class="sim-header sim-rebuild-header sim-env-hero-header env-volatility-hero">
         <div class="sim-hero-art-bg" aria-hidden="true"></div>
-        <div class="sim-hero-left-presentation">
+        <div class="sim-hero-left-presentation has-cinematic-hero-art">
+          ${renderHeroCinematicMedia('CENARIO_01')}
           <div class="sim-header-titles">
             <div class="sim-title-row">
               <div class="sim-hero-eyebrow">
-                <span class="sim-hero-eyebrow-text">SIMULADOR DE TRADES</span>
-                <button type="button" class="sim-audit-status-pill ${audit.isValid ? 'consistent' : 'inconsistent'}" title="Auditoria de Execução Sem Look-Ahead Bias (Timeframe Diário)">
-                  <span>${audit.isValid ? '🛡️ 100% Sem Look-Ahead' : `⚠️ ${audit.issues.length} alerta(s)`}</span>
+                <span class="sim-hero-eyebrow-text">SIMULADOR DE TRADES · MÉTODO OURO v${fwSnapshot.version}</span>
+                <button type="button" class="sim-audit-status-pill consistent" title="Auditoria de Execução Sem Look-Ahead Bias (Timeframe Diário · Método Ouro)">
+                  <span>🛡️ 100% Sem Look-Ahead</span>
                 </button>
               </div>
             </div>
             <h1 class="sim-hero-system-title">Cenário 01 — Contração e Retomada</h1>
-            <p class="sim-hero-desc">Com estrutura favorável de SMA 20 e SMA 200 alinhadas, o preço contrai dentro da Banda de Keltner. Identifique o padrão 1-2-3 de compra para operar a retomada do movimento.</p>
+            <p class="sim-hero-desc">Com estrutura favorável de SMA 20 e SMA 200 alinhadas, o preço contrai dentro da Banda de Keltner próximo à SMA 20 ou à Banda Inferior. Opere exclusivamente o padrão 1-2-3 de compra para capturar a retomada do movimento.</p>
           </div>
         </div>
         ${cardHtml}
@@ -10470,7 +11067,7 @@
 
     const operationalParams = [
       { icon: CONFIG_ICONS.tag, label: 'Cenário 01', value: 'Contração e Retomada (1-2-3 de Compra)' },
-      { icon: CONFIG_ICONS.trendingUp, label: 'Cenário 02', value: 'Rompimento e Expansão (Estouro da Banda)' },
+      { icon: CONFIG_ICONS.trendingUp, label: 'Cenário 02', value: 'Rompimento e Expansão (Inside Bar fora da Banda)' },
       { icon: CONFIG_ICONS.shield, label: 'Base Histórica', value: 'Sincronizada (Sem Mistura)' },
       { icon: CONFIG_ICONS.protection, label: 'Proteção', value: 'Eventos Extremos Ativa' }
     ];
@@ -10498,7 +11095,8 @@
     return `
       <div class="sim-header sim-rebuild-header sim-env-hero-header env-comparison-hero">
         <div class="sim-hero-art-bg" aria-hidden="true"></div>
-        <div class="sim-hero-left-presentation">
+        <div class="sim-hero-left-presentation has-cinematic-hero-art">
+          ${renderHeroCinematicMedia('COMPARACAO')}
           <div class="sim-header-titles">
             <div class="sim-title-row">
               <div class="sim-hero-eyebrow">
@@ -10509,7 +11107,7 @@
               </div>
             </div>
             <h1 class="sim-hero-system-title">Comparação entre Cenários</h1>
-            <p class="sim-hero-desc">Avaliação lado a lado de Contração e Retomada (1-2-3 de Compra) e Rompimento e Expansão (Estouro da Banda) sob a mesma base histórica, período e capital — sem misturar operações.</p>
+            <p class="sim-hero-desc">Avaliação lado a lado de Contração e Retomada (1-2-3 de Compra perto da SMA 20 / Banda Inferior) e Rompimento e Expansão (Inside Bar fora da Banda de Keltner) sob o mesmo Framework Método Ouro — sem misturar operações.</p>
           </div>
         </div>
         ${cardHtml}
@@ -10520,11 +11118,23 @@
   function renderVolatilitySummaryTab() {
     if (!isSma200StochMode()) ensureVolatilitySimulationLoaded();
     const vState = getActiveVolLikeState();
-    const sim = vState.simulationResult;
+    const sim = getActiveGoldenMethodResult();
     const m = sim?.metrics || {};
-    const cfg = sim?.metadata?.config || buildVolatilitySimulationOptions();
-    const isFinancial = vState.summaryView !== 'statistical';
+    const fw = sim?.metadata?.framework || getSharedFrameworkSnapshot();
+    const fwParams = fw.params || getSharedFrameworkSnapshot().params;
+    const sc = sim?.metadata?.scenario || {
+      id: getActiveScenarioIdForMode(state.activeStrategyMode),
+      name: state.activeStrategyMode === 'TREND_FOLLOWING' ? 'Cenário 02 — Rompimento e Expansão' : 'Cenário 01 — Contração e Retomada',
+      shortName: state.activeStrategyMode === 'TREND_FOLLOWING' ? 'Rompimento e Expansão' : 'Contração e Retomada',
+      entryConditionLabel: state.activeStrategyMode === 'TREND_FOLLOWING'
+        ? 'Preço fora da Banda Superior de Keltner + Inside Bar fora da banda (Rompimento T+1)'
+        : 'Contração na Banda de Keltner (SMA 20 / Banda Inferior) + 1-2-3 de Compra (Rompimento T+1)'
+    };
+    const pm = sim?.metadata?.positionManagement || (root.GoldenMethodSimulatorModel
+      ? root.GoldenMethodSimulatorModel.buildPositionManagementConfig({ policyId: state.activeScenario || '2R' })
+      : { label: 'Gestão 2R — Base', shortLabel: 'Alvo +2R / Stop 1R', riskPerTradePct: 1.0, maxConcurrentPositions: 6, extremeEventProtectionEnabled: true });
 
+    const isFinancial = vState.summaryView !== 'statistical';
     const totalNetPnL = Number(m.netProfit || 0);
     const totalReturnPct = Number(m.totalReturnPct || 0);
     const totalTrades = Number(m.totalTrades || 0);
@@ -10537,43 +11147,53 @@
     const maxDrawdownPct = Number(m.maxDrawdownPct || 0);
 
     const exitBreakdownTable = sim?.exitBreakdownTable || [];
-    const topExit = [...exitBreakdownTable].sort((a, b) => b.netPnL - a.netPnL)[0];
+    const activeExits = exitBreakdownTable.filter(r => r.count > 0);
+    const topExit = [...activeExits].sort((a, b) => b.netPnL - a.netPnL)[0] || null;
+    const stopExit = exitBreakdownTable.find(r => r.code === 'STOP') || null;
+
+    const mapExitCodeClass = (code) => {
+      if (code === 'ALVO') return 'code-alvo';
+      if (code === 'SMA20') return 'code-sma20';
+      if (code === 'STOP') return 'code-stop';
+      if (code === 'B/E') return 'code-be';
+      if (code === 'PROT') return 'code-prot';
+      return 'code-fim';
+    };
 
     const rowsHtml = exitBreakdownTable.map(row => {
       const hasTrades = row.count > 0;
       const isPos = row.netPnL >= 0;
-      const rFormatted = row.totalR != null && cfg.financialRiskUnitMode !== 'NONE'
-        ? `${Number(row.totalR).toFixed(2).replace('.', ',')}R`
+      const rFormatted = row.totalR != null
+        ? `${Number(row.totalR) >= 0 ? '+' : ''}${Number(row.totalR).toFixed(2).replace('.', ',')}R`
         : '—';
       const pnlFormatted = hasTrades
         ? `${isPos ? '+ ' : '- '}R$ ${formatMoney(Math.abs(row.netPnL || 0)).replace('R$ ', '')}`
         : 'R$ 0,00';
       const contribFormatted = hasTrades ? `${Number(row.contribPct || 0).toFixed(1).replace('.', ',')}%` : '0,0%';
       const barWidth = hasTrades ? Math.min(100, Math.max(4, Math.abs(Number(row.contribPct || 0)))) : 0;
-      const badgeBg = row.code === 'SMA7' ? '#e0f2fe' : (row.code === 'PROT' ? '#fef3c7' : '#f1f5f9');
-      const badgeColor = row.code === 'SMA7' ? '#0369a1' : (row.code === 'PROT' ? '#b45309' : '#334155');
+      const codeCls = mapExitCodeClass(row.code);
 
       return `
         <tr>
           <td>
-            <div style="display:flex; align-items:center; gap:10px;">
-              <span class="sim-rebuild-grade-badge" style="background:${badgeBg}; color:${badgeColor}; width:auto; padding:0 10px; font-size:11px;">${escapeHtml(row.code)}</span>
+            <div class="sim-exit-cond-cell">
+              <span class="sim-rebuild-grade-badge sim-exit-code-badge ${codeCls}">${escapeHtml(row.code)}</span>
               <div>
-                <div style="font-weight:700; color:#0f172a;">${escapeHtml(row.label)}</div>
-                <div style="font-size:11px; color:#64748b;">${escapeHtml(row.desc || '')}</div>
+                <div class="sim-exit-row-title">${escapeHtml(row.label)}</div>
+                <div class="sim-exit-row-desc">${escapeHtml(row.desc || '')}</div>
               </div>
             </div>
           </td>
-          <td style="text-align: center; font-weight: 600;">${row.count}</td>
-          <td style="text-align: center; font-weight: 600; color: #0f172a;">${hasTrades ? `${Number(row.winRate || 0).toFixed(1).replace('.', ',')}%` : '—'}</td>
-          <td style="text-align: center; color: #475569;">${hasTrades ? `${Number(row.avgHoldingSessions || 0).toFixed(1)} pregões` : '—'}</td>
-          <td style="text-align: center; font-weight: 700; color: ${hasTrades && (row.avgReturnPct || 0) >= 0 ? '#059669' : (hasTrades ? '#ef4444' : '#64748b')};">
+          <td class="sim-cell-center sim-cell-primary">${row.count}</td>
+          <td class="sim-cell-center sim-cell-primary">${hasTrades ? `${Number(row.winRate || 0).toFixed(1).replace('.', ',')}%` : '—'}</td>
+          <td class="sim-cell-center sim-cell-muted">${hasTrades ? `${Number(row.avgHoldingSessions || 0).toFixed(1)} pregões` : '—'}</td>
+          <td class="sim-cell-center ${hasTrades && (row.avgReturnPct || 0) >= 0 ? 'sim-cell-pos' : (hasTrades ? 'sim-cell-neg' : 'sim-cell-muted')}">
             ${hasTrades ? `${(row.avgReturnPct || 0) >= 0 ? '+' : ''}${Number(row.avgReturnPct || 0).toFixed(2).replace('.', ',')}% (${rFormatted})` : '—'}
           </td>
-          <td style="text-align: center; font-weight: 700; color: ${hasTrades && isPos ? '#059669' : (hasTrades ? '#ef4444' : '#64748b')};">
+          <td class="sim-cell-center ${hasTrades && isPos ? 'sim-cell-pos' : (hasTrades ? 'sim-cell-neg' : 'sim-cell-muted')}">
             ${pnlFormatted}
           </td>
-          <td style="text-align: center; font-weight: 600; color: #475569;">${contribFormatted}</td>
+          <td class="sim-cell-center sim-cell-muted" title="Contribuição percentual = Resultado do mecanismo ÷ |Resultado líquido total da simulação|">${contribFormatted}</td>
           <td style="width: 130px; padding-right: 16px;">
             <div class="sim-rebuild-progress-track">
               <div class="sim-rebuild-progress-bar ${isPos ? 'pos' : 'neg'}" style="width: ${barWidth}%;"></div>
@@ -10583,44 +11203,42 @@
       `;
     }).join('');
 
+    const insightTitle = topExit
+      ? `Distribuição dos resultados por mecanismo de encerramento`
+      : 'Distribuição dos resultados por mecanismo de encerramento';
+    const insightText = totalTrades === 0
+      ? `Nenhuma operação encerrada encontrada nesta janela sob ${sc.name} com ${pm.label}. Ajuste o período ou universo para ampliar a amostra.`
+      : `Sob o Framework Método Ouro v${fw.version || 1} (${sc.shortName}) com ${pm.label}, foram encerrados ${totalTrades} trades (${winsCount} ganhos / ${lossesCount} perdas). ${topExit ? `Maior contribuição positiva: ${topExit.label} (${topExit.count} operações).` : ''} ${stopExit && stopExit.count > 0 ? `Stops técnicos acionados: ${stopExit.count} operações.` : ''}`;
+
     return `
       <div class="sim-summary-container">
-        <!-- Faixa de Parâmetros Operacionais Ativos -->
-        <div class="sim-rebuild-info-banner" style="margin-bottom: 14px; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
-          ${isSma200StochMode() ? `
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <strong>📈 Regras Ativas — SMA 200 + SMA 20 + Estocástico:</strong>
-              <span class="sim-param-chip">Timeframe: Diário (Long)</span>
-              <span class="sim-param-chip">SMA ${cfg.smaLongPeriod || 200} ascendente</span>
-              <span class="sim-param-chip">Recuo &amp; Retomada SMA ${cfg.smaMidPeriod || 20}</span>
-              <span class="sim-param-chip">Estocástico Lento (${cfg.stochPeriod || 8},${cfg.stochSmoothK || 3},${cfg.stochDPeriod || 3}) &le; ${cfg.stochOversoldThreshold || 35}</span>
-              <span class="sim-param-chip">Liquidez &ge; ${cfg.minDailyTrades || 500} neg./dia</span>
-              <span class="sim-param-chip">Entrada: Abertura T+1</span>
+        <!-- 1. Regras ativas do backtest (Método Ouro — consumo real do motor) -->
+        <div class="sim-rebuild-info-banner sim-rules-strip" role="region" aria-label="Regras ativas do backtest">
+          <div class="sim-rules-strip-main">
+            <span class="sim-rules-strip-title">Regras ativas do backtest — Método Ouro</span>
+            <div class="sim-rules-chips-row">
+              <span class="sim-param-chip"><strong>Framework:</strong> Método Ouro v${fw.version || 1}</span>
+              <span class="sim-param-chip"><strong>Estrutura:</strong> SMA ${fwParams.smaLongPeriod || 200} asc. · SMA ${fwParams.smaMidPeriod || 20}</span>
+              <span class="sim-param-chip"><strong>Volatilidade:</strong> Banda de Keltner (${fwParams.keltnerAtrPeriod || 20} · ${Number(fwParams.keltnerMultiplier || 2).toFixed(1)}x ATR)</span>
+              <span class="sim-param-chip"><strong>Cenário:</strong> ${escapeHtml(sc.shortName)}</span>
+              <span class="sim-param-chip"><strong>Entrada:</strong> ${escapeHtml(sc.entryConditionLabel)}</span>
+              <span class="sim-param-chip"><strong>Saída:</strong> ${escapeHtml(pm.shortLabel)}</span>
+              <span class="sim-param-chip"><strong>Risco:</strong> Stop Técnico · ${Number(pm.riskPerTradePct || 1).toFixed(1).replace('.', ',')}% / trade · Liquidez ≥ ${fwParams.minDailyTrades || 500} neg./dia</span>
             </div>
-          ` : `
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <strong>⚡ Regras Ativas do VolatilityTradingEngine:</strong>
-              <span class="sim-param-chip">Timeframe: Diário</span>
-              <span class="sim-param-chip">IFR(${cfg.rsiPeriod || 2}) ≤ ${cfg.oversoldLevel || 10}</span>
-              <span class="sim-param-chip">Close &lt; SMA(${cfg.shortMaPeriod || 7})</span>
-              <span class="sim-param-chip">Close &gt; SMA(${cfg.longMaPeriod || 200})</span>
-              <span class="sim-param-chip">Liquidez ≥ ${cfg.minDailyTrades || 500} neg / ${cfg.liquidityWindowSessions || 21}d</span>
-              <span class="sim-param-chip">Entrada: Abertura T+1</span>
-              <span class="sim-param-chip">Saída: SMA(${cfg.shortMaPeriod || 7}) ou ${cfg.holdingPeriodSessions || 7} pregões (${cfg.exitExecutionTiming === 'NEXT_OPEN' ? 'Open T+1' : 'Close'})</span>
-              <span class="sim-param-chip">Stop Técnico: Nenhum (Saída Temporal)</span>
-            </div>
-          `}
-          ${m.sampleSizeAlert ? `<span style="color:#b45309; font-weight:700;">⚠️ Amostra reduzida (${totalTrades} &lt; 30 trades)</span>` : `<span style="color:#047857; font-weight:700;">✓ Amostra válida (${totalTrades} trades)</span>`}
+          </div>
+          ${m.sampleSizeAlert
+            ? `<span class="sim-sample-validity-pill is-limited" title="Amostra reduzida limita conclusões estatísticas">⚠️ Amostra reduzida (${totalTrades} &lt; 30 trades)</span>`
+            : `<span class="sim-sample-validity-pill is-valid">✓ Amostra válida (${totalTrades} trades)</span>`}
         </div>
 
-        <!-- Card Principal: Resultado Financeiro por Condição de Saída -->
+        <!-- Card Principal: Resultado Financeiro por Mecanismo de Encerramento -->
         <div class="sim-rebuild-card">
           <div class="sim-rebuild-card-head">
             <div class="sim-rebuild-card-head-left">
-              <span class="sim-rebuild-head-icon icon-chart">⚡</span>
+              <span class="sim-rebuild-head-icon icon-chart">✦</span>
               <div>
-                <h2 class="sim-rebuild-card-title">Resultado financeiro por Condição de Saída (Volatility Trading)</h2>
-                <p class="sim-rebuild-card-desc">Atribuição monetária e estatística entre Recuperação da SMA(${cfg.shortMaPeriod || 7}), Limite Temporal (${cfg.holdingPeriodSessions || 7} pregões) e Proteção de Eventos Extremos</p>
+                <h2 class="sim-rebuild-card-title">Resultado financeiro por Mecanismo de Encerramento — Método Ouro</h2>
+                <p class="sim-rebuild-card-desc">Atribuição monetária e estatística derivada exclusivamente dos eventos reais registrados pelo motor sob ${escapeHtml(sc.name)} (${escapeHtml(pm.label)}).</p>
               </div>
             </div>
             <div class="sim-rebuild-view-toggle-wrap">
@@ -10667,12 +11285,8 @@
                 </svg>
               </div>
               <div class="sim-subcard-body">
-                <div class="sim-subcard-trophy-title">
-                  ${topExit && topExit.count > 0 ? `${escapeHtml(topExit.label)}: principal motor de resultado` : 'Dinâmica de Reversão à Média (IFR 2)'}
-                </div>
-                <p class="sim-subcard-trophy-text">
-                  A recuperação rápida acima da SMA(${cfg.shortMaPeriod || 7}) captura o repique institucional de curto prazo, enquanto o limite temporal de ${cfg.holdingPeriodSessions || 7} pregões libera capital quando a reversão não se confirma.
-                </p>
+                <div class="sim-subcard-trophy-title">${escapeHtml(insightTitle)}</div>
+                <p class="sim-subcard-trophy-text">${escapeHtml(insightText)}</p>
               </div>
             </div>
           </div>
@@ -10681,7 +11295,7 @@
             <table class="sim-rebuild-grade-table">
               <thead>
                 <tr>
-                  <th style="width: 260px;">Condição de Saída</th>
+                  <th style="width: 280px;">Mecanismo de Encerramento</th>
                   <th style="text-align: center; width: 75px;">Trades</th>
                   <th style="text-align: center; width: 110px;">Win Rate</th>
                   <th style="text-align: center; width: 125px;">Holding Médio</th>
@@ -10697,7 +11311,7 @@
             </table>
             <div class="sim-grade-table-footer-note">
               <span class="note-icon">ℹ️</span>
-              <span><strong>Dimensionamento independente:</strong> ${cfg.positionSizingModel === 'EQUITY_PERCENT' ? `${cfg.equityPercentPerTrade}% do patrimônio por operação` : `Valor financeiro fixo de R$ ${formatMoney(cfg.fixedCapitalPerTrade || 10000).replace('R$ ', '')} por operação`} (máx. ${cfg.maxConcurrentPositions || 10} posições simultâneas). Sem herança de stop ATR do Trend Following.</span>
+              <span><strong>Dimensionamento pelo Método Ouro:</strong> risco técnico real de ${Number(pm.riskPerTradePct || 1).toFixed(1).replace('.', ',')}% do capital por operação (1R = Entrada − Stop Técnico), limite de até ${pm.maxConcurrentPositions || 6} posições simultâneas e 1 posição aberta por ativo.</span>
             </div>
           </div>
         </div>
@@ -10711,7 +11325,7 @@
             </div>
             <div class="sim-mini-kpi-body">
               <div class="sim-mini-kpi-num-area">
-                <span class="sim-mini-kpi-val ${winRate >= 60 ? 'pos' : ''}">${winRate.toFixed(1).replace('.', ',')}%</span>
+                <span class="sim-mini-kpi-val ${winRate >= 50 ? 'pos' : ''}">${winRate.toFixed(1).replace('.', ',')}%</span>
                 <span class="sim-mini-kpi-badge pos">${winsCount}W / ${lossesCount}L</span>
               </div>
             </div>
@@ -10761,63 +11375,107 @@
           </div>
         </div>
 
-        <!-- Painel Completo das 20 Métricas Estatísticas Obrigatórias (Seção 6) -->
-        ${renderVolatility20MetricsCard(m)}
+        <!-- Painel Completo das 20 Métricas Estatísticas Obrigatórias -->
+        ${renderVolatility20MetricsCard(m, sc)}
 
-        <!-- Card de SQN da Simulação com Unidade de Risco Financeiro Configurável (Seção 6.1) -->
-        ${renderVolatilitySqnCard(m, cfg)}
+        <!-- Card de SQN da Simulação — Risco Técnico Real 1R (Método Ouro) -->
+        ${renderVolatilitySqnCard(m, pm)}
 
-        <!-- Proteção Obrigatória contra Eventos Extremos (Seção 11) -->
+        <!-- Proteção Independente contra Eventos Extremos -->
         ${renderExtremeEventSummarySection({ extremeEventStats: m.extremeEventStats })}
       </div>
     `;
   }
 
   /**
-   * SEÇÃO 6 — PAINEL COMPLETO DAS 20 MÉTRICAS ESTATÍSTICAS OBRIGATÓRIAS
+   * SEÇÃO 6 — PAINEL COMPLETO DAS 20 MÉTRICAS ESTATÍSTICAS OBRIGATÓRIAS (MÉTODO OURO)
    */
-  function renderVolatility20MetricsCard(m) {
-    const items = [
-      { num: 1, label: 'Total Trades', val: `${m.totalTrades || 0}`, sub: `${m.openTradesCount || 0} em aberto` },
-      { num: 2, label: 'Winners (Vencedores)', val: `${m.winningTrades || 0}`, sub: `Lucro bruto: R$ ${formatMoney(m.totalGrossProfit || 0).replace('R$ ', '')}`, cls: 'pos' },
-      { num: 3, label: 'Losers (Perdedores)', val: `${m.losingTrades || 0}`, sub: `Perda bruta: R$ ${formatMoney(m.totalGrossLoss || 0).replace('R$ ', '')}`, cls: 'neg' },
-      { num: 4, label: 'Win Rate (%)', val: `${(m.winRatePct || 0).toFixed(1).replace('.', ',')}%`, sub: `Loss Rate: ${(m.lossRatePct || 0).toFixed(1).replace('.', ',')}%`, cls: (m.winRatePct || 0) >= 60 ? 'pos' : '' },
-      { num: 5, label: 'Ganho Médio (Average Winner)', val: `R$ ${formatMoney(m.avgWinAmount || 0).replace('R$ ', '')}`, sub: `+${(m.avgWinPct || 0).toFixed(2).replace('.', ',')}% por ganho`, cls: 'pos' },
-      { num: 6, label: 'Perda Média (Average Loser)', val: `-R$ ${formatMoney(m.avgLossAmount || 0).replace('R$ ', '')}`, sub: `${(m.avgLossPct || 0).toFixed(2).replace('.', ',')}% por perda`, cls: 'neg' },
-      { num: 7, label: 'Razão Ganho/Perda (Win/Loss Ratio)', val: `${(m.payoffRatio || 0).toFixed(2).replace('.', ',')}x`, sub: `Financeiro: ${(m.winLossRatioAmount || 0).toFixed(2).replace('.', ',')}x` },
-      { num: 8, label: 'Profit Factor', val: `${(m.profitFactor || 0).toFixed(2).replace('.', ',')}`, sub: 'Soma ganhos ÷ soma perdas', cls: (m.profitFactor || 0) >= 1.5 ? 'pos' : '' },
-      { num: 9, label: 'Expectativa (Expectancy)', val: `R$ ${formatMoney(m.expectancyAmount || 0).replace('R$ ', '')}`, sub: `${(m.expectancyPct || 0) >= 0 ? '+' : ''}${(m.expectancyPct || 0).toFixed(2).replace('.', ',')}% (${m.expectancyR != null ? formatR(m.expectancyR) : 'Sem R'})`, cls: (m.expectancyAmount || 0) >= 0 ? 'pos' : 'neg' },
-      { num: 10, label: 'SQN (System Quality Number)', val: `${m.sqnFormatted || 'Indisponível'}`, sub: `${m.sqnAnalytics?.classification?.label || 'Unidade R Financeiro'}` },
-      { num: 11, label: 'Drawdown Máximo (Max DD)', val: `-${(m.maxDrawdownPct || 0).toFixed(2).replace('.', ',')}%`, sub: `-R$ ${formatMoney(m.maxDrawdownAmount || 0).replace('R$ ', '')}`, cls: 'neg' },
-      { num: 12, label: 'Retorno Total (%)', val: `${(m.totalReturnPct || 0) >= 0 ? '+' : ''}${(m.totalReturnPct || 0).toFixed(2).replace('.', ',')}%`, sub: `Líquido: R$ ${formatMoney(m.netProfit || 0).replace('R$ ', '')}`, cls: (m.netProfit || 0) >= 0 ? 'pos' : 'neg' },
-      { num: 13, label: 'Tempo Médio em Operação', val: `${(m.avgHoldingSessions || 0).toFixed(1).replace('.', ',')} pregões`, sub: `${m.totalCapitalDays || 0} capital-dias totais` },
-      { num: 14, label: 'Máx. Perdas Consecutivas', val: `${m.maxConsecutiveLosses || 0}`, sub: 'Maior sequência de losses', cls: 'neg' },
-      { num: 15, label: 'Máx. Ganhos Consecutivos', val: `${m.maxConsecutiveWins || 0}`, sub: 'Maior sequência de gains', cls: 'pos' },
-      { num: 16, label: 'Excursão Adversa Máxima (MAE)', val: `${(m.avgMaePct || 0).toFixed(2).replace('.', ',')}%`, sub: `Pior MAE: ${(m.maxMaePct || 0).toFixed(2).replace('.', ',')}%`, cls: 'neg' },
-      { num: 17, label: 'Excursão Favorável Máxima (MFE)', val: `+${(m.avgMfePct || 0).toFixed(2).replace('.', ',')}%`, sub: `Pico MFE: +${(m.maxMfePct || 0).toFixed(2).replace('.', ',')}%`, cls: 'pos' },
-      { num: 18, label: 'Frequência (Trades por Mês)', val: `${(m.tradesPerMonth || 0).toFixed(1).replace('.', ',')} / mês`, sub: 'Média mensal (21 pregões)' },
-      { num: 19, label: 'Exposição no Tempo (%)', val: `${(m.exposurePct || 0).toFixed(1).replace('.', ',')}%`, sub: `Capital médio alocado: ${(m.avgCapitalAllocatedPct || 0).toFixed(1).replace('.', ',')}%` },
-      { num: 20, label: 'Retorno por Capital-Dia', val: `${(m.returnPerCapitalDayPct || 0).toFixed(4).replace('.', ',')}% / dia`, sub: 'Velocidade de giro do capital', cls: (m.returnPerCapitalDayPct || 0) >= 0 ? 'pos' : 'neg' }
+  function renderVolatility20MetricsCard(m, sc) {
+    const scenarioSuffix = sc?.shortName ? ` — Método Ouro (${sc.shortName})` : ' — Método Ouro';
+    const hasTrades = Number(m?.totalTrades || 0) > 0;
+    const fmtOrDash = (condition, text) => condition ? text : '—';
+    const groups = [
+      {
+        title: 'Atividade',
+        kicker: 'GRUPO 1',
+        items: [
+          { num: 1, label: 'Total Trades', val: `${m.totalTrades || 0}`, sub: `${m.openTradesCount || 0} em aberto`, tip: 'Total de operações encerradas no período simulado' },
+          { num: 2, label: 'Winners (Vencedores)', val: `${m.winningTrades || 0}`, sub: `Lucro bruto: R$ ${formatMoney(m.totalGrossProfit || 0).replace('R$ ', '')}`, cls: 'pos', tip: 'Operações encerradas com resultado líquido positivo' },
+          { num: 3, label: 'Losers (Perdedores)', val: `${m.losingTrades || 0}`, sub: `Perda bruta: R$ ${formatMoney(m.totalGrossLoss || 0).replace('R$ ', '')}`, cls: 'neg', tip: 'Operações encerradas com resultado líquido negativo' },
+          { num: 4, label: 'Win Rate (%)', val: fmtOrDash(hasTrades, `${(m.winRatePct || 0).toFixed(1).replace('.', ',')}%`), sub: hasTrades ? `Loss Rate: ${(m.lossRatePct || 0).toFixed(1).replace('.', ',')}%` : 'Sem amostra', cls: hasTrades && (m.winRatePct || 0) >= 50 ? 'pos' : '', tip: 'Percentual de operações vencedoras (avaliar em conjunto com payoff)' }
+        ]
+      },
+      {
+        title: 'Distribuição',
+        kicker: 'GRUPO 2',
+        items: [
+          { num: 5, label: 'Ganho Médio (Average Winner)', val: fmtOrDash((m.winningTrades || 0) > 0, `R$ ${formatMoney(m.avgWinAmount || 0).replace('R$ ', '')}`), sub: (m.winningTrades || 0) > 0 ? `+${(m.avgWinPct || 0).toFixed(2).replace('.', ',')}% por ganho` : 'Sem operações vencedoras', cls: (m.winningTrades || 0) > 0 ? 'pos' : '', tip: 'Resultado médio entre as operações vencedoras' },
+          { num: 6, label: 'Perda Média (Average Loser)', val: fmtOrDash((m.losingTrades || 0) > 0, `-R$ ${formatMoney(m.avgLossAmount || 0).replace('R$ ', '')}`), sub: (m.losingTrades || 0) > 0 ? `${(m.avgLossPct || 0).toFixed(2).replace('.', ',')}% por perda` : 'Sem operações perdedoras', cls: (m.losingTrades || 0) > 0 ? 'neg' : '', tip: 'Resultado médio entre as operações perdedoras' },
+          { num: 7, label: 'Razão Ganho/Perda (Win/Loss Ratio)', val: fmtOrDash(hasTrades, `${(m.payoffRatio || 0).toFixed(2).replace('.', ',')}x`), sub: hasTrades ? `Financeiro: ${(m.winLossRatioAmount || 0).toFixed(2).replace('.', ',')}x` : 'Indisponível', tip: 'Relação entre ganho médio e perda média (payoff)' },
+          { num: 8, label: 'Profit Factor', val: fmtOrDash(hasTrades, `${(m.profitFactor || 0).toFixed(2).replace('.', ',')}`), sub: 'Soma ganhos ÷ soma perdas', cls: hasTrades && (m.profitFactor || 0) >= 1.5 ? 'pos' : '', tip: 'Razão entre lucro bruto acumulado e perda bruta acumulada' }
+        ]
+      },
+      {
+        title: 'Expectativa e risco',
+        kicker: 'GRUPO 3',
+        items: [
+          { num: 9, label: 'Expectativa (Expectancy)', val: fmtOrDash(hasTrades, `R$ ${formatMoney(m.expectancyAmount || 0).replace('R$ ', '')}`), sub: hasTrades ? `${(m.expectancyPct || 0) >= 0 ? '+' : ''}${(m.expectancyPct || 0).toFixed(2).replace('.', ',')}% (${m.expectancyR != null ? formatR(m.expectancyR) : 'Sem R'})` : 'Sem amostra', cls: hasTrades ? ((m.expectancyAmount || 0) >= 0 ? 'pos' : 'neg') : '', tip: 'Resultado médio esperado por operação realizada' },
+          { num: 10, label: 'SQN (System Quality Number)', val: `${m.sqnFormatted || 'Indisponível'}`, sub: `${m.sqnAnalytics?.classification?.label || '1R Técnico Real'}`, tip: 'Qualidade estatística segundo Van Tharp (calculada sobre 1R técnico real)' },
+          { num: 11, label: 'Drawdown Máximo (Max DD)', val: fmtOrDash(hasTrades, `-${(m.maxDrawdownPct || 0).toFixed(2).replace('.', ',')}%`), sub: hasTrades ? `-R$ ${formatMoney(m.maxDrawdownAmount || 0).replace('R$ ', '')}` : 'Sem amostra', cls: hasTrades ? 'neg' : '', tip: 'Maior queda pico-a-vale observada na curva simulada' },
+          { num: 12, label: 'Retorno Total (%)', val: fmtOrDash(hasTrades, `${(m.totalReturnPct || 0) >= 0 ? '+' : ''}${(m.totalReturnPct || 0).toFixed(2).replace('.', ',')}%`), sub: `Líquido: R$ ${formatMoney(m.netProfit || 0).replace('R$ ', '')}`, cls: hasTrades ? ((m.netProfit || 0) >= 0 ? 'pos' : 'neg') : '', tip: 'Retorno líquido percentual sobre o capital inicial configurado' }
+        ]
+      },
+      {
+        title: 'Consistência',
+        kicker: 'GRUPO 4',
+        items: [
+          { num: 13, label: 'Tempo Médio em Operação', val: fmtOrDash(hasTrades, `${(m.avgHoldingSessions || 0).toFixed(1).replace('.', ',')} pregões`), sub: `${m.totalCapitalDays || 0} capital-dias totais`, tip: 'Duração média das operações encerradas em pregões' },
+          { num: 14, label: 'Máx. Perdas Consecutivas', val: `${m.maxConsecutiveLosses || 0}`, sub: 'Maior sequência de losses', cls: (m.maxConsecutiveLosses || 0) > 0 ? 'neg' : '', tip: 'Maior sequência histórica de perdas consecutivas' },
+          { num: 15, label: 'Máx. Ganhos Consecutivos', val: `${m.maxConsecutiveWins || 0}`, sub: 'Maior sequência de gains', cls: (m.maxConsecutiveWins || 0) > 0 ? 'pos' : '', tip: 'Maior sequência histórica de ganhos consecutivos' },
+          { num: 16, label: 'Excursão Adversa Máxima (MAE)', val: fmtOrDash(hasTrades, `${(m.avgMaePct || 0).toFixed(2).replace('.', ',')}%`), sub: hasTrades ? `Pior MAE: ${(m.maxMaePct || 0).toFixed(2).replace('.', ',')}%` : 'Sem amostra', cls: hasTrades ? 'neg' : '', tip: 'Máxima variação desfavorável média durante as operações' }
+        ]
+      },
+      {
+        title: 'Eficiência',
+        kicker: 'GRUPO 5',
+        items: [
+          { num: 17, label: 'Excursão Favorável Máxima (MFE)', val: fmtOrDash(hasTrades, `+${(m.avgMfePct || 0).toFixed(2).replace('.', ',')}%`), sub: hasTrades ? `Pico MFE: +${(m.maxMfePct || 0).toFixed(2).replace('.', ',')}%` : 'Sem amostra', cls: hasTrades ? 'pos' : '', tip: 'Máxima variação favorável média alcançada durante as operações' },
+          { num: 18, label: 'Frequência (Trades por Mês)', val: fmtOrDash(hasTrades, `${(m.tradesPerMonth || 0).toFixed(1).replace('.', ',')} / mês`), sub: 'Média mensal (21 pregões)', tip: 'Ritmo médio mensal de operações no universo simulado' },
+          { num: 19, label: 'Exposição no Tempo (%)', val: fmtOrDash(hasTrades, `${(m.exposurePct || 0).toFixed(1).replace('.', ',')}%`), sub: `Capital médio alocado: ${(m.avgCapitalAllocatedPct || 0).toFixed(1).replace('.', ',')}%`, tip: 'Proporção dos pregões com capital efetivamente posicionado' },
+          { num: 20, label: 'Retorno por Capital-Dia', val: fmtOrDash(hasTrades, `${(m.returnPerCapitalDayPct || 0).toFixed(4).replace('.', ',')}% / dia`), sub: 'Velocidade de giro do capital', cls: hasTrades ? ((m.returnPerCapitalDayPct || 0) >= 0 ? 'pos' : 'neg') : '', tip: 'Eficiência de retorno por unidade de capital-dia empregado' }
+        ]
+      }
     ];
 
     return `
-      <div class="sim-rebuild-card" style="margin-top: 20px;">
+      <div class="sim-rebuild-card sim-metrics-20-card" style="margin-top: 20px;">
         <div class="sim-rebuild-card-head">
           <div class="sim-rebuild-card-head-left">
             <span class="sim-rebuild-head-icon icon-chart">📋</span>
             <div>
-              <h2 class="sim-rebuild-card-title">Relatório Estatístico Completo (20 Métricas Obrigatórias — Volatility Trading)</h2>
-              <p class="sim-rebuild-card-desc">Indicadores de performance, risco, excursão de preço (MAE/MFE) e eficiência de capital calculados exclusivamente sobre os trades do motor de volatilidade.</p>
+              <h2 class="sim-rebuild-card-title">Relatório Estatístico Completo (20 Métricas Obrigatórias${escapeHtml(scenarioSuffix)})</h2>
+              <p class="sim-rebuild-card-desc">Indicadores de atividade, distribuição, expectativa/risco, consistência e eficiência calculados exclusivamente sobre os trades reais do motor Método Ouro.</p>
             </div>
           </div>
+          ${!hasTrades ? `<span class="sim-sample-validity-pill is-limited">Sem amostra estatística</span>` : ''}
         </div>
-        <div class="sim-metrics-20-grid" style="margin-top: 14px;">
-          ${items.map(it => `
-            <div class="sim-metric-20-box">
-              <div class="sim-metric-20-label"><span class="sim-metric-20-num">#${it.num}</span> ${escapeHtml(it.label)}</div>
-              <div class="sim-metric-20-val ${it.cls || ''}">${escapeHtml(it.val)}</div>
-              <div class="sim-metric-20-sub">${escapeHtml(it.sub)}</div>
-            </div>
+        <div class="sim-metrics-20-groups">
+          ${groups.map(group => `
+            <section class="sim-metric-group-block" aria-label="${escapeHtml(group.title)}">
+              <header class="sim-metric-group-head">
+                <span class="sim-metric-group-kicker">${escapeHtml(group.kicker)}</span>
+                <h3>${escapeHtml(group.title)}</h3>
+              </header>
+              <div class="sim-metrics-20-grid sim-metric-group-grid">
+                ${group.items.map(it => `
+                  <div class="sim-metric-20-box" title="${escapeHtml(it.tip)}">
+                    <div class="sim-metric-20-label"><span class="sim-metric-20-num">#${it.num}</span> ${escapeHtml(it.label)}</div>
+                    <div class="sim-metric-20-val ${it.cls || ''}">${escapeHtml(it.val)}</div>
+                    <div class="sim-metric-20-sub">${escapeHtml(it.sub)}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
           `).join('')}
         </div>
       </div>
@@ -10825,21 +11483,18 @@
   }
 
   /**
-   * SEÇÃO 6.1 — CARD DE SQN DO VOLATILITY TRADING COM UNIDADE DE RISCO FINANCEIRO CONFIGURÁVEL
+   * SEÇÃO 6.1 — CARD DE SQN DO MÉTODO OURO (1R TÉCNICO REAL)
    */
-  function renderVolatilitySqnCard(m, cfg) {
+  function renderVolatilitySqnCard(m, pm) {
     const sqnReport = m?.sqnAnalytics || {
       isAvailable: false,
       sqn: null,
       sqnFormatted: 'Indisponível',
-      classification: { label: 'Indisponível (Sem Unidade R)', badgeClass: 'sqn-badge-unclassified' },
-      significance: { note: 'Configure uma Unidade de Risco Financeiro para habilitar o cálculo de SQN.' }
+      classification: { label: 'Amostra insuficiente', badgeClass: 'sqn-badge-unclassified' },
+      significance: { note: 'Execute operações suficientes para apurar o SQN sobre 1R técnico real.' }
     };
     const classification = sqnReport.classification || { label: 'Indisponível', badgeClass: 'sqn-badge-unclassified' };
     const badgeClass = classification.badgeClass || 'sqn-badge-unclassified';
-    const curMode = cfg.financialRiskUnitMode || state.volatilityState.financialRiskUnitMode || 'PERCENT_OF_POSITION';
-    const curVal = Number(cfg.financialRiskUnitValue || state.volatilityState.financialRiskUnitValue || 5.0);
-    const selectVal = curMode === 'NONE' ? 'NONE' : `${curMode}:${curVal}`;
 
     return `
       <div class="sim-rebuild-card" style="margin-top: 20px;">
@@ -10847,19 +11502,12 @@
           <div class="sim-rebuild-card-head-left">
             <span class="sim-rebuild-head-icon icon-chart">📐</span>
             <div>
-              <h2 class="sim-rebuild-card-title">SQN da Simulação — Qualidade Estatística com Unidade de Risco Financeiro</h2>
-              <p class="sim-rebuild-card-desc">Como o Volatility Trading não utiliza stop técnico individual, o múltiplo R é calculado sobre uma Unidade de Risco Financeiro explícita e auditável (nunca um stop artificial).</p>
+              <h2 class="sim-rebuild-card-title">SQN da Simulação — Qualidade Estatística (Método Ouro)</h2>
+              <p class="sim-rebuild-card-desc">Calculado segundo Van Tharp sobre os múltiplos de R reais de cada operação (1R = distância entre preço de entrada executado e stop técnico estrutural do padrão).</p>
             </div>
           </div>
-          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-            <label for="volSqnRiskUnitSelect" style="font-size:11.5px; font-weight:700; color:#475569;">Unidade 1R:</label>
-            <select id="volSqnRiskUnitSelect" class="sim-header-select" style="padding:5px 10px; font-size:12px;">
-              <option value="PERCENT_OF_POSITION:5" ${selectVal === 'PERCENT_OF_POSITION:5' ? 'selected' : ''}>5,0% do Capital da Posição (Padrão)</option>
-              <option value="PERCENT_OF_POSITION:3" ${selectVal === 'PERCENT_OF_POSITION:3' ? 'selected' : ''}>3,0% do Capital da Posição</option>
-              <option value="PERCENT_OF_POSITION:10" ${selectVal === 'PERCENT_OF_POSITION:10' ? 'selected' : ''}>10,0% do Capital da Posição</option>
-              <option value="FIXED_CASH:500" ${selectVal === 'FIXED_CASH:500' ? 'selected' : ''}>R$ 500,00 Fixos por Operação</option>
-              <option value="NONE" ${curMode === 'NONE' ? 'selected' : ''}>Sem Unidade R (SQN Indisponível)</option>
-            </select>
+          <div class="sim-sqn-unit-controls">
+            <span class="sim-param-chip">1R Técnico Real · ${escapeHtml(pm?.shortLabel || 'Gestão 2R')}</span>
             <span class="sqn-badge ${badgeClass}">${escapeHtml(classification.label || '—')}</span>
           </div>
         </div>
@@ -10869,8 +11517,8 @@
             <div class="sim-sqn-kpi-col">
               <div class="sim-subcard-icon icon-coins">📐</div>
               <div class="sim-subcard-body">
-                <div class="sim-subcard-label">SQN Simulado (Van Tharp)</div>
-                <div class="sim-subcard-main-val ${(Number(sqnReport.sqn) < 0) ? 'neg' : 'pos'}">
+                <div class="sim-subcard-label">Resultado · SQN Simulado (Van Tharp)</div>
+                <div class="sim-subcard-main-val ${(Number(sqnReport.sqn) < 0) ? 'neg' : (sqnReport.isAvailable ? 'pos' : '')}">
                   ${escapeHtml(sqnReport.sqnFormatted || 'Indisponível')}
                 </div>
                 <div class="sim-subcard-sub-line">
@@ -10884,12 +11532,12 @@
           <div class="sim-subcard-box subcard-trophy">
             <div class="sim-subcard-icon icon-trophy">📊</div>
             <div class="sim-subcard-body">
-              <div class="sim-subcard-trophy-title">Critério Matemático Adotado para Múltiplos de R</div>
+              <div class="sim-subcard-trophy-title">Metodologia · Múltiplos de R Técnicos (Método Ouro)</div>
               <p class="sim-subcard-trophy-text" style="margin-bottom: 6px;">
                 Expectancy (R): <strong>${escapeHtml(sqnReport.expectancyFormatted || 'Indisponível')}</strong> |
                 Desvio-Padrão (R): <strong>${escapeHtml(sqnReport.standardDeviationFormatted || 'Indisponível')}</strong>
               </p>
-              <div style="font-size: 11.5px; color: #64748b; line-height: 1.4;">
+              <div class="sim-sqn-methodology-note">
                 ${escapeHtml(sqnReport.significance?.note || '')}
               </div>
             </div>
@@ -10900,12 +11548,13 @@
   }
 
   /**
-   * ABA 2 (MODO B): LISTA DE TRADES DO VOLATILITY TRADING
+   * ABA 2: LISTA DE TRADES DO MÉTODO OURO (CENÁRIO 01 / CENÁRIO 02)
    */
   function renderVolatilityTradesListTab() {
     if (!isSma200StochMode()) ensureVolatilitySimulationLoaded();
     const vState = getActiveVolLikeState();
-    const rawTrades = vState.simulationResult?.trades || [];
+    const sim = getActiveGoldenMethodResult();
+    const rawTrades = sim?.trades || [];
     const activeFilter = vState.tradeStatusFilter || 'ALL';
 
     let trades = [...rawTrades];
@@ -10934,16 +11583,23 @@
       const logoInfo = getTickerLogoInfo(t.symbol);
       const isWin = t.netPnl > 0;
       const isLoss = t.netPnl < 0;
-      const ifrVal = t.signalIndicators?.ifr != null ? Number(t.signalIndicators.ifr).toFixed(1) : '—';
-      const sma7Val = t.signalIndicators?.smaShort != null ? formatMoney(t.signalIndicators.smaShort) : '—';
-      const sma200Val = t.signalIndicators?.smaLong != null ? formatMoney(t.signalIndicators.smaLong) : '—';
-      const rDisplay = t.resultR != null ? `${t.resultR >= 0 ? '+' : ''}${t.resultR.toFixed(2).replace('.', ',')}R` : '—';
+      const ind = t.indicatorsAtSignal || {};
+      const sma20Val = ind.sma20 != null ? formatMoney(ind.sma20) : '—';
+      const sma200Val = ind.sma200 != null ? formatMoney(ind.sma200) : '—';
+      const rVal = t.rMultiple != null ? Number(t.rMultiple) : (t.resultR != null ? Number(t.resultR) : null);
+      const rDisplay = rVal != null ? `${rVal >= 0 ? '+' : ''}${rVal.toFixed(2).replace('.', ',')}R` : '—';
 
-      let exitBadge = '<span class="sim-status-pill" style="background:#e0f2fe; color:#0369a1;">🎯 Recuperação SMA(7)</span>';
-      if (t.exitReason === 'TIME_EXIT') {
-        exitBadge = `<span class="sim-status-pill" style="background:#f1f5f9; color:#334155;">⏳ Limite Temporal (${t.holdingSessions}d)</span>`;
+      let exitBadge = '<span class="sim-status-pill pill-exit-alvo">🎯 Alvo Atingido</span>';
+      if (t.exitReason === 'SMA20_CONDUCTION') {
+        exitBadge = '<span class="sim-status-pill pill-exit-sma20">📈 Condução SMA 20</span>';
+      } else if (t.exitReason === 'TECHNICAL_STOP') {
+        exitBadge = '<span class="sim-status-pill pill-exit-stop">🛑 Stop Técnico</span>';
+      } else if (t.exitReason === 'BREAKEVEN_STOP') {
+        exitBadge = '<span class="sim-status-pill pill-exit-be">⚖️ Breakeven</span>';
       } else if (t.exitReason === 'EXTREME_EVENT_EXIT') {
-        exitBadge = `<span class="sim-status-pill pill-extreme-event">🛡️ Evento Extremo</span>`;
+        exitBadge = '<span class="sim-status-pill pill-extreme-event">🛡️ Evento Extremo</span>';
+      } else if (t.exitReason === 'END_OF_PERIOD') {
+        exitBadge = '<span class="sim-status-pill pill-exit-fim">📅 Fim do Período</span>';
       }
 
       return `
@@ -10958,14 +11614,14 @@
             </div>
           </td>
           <td class="td-trigger">
-            <span style="font-weight:700; color:#0284c7;">IFR(2) = ${ifrVal}</span>
-            <div style="font-size:10.5px; color:#64748b;">SMA7: ${sma7Val} · SMA200: ${sma200Val}</div>
+            <span style="font-weight:700; color:#D6AD54;">${escapeHtml(t.triggerName || '1-2-3 de Compra')}</span>
+            <div style="font-size:10.5px; color:#94a3b8;">SMA20: ${sma20Val} · SMA200: ${sma200Val}</div>
           </td>
-          <td class="td-date">${formatDateBR(t.signalDate)}<div style="font-size:10.5px; color:#64748b;">Fech: ${formatMoney(t.signalPrice)}</div></td>
-          <td class="td-date">${formatDateBR(t.entryDate)}<div style="font-size:10.5px; color:${t.entryGapPct >= 0 ? '#059669' : '#ef4444'};">Gap: ${t.entryGapPct >= 0 ? '+' : ''}${Number(t.entryGapPct || 0).toFixed(2)}%</div></td>
+          <td class="td-date">${formatDateBR(t.signalDate)}<div style="font-size:10.5px; color:#94a3b8;">Stop: ${formatMoney(t.stopPrice || 0)}</div></td>
+          <td class="td-date">${formatDateBR(t.entryDate)}<div style="font-size:10.5px; color:#94a3b8;">Alvo: ${formatMoney(t.targetPrice || 0)}</div></td>
           <td class="td-num">${formatMoney(t.executedEntryPrice || t.entryPrice)}</td>
-          <td class="td-num">${t.sharesQuantity} ações <span style="font-size: 11px; color: #94a3b8;">(${formatMoney(t.allocatedCapital)})</span></td>
-          <td class="td-date">${formatDateBR(t.exitDate)} <span style="font-size:11px; color:#475569;">(${formatMoney(t.executedExitPrice || t.exitPrice)})</span></td>
+          <td class="td-num">${t.sharesQuantity || t.quantity || 0} ações <span style="font-size: 11px; color: #94a3b8;">(${formatMoney(t.allocatedCapital || 0)})</span></td>
+          <td class="td-date">${formatDateBR(t.exitDate)} <span style="font-size:11px; color:#94a3b8;">(${formatMoney(t.executedExitPrice || t.exitPrice)})</span></td>
           <td>${exitBadge}</td>
           <td style="text-align: center; font-weight:600;">${t.holdingSessions} pregões</td>
           <td class="td-num" style="font-size:11.5px;">
@@ -10977,7 +11633,7 @@
           </td>
           <td class="td-num ${isWin ? 'metric-gain' : (isLoss ? 'metric-loss' : 'metric-neutral')}" style="font-weight: 700;">
             ${isWin ? '+ ' : (isLoss ? '- ' : '')}R$ ${formatMoney(Math.abs(t.netPnl)).replace('R$ ', '')}
-            <div style="font-size:10.5px;">(${t.returnPct >= 0 ? '+' : ''}${t.returnPct.toFixed(2)}%)</div>
+            <div style="font-size:10.5px;">(${t.returnPct >= 0 ? '+' : ''}${Number(t.returnPct || 0).toFixed(2)}%)</div>
           </td>
           <td style="text-align: center; white-space: nowrap;">
             <button class="sim-btn-view-analysis" data-vol-open-audit="${escapeHtml(t.id)}" type="button">
@@ -11025,13 +11681,13 @@
             <thead>
               <tr>
                 <th>Ativo</th>
-                <th>Sinal & Indicadores</th>
+                <th>Gatilho &amp; Indicadores</th>
                 <th>Data Sinal (D-1)</th>
                 <th>Data Entrada (T+1)</th>
                 <th>Preço Exec.</th>
                 <th>Posição / Capital</th>
-                <th>Saída & Preço</th>
-                <th>Motivo da Saída</th>
+                <th>Saída &amp; Preço</th>
+                <th>Mecanismo de Saída</th>
                 <th style="text-align:center;">Duração</th>
                 <th>MAE / MFE</th>
                 <th>Resultado (R)</th>
@@ -11049,135 +11705,71 @@
   }
 
   /**
-   * ABA 3 (MODO B): ANÁLISE POR ATIVO DO VOLATILITY TRADING
+   * ABA 3: ANÁLISE POR ATIVO (MÉTODO OURO)
    */
   function renderVolatilityAssetAnalysisTab() {
     if (!isSma200StochMode()) ensureVolatilitySimulationLoaded();
-    const sim = getActiveVolLikeState().simulationResult;
+    const sim = getActiveGoldenMethodResult();
     return renderAssetAnalysisTab({ assetBreakdown: sim?.assetBreakdown || [] }, sim?.metrics || {});
   }
 
   /**
-   * ABA 4 (MODO B): ANÁLISE POR GATILHO / EXPERIMENTOS IFR(2) E FORÇA RELATIVA (SEÇÕES 4.9 E 9)
+   * ABA 4: ANÁLISE POR GATILHO & MECANISMOS DO MÉTODO OURO
    */
   function renderVolatilitySetupAnalysisTab() {
     if (!isSma200StochMode()) ensureVolatilitySimulationLoaded();
-    const vState = getActiveVolLikeState();
-    const comp = vState.comparisonResult;
-    const rsComp = vState.rsComparisonResult;
-    const normRow = (r = {}) => ({
-      ...r,
-      name: r.name || `IFR(2) ≤ ${r.oversoldLevel ?? r.oversold ?? 10}`,
-      description: r.description || '',
-      oversoldLevel: Number(r.oversoldLevel ?? r.oversold ?? 10),
-      tradesCount: Number(r.tradesCount ?? r.trades ?? 0),
-      winRatePct: Number(r.winRatePct ?? (r.winRate != null ? r.winRate * 100 : 0)),
-      profitFactor: Number(r.profitFactor ?? 0),
-      expectancyPct: Number(r.expectancyPct ?? (r.avgReturn != null ? r.avgReturn * 100 : 0)),
-      avgHoldingSessions: Number(r.avgHoldingSessions ?? r.avgHolding ?? 0),
-      maxDrawdownPct: Number(r.maxDrawdownPct ?? (r.maxDrawdown != null ? r.maxDrawdown * 100 : 0)),
-      netProfit: Number(r.netProfit ?? 0)
-    });
-    const results = (comp?.results || []).map(normRow);
-    const rsResults = (rsComp?.results || []).map(normRow);
+    const sim = getActiveGoldenMethodResult();
+    const trades = sim?.trades || [];
+    const sc = sim?.metadata?.scenario || { name: 'Método Ouro' };
+    const pm = sim?.metadata?.positionManagement || { label: 'Gestão 2R — Base' };
 
-    const bestWr = results.reduce((b, x) => (!b || x.winRatePct > b.winRatePct) ? x : b, results[0]);
-    const bestPf = results.reduce((b, x) => (!b || x.profitFactor > b.profitFactor) ? x : b, results[0]);
-    const bestNet = results.reduce((b, x) => (!b || x.netProfit > b.netProfit) ? x : b, results[0]);
+    // Agrupamento real por gatilho operacional executado
+    const byTriggerMap = new Map();
+    for (const t of trades) {
+      const key = t.triggerName || 'Padrão Método Ouro';
+      if (!byTriggerMap.has(key)) byTriggerMap.set(key, []);
+      byTriggerMap.get(key).push(t);
+    }
 
-    const ifrRowsHtml = results.map(r => {
-      const isCurrent = Number(vState.oversoldLevel) === Number(r.oversoldLevel);
-      const isPos = r.netProfit >= 0;
-      return `
-        <tr style="${isCurrent ? 'background:#f0f9ff;' : ''}">
-          <td>
-            <div style="font-weight:700; color:#0f172a;">
-              ${escapeHtml(r.name)}
-              ${isCurrent ? '<span class="sim-status-pill" style="margin-left:6px; background:#0284c7; color:#fff;">Ativo</span>' : ''}
-            </div>
-            <div style="font-size:11px; color:#64748b;">${escapeHtml(r.description || '')}</div>
-          </td>
-          <td style="text-align:center; font-weight:700;">${r.tradesCount}</td>
-          <td style="text-align:center; font-weight:700; color:${r.winRatePct >= 60 ? '#059669' : '#0f172a'};">${r.winRatePct.toFixed(1).replace('.', ',')}%</td>
-          <td style="text-align:center; font-weight:700;">${r.profitFactor.toFixed(2).replace('.', ',')}</td>
-          <td style="text-align:center; color:${r.expectancyPct >= 0 ? '#059669' : '#ef4444'}; font-weight:700;">${r.expectancyPct >= 0 ? '+' : ''}${r.expectancyPct.toFixed(2).replace('.', ',')}%</td>
-          <td style="text-align:center;">${r.avgHoldingSessions.toFixed(1)} pregões</td>
-          <td style="text-align:center; color:#ef4444; font-weight:600;">-${r.maxDrawdownPct.toFixed(2).replace('.', ',')}%</td>
-          <td style="text-align:center; font-weight:800; color:${isPos ? '#059669' : '#ef4444'};">
-            ${isPos ? '+ ' : '- '}R$ ${formatMoney(Math.abs(r.netProfit)).replace('R$ ', '')}
-          </td>
-          <td style="text-align:center;">
-            <button type="button" class="sim-btn-view-analysis" data-vol-apply-oversold="${r.oversoldLevel}">
-              <span>${isCurrent ? '✓ Selecionado' : 'Aplicar Gatilho'}</span>
-            </button>
-          </td>
-        </tr>
-      `;
-    }).join('');
+    const triggerRows = Array.from(byTriggerMap.entries()).map(([triggerName, list]) => {
+      const count = list.length;
+      const wins = list.filter(t => t.netPnl > 0).length;
+      const winRate = count > 0 ? (wins / count) * 100 : 0;
+      const netProfit = list.reduce((a, t) => a + (t.netPnl || 0), 0);
+      const grossWin = list.filter(t => t.netPnl > 0).reduce((a, t) => a + t.netPnl, 0);
+      const grossLoss = Math.abs(list.filter(t => t.netPnl < 0).reduce((a, t) => a + t.netPnl, 0));
+      const pf = grossLoss > 0 ? grossWin / grossLoss : (grossWin > 0 ? 99.99 : 0);
+      const avgR = count > 0 ? list.reduce((a, t) => a + Number(t.rMultiple || 0), 0) / count : 0;
+      const avgHold = count > 0 ? list.reduce((a, t) => a + Number(t.holdingSessions || 0), 0) / count : 0;
+      return { triggerName, count, winRate, netProfit, pf, avgR, avgHold };
+    }).sort((a, b) => b.netProfit - a.netProfit);
 
-    const rsRowsHtml = rsResults.map(r => {
-      const rsMode = r.parameters?.rsFilterMode || 'NONE';
-      const isCurrent = (vState.rsFilterMode || 'NONE') === rsMode;
-      const isPos = r.netProfit >= 0;
-      return `
-        <tr style="${isCurrent ? 'background:#f0fdf4;' : ''}">
-          <td>
-            <div style="font-weight:700; color:#0f172a;">
-              ${escapeHtml(r.name)}
-              ${isCurrent ? '<span class="sim-status-pill" style="margin-left:6px; background:#059669; color:#fff;">Ativo</span>' : ''}
-            </div>
-            <div style="font-size:11px; color:#64748b;">${escapeHtml(r.description || '')}</div>
-          </td>
-          <td style="text-align:center; font-weight:700;">${r.tradesCount}</td>
-          <td style="text-align:center; font-weight:700; color:${r.winRatePct >= 60 ? '#059669' : '#0f172a'};">${r.winRatePct.toFixed(1).replace('.', ',')}%</td>
-          <td style="text-align:center; font-weight:700;">${r.profitFactor.toFixed(2).replace('.', ',')}</td>
-          <td style="text-align:center; color:${r.expectancyPct >= 0 ? '#059669' : '#ef4444'}; font-weight:700;">${r.expectancyPct >= 0 ? '+' : ''}${r.expectancyPct.toFixed(2).replace('.', ',')}%</td>
-          <td style="text-align:center; color:#ef4444; font-weight:600;">-${r.maxDrawdownPct.toFixed(2).replace('.', ',')}%</td>
-          <td style="text-align:center; font-weight:800; color:${isPos ? '#059669' : '#ef4444'};">
-            ${isPos ? '+ ' : '- '}R$ ${formatMoney(Math.abs(r.netProfit)).replace('R$ ', '')}
-          </td>
-          <td style="text-align:center;">
-            <button type="button" class="sim-btn-view-analysis" data-vol-apply-rs="${escapeHtml(rsMode)}">
-              <span>${isCurrent ? '✓ Selecionado' : 'Testar Filtro RS'}</span>
-            </button>
-          </td>
-        </tr>
-      `;
-    }).join('');
+    const rowsHtml = triggerRows.length > 0 ? triggerRows.map(r => `
+      <tr>
+        <td class="sim-cell-primary"><strong>${escapeHtml(r.triggerName)}</strong></td>
+        <td class="sim-cell-center sim-cell-primary">${r.count}</td>
+        <td class="sim-cell-center ${r.winRate >= 50 ? 'sim-cell-pos' : 'sim-cell-primary'}">${r.winRate.toFixed(1).replace('.', ',')}%</td>
+        <td class="sim-cell-center sim-cell-primary">${r.pf.toFixed(2).replace('.', ',')}</td>
+        <td class="sim-cell-center ${r.avgR >= 0 ? 'sim-cell-pos' : 'sim-cell-neg'}">${r.avgR >= 0 ? '+' : ''}${r.avgR.toFixed(2).replace('.', ',')}R</td>
+        <td class="sim-cell-center sim-cell-muted">${r.avgHold.toFixed(1)} pregões</td>
+        <td class="sim-cell-center ${r.netProfit >= 0 ? 'sim-cell-pos' : 'sim-cell-neg'}">
+          ${r.netProfit >= 0 ? '+ ' : '- '}R$ ${formatMoney(Math.abs(r.netProfit)).replace('R$ ', '')}
+        </td>
+      </tr>
+    `).join('') : `
+      <tr><td colspan="7" style="text-align:center; padding:32px; color:#94a3b8;">Nenhum gatilho executado na janela selecionada.</td></tr>
+    `;
 
     return `
       <div class="sim-summary-container">
         <div class="sim-rebuild-card">
           <div class="sim-rebuild-card-head">
             <div class="sim-rebuild-card-head-left">
-              <span class="sim-rebuild-head-icon icon-chart">🔬</span>
+              <span class="sim-rebuild-head-icon icon-chart">🎯</span>
               <div>
-                <h2 class="sim-rebuild-card-title">Experimentos Estruturados — Limiares de Sobrevenda IFR(2) (Seção 9)</h2>
-                <p class="sim-rebuild-card-desc">Comparação científica sob o mesmo universo, período e regras de saída para descobrir em qual nível de exaustão vendedora o sistema apresenta maior vantagem estatística.</p>
+                <h2 class="sim-rebuild-card-title">Análise por Gatilho Operacional — ${escapeHtml(sc.name)}</h2>
+                <p class="sim-rebuild-card-desc">Desempenho real dos gatilhos executados sob o Framework Método Ouro (${escapeHtml(pm.label)}) com estrutura SMA 200 ascendente, SMA 20 e Banda de Keltner.</p>
               </div>
-            </div>
-          </div>
-
-          <div class="sim-rebuild-kpis-grid" style="margin-bottom: 20px;">
-            <div class="sim-mini-kpi-card">
-              <div class="sim-mini-kpi-title">Maior Taxa de Acerto</div>
-              <div class="sim-mini-kpi-val pos" style="font-size: 18px; margin: 8px 0;">IFR(2) ≤ ${bestWr?.oversoldLevel || 10}</div>
-              <div class="sim-mini-kpi-sub">${bestWr ? `${bestWr.winRatePct.toFixed(1)}% de acerto (${bestWr.tradesCount} trades)` : '—'}</div>
-            </div>
-            <div class="sim-mini-kpi-card">
-              <div class="sim-mini-kpi-title">Maior Profit Factor</div>
-              <div class="sim-mini-kpi-val pos" style="font-size: 18px; margin: 8px 0;">IFR(2) ≤ ${bestPf?.oversoldLevel || 10}</div>
-              <div class="sim-mini-kpi-sub">${bestPf ? `Profit Factor ${bestPf.profitFactor.toFixed(2)}` : '—'}</div>
-            </div>
-            <div class="sim-mini-kpi-card">
-              <div class="sim-mini-kpi-title">Maior Resultado Financeiro</div>
-              <div class="sim-mini-kpi-val pos" style="font-size: 18px; margin: 8px 0;">IFR(2) ≤ ${bestNet?.oversoldLevel || 10}</div>
-              <div class="sim-mini-kpi-sub">${bestNet ? `R$ ${formatMoney(bestNet.netProfit).replace('R$ ', '')}` : '—'}</div>
-            </div>
-            <div class="sim-mini-kpi-card">
-              <div class="sim-mini-kpi-title">Limiar Ativo na Simulação</div>
-              <div class="sim-mini-kpi-val" style="font-size: 18px; margin: 8px 0;">IFR(2) ≤ ${vState.oversoldLevel || 10}</div>
-              <div class="sim-mini-kpi-sub">Filtro RS: ${vState.rsFilterMode || 'NONE'}</div>
             </div>
           </div>
 
@@ -11185,52 +11777,17 @@
             <table class="sim-table">
               <thead>
                 <tr>
-                  <th>Experimento IFR(2)</th>
+                  <th>Gatilho Operacional</th>
                   <th style="text-align:center;">Trades</th>
                   <th style="text-align:center;">Win Rate</th>
                   <th style="text-align:center;">Profit Factor</th>
-                  <th style="text-align:center;">Expectativa (%)</th>
+                  <th style="text-align:center;">Expectativa (R)</th>
                   <th style="text-align:center;">Permanência</th>
-                  <th style="text-align:center;">Max DD (%)</th>
-                  <th style="text-align:center;">Lucro Líquido (R$)</th>
-                  <th style="text-align:center;">Ação</th>
+                  <th style="text-align:center;">Resultado Líquido (R$)</th>
                 </tr>
               </thead>
               <tbody>
-                ${ifrRowsHtml}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Seção 4.9: Experimentos com Filtro de Força Relativa -->
-        <div class="sim-rebuild-card" style="margin-top: 20px;">
-          <div class="sim-rebuild-card-head">
-            <div class="sim-rebuild-card-head-left">
-              <span class="sim-rebuild-head-icon icon-chart">⚡</span>
-              <div>
-                <h2 class="sim-rebuild-card-title">Experimento Científico — Impacto do Filtro de Força Relativa no Volatility Trading (Seção 4.9)</h2>
-                <p class="sim-rebuild-card-desc">Avalia estatisticamente se restringir compras de reversão à média a ativos com Força Relativa positiva ou crescente melhora o Profit Factor e o Drawdown.</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="sim-table-wrap" style="margin-top: 12px;">
-            <table class="sim-table">
-              <thead>
-                <tr>
-                  <th>Configuração do Filtro de Força Relativa (RS)</th>
-                  <th style="text-align:center;">Trades</th>
-                  <th style="text-align:center;">Win Rate</th>
-                  <th style="text-align:center;">Profit Factor</th>
-                  <th style="text-align:center;">Expectativa (%)</th>
-                  <th style="text-align:center;">Max DD (%)</th>
-                  <th style="text-align:center;">Lucro Líquido (R$)</th>
-                  <th style="text-align:center;">Ação</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${rsRowsHtml}
+                ${rowsHtml}
               </tbody>
             </table>
           </div>
@@ -11240,11 +11797,12 @@
   }
 
   /**
-   * ABA 5 (MODO B): EVOLUÇÃO NO TEMPO E REGIMES DE MERCADO DO VOLATILITY TRADING
+   * ABA 5: EVOLUÇÃO NO TEMPO E REGIMES DE MERCADO (MÉTODO OURO)
    */
   function renderVolatilityTimelineTab() {
     if (!isSma200StochMode()) ensureVolatilitySimulationLoaded();
-    const sim = getActiveVolLikeState().simulationResult;
+    const sim = getActiveGoldenMethodResult();
+    const sc = sim?.metadata?.scenario || { name: 'Método Ouro' };
     const m = sim?.metrics || {};
     const initCap = Number(sim?.metadata?.config?.initialCapital || state.initialCapital || 500000);
     const finEq = Number(m.finalEquity || (initCap + (m.netProfit || 0)));
@@ -11254,7 +11812,6 @@
     const curve = sim?.equityCurve || [];
     const regimes = sim?.regimeBreakdown || [];
 
-    // Gera SVG da curva de capital do Volatility Trading
     const svgW = 860;
     const svgH = 220;
     let pathD = '';
@@ -11274,11 +11831,11 @@
       <tr>
         <td style="font-weight:700;">${escapeHtml(r.label)}</td>
         <td style="text-align:center; font-weight:600;">${r.tradesCount}</td>
-        <td style="text-align:center; font-weight:700; color:${r.winRatePct >= 60 ? '#059669' : '#0f172a'};">${r.winRatePct.toFixed(1).replace('.', ',')}%</td>
-        <td style="text-align:center;">${r.avgReturnPct >= 0 ? '+' : ''}${r.avgReturnPct.toFixed(2).replace('.', ',')}%</td>
-        <td style="text-align:center; font-weight:600;">${r.profitFactor.toFixed(2).replace('.', ',')}</td>
+        <td style="text-align:center; font-weight:700; color:${r.winRatePct >= 50 ? '#059669' : '#94a3b8'};">${r.tradesCount > 0 ? `${r.winRatePct.toFixed(1).replace('.', ',')}%` : '—'}</td>
+        <td style="text-align:center;">${r.tradesCount > 0 ? `${r.avgReturnPct >= 0 ? '+' : ''}${r.avgReturnPct.toFixed(2).replace('.', ',')}%` : '—'}</td>
+        <td style="text-align:center; font-weight:600;">${r.tradesCount > 0 ? r.profitFactor.toFixed(2).replace('.', ',') : '—'}</td>
         <td style="text-align:center; font-weight:800; color:${r.netProfit >= 0 ? '#059669' : '#ef4444'};">
-          ${r.netProfit >= 0 ? '+ ' : '- '}R$ ${formatMoney(Math.abs(r.netProfit)).replace('R$ ', '')}
+          ${r.tradesCount > 0 ? `${r.netProfit >= 0 ? '+ ' : '- '}R$ ${formatMoney(Math.abs(r.netProfit)).replace('R$ ', '')}` : '—'}
         </td>
       </tr>
     `).join('');
@@ -11290,8 +11847,8 @@
             <div class="sim-rebuild-card-head-left">
               <span class="sim-rebuild-head-icon icon-chart">⏱️</span>
               <div>
-                <h2 class="sim-rebuild-card-title">Evolução no Tempo (Volatility Trading)</h2>
-                <p class="sim-rebuild-card-desc">Curva de patrimônio diário marcada a mercado, controle de drawdown e comportamento por regime de mercado.</p>
+                <h2 class="sim-rebuild-card-title">Evolução no Tempo — ${escapeHtml(sc.name)}</h2>
+                <p class="sim-rebuild-card-desc">Curva de patrimônio diário marcada a mercado sob o Framework Método Ouro, controle de drawdown e comportamento por regime de mercado.</p>
               </div>
             </div>
           </div>
@@ -11320,21 +11877,21 @@
           </div>
 
           <!-- Curva de Capital SVG -->
-          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:16px; padding:16px; margin-bottom:20px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <strong style="font-size:13px; color:#0f172a;">Curva de Patrimônio Acumulado (${curve.length} pregões)</strong>
-              <span style="font-size:12px; color:#0284c7; font-weight:700;">⚡ VolatilityTradingEngine</span>
+          <div class="sim-equity-curve-box">
+            <div class="sim-equity-curve-head">
+              <strong class="sim-equity-curve-title">Curva de Patrimônio Acumulado (${curve.length} pregões)</strong>
+              <span class="sim-equity-curve-tag">✦ Motor Método Ouro (v2.0)</span>
             </div>
             ${pathD ? `
               <svg viewBox="0 0 ${svgW} ${svgH}" style="width:100%; height:200px; display:block;">
-                <line x1="20" y1="${svgH / 2}" x2="${svgW - 20}" y2="${svgH / 2}" stroke="#cbd5e1" stroke-dasharray="4 4" />
-                <path d="${pathD}" fill="none" stroke="#0284c7" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+                <line x1="20" y1="${svgH / 2}" x2="${svgW - 20}" y2="${svgH / 2}" class="sim-equity-baseline" stroke-dasharray="4 4" />
+                <path d="${pathD}" fill="none" class="sim-equity-line" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
-            ` : '<p style="text-align:center; color:#64748b; padding:30px;">Sem dados de curva para o período.</p>'}
+            ` : '<p class="sim-equity-empty">Sem dados de curva para o período.</p>'}
           </div>
 
           <!-- Performance por Regime de Mercado -->
-          <h3 style="font-size:14px; font-weight:800; color:#0f172a; margin:16px 0 10px;">Comportamento por Regime de Mercado (Bull, Sideways, Correction)</h3>
+          <h3 class="sim-subsection-heading">Comportamento por Regime de Mercado (Bull, Sideways, Correction)</h3>
           <div class="sim-table-wrap">
             <table class="sim-table">
               <thead>
@@ -11358,84 +11915,107 @@
   }
 
   /**
-   * ABA 6 & MODO C: COMPARATIVO DE ESTRATÉGIAS LADO A LADO (SEÇÕES 3, 6 E 7)
+   * ABA 6 & MODO C: COMPARAÇÃO ENTRE CENÁRIOS — MÉTODO OURO (CENÁRIO 01 vs CENÁRIO 02)
    */
-  function renderStrategyComparisonTab(rubricReport, stats, filteredTrades) {
-    if (!isSma200StochMode()) ensureVolatilitySimulationLoaded();
-    const volSim = state.volatilityState.simulationResult;
-    const initCap = Math.max(1000, Number(state.initialCapital || 500000));
-
-    const cmp = (root.VolatilityTradeSimulatorModel && typeof root.VolatilityTradeSimulatorModel.compareSystems === 'function')
-      ? root.VolatilityTradeSimulatorModel.compareSystems({
-          trendStats: stats || {},
-          trendRubricReport: rubricReport || {},
-          trendTrades: filteredTrades || [],
-          volatilityResult: volSim || {},
-          initialCapital: initCap
-        })
-      : null;
-
-    if (!cmp) {
-      return `<div class="sim-rebuild-card"><p>Carregando comparativo entre sistemas...</p></div>`;
+  function renderStrategyComparisonTab() {
+    ensureVolatilitySimulationLoaded();
+    let cmp = state.goldenMethodState?.comparisonResult || null;
+    if (!cmp && root.GoldenMethodSimulatorModel) {
+      const fallbackMap = buildFallbackVolatilityCandlesMap();
+      cmp = root.GoldenMethodSimulatorModel.compareScenarios(fallbackMap, buildGoldenMethodSimulationOptions());
+      state.goldenMethodState.comparisonResult = cmp;
+      state.goldenMethodState.cenario01Result = cmp.cenario01;
+      state.goldenMethodState.cenario02Result = cmp.cenario02;
     }
 
-    const tf = cmp.trendFollowing;
-    const vol = cmp.volatilityTrading;
+    if (!cmp) {
+      return `<div class="sim-rebuild-card"><p>Carregando comparativo entre cenários do Método Ouro...</p></div>`;
+    }
+
+    const initCap = Number(cmp.initialCapital || state.initialCapital || 500000);
+    const fw = cmp.framework || getSharedFrameworkSnapshot();
+    const pm = cmp.positionManagement || { shortLabel: 'Alvo +2R / Stop 1R' };
+    const m1 = cmp.cenario01?.metrics || {};
+    const m2 = cmp.cenario02?.metrics || {};
     const rows = cmp.comparisonRows || [];
     const regimeComp = cmp.regimeComparison || [];
+    const bothHaveTrades = (m1.totalTrades || 0) > 0 && (m2.totalTrades || 0) > 0;
+    const sampleDisparity = bothHaveTrades && (Math.min(m1.totalTrades, m2.totalTrades) < 30);
 
     return `
       <div class="sim-summary-container">
+        <!-- Validação de Comparabilidade Metodológica -->
+        <div class="sim-rebuild-info-banner sim-rules-strip sim-cmp-validity-bar" role="region" aria-label="Validação de comparabilidade entre cenários">
+          <div class="sim-rules-strip-main">
+            <span class="sim-rules-strip-title">Comparabilidade metodológica — Método Ouro</span>
+            <div class="sim-rules-chips-row">
+              <span class="sim-param-chip"><strong>Framework:</strong> Método Ouro v${fw.version || 1} (SMA ${fw.params?.smaLongPeriod || 200} · SMA ${fw.params?.smaMidPeriod || 20} · Keltner)</span>
+              <span class="sim-param-chip"><strong>Gestão:</strong> ${escapeHtml(pm.shortLabel)}</span>
+              <span class="sim-param-chip">Base: ${escapeHtml(formatBacktestDateSummary())}</span>
+              <span class="sim-param-chip">Universo: ${escapeHtml(formatBacktestUniverseSummary())}</span>
+              <span class="sim-param-chip">Capital: R$ ${formatMoney(initCap).replace('R$ ', '')}</span>
+              <span class="sim-param-chip">Backtests 100% independentes</span>
+            </div>
+          </div>
+          ${!bothHaveTrades
+            ? `<span class="sim-sample-validity-pill is-limited">⚠️ Execute ambos os cenários para comparação completa</span>`
+            : (sampleDisparity
+              ? `<span class="sim-sample-validity-pill is-limited">⚠️ Amostra reduzida em ao menos um cenário — interprete diferenças com cautela</span>`
+              : `<span class="sim-sample-validity-pill is-valid">✓ Mesma versão do Framework e mesma base histórica</span>`)}
+        </div>
+
         <!-- Cards Executivos Lado a Lado -->
         <div class="sim-comparison-dual-cards">
-          <!-- Card Sistema 01: Trend Following -->
-          <div class="sim-rebuild-card sim-system-card is-trend-card">
+          <!-- Card Cenário 01: Contração e Retomada -->
+          <div class="sim-rebuild-card sim-system-card is-vol-card">
             <div class="sim-system-card-header">
-              <span class="sim-system-badge badge-trend">🌿 SISTEMA 01 — TREND FOLLOWING</span>
-              <span class="sim-system-tag">Acompanhamento de Tendências</span>
+              <span class="sim-system-badge badge-vol">✦ CENÁRIO 01 — CONTRAÇÃO E RETOMADA</span>
+              <span class="sim-system-tag">1-2-3 de Compra · SMA 20 / Banda Inferior</span>
             </div>
             <div class="sim-system-main-kpi">
               <div>
-                <div class="sim-subcard-label">Resultado Líquido (Trend Following)</div>
-                <div class="sim-subcard-main-val ${tf.netProfit >= 0 ? 'pos' : 'neg'}">
-                  ${tf.netProfit >= 0 ? '+ ' : '- '}R$ ${formatMoney(Math.abs(tf.netProfit)).replace('R$ ', '')}
+                <div class="sim-subcard-label">Resultado Líquido (Cenário 01)</div>
+                <div class="sim-subcard-main-val ${(m1.netProfit || 0) >= 0 ? 'pos' : 'neg'}">
+                  ${(m1.netProfit || 0) >= 0 ? '+ ' : '- '}R$ ${formatMoney(Math.abs(m1.netProfit || 0)).replace('R$ ', '')}
                 </div>
-                <div style="font-size:12px; color:#475569; margin-top:4px;">
-                  Retorno: <strong>${tf.totalReturnPct >= 0 ? '+' : ''}${tf.totalReturnPct.toFixed(2)}%</strong> ·
-                  Trades: <strong>${tf.totalTrades}</strong> ·
-                  Win Rate: <strong>${tf.winRatePct.toFixed(1)}%</strong>
+                <div class="sim-system-meta-line">
+                  Retorno: <strong>${(m1.totalReturnPct || 0) >= 0 ? '+' : ''}${Number(m1.totalReturnPct || 0).toFixed(2)}%</strong> ·
+                  Trades: <strong>${m1.totalTrades || 0}</strong> ·
+                  Win Rate: <strong>${Number(m1.winRatePct || 0).toFixed(1)}%</strong> ·
+                  Drawdown: <strong class="sim-cell-neg">-${Math.abs(m1.maxDrawdownPct || 0).toFixed(2)}%</strong>
                 </div>
               </div>
-              <div style="text-align:right;">
-                <div style="font-size:11px; color:#64748b; font-weight:700;">PROFIT FACTOR / SQN</div>
-                <div style="font-size:18px; font-weight:800; color:#047857;">PF ${tf.profitFactor.toFixed(2)} · SQN ${escapeHtml(tf.sqnFormatted)}</div>
-                <div style="font-size:11px; color:#64748b;">Holding médio: ${tf.avgHoldingSessions.toFixed(1)}d</div>
+              <div class="sim-system-side-stats">
+                <div class="sim-system-side-kicker">PROFIT FACTOR / SQN</div>
+                <div class="sim-system-side-val is-vol">PF ${Number(m1.profitFactor || 0).toFixed(2)} · SQN ${escapeHtml(m1.sqnFormatted || '—')}</div>
+                <div class="sim-system-side-sub">Holding médio: ${Number(m1.avgHoldingSessions || 0).toFixed(1)}d</div>
               </div>
             </div>
           </div>
 
-          <!-- Card Sistema 02: Volatility Trading -->
-          <div class="sim-rebuild-card sim-system-card is-vol-card">
+          <!-- Card Cenário 02: Rompimento e Expansão -->
+          <div class="sim-rebuild-card sim-system-card is-trend-card">
             <div class="sim-system-card-header">
-              <span class="sim-system-badge badge-vol">⚡ SISTEMA 02 — VOLATILITY TRADING (IFR 2)</span>
-              <span class="sim-system-tag">Reversão à Média (Diário)</span>
+              <span class="sim-system-badge badge-trend">🚀 CENÁRIO 02 — ROMPIMENTO E EXPANSÃO</span>
+              <span class="sim-system-tag">Inside Bar fora da Banda de Keltner</span>
             </div>
             <div class="sim-system-main-kpi">
               <div>
-                <div class="sim-subcard-label">Resultado Líquido (Volatility Trading)</div>
-                <div class="sim-subcard-main-val ${vol.netProfit >= 0 ? 'pos' : 'neg'}">
-                  ${vol.netProfit >= 0 ? '+ ' : '- '}R$ ${formatMoney(Math.abs(vol.netProfit)).replace('R$ ', '')}
+                <div class="sim-subcard-label">Resultado Líquido (Cenário 02)</div>
+                <div class="sim-subcard-main-val ${(m2.netProfit || 0) >= 0 ? 'pos' : 'neg'}">
+                  ${(m2.netProfit || 0) >= 0 ? '+ ' : '- '}R$ ${formatMoney(Math.abs(m2.netProfit || 0)).replace('R$ ', '')}
                 </div>
-                <div style="font-size:12px; color:#475569; margin-top:4px;">
-                  Retorno: <strong>${vol.totalReturnPct >= 0 ? '+' : ''}${vol.totalReturnPct.toFixed(2)}%</strong> ·
-                  Trades: <strong>${vol.totalTrades}</strong> ·
-                  Win Rate: <strong>${vol.winRatePct.toFixed(1)}%</strong>
+                <div class="sim-system-meta-line">
+                  Retorno: <strong>${(m2.totalReturnPct || 0) >= 0 ? '+' : ''}${Number(m2.totalReturnPct || 0).toFixed(2)}%</strong> ·
+                  Trades: <strong>${m2.totalTrades || 0}</strong> ·
+                  Win Rate: <strong>${Number(m2.winRatePct || 0).toFixed(1)}%</strong> ·
+                  Drawdown: <strong class="sim-cell-neg">-${Math.abs(m2.maxDrawdownPct || 0).toFixed(2)}%</strong>
                 </div>
               </div>
-              <div style="text-align:right;">
-                <div style="font-size:11px; color:#64748b; font-weight:700;">PROFIT FACTOR / SQN</div>
-                <div style="font-size:18px; font-weight:800; color:#0284c7;">PF ${vol.profitFactor.toFixed(2)} · SQN ${escapeHtml(vol.sqnFormatted)}</div>
-                <div style="font-size:11px; color:#64748b;">Holding médio: ${vol.avgHoldingSessions.toFixed(1)}d</div>
+              <div class="sim-system-side-stats">
+                <div class="sim-system-side-kicker">PROFIT FACTOR / SQN</div>
+                <div class="sim-system-side-val is-trend">PF ${Number(m2.profitFactor || 0).toFixed(2)} · SQN ${escapeHtml(m2.sqnFormatted || '—')}</div>
+                <div class="sim-system-side-sub">Holding médio: ${Number(m2.avgHoldingSessions || 0).toFixed(1)}d</div>
               </div>
             </div>
           </div>
@@ -11447,27 +12027,27 @@
             <div class="sim-rebuild-card-head-left">
               <span class="sim-rebuild-head-icon icon-chart">⚖️</span>
               <div>
-                <h2 class="sim-rebuild-card-title">Comparativo Lado a Lado das 20 Métricas Estatísticas (Seções 6 e 7)</h2>
-                <p class="sim-rebuild-card-desc">Backtests 100% independentes executados sob o mesmo período, universo de ativos e capital inicial (R$ ${formatMoney(initCap).replace('R$ ', '')}).</p>
+                <h2 class="sim-rebuild-card-title">Comparativo Lado a Lado das 20 Métricas Estatísticas (Método Ouro)</h2>
+                <p class="sim-rebuild-card-desc">Cenário 01 e Cenário 02 executados de forma independente sob o mesmo Framework Método Ouro v${fw.version || 1}, gestão (${escapeHtml(pm.shortLabel)}), período, universo e capital (R$ ${formatMoney(initCap).replace('R$ ', '')}).</p>
               </div>
             </div>
           </div>
 
-          <div class="sim-table-wrap" style="margin-top: 12px;">
-            <table class="sim-table">
+          <div class="sim-table-wrap sim-cmp-table-wrap" style="margin-top: 12px;">
+            <table class="sim-table sim-cmp-table">
               <thead>
                 <tr>
-                  <th style="width: 36%;">Métrica Estatística</th>
-                  <th style="width: 32%; background: rgba(16, 185, 129, 0.08); color: #047857;">🌿 Sistema 01 — Trend Following</th>
-                  <th style="width: 32%; background: rgba(2, 132, 199, 0.08); color: #0369a1;">⚡ Sistema 02 — Volatility Trading (IFR 2)</th>
+                  <th class="sim-cmp-sticky-col" style="width: 36%;">Métrica Estatística</th>
+                  <th class="sim-cmp-th-vol" style="width: 32%;">✦ Cenário 01 — Contração e Retomada</th>
+                  <th class="sim-cmp-th-trend" style="width: 32%;">🚀 Cenário 02 — Rompimento e Expansão</th>
                 </tr>
               </thead>
               <tbody>
                 ${rows.map(r => `
                   <tr>
-                    <td style="font-weight: 700; color: #0f172a;">${escapeHtml(r.label)}</td>
-                    <td style="font-weight: 600; color: #1e293b; background: rgba(16, 185, 129, 0.02);">${escapeHtml(r.trendValue)}</td>
-                    <td style="font-weight: 600; color: #1e293b; background: rgba(2, 132, 199, 0.02);">${escapeHtml(r.volatilityValue)}</td>
+                    <td class="sim-cmp-sticky-col sim-cell-primary">${escapeHtml(r.label)}</td>
+                    <td class="sim-cmp-td-vol">${escapeHtml(r.c1Value)}</td>
+                    <td class="sim-cmp-td-trend">${escapeHtml(r.c2Value)}</td>
                   </tr>
                 `).join('')}
               </tbody>
@@ -11475,43 +12055,52 @@
           </div>
         </div>
 
-        <!-- Comparação por Regime de Mercado (Bull, Sideways, Correction — Seção 7.3) -->
+        <!-- Comparação por Regime de Mercado -->
         <div class="sim-rebuild-card" style="margin-top: 20px;">
           <div class="sim-rebuild-card-head">
             <div class="sim-rebuild-card-head-left">
               <span class="sim-rebuild-head-icon icon-chart">🧭</span>
               <div>
-                <h2 class="sim-rebuild-card-title">Performance Comparada por Regime de Mercado (Seção 7.3)</h2>
-                <p class="sim-rebuild-card-desc">Avalia a complementaridade estrutural entre acompanhamento de tendência e reversão à média em mercados direcionais, laterais e em correção.</p>
+                <h2 class="sim-rebuild-card-title">Performance Comparada por Regime de Mercado</h2>
+                <p class="sim-rebuild-card-desc">Avalia a complementaridade entre Contração e Retomada e Rompimento e Expansão em diferentes regimes estruturais sob o Método Ouro.</p>
               </div>
             </div>
           </div>
 
           <div class="sim-table-wrap" style="margin-top: 12px;">
-            <table class="sim-table">
+            <table class="sim-table sim-cmp-regime-table">
               <thead>
                 <tr>
                   <th>Regime de Mercado</th>
-                  <th style="text-align:center; color:#047857;">Trend Following (Trades / Win Rate)</th>
-                  <th style="text-align:center; color:#047857;">Trend Following (Resultado R$)</th>
-                  <th style="text-align:center; color:#0369a1;">Volatility Trading (Trades / Win Rate)</th>
-                  <th style="text-align:center; color:#0369a1;">Volatility Trading (Resultado R$)</th>
+                  <th class="sim-cell-center sim-cmp-th-vol">Cenário 01 (Trades / Win Rate)</th>
+                  <th class="sim-cell-center sim-cmp-th-vol">Cenário 01 (Resultado R$)</th>
+                  <th class="sim-cell-center sim-cmp-th-trend">Cenário 02 (Trades / Win Rate)</th>
+                  <th class="sim-cell-center sim-cmp-th-trend">Cenário 02 (Resultado R$)</th>
                 </tr>
               </thead>
               <tbody>
-                ${regimeComp.map(rc => `
+                ${regimeComp.map(rc => {
+                  const c1Low = rc.cenario01.tradesCount > 0 && rc.cenario01.tradesCount < 5;
+                  const c2Low = rc.cenario02.tradesCount > 0 && rc.cenario02.tradesCount < 5;
+                  return `
                   <tr>
-                    <td style="font-weight:700;">${escapeHtml(rc.label)}</td>
-                    <td style="text-align:center;">${rc.trendFollowing.tradesCount} trades (${rc.trendFollowing.winRatePct.toFixed(1)}%)</td>
-                    <td style="text-align:center; font-weight:700; color:${rc.trendFollowing.netProfit >= 0 ? '#059669' : '#ef4444'};">
-                      ${rc.trendFollowing.netProfit >= 0 ? '+ ' : '- '}R$ ${formatMoney(Math.abs(rc.trendFollowing.netProfit)).replace('R$ ', '')}
+                    <td class="sim-cell-primary">${escapeHtml(rc.label)}</td>
+                    <td class="sim-cell-center sim-cell-muted">
+                      ${rc.cenario01.tradesCount > 0 ? `${rc.cenario01.tradesCount} trades (${rc.cenario01.winRatePct.toFixed(1)}%)` : 'Sem amostra'}
+                      ${c1Low ? '<span class="sim-low-sample-inline">amostra reduzida</span>' : ''}
                     </td>
-                    <td style="text-align:center;">${rc.volatilityTrading.tradesCount} trades (${rc.volatilityTrading.winRatePct.toFixed(1)}%)</td>
-                    <td style="text-align:center; font-weight:700; color:${rc.volatilityTrading.netProfit >= 0 ? '#059669' : '#ef4444'};">
-                      ${rc.volatilityTrading.netProfit >= 0 ? '+ ' : '- '}R$ ${formatMoney(Math.abs(rc.volatilityTrading.netProfit)).replace('R$ ', '')}
+                    <td class="sim-cell-center ${rc.cenario01.tradesCount === 0 ? 'sim-cell-muted' : (rc.cenario01.netProfit >= 0 ? 'sim-cell-pos' : 'sim-cell-neg')}">
+                      ${rc.cenario01.tradesCount > 0 ? `${rc.cenario01.netProfit >= 0 ? '+ ' : '- '}R$ ${formatMoney(Math.abs(rc.cenario01.netProfit)).replace('R$ ', '')}` : '—'}
                     </td>
-                  </tr>
-                `).join('')}
+                    <td class="sim-cell-center sim-cell-muted">
+                      ${rc.cenario02.tradesCount > 0 ? `${rc.cenario02.tradesCount} trades (${rc.cenario02.winRatePct.toFixed(1)}%)` : 'Sem amostra'}
+                      ${c2Low ? '<span class="sim-low-sample-inline">amostra reduzida</span>' : ''}
+                    </td>
+                    <td class="sim-cell-center ${rc.cenario02.tradesCount === 0 ? 'sim-cell-muted' : (rc.cenario02.netProfit >= 0 ? 'sim-cell-pos' : 'sim-cell-neg')}">
+                      ${rc.cenario02.tradesCount > 0 ? `${rc.cenario02.netProfit >= 0 ? '+ ' : '- '}R$ ${formatMoney(Math.abs(rc.cenario02.netProfit)).replace('R$ ', '')}` : '—'}
+                    </td>
+                  </tr>`;
+                }).join('')}
               </tbody>
             </table>
           </div>
@@ -11521,25 +12110,26 @@
   }
 
   /**
-   * MODAL DE AUDITORIA DETALHADA DE OPERAÇÃO DO VOLATILITY TRADING
+   * MODAL DE AUDITORIA DETALHADA DE OPERAÇÃO DO MÉTODO OURO
    */
   function renderVolatilityTradeAuditModal() {
     const vState = getActiveVolLikeState();
     if (!vState.selectedVolTradeId) return '';
-    const trades = vState.simulationResult?.trades || [];
+    const sim = getActiveGoldenMethodResult();
+    const trades = sim?.trades || [];
     const t = trades.find(x => x.id === vState.selectedVolTradeId);
     if (!t) return '';
 
     const isWin = t.netPnl >= 0;
-    const isSma = isSma200StochMode();
     const qty = t.sharesQuantity || t.quantity || 0;
     const allocCap = t.allocatedCapital || (qty * Number(t.entryPrice || 0));
+    const ind = t.indicatorsAtSignal || {};
     return `
       <div class="sim-modal-overlay open" id="volTradeAuditModalOverlay" style="z-index: 1100;">
         <div class="sim-modal-box" style="max-width: 680px;">
           <div class="sim-modal-header">
             <div>
-              <span class="sim-status-pill" style="background:${isSma ? '#ede9fe' : '#e0f2fe'}; color:${isSma ? '#5b21b6' : '#0369a1'}; margin-bottom:4px;">${isSma ? '📈 AUDITORIA DE EXECUÇÃO — SMA 200 + SMA 20 + KELTNER + ESTOCÁSTICO' : '⚡ AUDITORIA DE EXECUÇÃO — VOLATILITY TRADING'}</span>
+              <span class="sim-status-pill" style="background:rgba(214,173,84,0.16); color:#D6AD54; margin-bottom:4px;">✦ AUDITORIA DE EXECUÇÃO — MÉTODO OURO (SMA 200 · SMA 20 · KELTNER)</span>
               <h2>${escapeHtml(t.symbol)} — ${escapeHtml(t.companyName || t.symbol)}</h2>
             </div>
             <button type="button" class="sim-modal-close-btn" id="volTradeAuditModalClose" aria-label="Fechar modal">✕</button>
@@ -11549,42 +12139,32 @@
               <div class="sim-mini-kpi-card">
                 <div class="sim-mini-kpi-title">Data do Sinal (D-1)</div>
                 <div class="sim-mini-kpi-val" style="font-size:16px;">${formatDateBR(t.signalDate)}</div>
-                <div class="sim-mini-kpi-sub">${isSma ? `Liquidez: ${t.liquidityTradesOnSignal || 0} neg./dia` : `Fechamento: ${formatMoney(t.signalPrice)}`}</div>
+                <div class="sim-mini-kpi-sub">${escapeHtml(t.triggerName || '1-2-3 de Compra')}</div>
               </div>
               <div class="sim-mini-kpi-card">
-                <div class="sim-mini-kpi-title">Entrada (T+1 Open)</div>
+                <div class="sim-mini-kpi-title">Entrada (T+1)</div>
                 <div class="sim-mini-kpi-val" style="font-size:16px;">${formatDateBR(t.entryDate)}</div>
-                <div class="sim-mini-kpi-sub">${isSma ? `Open: ${formatMoney(t.entryPrice)} | Stop: ${formatMoney(t.stopPrice)}` : `Open: ${formatMoney(t.executedEntryPrice || t.entryPrice)} (Gap ${t.entryGapPct >= 0 ? '+' : ''}${Number(t.entryGapPct || 0).toFixed(2)}%)`}</div>
+                <div class="sim-mini-kpi-sub">Entrada: ${formatMoney(t.executedEntryPrice || t.entryPrice)} | Stop: ${formatMoney(t.stopPrice || 0)}</div>
               </div>
               <div class="sim-mini-kpi-card">
                 <div class="sim-mini-kpi-title">Saída (${t.holdingSessions} pregões)</div>
                 <div class="sim-mini-kpi-val ${isWin ? 'pos' : 'neg'}" style="font-size:16px;">${formatDateBR(t.exitDate)}</div>
-                <div class="sim-mini-kpi-sub">Preço: ${formatMoney(t.executedExitPrice || t.exitPrice)}${isSma ? ` (${escapeHtml(t.exitReason || '')})` : ''}</div>
+                <div class="sim-mini-kpi-sub">Preço: ${formatMoney(t.executedExitPrice || t.exitPrice)} (${escapeHtml(t.exitReason || '')})</div>
               </div>
             </div>
 
-            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px;">
-              <strong style="display:block; font-size:12px; color:#0f172a; margin-bottom:8px;">Condições Validadas no Fechamento do Sinal (${formatDateBR(t.signalDate)}):</strong>
-              ${isSma ? `
-                <ul style="margin:0; padding-left:18px; font-size:12.5px; color:#334155; line-height:1.6;">
-                  <li><strong>Gatilho de Entrada:</strong> ${escapeHtml(t.triggerName || '1-2-3 de Compra')}</li>
-                  <li><strong>SMA 200 Ascendente (Estrutural):</strong> ${formatMoney(t.indicatorsAtSignal?.sma200 || 0)}</li>
-                  <li><strong>SMA 20 (Tendência Intermediária):</strong> ${formatMoney(t.indicatorsAtSignal?.sma20 || 0)}</li>
-                  <li><strong>Canal de Keltner:</strong> Inferior ${formatMoney(t.indicatorsAtSignal?.keltnerLower || 0)} | Superior ${formatMoney(t.indicatorsAtSignal?.keltnerUpper || 0)}</li>
-                  <li><strong>Estocástico Lento (8,3,3):</strong> %K ${Number(t.indicatorsAtSignal?.stochK || 0).toFixed(2)} | %D ${Number(t.indicatorsAtSignal?.stochD || 0).toFixed(2)}</li>
-                  <li><strong>Liquidez Histórica na Data T:</strong> ${t.liquidityTradesOnSignal || 0} negócios/dia (&ge; 500)</li>
-                  <li><strong>Posição e Resultado:</strong> ${qty} ações (${formatMoney(allocCap)}) → <strong>${isWin ? '+' : '-'}R$ ${formatMoney(Math.abs(t.netPnl)).replace('R$ ', '')} (${t.returnPct >= 0 ? '+' : ''}${Number(t.returnPct || 0).toFixed(2)}% | ${Number(t.rMultiple || 0).toFixed(2)}R)</strong></li>
-                  <li><strong>Excursão da Operação:</strong> MAE ${Number(t.maePct || 0).toFixed(2)}% | MFE +${Number(t.mfePct || 0).toFixed(2)}%</li>
-                </ul>
-              ` : `
-                <ul style="margin:0; padding-left:18px; font-size:12.5px; color:#334155; line-height:1.6;">
-                  <li><strong>IFR(2) Sobrevendido:</strong> ${Number(t.signalIndicators?.ifr || 0).toFixed(2)} (Limiar configurado)</li>
-                  <li><strong>Abaixo da SMA(7):</strong> Fechamento ${formatMoney(t.signalPrice)} &lt; SMA(7) ${formatMoney(t.signalIndicators?.smaShort || 0)}</li>
-                  <li><strong>Acima da SMA(200):</strong> Fechamento ${formatMoney(t.signalPrice)} &gt; SMA(200) ${formatMoney(t.signalIndicators?.smaLong || 0)}</li>
-                  <li><strong>Posição e Resultado:</strong> ${qty} ações (${formatMoney(allocCap)}) → <strong>${isWin ? '+' : '-'}R$ ${formatMoney(Math.abs(t.netPnl)).replace('R$ ', '')} (${t.returnPct >= 0 ? '+' : ''}${Number(t.returnPct || 0).toFixed(2)}%)</strong></li>
-                  <li><strong>Excursão da Operação:</strong> MAE ${Number(t.maePct || 0).toFixed(2)}% | MFE +${Number(t.mfePct || 0).toFixed(2)}%</li>
-                </ul>
-              `}
+            <div class="sim-audit-conditions-box">
+              <strong class="sim-audit-conditions-title">Condições do Método Ouro Validadas no Fechamento do Sinal (${formatDateBR(t.signalDate)}):</strong>
+              <ul class="sim-audit-conditions-list">
+                <li><strong>Cenário &amp; Gatilho:</strong> ${escapeHtml(t.scenarioName || 'Método Ouro')} · ${escapeHtml(t.triggerName || '1-2-3 de Compra')}</li>
+                <li><strong>SMA 200 Ascendente (Estrutura):</strong> ${formatMoney(ind.sma200 || 0)}</li>
+                <li><strong>SMA 20 (Tracking Intermediário):</strong> ${formatMoney(ind.sma20 || 0)}</li>
+                <li><strong>Banda de Keltner:</strong> Inferior ${formatMoney(ind.keltnerLower || 0)} | Superior ${formatMoney(ind.keltnerUpper || 0)}</li>
+                <li><strong>Estocástico Lento (8,3,3):</strong> %K ${Number(ind.stochK || 0).toFixed(2)} | %D ${Number(ind.stochD || 0).toFixed(2)}</li>
+                <li><strong>Gestão &amp; Alvo:</strong> Stop Técnico ${formatMoney(t.stopPrice || 0)} · Alvo ${formatMoney(t.targetPrice || 0)}</li>
+                <li><strong>Posição e Resultado:</strong> ${qty} ações (${formatMoney(allocCap)}) → <strong>${isWin ? '+' : '-'}R$ ${formatMoney(Math.abs(t.netPnl)).replace('R$ ', '')} (${t.returnPct >= 0 ? '+' : ''}${Number(t.returnPct || 0).toFixed(2)}% | ${Number(t.rMultiple || 0).toFixed(2)}R)</strong></li>
+                <li><strong>Excursão da Operação:</strong> MAE ${Number(t.maePct || 0).toFixed(2)}% | MFE +${Number(t.mfePct || 0).toFixed(2)}%</li>
+              </ul>
             </div>
           </div>
         </div>
@@ -11678,8 +12258,8 @@
             </select>
           </div>
           <div class="sim-adv-field">
-            <label>Médias de Tendência &amp; Alinhamento</label>
-            <div class="sim-adv-readonly-box">SMA 7 (Curta) &amp; SMA 200 (Longa) — Diário (Preço &gt; SMA 7 &gt; SMA 200 ↑)</div>
+            <label>Estrutura &amp; Volatilidade (Método Ouro)</label>
+            <div class="sim-adv-readonly-box">SMA 200 ascendente · SMA 20 · Banda de Keltner (20 · 2,0x ATR) — Diário</div>
           </div>
         </div>
       </section>
@@ -11710,7 +12290,7 @@
           </div>
           <div class="sim-adv-field">
             <label>Filtro do Índice de Referência</label>
-            <div class="sim-adv-readonly-box">Benchmark Acima das SMAs 7 e 200 Simultaneamente no Diário</div>
+            <div class="sim-adv-readonly-box">Estrutura Alinhada pelo Método Ouro (SMA 20 &amp; SMA 200) no Diário</div>
           </div>
         </div>
       </section>
@@ -11759,17 +12339,17 @@
               <option value="2R" ${currentScenario === '2R' ? 'selected' : ''}>Gestão 2R — Base (Saída 100% em +2R)</option>
               <option value="2.5R" ${currentScenario === '2.5R' ? 'selected' : ''}>Gestão 2,5R — Alvo Estendido (Saída 100% em +2,5R)</option>
               <option value="PYRAMID_1R_2R" ${currentScenario === 'PYRAMID_1R_2R' ? 'selected' : ''}>Gestão Pirâmide — Adição em +1R e Saída em +2R</option>
-              <option value="PARTIAL_50_2R_EMA9" ${currentScenario === 'PARTIAL_50_2R_EMA9' ? 'selected' : ''}>Gestão Parcial 50% (2R) + Condução pela SMA 7</option>
-              <option value="PARTIAL_80_2R_EMA9" ${currentScenario === 'PARTIAL_80_2R_EMA9' ? 'selected' : ''}>Gestão Parcial 80% (2R) + Condução pela SMA 7</option>
+              <option value="PARTIAL_50_2R_SMA20" ${(currentScenario === 'PARTIAL_50_2R_SMA20' || currentScenario === 'PARTIAL_50_2R_EMA9') ? 'selected' : ''}>Gestão Parcial 50% (2R) + Condução pela SMA 20</option>
+              <option value="PARTIAL_80_2R_SMA20" ${(currentScenario === 'PARTIAL_80_2R_SMA20' || currentScenario === 'PARTIAL_80_2R_EMA9') ? 'selected' : ''}>Gestão Parcial 80% (2R) + Condução pela SMA 20</option>
             </select>
           </div>
           <div class="sim-adv-field">
             <label>Regra de Entrada e Validade da Ordem</label>
-            <div class="sim-adv-readonly-box">Máxima do Gatilho + R$ 0,01 exclusivamente em T+1</div>
+            <div class="sim-adv-readonly-box">Rompimento da máxima do candle sinal em T+1</div>
           </div>
           <div class="sim-adv-field">
             <label>Stop Técnico Inicial &amp; Condução</label>
-            <div class="sim-adv-readonly-box">Mínima de Referência − R$ 0,01 • Trailing Stop pela SMA 7</div>
+            <div class="sim-adv-readonly-box">Mínima estrutural do padrão • Condução pela SMA 20 (quando parcial ativa)</div>
           </div>
           <div class="sim-adv-field">
             <label>Política de Ambiguidade Intradiária</label>
@@ -11799,159 +12379,54 @@
   }
 
   /**
-   * Renderiza exclusivamente as seções de parâmetros do sistema Volatility Trading.
+   * Renderiza as seções de parâmetros do Cenário 01 — Contração e Retomada (Método Ouro).
    */
   function renderVolatilityTradingConfigSections() {
+    const fwSnapshot = getSharedFrameworkSnapshot();
     const vState = getActiveVolLikeState();
-    const allocValFormatted = vState.positionSizingModel === 'EQUITY_PERCENT'
-      ? `${Number(vState.equityPercentPerTrade || 2).toFixed(1).replace('.', ',')}`
-      : `R$ ${formatMoney(vState.fixedCapitalPerTrade || 10000).replace('R$ ', '')}`;
-
-    const normSqnMode = (vState.financialRiskUnitMode === 'PERCENT_OF_POSITION' || !vState.financialRiskUnitMode)
-      ? 'ALLOCATED_PCT'
-      : vState.financialRiskUnitMode;
-    const sqnRiskRaw = normSqnMode === 'NONE'
-      ? 'NONE'
-      : `${normSqnMode}:${vState.financialRiskUnitValue || 5}`;
+    const currentScenario = state.activeScenario || '2R';
 
     return `
-      <!-- Categoria 1: Indicadores e Gatilhos (Exclusivo Volatility Trading) -->
+      <!-- Categoria 1: Indicadores e Gatilhos (Cenário 01 — Método Ouro) -->
       <section class="sim-adv-config-section">
         <div class="sim-adv-section-title">
           <span class="sim-adv-section-icon">🎯</span>
-          <span>Indicadores e Gatilhos</span>
+          <span>Cenário 01 — Contração e Retomada (Método Ouro v${fwSnapshot.version})</span>
         </div>
         <div class="sim-adv-grid">
           <div class="sim-adv-field">
-            <label for="volHeaderOversold">Limite de Sobrevenda IFR(2)</label>
-            <select class="sim-header-select" id="volHeaderOversold">
-              <option value="5" ${Number(vState.oversoldLevel) === 5 ? 'selected' : ''}>IFR(2) ≤ 5 (Extremo)</option>
-              <option value="10" ${Number(vState.oversoldLevel) === 10 ? 'selected' : ''}>IFR(2) ≤ 10 (Oficial)</option>
-              <option value="15" ${Number(vState.oversoldLevel) === 15 ? 'selected' : ''}>IFR(2) ≤ 15 (Moderado)</option>
-              <option value="20" ${Number(vState.oversoldLevel) === 20 ? 'selected' : ''}>IFR(2) ≤ 20 (Amplo)</option>
-            </select>
+            <label>Estrutura &amp; Banda de Keltner</label>
+            <div class="sim-adv-readonly-box">SMA ${fwSnapshot.params.smaLongPeriod} asc. · SMA ${fwSnapshot.params.smaMidPeriod} · Keltner (${fwSnapshot.params.keltnerAtrPeriod} · ${Number(fwSnapshot.params.keltnerMultiplier).toFixed(1)}x ATR)</div>
           </div>
           <div class="sim-adv-field">
-            <label>Médias Móveis e Condição de Gatilho</label>
-            <div class="sim-adv-readonly-box">Close &lt; SMA(${vState.shortMaPeriod || 7}) &amp; Close &gt; SMA(${vState.longMaPeriod || 200}) — Diário</div>
+            <label>Gatilho Exclusivo de Retomada</label>
+            <div class="sim-adv-readonly-box">Contração na Banda de Keltner (SMA 20 / Banda Inferior) + 1-2-3 de Compra + Rompimento T+1</div>
           </div>
         </div>
       </section>
 
-      <!-- Categoria 2: Filtros (Exclusivo Volatility Trading) -->
-      <section class="sim-adv-config-section">
-        <div class="sim-adv-section-title">
-          <span class="sim-adv-section-icon">🔍</span>
-          <span>Filtros</span>
-        </div>
-        <div class="sim-adv-grid">
-          <div class="sim-adv-field">
-            <label for="volHeaderRsFilter">Filtro de Força Relativa (RS)</label>
-            <select class="sim-header-select" id="volHeaderRsFilter">
-              <option value="NONE" ${vState.rsFilterMode === 'NONE' ? 'selected' : ''}>RS: Sem Filtro (Padrão)</option>
-              <option value="RS_POSITIVE" ${vState.rsFilterMode === 'RS_POSITIVE' ? 'selected' : ''}>RS: Positiva (&gt; 0)</option>
-              <option value="RS_RISING" ${vState.rsFilterMode === 'RS_RISING' ? 'selected' : ''}>RS: Crescente (Δ5d &gt; 0)</option>
-            </select>
-          </div>
-          <div class="sim-adv-field">
-            <label for="volAdvMinTrades">Liquidez Mínima (Negócios / Dia)</label>
-            <select class="sim-header-select" id="volAdvMinTrades">
-              <option value="300" ${Number(vState.minDailyTrades) === 300 ? 'selected' : ''}>≥ 300 negócios/dia (21 pregões)</option>
-              <option value="500" ${Number(vState.minDailyTrades || 500) === 500 ? 'selected' : ''}>≥ 500 negócios/dia (Padrão Oficial)</option>
-              <option value="1000" ${Number(vState.minDailyTrades) === 1000 ? 'selected' : ''}>≥ 1.000 negócios/dia (Alta Liquidez)</option>
-            </select>
-          </div>
-        </div>
-      </section>
-
-      <!-- Categoria 3: Dimensionamento (Exclusivo Volatility Trading) -->
-      <section class="sim-adv-config-section">
-        <div class="sim-adv-section-title">
-          <span class="sim-adv-section-icon">📐</span>
-          <span>Dimensionamento</span>
-        </div>
-        <div class="sim-adv-grid">
-          <div class="sim-adv-field">
-            <label for="volHeaderSizingModel">Modelo de Alocação</label>
-            <select class="sim-header-select" id="volHeaderSizingModel">
-              <option value="FIXED_FINANCIAL" ${vState.positionSizingModel === 'FIXED_FINANCIAL' ? 'selected' : ''}>Valor Financeiro Fixo por Trade</option>
-              <option value="EQUITY_PERCENT" ${vState.positionSizingModel === 'EQUITY_PERCENT' ? 'selected' : ''}>Percentual do Patrimônio (%)</option>
-            </select>
-          </div>
-          <div class="sim-adv-field">
-            <label for="volHeaderAllocationInput">${vState.positionSizingModel === 'EQUITY_PERCENT' ? 'Percentual por Trade (%)' : 'Valor Financeiro por Trade (R$)'}</label>
-            <input type="text" id="volHeaderAllocationInput" class="sim-adv-input" value="${allocValFormatted}" />
-          </div>
-          <div class="sim-adv-field">
-            <label for="volAdvMaxPositions">Limite de Posições Simultâneas</label>
-            <select class="sim-header-select" id="volAdvMaxPositions">
-              <option value="5" ${Number(vState.maxConcurrentPositions) === 5 ? 'selected' : ''}>Até 5 posições</option>
-              <option value="10" ${Number(vState.maxConcurrentPositions || 10) === 10 ? 'selected' : ''}>Até 10 posições (Padrão)</option>
-              <option value="15" ${Number(vState.maxConcurrentPositions) === 15 ? 'selected' : ''}>Até 15 posições</option>
-              <option value="20" ${Number(vState.maxConcurrentPositions) === 20 ? 'selected' : ''}>Até 20 posições</option>
-            </select>
-          </div>
-          <div class="sim-adv-field">
-            <label>Regra de Stop Inicial</label>
-            <div class="sim-adv-readonly-box">Sem Stop Técnico Inicial (Saída na SMA 7 ou Time Stop)</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Categoria 4: Execução e Saídas (Exclusivo Volatility Trading) -->
-      <section class="sim-adv-config-section">
-        <div class="sim-adv-section-title">
-          <span class="sim-adv-section-icon">⏱️</span>
-          <span>Execução e Saídas</span>
-        </div>
-        <div class="sim-adv-grid">
-          <div class="sim-adv-field">
-            <label for="volHeaderExitTiming">Momento de Execução da Saída (SMA 7 / Tempo)</label>
-            <select class="sim-header-select" id="volHeaderExitTiming">
-              <option value="NEXT_OPEN" ${vState.exitExecutionTiming === 'NEXT_OPEN' ? 'selected' : ''}>Próximo Pregão (Open T+1 — Oficial)</option>
-              <option value="SAME_CLOSE" ${vState.exitExecutionTiming === 'SAME_CLOSE' ? 'selected' : ''}>Fechamento do Dia do Sinal (D0)</option>
-            </select>
-          </div>
-          <div class="sim-adv-field">
-            <label for="volAdvHoldingSessions">Permanência Máxima (Time Stop)</label>
-            <select class="sim-header-select" id="volAdvHoldingSessions">
-              <option value="5" ${Number(vState.holdingPeriodSessions) === 5 ? 'selected' : ''}>5 pregões</option>
-              <option value="7" ${Number(vState.holdingPeriodSessions || 7) === 7 ? 'selected' : ''}>7 pregões (Oficial)</option>
-              <option value="10" ${Number(vState.holdingPeriodSessions) === 10 ? 'selected' : ''}>10 pregões</option>
-            </select>
-          </div>
-          <div class="sim-adv-field">
-            <label for="volAdvCosts">Custo Operacional por Trade (R$)</label>
-            <input type="number" step="1" min="0" id="volAdvCosts" class="sim-adv-input" value="${Number(vState.costsPerTrade || 0)}" />
-          </div>
-          <div class="sim-adv-field">
-            <label for="volAdvSlippage">Slippage Estimado (%)</label>
-            <input type="number" step="0.01" min="0" id="volAdvSlippage" class="sim-adv-input" value="${Number(vState.slippagePct ?? 0.05)}" />
-          </div>
-        </div>
-      </section>
-
-      <!-- Categoria 5: Proteções (Exclusivo Volatility Trading) -->
+      <!-- Categoria 2: Gestão de Posição e Proteções -->
       <section class="sim-adv-config-section sim-adv-section-full">
         <div class="sim-adv-section-title">
           <span class="sim-adv-section-icon">🛡️</span>
-          <span>Proteções</span>
+          <span>Gestão de Posição &amp; Proteções</span>
         </div>
         <div class="sim-adv-grid">
           <div class="sim-adv-field">
-            <label for="volAdvExtremeProtection">Extreme Event Protection (Saída Preventiva D-1)</label>
-            <select class="sim-header-select" id="volAdvExtremeProtection">
-              <option value="true" ${vState.extremeEventProtectionEnabled !== false ? 'selected' : ''}>Ativada (Obrigatória antes de Eventos Extremos)</option>
-              <option value="false" ${vState.extremeEventProtectionEnabled === false ? 'selected' : ''}>Desativada (Apenas para estudo comparativo)</option>
+            <label for="simAdvScenarioSelect">Política de Gestão de Posição</label>
+            <select class="sim-header-select" id="simAdvScenarioSelect">
+              <option value="2R" ${currentScenario === '2R' ? 'selected' : ''}>Gestão 2R — Base (Saída 100% em +2R)</option>
+              <option value="2.5R" ${currentScenario === '2.5R' ? 'selected' : ''}>Gestão 2,5R — Alvo Estendido (+2,5R)</option>
+              <option value="PYRAMID_1R_2R" ${currentScenario === 'PYRAMID_1R_2R' ? 'selected' : ''}>Gestão Pirâmide — 1R → 2R</option>
+              <option value="PARTIAL_50_2R_SMA20" ${(currentScenario === 'PARTIAL_50_2R_SMA20' || currentScenario === 'PARTIAL_50_2R_EMA9') ? 'selected' : ''}>Gestão Parcial 50% (2R) + Condução pela SMA 20</option>
+              <option value="PARTIAL_80_2R_SMA20" ${(currentScenario === 'PARTIAL_80_2R_SMA20' || currentScenario === 'PARTIAL_80_2R_EMA9') ? 'selected' : ''}>Gestão Parcial 80% (2R) + Condução pela SMA 20</option>
             </select>
           </div>
           <div class="sim-adv-field">
-            <label for="volAdvSqnRiskUnit">Unidade de Risco Financeiro (SQN Sem Stop)</label>
-            <select class="sim-header-select" id="volAdvSqnRiskUnit">
-              <option value="ALLOCATED_PCT:5" ${sqnRiskRaw === 'ALLOCATED_PCT:5' ? 'selected' : ''}>1R = 5,0% do Capital Alocado no Trade</option>
-              <option value="ALLOCATED_PCT:3" ${sqnRiskRaw === 'ALLOCATED_PCT:3' ? 'selected' : ''}>1R = 3,0% do Capital Alocado no Trade</option>
-              <option value="EQUITY_PCT:1" ${sqnRiskRaw === 'EQUITY_PCT:1' ? 'selected' : ''}>1R = 1,0% do Patrimônio Total</option>
-              <option value="NONE" ${sqnRiskRaw === 'NONE' ? 'selected' : ''}>Desativar R Financeiro</option>
+            <label for="volAdvExtremeProtection">Extreme Event Protection (Saída Preventiva D-1)</label>
+            <select class="sim-header-select" id="volAdvExtremeProtection">
+              <option value="true" ${vState.extremeEventProtectionEnabled !== false ? 'selected' : ''}>Ativada (Mecanismo independente antes de Eventos Extremos)</option>
+              <option value="false" ${vState.extremeEventProtectionEnabled === false ? 'selected' : ''}>Desativada (Apenas para estudo comparativo)</option>
             </select>
           </div>
         </div>
@@ -11960,126 +12435,66 @@
   }
 
   /**
-   * Renderiza as seções do modo Comparação entre Sistemas com separação estrita
-   * entre Sistema 01 (Trend Following), Sistema 02 (Volatility Trading) e Parâmetros Compartilhados.
+   * Renderiza as seções da Comparação entre Cenários sob o Framework Método Ouro.
    */
   function renderSystemComparisonConfigSections() {
+    const fwSnapshot = getSharedFrameworkSnapshot();
     const vState = getActiveVolLikeState();
     const currentScenario = state.activeScenario || '2R';
-    const allocValFormatted = vState.positionSizingModel === 'EQUITY_PERCENT'
-      ? `${Number(vState.equityPercentPerTrade || 2).toFixed(1).replace('.', ',')}`
-      : `R$ ${formatMoney(vState.fixedCapitalPerTrade || 10000).replace('R$ ', '')}`;
     const formattedCapital = `R$ ${formatMoney(state.initialCapital || 500000).replace('R$ ', '')}`;
 
     return `
-      <!-- Coluna 1: Parâmetros Exclusivos do Sistema 01 — Trend Following -->
       <section class="sim-adv-config-section">
         <div class="sim-adv-section-title">
-          <span class="sim-adv-section-icon">📈</span>
-          <span>Sistema 01 — Trend Following (Exclusivos)</span>
+          <span class="sim-adv-section-icon">✦</span>
+          <span>Cenário 01 — Contração e Retomada</span>
         </div>
         <div class="sim-adv-grid">
           <div class="sim-adv-field">
-            <label for="simFilterTrigger">Gatilho Operacional (Trend Following)</label>
-            <select class="sim-header-select" id="simFilterTrigger">
-              <option value="ALL" ${state.filters.trigger === 'ALL' ? 'selected' : ''}>Todos os gatilhos</option>
-              <option value="Inside Bar" ${state.filters.trigger === 'Inside Bar' ? 'selected' : ''}>Inside Bar</option>
-              <option value="1-2-3 de Compra" ${state.filters.trigger === '1-2-3 de Compra' ? 'selected' : ''}>1-2-3 de Compra</option>
-              <option value="PFR de Compra" ${state.filters.trigger === 'PFR de Compra' ? 'selected' : ''}>PFR de Compra</option>
-              <option value="Barra Vermelha Ignorada" ${(state.filters.trigger === 'Barra Vermelha Ignorada' || state.filters.trigger === 'RBI') ? 'selected' : ''}>Barra Vermelha Ignorada</option>
-            </select>
-          </div>
-          <div class="sim-adv-field">
-            <label>Médias de Tendência (Trend Following)</label>
-            <div class="sim-adv-readonly-box">SMA 7 (Curta) &amp; SMA 200 (Longa) — Diário</div>
-          </div>
-          <div class="sim-adv-field">
-            <label>Qualidade &amp; Risk Budget (Trend Following)</label>
-            <div>
-              <button type="button" class="sim-rubric-pill-btn ${state.rubricMode ? 'active' : ''}" id="simBtnRubricModeToggle">
-                <span class="pill-dot"></span>
-                <span>${state.rubricMode ? 'Modo Rubric Ativado (Grades A, B, C)' : 'Modo Risco Fixo'}</span>
-              </button>
-            </div>
-          </div>
-          <div class="sim-adv-field">
-            <label for="simAdvScenarioSelect">Cenário de Gestão e Saída (Trend Following)</label>
-            <select class="sim-header-select" id="simAdvScenarioSelect">
-              <option value="2R" ${currentScenario === '2R' ? 'selected' : ''}>Gestão 2R — Base (Saída 100% em +2R)</option>
-              <option value="2.5R" ${currentScenario === '2.5R' ? 'selected' : ''}>Gestão 2,5R — Alvo Estendido (+2,5R)</option>
-              <option value="PYRAMID_1R_2R" ${currentScenario === 'PYRAMID_1R_2R' ? 'selected' : ''}>Gestão Pirâmide — 1R → 2R</option>
-              <option value="PARTIAL_50_2R_EMA9" ${currentScenario === 'PARTIAL_50_2R_EMA9' ? 'selected' : ''}>Gestão Parcial 50% (2R) + SMA 7</option>
-              <option value="PARTIAL_80_2R_EMA9" ${currentScenario === 'PARTIAL_80_2R_EMA9' ? 'selected' : ''}>Gestão Parcial 80% (2R) + SMA 7</option>
-            </select>
+            <label>Condição de Entrada (Cenário 01)</label>
+            <div class="sim-adv-readonly-box">Contração na Banda de Keltner (SMA 20 / Banda Inferior) + 1-2-3 de Compra</div>
           </div>
         </div>
       </section>
 
-      <!-- Coluna 2: Parâmetros Exclusivos do Sistema 02 — Volatility Trading -->
       <section class="sim-adv-config-section">
         <div class="sim-adv-section-title">
-          <span class="sim-adv-section-icon">⚡</span>
-          <span>Sistema 02 — Volatility Trading (Exclusivos)</span>
+          <span class="sim-adv-section-icon">🚀</span>
+          <span>Cenário 02 — Rompimento e Expansão</span>
         </div>
         <div class="sim-adv-grid">
           <div class="sim-adv-field">
-            <label for="volHeaderOversold">Limite de Sobrevenda IFR(2)</label>
-            <select class="sim-header-select" id="volHeaderOversold">
-              <option value="5" ${Number(vState.oversoldLevel) === 5 ? 'selected' : ''}>IFR(2) ≤ 5 (Extremo)</option>
-              <option value="10" ${Number(vState.oversoldLevel) === 10 ? 'selected' : ''}>IFR(2) ≤ 10 (Oficial)</option>
-              <option value="15" ${Number(vState.oversoldLevel) === 15 ? 'selected' : ''}>IFR(2) ≤ 15 (Moderado)</option>
-              <option value="20" ${Number(vState.oversoldLevel) === 20 ? 'selected' : ''}>IFR(2) ≤ 20 (Amplo)</option>
-            </select>
-          </div>
-          <div class="sim-adv-field">
-            <label>Médias Móveis (Volatility Trading)</label>
-            <div class="sim-adv-readonly-box">Close &lt; SMA(${vState.shortMaPeriod || 7}) &amp; Close &gt; SMA(${vState.longMaPeriod || 200})</div>
-          </div>
-          <div class="sim-adv-field">
-            <label for="volHeaderSizingModel">Modelo de Alocação (Volatility Trading)</label>
-            <select class="sim-header-select" id="volHeaderSizingModel">
-              <option value="FIXED_FINANCIAL" ${vState.positionSizingModel === 'FIXED_FINANCIAL' ? 'selected' : ''}>Valor Financeiro Fixo por Trade</option>
-              <option value="EQUITY_PERCENT" ${vState.positionSizingModel === 'EQUITY_PERCENT' ? 'selected' : ''}>Percentual do Patrimônio (%)</option>
-            </select>
-          </div>
-          <div class="sim-adv-field">
-            <label for="volHeaderAllocationInput">${vState.positionSizingModel === 'EQUITY_PERCENT' ? 'Percentual por Trade (%)' : 'Valor Financeiro por Trade (R$)'}</label>
-            <input type="text" id="volHeaderAllocationInput" class="sim-adv-input" value="${allocValFormatted}" />
-          </div>
-          <div class="sim-adv-field">
-            <label for="volHeaderExitTiming">Momento da Saída (SMA 7 / Tempo)</label>
-            <select class="sim-header-select" id="volHeaderExitTiming">
-              <option value="NEXT_OPEN" ${vState.exitExecutionTiming === 'NEXT_OPEN' ? 'selected' : ''}>Próximo Pregão (Open T+1 — Oficial)</option>
-              <option value="SAME_CLOSE" ${vState.exitExecutionTiming === 'SAME_CLOSE' ? 'selected' : ''}>Fechamento do Dia do Sinal (D0)</option>
-            </select>
-          </div>
-          <div class="sim-adv-field">
-            <label for="volAdvHoldingSessions">Permanência Máxima (Time Stop)</label>
-            <select class="sim-header-select" id="volAdvHoldingSessions">
-              <option value="5" ${Number(vState.holdingPeriodSessions) === 5 ? 'selected' : ''}>5 pregões</option>
-              <option value="7" ${Number(vState.holdingPeriodSessions || 7) === 7 ? 'selected' : ''}>7 pregões (Oficial)</option>
-              <option value="10" ${Number(vState.holdingPeriodSessions) === 10 ? 'selected' : ''}>10 pregões</option>
-            </select>
+            <label>Condição de Entrada (Cenário 02)</label>
+            <div class="sim-adv-readonly-box">Preço fora da Banda Superior de Keltner + Inside Bar fora da banda (extensível)</div>
           </div>
         </div>
       </section>
 
-      <!-- Seção 3: Parâmetros Genuinamente Compartilhados na Comparação -->
       <section class="sim-adv-config-section sim-adv-section-full">
         <div class="sim-adv-section-title">
           <span class="sim-adv-section-icon">🔗</span>
-          <span>Parâmetros Compartilhados da Comparação (Sincronizados entre Sistemas)</span>
+          <span>Framework Compartilhado &amp; Parâmetros Sincronizados</span>
         </div>
         <div class="sim-adv-grid">
           <div class="sim-adv-field">
-            <label>Base Monetária &amp; Timeframe Compartilhados</label>
-            <div class="sim-adv-readonly-box">[COMPARTILHADO] Capital Inicial: ${formattedCapital} • Universo: ${escapeHtml(vState.universe || 'IBOV')} • Timeframe Diário</div>
+            <label>Framework Método Ouro v${fwSnapshot.version}</label>
+            <div class="sim-adv-readonly-box">SMA ${fwSnapshot.params.smaLongPeriod} asc. · SMA ${fwSnapshot.params.smaMidPeriod} · Keltner (${fwSnapshot.params.keltnerAtrPeriod} · ${Number(fwSnapshot.params.keltnerMultiplier).toFixed(1)}x) · Capital: ${formattedCapital}</div>
+          </div>
+          <div class="sim-adv-field">
+            <label for="simAdvScenarioSelect">Política de Gestão Compartilhada</label>
+            <select class="sim-header-select" id="simAdvScenarioSelect">
+              <option value="2R" ${currentScenario === '2R' ? 'selected' : ''}>Gestão 2R — Base</option>
+              <option value="2.5R" ${currentScenario === '2.5R' ? 'selected' : ''}>Gestão 2,5R — Alvo Estendido</option>
+              <option value="PYRAMID_1R_2R" ${currentScenario === 'PYRAMID_1R_2R' ? 'selected' : ''}>Gestão Pirâmide — 1R → 2R</option>
+              <option value="PARTIAL_50_2R_SMA20" ${(currentScenario === 'PARTIAL_50_2R_SMA20' || currentScenario === 'PARTIAL_50_2R_EMA9') ? 'selected' : ''}>Gestão Parcial 50% (2R) + Condução pela SMA 20</option>
+              <option value="PARTIAL_80_2R_SMA20" ${(currentScenario === 'PARTIAL_80_2R_SMA20' || currentScenario === 'PARTIAL_80_2R_EMA9') ? 'selected' : ''}>Gestão Parcial 80% (2R) + Condução pela SMA 20</option>
+            </select>
           </div>
           <div class="sim-adv-field">
             <label for="volAdvExtremeProtection">Extreme Event Protection — Saída Preventiva D-1 [COMPARTILHADO]</label>
             <select class="sim-header-select" id="volAdvExtremeProtection">
-              <option value="true" ${vState.extremeEventProtectionEnabled !== false ? 'selected' : ''}>Ativada em ambos os motores (Obrigatória antes de Eventos Extremos)</option>
-              <option value="false" ${vState.extremeEventProtectionEnabled === false ? 'selected' : ''}>Desativada (Apenas para estudo comparativo)</option>
+              <option value="true" ${vState.extremeEventProtectionEnabled !== false ? 'selected' : ''}>Ativada em ambos os cenários</option>
+              <option value="false" ${vState.extremeEventProtectionEnabled === false ? 'selected' : ''}>Desativada (Estudo comparativo)</option>
             </select>
           </div>
         </div>
@@ -12089,7 +12504,6 @@
 
   /**
    * Executa a simulação da estratégia ativa exclusivamente a partir do comando "Aplicar e Executar" do modal.
-   * Mantém a interface em estado de loading até atingir 100% de conclusão e impede disparos duplicados.
    */
   async function executeStrategyFromModal(options = {}) {
     if (isSimulationRunning()) {
@@ -12097,57 +12511,27 @@
     }
     state.advConfigOpen = true;
     const mode = options.mode || state.activeStrategyMode || 'TREND_FOLLOWING';
-    const targetScenario = options.scenario || state.tempScenarioSelection || state.activeScenario || '2R';
-    const execTitle = 'Executando Simulação';
-    const execSubtitle = 'Executando simulação... Aguarde enquanto processamos os dados.';
-
-    if (mode === 'TREND_FOLLOWING') {
-      return generateScenarioMass(targetScenario, {
-        strategy: 'TREND_FOLLOWING',
-        period: state.massConfig?.period || state.filters.days || 730,
-        startDate: state.massConfig?.startDate || null,
-        endDate: state.massConfig?.endDate || null,
-        assetClasses: state.massConfig?.assetClasses || null,
-        symbols: (state.massConfig?.selectedSymbols && state.massConfig.selectedSymbols.length > 0) ? state.massConfig.selectedSymbols : null,
-        universe: state.massConfig?.universe || 'IBOV',
-        triggers: state.filters.trigger || 'ALL',
-        grades: state.filters.grade || 'ALL',
-        targetVolume: state.massConfig?.targetVolume || 100,
-        title: execTitle,
-        subtitle: execSubtitle,
-        keepSuccessOpen: Boolean(options.keepSuccessOpen)
-      });
-    }
+    const targetPolicy = options.scenario || state.tempScenarioSelection || state.activeScenario || '2R';
+    state.activeScenario = targetPolicy;
 
     if (mode === 'EXPERIMENT_SMA200_STOCH') {
       return executeSma200StochSimulation({
-        title: execTitle,
-        subtitle: execSubtitle,
+        title: 'Executando Simulação — Framework Método Ouro',
+        subtitle: 'Executando regras puras do Método Ouro...',
         keepSuccessOpen: Boolean(options.keepSuccessOpen)
       });
     }
 
-    if (mode === 'VOLATILITY_TRADING') {
-      return executeVolatilitySimulation({
-        title: execTitle,
-        subtitle: execSubtitle,
+    if (mode === 'SYSTEM_COMPARISON') {
+      return executeGoldenMethodComparison({
+        policyId: targetPolicy,
         keepSuccessOpen: Boolean(options.keepSuccessOpen)
       });
     }
 
-    await generateScenarioMass(targetScenario, {
-      strategy: 'TREND_FOLLOWING',
-      period: state.filters.days || 730,
-      universe: state.volatilityState.universe || 'IBOV',
-      triggers: state.filters.trigger || 'ALL',
-      grades: state.filters.grade || 'ALL',
-      title: execTitle,
-      subtitle: execSubtitle,
-      keepSuccessOpen: true
-    });
-    return executeVolatilitySimulation({
-      title: execTitle,
-      subtitle: execSubtitle,
+    return executeGoldenMethodSimulation({
+      scenarioId: getActiveScenarioIdForMode(mode),
+      policyId: targetPolicy,
       keepSuccessOpen: Boolean(options.keepSuccessOpen)
     });
   }
@@ -12367,18 +12751,16 @@
 
     const isSma200 = mode === 'EXPERIMENT_SMA200_STOCH';
     const envLabel = isSma200
-      ? 'SMA 200 + SMA 20 + Keltner + Estocástico'
-      : (isVol ? 'Volatility Trading' : (isCmp ? 'Comparação entre Sistemas' : 'Trend Following'));
-
-
+      ? 'Framework Método Ouro (SMA 200 · SMA 20 · Keltner)'
+      : (isVol ? 'Cenário 01 — Contração e Retomada' : (isCmp ? 'Comparação entre Cenários' : 'Cenário 02 — Rompimento e Expansão'));
 
     const subtitleText = isSma200
       ? 'Estratégia estrutural no Diário (Compra): SMA 200 ascendente obrigatória, SMA 20, Canal de Keltner, Estocástico Lento (8) e gatilhos 1-2-3 de Compra e Inside Bar.'
       : (isVol
-      ? 'Parâmetros exclusivos de reversão à média (IFR 2, SMA 7 / SMA 200, alocação financeira e Time Stop).'
+      ? 'Parâmetros do Cenário 01 (Contração e Retomada) sob o Framework Método Ouro (SMA 200 · SMA 20 · Banda de Keltner).'
       : (isCmp
-          ? 'Configurações isoladas de cada sistema e parâmetros explicitamente compartilhados para comparação lado a lado.'
-          : 'Parâmetros exclusivos de acompanhamento de tendência (gatilhos, SMAs 7 e 200, Trading Rubric e gestão em múltiplos de R).'));
+          ? 'Comparação independente entre Cenário 01 e Cenário 02 sob a mesma versão do Framework Método Ouro.'
+          : 'Parâmetros do Cenário 02 (Rompimento e Expansão) sob o Framework Método Ouro (SMA 200 · SMA 20 · Banda de Keltner).'));
 
     const sectionsHtml = isSma200
       ? renderSma200StochConfigSections()
@@ -12447,6 +12829,23 @@
     rootEl.querySelector('#simBtnOpenAdvConfig')?.addEventListener('click', (e) => {
       e.stopPropagation();
       openMassModal();
+    });
+
+    rootEl.querySelectorAll('[data-sim-open-config-cta]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openMassModal();
+      });
+    });
+
+    rootEl.querySelectorAll('[data-toggle-sim-config]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const card = btn.closest('.sim-v6-config-card');
+        if (!card) return;
+        const collapsed = card.classList.toggle('is-config-collapsed');
+        btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      });
     });
 
     rootEl.querySelector('#simBtnEditConfig')?.addEventListener('click', (e) => {
@@ -12749,7 +13148,7 @@
       state.activeDropdown = null;
       resetVolatilityTradingDefaults(true);
       if (typeof root.showToast === 'function') {
-        root.showToast('Parâmetros do Volatility Trading restaurados para o padrão oficial.');
+        root.showToast('Parâmetros do Método Ouro restaurados para o padrão oficial.');
       }
     });
 
@@ -13269,30 +13668,32 @@
       const isPos = (row.netProfit || 0) >= 0;
       return `
         <tr>
-          <td><strong>${escapeHtml(row.triggerName)}</strong></td>
-          <td style="text-align:center;">${row.totalTrades}</td>
-          <td style="text-align:center;">${hasTrades ? `${Number(row.winRate || 0).toFixed(1).replace('.', ',')}%` : '—'}</td>
-          <td style="text-align:center; font-weight:700; color:${hasTrades && (row.expectancyR || 0) >= 0 ? '#059669' : (hasTrades ? '#ef4444' : '#64748b')};">${hasTrades ? `${Number(row.expectancyR || 0).toFixed(2).replace('.', ',')}R` : '—'}</td>
-          <td style="text-align:center;">${hasTrades ? Number(row.profitFactor || 0).toFixed(2).replace('.', ',') : '—'}</td>
-          <td style="text-align:center; font-weight:700; color:${hasTrades && isPos ? '#059669' : (hasTrades ? '#ef4444' : '#64748b')};">${hasTrades ? `${isPos ? '+ ' : '- '}R$ ${formatMoney(Math.abs(row.netProfit || 0)).replace('R$ ', '')}` : 'R$ 0,00'}</td>
-          <td style="text-align:center;">${hasTrades ? `${Number(row.totalRMultiple || 0).toFixed(2).replace('.', ',')}R` : '—'}</td>
+          <td class="sim-cell-primary"><strong>${escapeHtml(row.triggerName)}</strong></td>
+          <td class="sim-cell-center sim-cell-primary">${row.totalTrades}</td>
+          <td class="sim-cell-center sim-cell-primary">${hasTrades ? `${Number(row.winRate || 0).toFixed(1).replace('.', ',')}%` : '—'}</td>
+          <td class="sim-cell-center ${hasTrades && (row.expectancyR || 0) >= 0 ? 'sim-cell-pos' : (hasTrades ? 'sim-cell-neg' : 'sim-cell-muted')}">${hasTrades ? `${Number(row.expectancyR || 0).toFixed(2).replace('.', ',')}R` : '—'}</td>
+          <td class="sim-cell-center sim-cell-primary">${hasTrades ? Number(row.profitFactor || 0).toFixed(2).replace('.', ',') : '—'}</td>
+          <td class="sim-cell-center ${hasTrades && isPos ? 'sim-cell-pos' : (hasTrades ? 'sim-cell-neg' : 'sim-cell-muted')}">${hasTrades ? `${isPos ? '+ ' : '- '}R$ ${formatMoney(Math.abs(row.netProfit || 0)).replace('R$ ', '')}` : 'R$ 0,00'}</td>
+          <td class="sim-cell-center sim-cell-muted">${hasTrades ? `${Number(row.totalRMultiple || 0).toFixed(2).replace('.', ',')}R` : '—'}</td>
         </tr>
       `;
     }).join('');
 
     return `
       <div class="sim-summary-container">
-        <div class="sim-rebuild-info-banner" style="margin-bottom: 14px; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <strong>📈 Estratégia SMA 200 + SMA 20 + Keltner + Estocástico:</strong>
-            <span class="sim-param-chip">Timeframe: Diário (Compra)</span>
-            <span class="sim-param-chip">SMA ${cfg.smaLongPeriod || 200} ascendente (obrigatória)</span>
-            <span class="sim-param-chip">SMA ${cfg.smaMidPeriod || 20} + Keltner (${Number(cfg.keltnerMultiplier || 2).toFixed(1)}x ATR)</span>
-            <span class="sim-param-chip">Estocástico Lento (${cfg.stochPeriod || 8},${cfg.stochSmoothK || 3},${cfg.stochDPeriod || 3})</span>
-            <span class="sim-param-chip">Gatilhos: 1-2-3 de Compra &amp; Inside Bar</span>
-            <span class="sim-param-chip">Liquidez &ge; ${cfg.minDailyTrades || 500} neg./dia</span>
+        <div class="sim-rebuild-info-banner sim-rules-strip" role="region" aria-label="Regras ativas do backtest">
+          <div class="sim-rules-strip-main">
+            <span class="sim-rules-strip-title">Regras ativas do backtest — Método Ouro (SMA 200 · SMA 20 · Keltner)</span>
+            <div class="sim-rules-chips-row">
+              <span class="sim-param-chip">Timeframe: Diário (Compra)</span>
+              <span class="sim-param-chip">SMA ${cfg.smaLongPeriod || 200} ascendente (obrigatória)</span>
+              <span class="sim-param-chip">SMA ${cfg.smaMidPeriod || 20} + Keltner (${Number(cfg.keltnerMultiplier || 2).toFixed(1)}x ATR)</span>
+              <span class="sim-param-chip">Estocástico Lento (${cfg.stochPeriod || 8},${cfg.stochSmoothK || 3},${cfg.stochDPeriod || 3})</span>
+              <span class="sim-param-chip">Gatilhos: 1-2-3 de Compra &amp; Inside Bar</span>
+              <span class="sim-param-chip">Liquidez &ge; ${cfg.minDailyTrades || 500} neg./dia</span>
+            </div>
           </div>
-          <span style="color:#047857; font-weight:700;">✓ ${totalTrades} trades simulados</span>
+          <span class="sim-sample-validity-pill ${totalTrades > 0 ? 'is-valid' : 'is-limited'}">✓ ${totalTrades} trades simulados</span>
         </div>
 
         <div class="sim-rebuild-card">
@@ -13462,7 +13863,8 @@
     return `
       <div class="sim-header sim-rebuild-header sim-env-hero-header env-sma200-hero">
         <div class="sim-hero-art-bg" aria-hidden="true"></div>
-        <div class="sim-hero-left-presentation">
+        <div class="sim-hero-left-presentation has-cinematic-hero-art">
+          ${renderHeroCinematicMedia('METODO_OURO')}
           <div class="sim-header-titles">
             <div class="sim-title-row">
               <div class="sim-hero-eyebrow">

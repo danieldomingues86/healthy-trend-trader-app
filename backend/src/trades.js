@@ -13,6 +13,7 @@ const FuturesContractsModel = require('../../frontend/futures-contracts-model');
 const priceAction = require('./price-action');
 const PriceActionRubricModel = require('../../frontend/price-action-rubric-model');
 const OperationalScenariosModel = require('../../frontend/operational-scenarios-model');
+const TradeVisualCaptureModel = require('../../frontend/trade-visual-capture-model');
 let tickerChart = null;
 try {
   tickerChart = require('./ticker-chart');
@@ -204,7 +205,10 @@ function normalizePlan(payload = {}) {
       contractMult: FuturesContractsModel.isFuturesMarket(payload.market)
         ? FuturesContractsModel.resolveContractSpec(ticker, payload.contractMultiplier ?? payload.contractMult).multiplier
         : 1,
-      tradeContext: (payload.tradeContext && typeof payload.tradeContext === 'object') ? payload.tradeContext : null
+      tradeContext: (payload.tradeContext && typeof payload.tradeContext === 'object') ? payload.tradeContext : null,
+      ...(Array.isArray(payload.visualSnapshots) && payload.visualSnapshots.length
+        ? { visualSnapshots: TradeVisualCaptureModel.normalizeSnapshotList(payload.visualSnapshots) }
+        : {})
     },
     entryTimestamp: entryTimestamp(payload.entryDate)
   };
@@ -328,8 +332,8 @@ async function createPlan(userId, payload = {}) {
         }
       }
     }
-    const wsRes = await client.query('SELECT state FROM app.workspace_state WHERE user_id = $1', [userId]);
-    const missionState = wsRes.rows[0]?.state?.missionState;
+    const wsRes = await client.query("SELECT state->'missionState' AS mission_state FROM app.workspace_state WHERE user_id = $1", [userId]);
+    const missionState = wsRes.rows[0]?.mission_state ?? wsRes.rows[0]?.state?.missionState;
     if (isMissionStateActive(missionState)) {
       const equity = await getAccountEquity(userId, client);
       validateMissionRisk(plan, missionState, equity);
@@ -1520,6 +1524,7 @@ async function duplicateTrade(userId, tradeId, options = {}) {
       duplicatedFrom: original.id,
       duplicatedAt: now
     };
+    delete metadata.visualSnapshots;
 
     const plannedQty = Number(original.planned_quantity || original.executed_quantity || 1);
     const entryPrice = Number(original.entry_price || original.execution_price || 0);
@@ -1564,6 +1569,85 @@ async function duplicateTrade(userId, tradeId, options = {}) {
   });
 }
 
+async function attachVisualSnapshots(userId, tradeId, payload = {}) {
+  if (!/^[0-9a-f-]{36}$/i.test(String(tradeId || ''))) throw invalid('Trade inválido.');
+  const rawList = Array.isArray(payload.snapshots)
+    ? payload.snapshots
+    : (Array.isArray(payload.visualSnapshots) ? payload.visualSnapshots : (payload.snapshot ? [payload.snapshot] : []));
+  const incoming = TradeVisualCaptureModel.normalizeSnapshotList(rawList, { tradeId });
+  if (!incoming.length) {
+    throw invalid('Nenhuma fotografia válida informada para vincular à operação.');
+  }
+  const allowExplicitManualReplace = payload.allowExplicitManualReplace === true;
+
+  return database.transaction(async (client) => {
+    const tradeRes = await client.query(
+      `SELECT id, ticker, status, metadata
+         FROM app.trades
+        WHERE id = $1 AND user_id = $2
+        FOR UPDATE`,
+      [tradeId, userId]
+    );
+    if (!tradeRes.rowCount) {
+      const error = new Error('Operação não encontrada.');
+      error.status = 404;
+      throw error;
+    }
+
+    const attachmentIds = incoming.map(item => item.attachmentId);
+    const attRes = await client.query(
+      `SELECT id, original_name, content_type, byte_size, created_at
+         FROM app.journal_attachments
+        WHERE user_id = $1 AND id = ANY($2::uuid[])`,
+      [userId, attachmentIds]
+    );
+    const verifiedMap = new Map(attRes.rows.map(row => [String(row.id), row]));
+    const verifiedIncoming = incoming
+      .filter(item => verifiedMap.has(item.attachmentId))
+      .map(item => {
+        const row = verifiedMap.get(item.attachmentId);
+        return {
+          ...item,
+          tradeId: String(tradeId),
+          name: item.name || row.original_name,
+          contentType: row.content_type || item.contentType,
+          byteSize: Number(row.byte_size || item.byteSize || 0) || item.byteSize
+        };
+      });
+
+    if (!verifiedIncoming.length) {
+      throw invalid('Os anexos informados não foram confirmados no armazenamento privado deste usuário.');
+    }
+
+    const trade = tradeRes.rows[0];
+    const currentMetadata = trade.metadata && typeof trade.metadata === 'object' ? { ...trade.metadata } : {};
+    const existingSnapshots = Array.isArray(currentMetadata.visualSnapshots) ? currentMetadata.visualSnapshots : [];
+    const merged = TradeVisualCaptureModel.mergeImmutableSnapshots(existingSnapshots, verifiedIncoming, {
+      tradeId: String(tradeId),
+      allowExplicitManualReplace
+    });
+
+    const nextMetadata = {
+      ...currentMetadata,
+      visualSnapshots: merged
+    };
+
+    await client.query(
+      `UPDATE app.trades
+          SET metadata = $3::jsonb,
+              updated_at = now()
+        WHERE id = $1 AND user_id = $2`,
+      [tradeId, userId, JSON.stringify(nextMetadata)]
+    );
+
+    return {
+      tradeId: String(tradeId),
+      ticker: trade.ticker,
+      visualSnapshots: merged
+    };
+  });
+}
+
 module.exports = {
   createPlan,
   createPendingOrder,
@@ -1574,6 +1658,7 @@ module.exports = {
   updateTrade,
   deleteTrade,
   duplicateTrade,
+  attachVisualSnapshots,
   updateTradeStrategy,
   recordPositionEvent,
   canExecuteScaleIn: validateScaleIn,

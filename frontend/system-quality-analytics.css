@@ -1198,3 +1198,745 @@ body[data-theme="black"] .sqn-chart-trend-pill.trend-stable {
   color: var(--sqn-text-primary);
   font-weight: 800;
 }
+
+
+/* ==========================================================================
+   12. EVOLUÇÃO ESTRUTURAL, GRÁFICOS INTERATIVOS, ESTADOS VAZIOS & RESPONSIVIDADE
+   (Compatível com Tema White e Tema Black — Design System Institucional)
+   ========================================================================== */
+#systemquality .sqn-page-shell {
+  gap: 20px;
+  padding-bottom: 40px;
+}
+
+#systemquality .sqn-page-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 26px 30px;
+  border-radius: 16px;
+  background: var(--sqn-card-bg);
+  border: 1px solid var(--sqn-card-border);
+  box-shadow: var(--sqn-card-shadow);
+  align-items: center;
+}
+
+#systemquality .sqn-hero-motif {
+  position: absolute;
+  right: -12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 390px;
+  height: auto;
+  color: var(--sqn-text-muted);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+#systemquality .sqn-hero-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 720px;
+}
+
+#systemquality .sqn-page-title {
+  font-size: clamp(26px, 2.3vw, 34px);
+  font-weight: 850;
+  letter-spacing: -0.032em;
+  line-height: 1.12;
+}
+
+#systemquality .sqn-page-subtitle {
+  margin-top: 8px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  max-width: 660px;
+}
+
+#systemquality .sqn-hero-actions {
+  position: relative;
+  z-index: 1;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+#systemquality .sqn-hero-method-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  background: var(--sqn-subcard-bg);
+  border: 1px solid var(--sqn-subcard-border);
+  color: var(--sqn-text-secondary);
+}
+
+#systemquality .sqn-method-sep {
+  opacity: 0.45;
+}
+
+/* Pill de Tendência — estados semânticos diferenciados */
+#systemquality .sqn-chart-trend-pill {
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#systemquality .sqn-trend-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+#systemquality .sqn-chart-trend-pill.trend-insufficient,
+#systemquality .sqn-chart-trend-pill.trend-forming {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #475569;
+}
+
+#systemquality .sqn-chart-trend-pill.trend-improving {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #15803d;
+}
+
+/* Recorte Temporal — Barra Segmentada */
+#systemquality .card.sqn-filter-toolbar {
+  padding: 12px 18px;
+  border-radius: 14px;
+}
+
+#systemquality .sqn-filter-buttons {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 11px;
+  background: var(--sqn-subcard-bg);
+  border: 1px solid var(--sqn-subcard-border);
+}
+
+#systemquality .sqn-filter-btn {
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#systemquality .sqn-filter-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#systemquality .sqn-filter-sample-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+#systemquality .sqn-significance-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  background: var(--sqn-subcard-bg);
+  border: 1px solid var(--sqn-subcard-border);
+  color: var(--sqn-text-secondary);
+}
+
+#systemquality .sqn-significance-tag.is-insufficient {
+  background: rgba(239, 68, 68, 0.08);
+  border-color: rgba(239, 68, 68, 0.25);
+  color: #b91c1c;
+}
+
+#systemquality .sqn-significance-tag.is-preliminary {
+  background: rgba(217, 119, 6, 0.10);
+  border-color: rgba(217, 119, 6, 0.28);
+  color: #b45309;
+}
+
+#systemquality .sqn-significance-tag.is-representative,
+#systemquality .sqn-significance-tag.is-robust {
+  background: rgba(22, 163, 74, 0.10);
+  border-color: rgba(22, 163, 74, 0.28);
+  color: #15803d;
+}
+
+/* 4 KPIs Superiores */
+#systemquality .sqn-top-kpi-grid {
+  grid-template-columns: 1.55fr 1fr 1fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 1420px) {
+  #systemquality .sqn-top-kpi-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  #systemquality .sqn-top-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+  #systemquality .sqn-hero-actions {
+    align-items: flex-start;
+  }
+}
+
+#systemquality .card.sqn-kpi-card {
+  position: relative;
+  border-radius: 16px;
+  padding: 20px 22px;
+  gap: 10px;
+}
+
+#systemquality .sqn-kpi-title-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#systemquality .sqn-kpi-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--sqn-subcard-bg);
+  border: 1px solid var(--sqn-subcard-border);
+  color: var(--sqn-text-secondary);
+  flex-shrink: 0;
+}
+
+#systemquality .sqn-kpi-hero-readout {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+#systemquality .sqn-kpi-hero .sqn-kpi-big-value {
+  font-size: clamp(40px, 3vw, 48px);
+  line-height: 1;
+  margin: 0;
+}
+
+#systemquality .sqn-kpi-card:not(.sqn-kpi-hero) .sqn-kpi-big-value {
+  font-size: clamp(32px, 2.3vw, 40px);
+  line-height: 1.05;
+  margin: 4px 0 2px;
+}
+
+#systemquality .sqn-kpi-big-value.is-neutral,
+#systemquality .sqn-kpi-big-value.tone-unclassified {
+  color: var(--sqn-text-muted);
+}
+
+#systemquality .sqn-kpi-hero-meta {
+  flex: 1;
+  min-width: 190px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+#systemquality .sqn-kpi-meta-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--sqn-text-muted);
+}
+
+/* Escala Van Tharp com marcador posicional */
+.sqn-scale-track-shell {
+  position: relative;
+  padding: 4px 0;
+}
+
+.sqn-scale-bar {
+  gap: 2px;
+  height: 7px;
+  background: transparent;
+  overflow: visible;
+}
+
+.sqn-scale-segment {
+  border-radius: 3px;
+  opacity: 0.32;
+}
+
+.sqn-scale-wrapper.is-unclassified .sqn-scale-segment {
+  opacity: 0.28;
+}
+
+.sqn-scale-marker {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2.5px solid #D6AD54;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+#systemquality .sqn-sample-status-box {
+  margin-top: 6px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border-left-width: 3px;
+  font-size: 11.8px;
+  align-items: flex-start;
+}
+
+#systemquality .sqn-status-ico {
+  display: inline-flex;
+  margin-top: 1px;
+  flex-shrink: 0;
+  color: var(--sqn-text-muted);
+}
+
+/* Medidor de Amostra (Card 4 — Trades Analisados N) */
+#systemquality .sqn-sample-meter-wrap {
+  margin-top: auto;
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#systemquality .sqn-sample-meter-head,
+#systemquality .sqn-sample-meter-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: var(--sqn-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+#systemquality .sqn-sample-meter-head strong,
+#systemquality .sqn-sample-meter-foot strong {
+  color: var(--sqn-text-primary);
+  font-weight: 800;
+}
+
+#systemquality .sqn-sample-meter-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--sqn-scale-track);
+  overflow: hidden;
+}
+
+#systemquality .sqn-sample-meter-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #24B47E;
+  transition: width 0.25s ease;
+}
+
+#systemquality .sqn-sample-meter-fill.is-insufficient { background: #E45858; }
+#systemquality .sqn-sample-meter-fill.is-preliminary { background: #D6AD54; }
+
+/* Grade Analítica Principal — 2 colunas em Widescreen/Ultrawide (>= 1480px) */
+#systemquality .sqn-charts-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  align-items: stretch;
+}
+
+@media (min-width: 1480px) {
+  #systemquality .sqn-charts-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+#systemquality .card.sqn-dist-section,
+#systemquality .card.sqn-chart-card {
+  border-radius: 16px;
+  padding: 22px 24px;
+  gap: 16px;
+  justify-content: flex-start;
+}
+
+#systemquality .sqn-evo-summary-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+#systemquality .sqn-evo-svg-container.has-chart {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-height: 256px;
+}
+
+#systemquality .sqn-dist-metrics-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 2px;
+}
+
+@media (min-width: 1480px) and (max-width: 2040px) {
+  #systemquality .sqn-dist-metrics-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1100px) {
+  #systemquality .sqn-dist-metrics-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  #systemquality .sqn-dist-metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+#systemquality .sqn-dist-mini-metric {
+  border-radius: 11px;
+  padding: 11px 13px;
+  gap: 4px;
+}
+
+#systemquality .sqn-dist-mini-metric strong {
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+
+#systemquality .sqn-dist-mini-metric strong.is-muted {
+  color: var(--sqn-text-muted);
+  opacity: 0.72;
+}
+
+/* Cabeçalho Interno e Legenda dos Gráficos */
+#systemquality .sqn-chart-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--sqn-text-muted);
+}
+
+#systemquality .sqn-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#systemquality .sqn-legend-item i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+#systemquality .sqn-legend-item.is-neg i { background: #E45858; }
+#systemquality .sqn-legend-item.is-pos i { background: #24B47E; }
+
+#systemquality .sqn-dist-chart-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+#systemquality .sqn-chart-subbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#systemquality .sqn-dist-chart-title {
+  margin-bottom: 0;
+}
+
+#systemquality .sqn-chart-inline-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11.5px;
+  color: var(--sqn-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+#systemquality .sqn-chart-inline-meta strong {
+  color: var(--sqn-text-primary);
+  font-weight: 800;
+}
+
+/* Containers SVG — Altura adaptativa para estados vazios e well dedicado para gráficos */
+#systemquality .sqn-svg-chart-container {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--sqn-subcard-border);
+  background: var(--sqn-subcard-bg);
+  position: relative;
+  overflow: visible;
+}
+
+#systemquality .sqn-svg-chart-container.has-chart {
+  height: 256px;
+  padding: 10px 10px 6px;
+}
+
+#systemquality .sqn-svg-chart-container.is-empty {
+  height: auto !important;
+  min-height: 0;
+  padding: 0;
+}
+
+/* Elementos SVG refinados */
+#systemquality .sqn-chart-axis-y,
+#systemquality .sqn-chart-axis-x {
+  font-size: 10.5px;
+  font-weight: 700;
+  fill: var(--sqn-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+#systemquality .sqn-chart-axis-base {
+  stroke: var(--sqn-chart-grid);
+  stroke-width: 1.2;
+}
+
+#systemquality .sqn-chart-grid-line.is-zero {
+  stroke-dasharray: none;
+  stroke-width: 1.1;
+}
+
+#systemquality .sqn-dist-zero-divider {
+  stroke: var(--sqn-text-muted);
+  stroke-opacity: 0.35;
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+#systemquality .sqn-dist-zero-tag {
+  font-size: 10px;
+  font-weight: 800;
+  fill: var(--sqn-text-muted);
+}
+
+#systemquality .sqn-chart-dot-halo {
+  fill: var(--sqn-chart-line);
+  fill-opacity: 0.22;
+}
+
+#systemquality .sqn-chart-hit {
+  cursor: pointer;
+}
+
+/* Tooltip Interativo dos Gráficos */
+#systemquality .sqn-chart-tooltip {
+  position: absolute;
+  z-index: 25;
+  pointer-events: none;
+  min-width: 185px;
+  max-width: 280px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f8fafc;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
+  transform: translate(12px, -50%);
+  font-variant-numeric: tabular-nums;
+}
+
+#systemquality .sqn-chart-tooltip.is-flipped {
+  transform: translate(calc(-100% - 12px), -50%);
+}
+
+#systemquality .sqn-tip-title {
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+  margin-bottom: 3px;
+}
+
+#systemquality .sqn-tip-main {
+  font-size: 13px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+#systemquality .sqn-tip-main.is-good,
+#systemquality .sqn-tip-main.is-excellent,
+#systemquality .sqn-tip-main.is-exceptional { color: #34d399; }
+#systemquality .sqn-tip-main.is-bad { color: #f87171; }
+#systemquality .sqn-tip-main.is-warn { color: #fbbf24; }
+#systemquality .sqn-tip-main.is-info { color: #60a5fa; }
+
+#systemquality .sqn-tip-sub {
+  margin-top: 3px;
+  font-size: 11px;
+  color: #cbd5e1;
+  line-height: 1.4;
+}
+
+/* Padrão Institucional de Estados Vazios (Compacto e Informativo) */
+#systemquality .sqn-empty-state {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 16px;
+  padding: 22px 24px;
+  height: auto;
+  width: 100%;
+}
+
+#systemquality .sqn-empty-state-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--sqn-card-bg);
+  border: 1px solid var(--sqn-subcard-border);
+  color: var(--sqn-eyebrow);
+}
+
+#systemquality .sqn-empty-state-body {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+}
+
+#systemquality .sqn-empty-status-tag {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: var(--sqn-card-bg);
+  border: 1px solid var(--sqn-subcard-border);
+  color: var(--sqn-text-muted);
+}
+
+#systemquality .sqn-empty-state-title {
+  margin: 2px 0 0;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--sqn-text-primary);
+  letter-spacing: -0.015em;
+}
+
+#systemquality .sqn-empty-state-desc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--sqn-text-secondary);
+  max-width: 640px;
+}
+
+#systemquality .sqn-empty-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+#systemquality .sqn-empty-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--sqn-card-bg);
+  border: 1px solid var(--sqn-subcard-border);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+#systemquality .sqn-empty-chip small {
+  color: var(--sqn-text-muted);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 9.5px;
+}
+
+#systemquality .sqn-empty-chip strong {
+  color: var(--sqn-text-primary);
+  font-weight: 800;
+}
+
+/* 3 Módulos Educacionais Inferiores */
+#systemquality .sqn-pedagogical-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 1024px) {
+  #systemquality .sqn-pedagogical-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+#systemquality .card.sqn-pedagogical-box {
+  border-radius: 15px;
+  padding: 20px 22px;
+  gap: 14px;
+}
+
+#systemquality .sqn-pedagogical-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--sqn-subcard-bg);
+  border: 1px solid var(--sqn-subcard-border);
+  color: var(--sqn-eyebrow);
+}
+
+#systemquality .sqn-pedagogical-body h3 {
+  font-size: 14.5px;
+  margin-bottom: 6px;
+}
+
+#systemquality .sqn-pedagogical-body p {
+  font-size: 12.8px;
+  line-height: 1.58;
+}

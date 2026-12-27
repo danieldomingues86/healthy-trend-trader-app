@@ -9,13 +9,27 @@
   margin: 0 !important;
 }
 
+body:has(#dashboard.active) .content {
+  padding: 20px clamp(20px, 2.2vw, 36px) 48px !important;
+  width: 100% !important;
+  max-width: none !important;
+  box-sizing: border-box !important;
+}
+
 .wealth-shell {
   width: 100% !important;
   max-width: none !important;
   margin: 0 !important;
-  padding: 8px 12px 48px;
+  padding: 0 0 40px;
   color: #153426;
   box-sizing: border-box;
+}
+
+/* Remove legacy index.html .truth-panel decorative circle & wash inside #dashboard */
+#dashboard .wealth-panel.truth-panel::before,
+#dashboard .wealth-panel.truth-panel::after {
+  display: none !important;
+  content: none !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -130,11 +144,41 @@ header.wealth-top-banner {
   z-index: 2;
 }
 
+.wealth-aside-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.btn-daily-update-shortcut {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid #c9ded2;
+  background: #ffffff;
+  color: #133827;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+
+.btn-daily-update-shortcut:hover {
+  background: #eef6f1;
+  border-color: #2a8656;
+}
+
 .artistic-quote {
   margin: 0;
   font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
   font-style: italic;
-  font-size: 14px;
+  font-size: 13.5px;
   line-height: 1.4;
   color: #1a4230;
   letter-spacing: -0.01em;
@@ -142,16 +186,24 @@ header.wealth-top-banner {
 }
 
 .wealth-period-select {
-  padding: 6px 14px;
+  height: 36px;
+  padding: 0 30px 0 12px;
   font-size: 12px;
   font-weight: 700;
   color: #1f4331;
-  background: #ffffff;
+  background-color: #ffffff;
+  background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2210%22%20height%3D%226%22%20viewBox%3D%220%200%2010%206%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23557062%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20d%3D%22M1%201l4%204%204-4%22%2F%3E%3C%2Fsvg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 10px 6px;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
   border: 1px solid #c9ded2;
   border-radius: 10px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
   cursor: pointer;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition: border-color 0.16s, box-shadow 0.16s;
 }
 
 .wealth-period-select:focus {
@@ -263,12 +315,47 @@ header.wealth-top-banner {
 
 .kpi-value {
   display: block;
-  font-size: clamp(23px, 1.8vw, 30px);
+  font-size: clamp(24px, 1.9vw, 31px);
   font-weight: 800;
   line-height: 1.1;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.035em;
   color: #123424;
   margin-bottom: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-heat-track {
+  height: 5px;
+  width: 100%;
+  border-radius: 999px;
+  background: #e2ebe6;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.kpi-heat-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: #24b47e;
+  transition: width 0.3s ease;
+}
+
+.kpi-heat-fill.is-mid {
+  background: #f59e0b;
+}
+
+.kpi-heat-fill.is-high {
+  background: #e45858;
+}
+
+.wealth-panel-kicker {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #2d6b49;
+  margin-bottom: 4px;
 }
 
 .kpi-desc {
@@ -389,15 +476,69 @@ header.wealth-top-banner {
 /* SVG Chart Elements */
 .wealth-chart-container {
   width: 100%;
-  height: 220px;
+  height: 244px;
   position: relative;
+  border-radius: 12px;
+  padding: 8px 6px 4px;
+  box-sizing: border-box;
 }
 
 .wealth-chart-svg {
   width: 100%;
   height: 100%;
   overflow: visible;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: inherit;
+}
+
+.wealth-grad-real-top {
+  stop-color: #2a8656;
+  stop-opacity: 0.26;
+}
+
+.wealth-grad-real-mid {
+  stop-color: #2a8656;
+  stop-opacity: 0.04;
+}
+
+.wealth-grad-real-bottom {
+  stop-color: #2a8656;
+  stop-opacity: 0;
+}
+
+.wealth-grad-strat-top {
+  stop-color: #1f7a4d;
+  stop-opacity: 0.16;
+}
+
+.wealth-grad-strat-bottom {
+  stop-color: #1f7a4d;
+  stop-opacity: 0;
+}
+
+.wealth-chart-tooltip {
+  position: absolute;
+  pointer-events: none;
+  z-index: 10;
+  padding: 7px 11px;
+  border-radius: 8px;
+  background: rgba(19, 56, 39, 0.94);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transform: translate(10px, -100%);
+  opacity: 0;
+  transition: opacity 0.12s ease;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.wealth-chart-tooltip.is-flipped {
+  transform: translate(calc(-100% - 10px), -100%);
+}
+
+.wealth-chart-tooltip.is-visible {
+  opacity: 1;
 }
 
 .chart-grid-line {
@@ -489,7 +630,7 @@ header.wealth-top-banner {
    -------------------------------------------------------------------------- */
 .comparison-split-layout {
   display: grid;
-  grid-template-columns: 1fr 170px;
+  grid-template-columns: minmax(0, 1fr) 186px;
   gap: 16px;
   align-items: center;
   width: 100%;
@@ -497,7 +638,7 @@ header.wealth-top-banner {
 
 .comparison-chart-wrapper {
   width: 100%;
-  height: 220px;
+  height: 244px;
 }
 
 .comparison-side-metrics {
@@ -578,7 +719,7 @@ header.wealth-top-banner {
 
 .flow-split-layout {
   display: grid;
-  grid-template-columns: 1fr 165px;
+  grid-template-columns: minmax(0, 1fr) 182px;
   gap: 16px;
   align-items: center;
   width: 100%;
@@ -586,7 +727,7 @@ header.wealth-top-banner {
 
 .flow-chart-wrapper {
   width: 100%;
-  height: 220px;
+  height: 244px;
 }
 
 .bar-deposit {
@@ -721,6 +862,174 @@ header.wealth-top-banner {
   letter-spacing: -0.03em;
   color: #2e2617;
   line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.truth-val.good {
+  color: #1f824c;
+}
+
+.truth-val.bad {
+  color: #c93b3b;
+}
+
+/* --------------------------------------------------------------------------
+   7.5 PROTEÇÃO PATRIMONIAL — MONTE CARLO SUMMARY PANEL
+   -------------------------------------------------------------------------- */
+.ror-wealth-summary-card {
+  margin-bottom: 20px;
+  cursor: pointer;
+}
+
+.ror-wealth-header {
+  margin-bottom: 16px !important;
+}
+
+.ror-wealth-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  color: #52665c;
+  margin-bottom: 4px;
+}
+
+.ror-wealth-kicker-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #24b47e;
+}
+
+.ror-wealth-summary-card.is-tone-warn .ror-wealth-kicker-dot {
+  background: #f59e0b;
+}
+
+.ror-wealth-grid {
+  display: grid;
+  grid-template-columns: 1.35fr repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ror-wealth-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 15px 17px;
+  border-radius: 12px;
+  background: #f6faf7;
+  border: 1px solid #dce6df;
+}
+
+.ror-wealth-kpi-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.ror-wealth-kpi-tag {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #6b7f74;
+}
+
+.ror-wealth-survival-chip {
+  font-size: 10.5px;
+  font-weight: 650;
+  color: #466053;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(36, 180, 126, 0.12);
+}
+
+.ror-wealth-kpi-label {
+  font-size: 11.5px;
+  font-weight: 650;
+  color: #556c5f;
+}
+
+.ror-wealth-kpi-val {
+  font-size: clamp(20px, 1.55vw, 25px);
+  font-weight: 850;
+  letter-spacing: -0.03em;
+  color: #123424;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.ror-wealth-kpi-val.is-good {
+  color: #15803d;
+}
+
+.ror-wealth-kpi-val.is-bad {
+  color: #dc2626;
+}
+
+.ror-wealth-meter {
+  height: 5px;
+  width: 100%;
+  border-radius: 999px;
+  background: #dde8e1;
+  overflow: hidden;
+  margin: 4px 0 2px;
+}
+
+.ror-wealth-meter-fill {
+  height: 100%;
+  border-radius: inherit;
+}
+
+.ror-wealth-meter-fill.is-good {
+  background: #24b47e;
+}
+
+.ror-wealth-meter-fill.is-bad {
+  background: #e45858;
+}
+
+.ror-wealth-meter-fill.is-neutral {
+  background: #64748b;
+}
+
+.ror-wealth-kpi-sub {
+  font-size: 11px;
+  color: #6c8075;
+}
+
+.ror-wealth-kpi-sub.is-warn {
+  color: #b45309;
+  font-weight: 700;
+}
+
+.ror-wealth-kpi-sub.is-good {
+  color: #15803d;
+  font-weight: 650;
+}
+
+.ror-wealth-advisory {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 12px 15px;
+  border-radius: 11px;
+  background: #fef3c7;
+  border: 1px solid #fde68a;
+  color: #92400e;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.ror-wealth-advisory svg {
+  flex-shrink: 0;
+  margin-top: 2px;
 }
 
 .truth-sub {
@@ -1164,6 +1473,20 @@ header.wealth-top-banner {
 /* --------------------------------------------------------------------------
    11. RESPONSIVE BREAKPOINTS
    -------------------------------------------------------------------------- */
+@media (min-width: 1800px) {
+  .wealth-chart-container,
+  .comparison-chart-wrapper,
+  .flow-chart-wrapper {
+    height: 272px;
+  }
+}
+
+@media (max-width: 1180px) {
+  .ror-wealth-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 1120px) {
   .wealth-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1172,6 +1495,12 @@ header.wealth-top-banner {
     grid-template-columns: 1fr;
   }
   .exposure-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .ror-wealth-grid {
     grid-template-columns: 1fr;
   }
 }

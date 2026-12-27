@@ -405,6 +405,43 @@
 .cpd-money.is-bad,
 .cpd-r.is-bad { color: #b91c1c; }
 
+.cpd-actions-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.cpd-xray-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(15, 23, 42, 0.18);
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.cpd-xray-btn:hover {
+  background: #1e293b;
+  border-color: #334155;
+}
+
+.cpd-table tbody tr.cpd-row:hover {
+  background: rgba(15, 23, 42, 0.045);
+}
+
+.cpd-table tbody tr.cpd-row:focus-visible {
+  outline: 2px solid #0f172a;
+  outline-offset: -2px;
+}
+
 .cpd-journal-btn {
   display: inline-flex;
   align-items: center;
@@ -558,6 +595,26 @@ body[data-theme="black"] .cpd-table thead th,
 body[data-theme="black"] .cpd-period-result-pill {
   background: #1a1a1f;
   color: #d4d4d8;
+}
+
+body[data-theme="black"] .cpd-xray-btn {
+  background: rgba(214, 173, 84, 0.14);
+  border-color: rgba(214, 173, 84, 0.38);
+  color: #f0d284;
+}
+
+body[data-theme="black"] .cpd-xray-btn:hover {
+  background: rgba(214, 173, 84, 0.24);
+  border-color: rgba(214, 173, 84, 0.62);
+  color: #fff4d2;
+}
+
+body[data-theme="black"] .cpd-table tbody tr.cpd-row:hover {
+  background: rgba(255, 255, 255, 0.055);
+}
+
+body[data-theme="black"] .cpd-table tbody tr.cpd-row:focus-visible {
+  outline-color: rgba(214, 173, 84, 0.65);
 }
 
 body[data-theme="black"] .cpd-table tbody tr:hover {

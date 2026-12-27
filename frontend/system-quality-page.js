@@ -43,6 +43,60 @@
     }
   }
 
+  function bindChartTooltips(container) {
+    if (!container) return;
+
+    container.querySelectorAll('.sqn-svg-chart-container.has-chart').forEach(wrap => {
+      const tooltip = wrap.querySelector('.sqn-chart-tooltip');
+      if (!tooltip) return;
+
+      const targets = wrap.querySelectorAll('[data-sqn-tip-title]');
+      targets.forEach(target => {
+        const positionTooltip = (evt) => {
+          const rect = wrap.getBoundingClientRect();
+          const relX = evt.clientX - rect.left;
+          const relY = evt.clientY - rect.top;
+          const flipLeft = relX > rect.width * 0.52;
+          tooltip.style.left = `${Math.max(10, Math.min(rect.width - 10, relX))}px`;
+          tooltip.style.top = `${Math.max(14, Math.min(rect.height - 14, relY - 12))}px`;
+          tooltip.classList.toggle('is-flipped', flipLeft);
+        };
+
+        target.addEventListener('mouseenter', (evt) => {
+          const title = target.getAttribute('data-sqn-tip-title') || '';
+          const main = target.getAttribute('data-sqn-tip-main') || '';
+          const sub = target.getAttribute('data-sqn-tip-sub') || '';
+          const tone = target.getAttribute('data-sqn-tip-tone') || 'neutral';
+
+          tooltip.innerHTML = '';
+          const titleEl = document.createElement('div');
+          titleEl.className = 'sqn-tip-title';
+          titleEl.textContent = title;
+          const mainEl = document.createElement('div');
+          mainEl.className = `sqn-tip-main is-${tone}`;
+          mainEl.textContent = main;
+          tooltip.appendChild(titleEl);
+          tooltip.appendChild(mainEl);
+          if (sub) {
+            const subEl = document.createElement('div');
+            subEl.className = 'sqn-tip-sub';
+            subEl.textContent = sub;
+            tooltip.appendChild(subEl);
+          }
+
+          tooltip.hidden = false;
+          positionTooltip(evt);
+        });
+
+        target.addEventListener('mousemove', positionTooltip);
+
+        target.addEventListener('mouseleave', () => {
+          tooltip.hidden = true;
+        });
+      });
+    });
+  }
+
   function bindEvents(container) {
     if (!container) return;
 
@@ -56,6 +110,8 @@
         }
       });
     });
+
+    bindChartTooltips(container);
   }
 
   function renderSystemQualityPage() {
