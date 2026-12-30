@@ -10466,3 +10466,769 @@ html[data-theme="white"] body[data-theme="white"] #tradesimulator .simulator-pag
     border-bottom-color: #E2E8F0 !important;
   }
 }
+
+/* ============================================================================
+   30. #tradesimulator — TRADE AUDIT CHART MODAL & AUTO-TRIGGER PILL (BLACK/WHITE)
+   ============================================================================ */
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-mass-auto-trigger-pill {
+  background: rgba(214, 173, 84, 0.14) !important;
+  border: 1px solid rgba(214, 173, 84, 0.42) !important;
+  color: #E6C473 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-gm-audit-modal-box {
+  background: #111319 !important;
+  border: 1px solid rgba(214, 173, 84, 0.28) !important;
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.72) !important;
+  color: #F4F4F5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-gm-audit-header {
+  background: #151821 !important;
+  border-bottom: 1px solid #232836 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-gm-audit-header .sim-modal-close-btn {
+  background: #1A1E2A !important;
+  border: 1px solid #2D3447 !important;
+  color: #E2E8F0 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-gm-audit-header .sim-modal-close-btn:hover {
+  background: #23293A !important;
+  border-color: rgba(214, 173, 84, 0.52) !important;
+  color: #FFFFFF !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-gm-audit-header h2 {
+  color: #F8FAFC !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-gm-audit-nav {
+  background: #0D0F15 !important;
+  border: 1px solid #262C3D !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-gm-nav-btn {
+  background: #1A1E2A !important;
+  border-color: #2A3142 !important;
+  color: #E2E8F0 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-gm-nav-btn:hover:not(:disabled) {
+  background: #23293A !important;
+  border-color: rgba(214, 173, 84, 0.45) !important;
+  color: #F8FAFC !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-gm-nav-counter {
+  color: #94A3B8 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-gm-audit-body .sim-mini-kpi-card {
+  background: #161922 !important;
+  border: 1px solid #242938 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-gm-audit-body .sim-mini-kpi-title {
+  color: #8E98AB !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-gm-audit-body .sim-mini-kpi-val {
+  color: #F8FAFC !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-gm-audit-body .sim-mini-kpi-val.pos {
+  color: #34D399 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-gm-audit-body .sim-mini-kpi-val.neg {
+  color: #F87171 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-gm-audit-body .sim-mini-kpi-sub {
+  color: #A1A9BA !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-audit-conditions-box {
+  background: #161922 !important;
+  border: 1px solid #242938 !important;
+  color: #CBD5E1 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-audit-conditions-title,
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-audit-conditions-list strong {
+  color: #F8FAFC !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-gm-structural-card {
+  background: #161922 !important;
+  border-color: #242938 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-gm-structural-title {
+  color: #E7C87E !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-gm-structural-pill.is-pass,
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-gm-struct-badge.is-pass {
+  background: rgba(16, 185, 129, 0.16) !important;
+  color: #34D399 !important;
+  border-color: rgba(52, 211, 153, 0.32) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-gm-structural-pill.is-fail,
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-gm-struct-badge.is-fail {
+  background: rgba(239, 68, 68, 0.18) !important;
+  color: #FCA5A5 !important;
+  border-color: rgba(248, 113, 113, 0.36) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-gm-structural-table th {
+  color: #8E98AB !important;
+  border-bottom-color: #242938 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-gm-structural-table td {
+  color: #F1F5F9 !important;
+  border-bottom-color: #1E2330 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-gm-structural-block-msg {
+  background: rgba(239, 68, 68, 0.12) !important;
+  border-color: rgba(248, 113, 113, 0.34) !important;
+  color: #FCA5A5 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #tradesimulator .sim-gm-audit-modal-box {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22) !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #tradesimulator .sim-gm-audit-header {
+  background: #FFFFFF !important;
+  border-bottom: 1px solid #E2E8F0 !important;
+}
+
+/* ============================================================================
+   31. #relativestrength — SELETOR DE MODALIDADE (SWING vs POSITION) ATIVO CLARO
+   Corrige sobrescrita neutra de ninja-theme-complete.css nos temas Black e White
+   ============================================================================ */
+
+/* Black Mode: inativo discreto em grafite, ativo destacado em dourado premium + indicador */
+html[data-theme="black"] body[data-theme="black"] #relativestrength .rs-modality-btn {
+  background: #14161D !important;
+  border: 1.5px solid #262A36 !important;
+  color: #94A3B8 !important;
+  box-shadow: none !important;
+  position: relative !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #relativestrength .rs-modality-btn:hover {
+  background: #1A1E28 !important;
+  border-color: #3B4254 !important;
+  color: #E2E8F0 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #relativestrength .rs-modality-btn.active {
+  background: linear-gradient(135deg, rgba(214, 173, 84, 0.22) 0%, rgba(44, 37, 20, 0.94) 100%) !important;
+  border: 1.5px solid #D6AD54 !important;
+  color: #FFE4A0 !important;
+  box-shadow: 0 0 0 1px rgba(214, 173, 84, 0.25), 0 8px 22px rgba(214, 173, 84, 0.16) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #relativestrength .rs-modality-btn.active::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #D6AD54;
+  box-shadow: 0 0 8px rgba(214, 173, 84, 0.9);
+  margin-left: 4px;
+  flex-shrink: 0;
+}
+
+/* White Mode: inativo claro discreto, ativo escuro institucional de alto contraste */
+html[data-theme="white"] body[data-theme="white"] #relativestrength .rs-modality-btn {
+  background: #FFFFFF !important;
+  border: 1.5px solid #CBD5E1 !important;
+  color: #475569 !important;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04) !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #relativestrength .rs-modality-btn:hover {
+  background: #F8FAFC !important;
+  border-color: #94A3B8 !important;
+  color: #0F172A !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #relativestrength .rs-modality-btn.active {
+  background: #0F172A !important;
+  border: 1.5px solid #0F172A !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18) !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #relativestrength .rs-modality-btn.active::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #D6AD54;
+  margin-left: 4px;
+  flex-shrink: 0;
+}
+
+/* ============================================================================
+   32. #tradesimulator — ABA PROJEÇÃO PATRIMONIAL (.sim-wp-*) BLACK & WHITE MODE
+   Elimina superfícies brancas e textos sem contraste sobrescritos no tema Black
+   ============================================================================ */
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-hero,
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-config-card,
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-kpi-card,
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-chart-card,
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-movements-card {
+  background: #12151D !important;
+  border: 1px solid #232836 !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36) !important;
+  color: #F4F4F5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-kpi-card--strategy {
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.12) 0%, #12151D 100%) !important;
+  border-color: rgba(52, 211, 153, 0.34) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-kpi-card--projected {
+  background: linear-gradient(180deg, rgba(214, 173, 84, 0.14) 0%, #12151D 100%) !important;
+  border-color: rgba(214, 173, 84, 0.42) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-eyebrow {
+  color: #34D399 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-hero h2,
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-chart-head h3,
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-movements-head h3,
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-kpi-value,
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-legend-item,
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-table td,
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-table td strong {
+  color: #F8FAFC !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-hero p,
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-label,
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-kpi-label,
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-kpi-sub,
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-chart-head p,
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-movements-note {
+  color: #9CA3AF !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-hero p strong,
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-footnote strong {
+  color: #E5E7EB !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-hero-badge {
+  background: rgba(16, 185, 129, 0.14) !important;
+  border: 1px solid rgba(52, 211, 153, 0.34) !important;
+  color: #6EE7B7 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-badge-dot {
+  background: #34D399 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-segmented {
+  background: #0B0D13 !important;
+  border: 1px solid #242938 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-seg-btn {
+  color: #94A3B8 !important;
+  background: transparent !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-seg-btn:hover {
+  color: #F8FAFC !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-seg-btn.active {
+  background: linear-gradient(135deg, #D6AD54 0%, #B48A34 100%) !important;
+  color: #111319 !important;
+  box-shadow: 0 4px 12px rgba(214, 173, 84, 0.25) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-input {
+  background: #0D0F15 !important;
+  border: 1px solid #2A3142 !important;
+  color: #F8FAFC !important;
+  color-scheme: dark !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-input:focus {
+  border-color: rgba(214, 173, 84, 0.65) !important;
+  outline: none !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-input:disabled {
+  background: #161923 !important;
+  border-color: #232836 !important;
+  color: #8E98AB !important;
+  opacity: 0.72 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-kpi-value.is-pos,
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-kpi-value.is-deposit,
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-table td.is-pos {
+  color: #34D399 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-kpi-value.is-neg,
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-kpi-value.is-withdrawal,
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-table td.is-neg {
+  color: #F87171 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-swatch--orig {
+  background: #10B981 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-swatch--proj {
+  background: #D6AD54 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-grid-line {
+  stroke: rgba(148, 163, 184, 0.16) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-axis-label {
+  fill: #94A3B8 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-tooltip {
+  background: rgba(11, 13, 19, 0.96) !important;
+  border: 1px solid rgba(214, 173, 84, 0.45) !important;
+  color: #F4F4F5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-tt-date {
+  color: #E7C87E !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-alert-warn {
+  background: rgba(214, 173, 84, 0.12) !important;
+  border: 1px solid rgba(214, 173, 84, 0.36) !important;
+  color: #FDE68A !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-table-wrap {
+  border-color: #242938 !important;
+  background: #0E1017 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-table th {
+  background: #161A25 !important;
+  color: #94A3B8 !important;
+  border-bottom-color: #242938 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-table td {
+  border-bottom-color: #1D2230 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-pill.is-deposit {
+  background: rgba(16, 185, 129, 0.16) !important;
+  color: #34D399 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-pill.is-withdrawal {
+  background: rgba(239, 68, 68, 0.16) !important;
+  color: #FCA5A5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-chart-empty,
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-empty-card,
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-wp-footnote {
+  background: #12151D !important;
+  border: 1px dashed #2A3142 !important;
+  color: #9CA3AF !important;
+}
+
+/* White Mode: restaura swatches e semântica limpa sem sobrescrita monocromática */
+html[data-theme="white"] body[data-theme="white"] #tradesimulator .sim-wp-swatch--orig {
+  background: #16935A !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #tradesimulator .sim-wp-swatch--proj {
+  background: #D6AA50 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #tradesimulator .sim-wp-seg-btn.active {
+  background: #0F172A !important;
+  color: #FFFFFF !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #tradesimulator .sim-wp-kpi-value.is-neg,
+html[data-theme="white"] body[data-theme="white"] #tradesimulator .sim-wp-kpi-value.is-withdrawal {
+  color: #DC2626 !important;
+}
+
+/* ============================================================================
+   33. #tradesimulator — MODAL DE PROCESSAMENTO (GERANDO MASSA DE TRADES)
+   Corrige direção do gradiente (ilumina touro à esquerda, grafite à direita)
+   e integra tipografia, anel e barra inferior ao tema Black
+   ============================================================================ */
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-mass-modal-box.sim-mass-modal-processing {
+  background: #0F121A !important;
+  border: 1px solid rgba(214, 173, 84, 0.30) !important;
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.78) !important;
+  padding: 0 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-processing-experience {
+  color: #F4F4F5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-proc-art-backdrop {
+  background: #0F121A !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-proc-art-img {
+  filter: brightness(1.12) contrast(1.05) saturate(1.08) !important;
+  opacity: 0.96 !important;
+}
+
+/* Touro dourado nítido e bem iluminado à esquerda -> transição suave para grafite escuro à direita */
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-proc-art-gradient-overlay {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(12, 15, 22, 0.04) 0%,
+      rgba(12, 15, 22, 0.12) 28%,
+      rgba(15, 18, 26, 0.78) 46%,
+      rgba(15, 18, 26, 0.94) 62%,
+      rgba(15, 18, 26, 0.98) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(12, 15, 22, 0.16) 0%,
+      rgba(12, 15, 22, 0) 28%,
+      rgba(12, 15, 22, 0.52) 100%
+    ) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-proc-brand-pill {
+  background: rgba(16, 19, 28, 0.84) !important;
+  border: 1px solid rgba(214, 173, 84, 0.36) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-proc-brand-title {
+  color: #F8FAFC !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-proc-close-btn {
+  background: rgba(22, 26, 38, 0.88) !important;
+  border: 1px solid #2F364B !important;
+  color: #E2E8F0 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-proc-main-title {
+  color: #F8FAFC !important;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-proc-main-subtitle {
+  color: #B8C2D4 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-proc-ring-halo {
+  background: radial-gradient(circle, rgba(22, 26, 38, 0.96) 0%, rgba(15, 18, 26, 0.82) 72%, rgba(15, 18, 26, 0) 100%) !important;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-proc-ring-pct,
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-proc-ring-status-tag {
+  color: #F8FAFC !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-proc-ring-status-sub {
+  color: #34D399 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-proc-step-item.status-completed .sim-proc-step-text {
+  color: #E2E8F0 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-proc-step-item.status-in_progress .sim-proc-step-text {
+  color: #34D399 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-proc-step-item.status-pending .sim-proc-step-text {
+  color: #8E98AB !important;
+  opacity: 0.9 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-proc-summary-bar {
+  background: rgba(15, 18, 26, 0.92) !important;
+  border: 1px solid rgba(214, 173, 84, 0.24) !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-proc-summary-icon {
+  background: rgba(214, 173, 84, 0.12) !important;
+  border: 1px solid rgba(214, 173, 84, 0.26) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-proc-summary-label {
+  color: #8E98AB !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-proc-summary-value {
+  color: #F8FAFC !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-proc-summary-divider {
+  background: #252B3B !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-proc-btn-primary {
+  background: linear-gradient(135deg, #D6AD54 0%, #B48A34 100%) !important;
+  color: #111319 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-proc-btn-secondary {
+  background: #1A1E2A !important;
+  border-color: #2D3447 !important;
+  color: #E2E8F0 !important;
+}
+
+/* White Mode: restaura gradiente correto (touro visível à esquerda -> claro à direita) */
+html[data-theme="white"] body[data-theme="white"] #tradesimulator .sim-proc-art-gradient-overlay {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(7, 32, 22, 0.02) 0%,
+      rgba(235, 247, 242, 0.14) 34%,
+      rgba(236, 248, 243, 0.84) 48%,
+      rgba(241, 250, 246, 0.95) 64%,
+      rgba(232, 245, 239, 0.97) 100%
+    ) !important;
+}
+
+/* ============================================================================
+   34. #tradesimulator — ABA RUBRIC INTELLIGENCE & ALOCAÇÃO DE RISCO (BLACK MODE)
+   Elimina caixas brancas/amarelas, inputs claros e tabelas sem hierarquia
+   ============================================================================ */
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-rubric-intelligence-card {
+  background: #12151D !important;
+  border: 1px solid #232836 !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36) !important;
+  color: #F4F4F5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-rubric-intelligence-card .sim-rebuild-card-title {
+  color: #F8FAFC !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-rubric-intelligence-card .sim-rebuild-card-desc {
+  color: #9CA3AF !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-rubric-intelligence-card .sim-rebuild-head-icon {
+  background: rgba(214, 173, 84, 0.12) !important;
+  border: 1px solid rgba(214, 173, 84, 0.30) !important;
+}
+
+/* Badge de status (Evidência Empírica / Validação Canônica) */
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-intelligence-status-badge.empirical {
+  background: rgba(214, 173, 84, 0.14) !important;
+  color: #E7C87E !important;
+  border: 1px solid rgba(214, 173, 84, 0.38) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-intelligence-status-badge.canonical {
+  background: rgba(16, 185, 129, 0.14) !important;
+  color: #34D399 !important;
+  border: 1px solid rgba(52, 211, 153, 0.36) !important;
+}
+
+/* Caixa de diagnóstico (antes branca) */
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-intelligence-diagnosis-box {
+  background: #161922 !important;
+  border: 1px solid #242938 !important;
+  border-left: 3px solid #D6AD54 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-intelligence-diagnosis-box.canonical {
+  background: rgba(16, 185, 129, 0.08) !important;
+  border-color: rgba(52, 211, 153, 0.28) !important;
+  border-left-color: #34D399 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-intelligence-diagnosis-box .diagnosis-title {
+  color: #F8FAFC !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-intelligence-diagnosis-box .diagnosis-text {
+  color: #B8C2D4 !important;
+}
+
+/* Título da seção estatística (antes ilegível) */
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-intelligence-section-title {
+  color: #E7C87E !important;
+  letter-spacing: 0.06em !important;
+}
+
+/* Tabelas estatística e comparativa */
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-rubric-intelligence-card .sim-rebuild-table-wrap {
+  background: #0E1017 !important;
+  border: 1px solid #242938 !important;
+  border-radius: 14px !important;
+  overflow: hidden !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-rubric-intelligence-card .sim-rebuild-grade-table {
+  background: transparent !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-rubric-intelligence-card .sim-rebuild-grade-table thead th {
+  background: #161A25 !important;
+  color: #94A3B8 !important;
+  border-bottom: 1px solid #242938 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-rubric-intelligence-card .sim-rebuild-grade-table tbody td {
+  background: transparent !important;
+  color: #F1F5F9 !important;
+  border-bottom: 1px solid #1D2230 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-rubric-intelligence-card .sim-rebuild-grade-table tbody tr:hover td {
+  background: rgba(214, 173, 84, 0.05) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-rubric-intelligence-card .sim-rebuild-grade-table tbody tr:last-child td {
+  border-bottom: none !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-rubric-intelligence-card .sim-rebuild-grade-table td strong {
+  color: #F8FAFC !important;
+}
+
+/* Chips de confiabilidade da amostra (antes brancos) */
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-reliability-chip.neutral {
+  background: rgba(148, 163, 184, 0.14) !important;
+  color: #CBD5E1 !important;
+  border: 1px solid rgba(148, 163, 184, 0.28) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-reliability-chip.warn {
+  background: rgba(214, 173, 84, 0.16) !important;
+  color: #FCD34D !important;
+  border: 1px solid rgba(214, 173, 84, 0.34) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-reliability-chip.pos {
+  background: rgba(16, 185, 129, 0.16) !important;
+  color: #34D399 !important;
+  border: 1px solid rgba(52, 211, 153, 0.32) !important;
+}
+
+/* Laboratório de simulação de alocação de risco */
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-risk-allocation-lab-box {
+  background: #0F121A !important;
+  border: 1px solid #232836 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-lab-title {
+  color: #F8FAFC !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-lab-desc {
+  color: #9CA3AF !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-lab-input-item {
+  color: #CBD5E1 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-lab-input-item label {
+  color: #CBD5E1 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-lab-input-item .input-pct-wrap {
+  background: #0B0D13 !important;
+  border: 1px solid #2A3142 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-lab-input-item .input-pct-wrap:focus-within {
+  border-color: rgba(214, 173, 84, 0.65) !important;
+  box-shadow: 0 0 0 3px rgba(214, 173, 84, 0.12) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-lab-input-item input {
+  background: transparent !important;
+  color: #F8FAFC !important;
+  color-scheme: dark !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-lab-input-item .input-pct-wrap span {
+  color: #94A3B8 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-btn-recalc-risk {
+  background: linear-gradient(135deg, #D6AD54 0%, #B48A34 100%) !important;
+  color: #111319 !important;
+  border: none !important;
+  box-shadow: 0 4px 12px rgba(214, 173, 84, 0.22) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-btn-recalc-risk:hover {
+  filter: brightness(1.08) !important;
+}
+
+/* Heat badge */
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-heat-badge.safe {
+  background: rgba(16, 185, 129, 0.16) !important;
+  color: #34D399 !important;
+  border: 1px solid rgba(52, 211, 153, 0.30) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-heat-badge.warn {
+  background: rgba(239, 68, 68, 0.16) !important;
+  color: #FCA5A5 !important;
+  border: 1px solid rgba(248, 113, 113, 0.32) !important;
+}
+
+/* Banner de governança (antes amarelo claro com texto ilegível) */
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-governance-guardrail-banner {
+  background: rgba(214, 173, 84, 0.09) !important;
+  border: 1px solid rgba(214, 173, 84, 0.32) !important;
+  border-left: 3px solid #D6AD54 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-governance-guardrail-banner .guardrail-text {
+  color: #D1D5DB !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradesimulator .sim-governance-guardrail-banner .guardrail-text strong {
+  color: #E7C87E !important;
+}
+
+/* White Mode: preserva leitura clara do banner de governança */
+html[data-theme="white"] body[data-theme="white"] #tradesimulator .sim-governance-guardrail-banner .guardrail-text {
+  color: #92400E !important;
+}

@@ -723,8 +723,10 @@
     clearMassSuccessAutoCloseTimer();
 
     const config = options || state.massConfig || {};
+    const activeScenarioId = config.scenarioId || getActiveScenarioIdForMode(state.activeStrategyMode);
     const payload = {
-      strategy: config.strategy || state.massConfig?.strategy || 'TREND_FOLLOWING',
+      strategy: config.strategy || state.massConfig?.strategy || activeScenarioId,
+      scenarioId: activeScenarioId,
       scenario: scenarioId,
       period: config.period || 730,
       startDate: config.startDate || null,
@@ -5707,7 +5709,7 @@
                   <div class="sim-mass-step-num">1</div>
                   <div class="sim-mass-step-texts">
                     <div class="sim-mass-step-title">1. Dimensão e Parâmetros da Amostra</div>
-                    <div class="sim-mass-step-desc">Defina o período, os ativos, os gatilhos, as notas e o volume de trades para o teste histórico.</div>
+                    <div class="sim-mass-step-desc">Defina o período, os ativos, as notas e o volume de trades para o teste histórico.</div>
                   </div>
                 </div>
 
@@ -5874,44 +5876,9 @@
                     </div>
                   </div>
 
-                  <!-- Card 1.3: Gatilhos e Notas do Rubric em Grid Duplo -->
-                  <div class="sim-mass-dual-grid">
-                    <!-- Gatilhos -->
-                    <div class="sim-mass-group-card sim-mass-subpanel">
-                      <div class="sim-mass-card-head-left">
-                        <div class="sim-mass-feature-icon red">
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                            <circle cx="12" cy="12" r="9" stroke="#ef4444" stroke-width="2.4" fill="#fee2e2"/>
-                            <circle cx="12" cy="12" r="5" stroke="#ef4444" stroke-width="1.8" fill="#ffffff"/>
-                            <circle cx="12" cy="12" r="2" fill="#ef4444"/>
-                          </svg>
-                        </div>
-                        <div class="sim-mass-card-head-titles">
-                          <span class="sim-mass-card-title">Gatilho Operacional</span>
-                          <span class="sim-mass-card-hint">Selecione um ou mais gatilhos de entrada</span>
-                        </div>
-                      </div>
-                      <div class="sim-mass-chips-wrap">
-                        <button type="button" class="sim-mass-chip ${isTriggerActive('ALL') ? 'active' : ''}" data-mass-trigger="ALL">
-                          ${isTriggerActive('ALL') ? checkIconSvg : ''}<span>Todos os gatilhos</span>
-                        </button>
-                        <button type="button" class="sim-mass-chip ${isTriggerActive('Inside Bar') ? 'active' : ''}" data-mass-trigger="Inside Bar">
-                          ${isTriggerActive('Inside Bar') ? checkIconSvg : ''}<span>Inside Bar</span>
-                        </button>
-                        <button type="button" class="sim-mass-chip ${isTriggerActive('1-2-3 de Compra') ? 'active' : ''}" data-mass-trigger="1-2-3 de Compra">
-                          ${isTriggerActive('1-2-3 de Compra') ? checkIconSvg : ''}<span>1-2-3 de Compra</span>
-                        </button>
-                        <button type="button" class="sim-mass-chip ${isTriggerActive('PFR de Compra') ? 'active' : ''}" data-mass-trigger="PFR de Compra">
-                          ${isTriggerActive('PFR de Compra') ? checkIconSvg : ''}<span>PFR de Compra</span>
-                        </button>
-                        <button type="button" class="sim-mass-chip ${isTriggerActive('Barra Vermelha Ignorada') ? 'active' : ''}" data-mass-trigger="Barra Vermelha Ignorada">
-                          ${isTriggerActive('Barra Vermelha Ignorada') ? checkIconSvg : ''}<span>Barra Vermelha Ignorada</span>
-                        </button>
-                      </div>
-                    </div>
-
-                    <!-- Notas do Rubric -->
-                    <div class="sim-mass-group-card sim-mass-subpanel">
+                  <!-- Card 1.3: Notas do Rubric (o gatilho já é definido automaticamente pelo Cenário ativo) -->
+                  <div class="sim-mass-group-card">
+                    <div class="sim-mass-card-head-row">
                       <div class="sim-mass-card-head-left">
                         <div class="sim-mass-feature-icon gold">
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="#f59e0b" stroke="#d97706" stroke-width="1.5">
@@ -5920,32 +5887,41 @@
                         </div>
                         <div class="sim-mass-card-head-titles">
                           <span class="sim-mass-card-title">Notas do Rubric</span>
-                          <span class="sim-mass-card-hint">Selecione uma ou mais categorias</span>
+                          <span class="sim-mass-card-hint">Selecione uma ou mais categorias elegíveis</span>
                         </div>
                       </div>
-                      <div class="sim-mass-chips-wrap">
-                        <button type="button" class="sim-mass-chip ${isGradeActive('ALL') ? 'active' : ''}" data-mass-grade="ALL">
-                          ${isGradeActive('ALL') ? checkIconSvg : ''}<span>${isOfficialEnv ? 'Todas as Notas Elegíveis (A, B, C)' : 'Todas as Notas (A, B, C, D)'}</span>
-                        </button>
-                        <button type="button" class="sim-mass-chip ${isGradeActive('A') ? 'active' : ''}" data-mass-grade="A">
-                          ${isGradeActive('A') ? checkIconSvg : ''}<span>Nota A (High Quality)</span>
-                        </button>
-                        <button type="button" class="sim-mass-chip ${isGradeActive('B') ? 'active' : ''}" data-mass-grade="B">
-                          ${isGradeActive('B') ? checkIconSvg : ''}<span>Nota B (Good Edge)</span>
-                        </button>
-                        <button type="button" class="sim-mass-chip ${isGradeActive('C') ? 'active' : ''}" data-mass-grade="C">
-                          ${isGradeActive('C') ? checkIconSvg : ''}<span>Nota C (Small Edge)</span>
-                        </button>
-                        ${isOfficialEnv ? `
-                        <button type="button" class="sim-mass-chip sim-mass-chip-disabled" disabled title="Bloqueado no Modo Oficial: setups Grade D possuem risco nominal zero (0%) e não podem ser executados pelo método." style="opacity: 0.45; cursor: not-allowed; border-style: dashed;">
-                          <span>Nota D (Bloqueio Automático · Risco 0%)</span>
-                        </button>
-                        ` : `
-                        <button type="button" class="sim-mass-chip ${isGradeActive('D') ? 'active' : ''}" data-mass-grade="D">
-                          ${isGradeActive('D') ? checkIconSvg : ''}<span>Nota D (Pesquisa / Risco Experimental)</span>
-                        </button>
-                        `}
-                      </div>
+                      <span class="sim-mass-auto-trigger-pill" title="O gatilho operacional é vinculado automaticamente ao cenário selecionado">
+                        <strong>Gatilho do cenário:</strong> ${
+                          state.activeStrategyMode === 'VOLATILITY_TRADING'
+                            ? '1-2-3 de Compra (SMA 20 / Banda Inferior)'
+                            : (state.activeStrategyMode === 'SYSTEM_COMPARISON'
+                                ? 'C1: 1-2-3 de Compra · C2: Inside Bar fora da Banda'
+                                : 'Inside Bar fora da Banda de Keltner')
+                        }
+                      </span>
+                    </div>
+                    <div class="sim-mass-chips-wrap">
+                      <button type="button" class="sim-mass-chip ${isGradeActive('ALL') ? 'active' : ''}" data-mass-grade="ALL">
+                        ${isGradeActive('ALL') ? checkIconSvg : ''}<span>${isOfficialEnv ? 'Todas as Notas Elegíveis (A, B, C)' : 'Todas as Notas (A, B, C, D)'}</span>
+                      </button>
+                      <button type="button" class="sim-mass-chip ${isGradeActive('A') ? 'active' : ''}" data-mass-grade="A">
+                        ${isGradeActive('A') ? checkIconSvg : ''}<span>Nota A (High Quality)</span>
+                      </button>
+                      <button type="button" class="sim-mass-chip ${isGradeActive('B') ? 'active' : ''}" data-mass-grade="B">
+                        ${isGradeActive('B') ? checkIconSvg : ''}<span>Nota B (Good Edge)</span>
+                      </button>
+                      <button type="button" class="sim-mass-chip ${isGradeActive('C') ? 'active' : ''}" data-mass-grade="C">
+                        ${isGradeActive('C') ? checkIconSvg : ''}<span>Nota C (Small Edge)</span>
+                      </button>
+                      ${isOfficialEnv ? `
+                      <button type="button" class="sim-mass-chip sim-mass-chip-disabled" disabled title="Bloqueado no Modo Oficial: setups Grade D possuem risco nominal zero (0%) e não podem ser executados pelo método." style="opacity: 0.45; cursor: not-allowed; border-style: dashed;">
+                        <span>Nota D (Bloqueio Automático · Risco 0%)</span>
+                      </button>
+                      ` : `
+                      <button type="button" class="sim-mass-chip ${isGradeActive('D') ? 'active' : ''}" data-mass-grade="D">
+                        ${isGradeActive('D') ? checkIconSvg : ''}<span>Nota D (Pesquisa / Risco Experimental)</span>
+                      </button>
+                      `}
                     </div>
                   </div>
 
@@ -9435,9 +9411,8 @@
           startDate: cfg.startDate,
           endDate: cfg.endDate,
           universe: cfg.universe,
-          assetClasses: cfg.assetClasses,
           symbols: cfg.selectedSymbols,
-          triggers: cfg.triggers,
+          triggers: 'ALL',
           targetVolume: cfg.targetVolume,
           policyId: chosenPolicy,
           frameworkSnapshot
@@ -9450,9 +9425,8 @@
         startDate: cfg.startDate,
         endDate: cfg.endDate,
         universe: cfg.universe,
-        assetClasses: cfg.assetClasses,
         symbols: cfg.selectedSymbols,
-        triggers: cfg.triggers,
+        triggers: 'ALL',
         targetVolume: cfg.targetVolume,
         policyId: chosenPolicy,
         frameworkSnapshot
@@ -10030,16 +10004,47 @@
       }
     });
 
-    // Navegação por teclado (Setas Esquerda/Direita e Esc) para Trade Snapshots
+    // Navegação por teclado (Setas Esquerda/Direita e Esc) para Auditoria de Operações (Método Ouro) e Trade Snapshots
     window.addEventListener('keydown', (e) => {
-      // Se não há snapshot aberto, não intercepta
-      if (!state.snapshotSimId) return;
-
       // Não intercepta se o usuário estiver digitando em campo de formulário
       const target = e.target;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) {
         return;
       }
+
+      // 1. Modal de Auditoria de Execução — Método Ouro (#volTradeAuditModalOverlay)
+      const vState = getActiveVolLikeState();
+      if (vState && vState.selectedVolTradeId) {
+        const sim = getActiveGoldenMethodResult();
+        const trades = sim?.trades || [];
+        const currentIndex = trades.findIndex(x => x.id === vState.selectedVolTradeId);
+        if (e.key === 'ArrowRight' || e.key === 'Right') {
+          e.preventDefault();
+          if (currentIndex >= 0 && currentIndex < trades.length - 1) {
+            vState.selectedVolTradeId = trades[currentIndex + 1].id;
+            render();
+          }
+          return;
+        }
+        if (e.key === 'ArrowLeft' || e.key === 'Left') {
+          e.preventDefault();
+          if (currentIndex > 0) {
+            vState.selectedVolTradeId = trades[currentIndex - 1].id;
+            render();
+          }
+          return;
+        }
+        if (e.key === 'Escape' || e.key === 'Esc') {
+          e.preventDefault();
+          vState.selectedVolTradeId = null;
+          render();
+          return;
+        }
+        return;
+      }
+
+      // 2. Se não há snapshot aberto, não intercepta
+      if (!state.snapshotSimId) return;
 
       if (e.key === 'ArrowRight' || e.key === 'Right') {
         e.preventDefault();
@@ -10053,9 +10058,9 @@
           state.snapshotAuditModalOpen = false;
           render();
         } else if (state.activeStrategyMode === 'EXPERIMENT_SMA200_STOCH') {
-        resetSma200StochDefaults();
-        render();
-      } else {
+          resetSma200StochDefaults();
+          render();
+        } else {
           closeSnapshotModal();
         }
       }
@@ -10302,7 +10307,8 @@
     const policyId = customOpts.policyId || state.activeScenario || state.tempScenarioSelection || '2R';
     const universe = customOpts.universe || massCfg.universe || state.volatilityState.universe || 'IBOV';
     const market = customOpts.market || (universe === 'NASDAQ' ? 'US' : 'B3');
-    const triggers = customOpts.triggers !== undefined ? customOpts.triggers : (massCfg.triggers || 'ALL');
+    const isStandardUniverse = ['IBOV', 'LIQUID_B3', 'ALL_B3', 'NASDAQ'].includes(String(universe).toUpperCase());
+    const triggers = 'ALL';
     const targetVolume = customOpts.targetVolume !== undefined ? customOpts.targetVolume : (massCfg.targetVolume || 'MAX');
 
     return {
@@ -10327,7 +10333,7 @@
       period: periodVal,
       startDate: customOpts.startDate || (periodVal === 'CUSTOM' ? (massCfg.startDate || null) : null),
       endDate: customOpts.endDate || (periodVal === 'CUSTOM' ? (massCfg.endDate || null) : null),
-      assetClasses: customOpts.assetClasses || massCfg.assetClasses || null,
+      assetClasses: customOpts.assetClasses !== undefined ? customOpts.assetClasses : (isStandardUniverse ? null : (massCfg.assetClasses || null)),
       symbols: (Array.isArray(customOpts.symbols) && customOpts.symbols.length > 0)
         ? customOpts.symbols
         : ((Array.isArray(massCfg.selectedSymbols) && massCfg.selectedSymbols.length > 0) ? massCfg.selectedSymbols : null),
@@ -10419,9 +10425,10 @@
     const isC2 = opts.scenarioId === 'CENARIO_02_ROMPIMENTO_EXPANSAO';
     const isInteractive = !customOpts.silent;
     const procConfig = {
-      strategy: isC2 ? 'TREND_FOLLOWING' : 'VOLATILITY_TRADING',
+      strategy: opts.scenarioId,
       methodology: 'METODO_OURO',
       scenarioId: opts.scenarioId,
+      strategyLabel: isC2 ? 'Cenário 02 · Rompimento e Expansão' : 'Cenário 01 · Contração e Retomada',
       period: opts.period,
       universe: opts.universe,
       scenario: opts.positionManagement.policyId
@@ -12109,61 +12116,493 @@
     `;
   }
 
+  function formatGoldenMethodExitReason(reason) {
+    switch (String(reason || '').toUpperCase()) {
+      case 'TARGET_REACHED': return 'Alvo Atingido';
+      case 'SMA20_CONDUCTION': return 'Condução pela SMA 20';
+      case 'TECHNICAL_STOP': return 'Stop Técnico';
+      case 'BREAKEVEN_STOP': return 'Stop no Breakeven';
+      case 'EXTREME_EVENT_EXIT': return 'Saída Preventiva (Evento Extremo)';
+      case 'END_OF_PERIOD': return 'Fim do Período';
+      default: return reason ? String(reason) : 'Encerrado';
+    }
+  }
+
   /**
-   * MODAL DE AUDITORIA DETALHADA DE OPERAÇÃO DO MÉTODO OURO
+   * GRÁFICO DE CANDLESTICKS DO TRADE (MÉTODO OURO — SMA 200, SMA 20, KELTNER, ENTRADA, STOP, ALVO E SAÍDA)
+   */
+  function renderGoldenMethodTradeChartSvg(t) {
+    const candles = Array.isArray(t?.chartCandles) ? t.chartCandles : [];
+    if (candles.length < 3) {
+      return `
+        <div class="sim-gm-chart-empty">
+          Série de candles da janela da operação indisponível para renderização gráfica. Execute uma nova simulação para visualizar os candlesticks completos.
+        </div>
+      `;
+    }
+
+    const svgW = 940;
+    const padLeft = 62;
+    const padRight = 84;
+    const padTop = 36;
+    const padBottom = 42;
+    const n = candles.length;
+
+    const entryPx = Number(t.executedEntryPrice || t.entryPrice);
+    const exitPx = Number(t.executedExitPrice || t.exitPrice);
+    const stopPx = Number(t.stopPrice);
+    const targetPx = Number(t.targetPrice);
+    const signalSma200 = Number(t.structuralValidation?.sma200 ?? t.indicatorsAtSignal?.sma200);
+
+    // Escala vertical unificada: inclui obrigatoriamente candles, SMA 20, Keltner, níveis E SMA 200 real
+    let candleMinP = Infinity;
+    let candleMaxP = -Infinity;
+    let minP = Infinity;
+    let maxP = -Infinity;
+    for (const c of candles) {
+      for (const v of [c.low, c.high, c.sma20, c.keltnerLower, c.keltnerUpper]) {
+        if (Number.isFinite(v) && v > 0) {
+          if (v < candleMinP) candleMinP = v;
+          if (v > candleMaxP) candleMaxP = v;
+          if (v < minP) minP = v;
+          if (v > maxP) maxP = v;
+        }
+      }
+      if (Number.isFinite(c.sma200) && c.sma200 > 0) {
+        if (c.sma200 < minP) minP = c.sma200;
+        if (c.sma200 > maxP) maxP = c.sma200;
+      }
+    }
+    for (const lv of [entryPx, exitPx, stopPx, targetPx, signalSma200]) {
+      if (Number.isFinite(lv) && lv > 0) {
+        if (lv < minP) minP = lv;
+        if (lv > maxP) maxP = lv;
+      }
+    }
+    if (!Number.isFinite(minP) || !Number.isFinite(maxP) || maxP <= minP) {
+      minP = (entryPx || 10) * 0.9;
+      maxP = (entryPx || 10) * 1.1;
+    }
+    const candleSpan = (Number.isFinite(candleMaxP) && Number.isFinite(candleMinP) && candleMaxP > candleMinP)
+      ? (candleMaxP - candleMinP)
+      : (maxP - minP);
+    const expandedBySma200 = (maxP - minP) > candleSpan * 1.35;
+    const svgH = expandedBySma200 ? 404 : 356;
+    const plotW = svgW - padLeft - padRight;
+    const plotH = svgH - padTop - padBottom;
+
+    const padSpan = (maxP - minP) * (expandedBySma200 ? 0.10 : 0.16);
+    minP = Math.max(0.01, minP - padSpan);
+    maxP = maxP + padSpan;
+
+    const colW = plotW / n;
+    const bodyW = Math.max(3, Math.min(12, colW * 0.62));
+    const getX = (i) => padLeft + (i + 0.5) * colW;
+    const getY = (p) => padTop + (1 - (p - minP) / (maxP - minP)) * plotH;
+
+    const sigIdx = candles.findIndex(c => c.time === t.signalDate);
+    const entryIdx = candles.findIndex(c => c.time === t.entryDate);
+    const exitIdx = candles.findIndex(c => c.time === t.exitDate);
+    const partialIdx = t.partialExitDate ? candles.findIndex(c => c.time === t.partialExitDate) : -1;
+    const pyrIdx = t.pyramidEntryDate ? candles.findIndex(c => c.time === t.pyramidEntryDate) : -1;
+
+    const isGain = Number(t.netPnl || 0) > 0;
+    const isLoss = Number(t.netPnl || 0) < 0;
+    const isExtreme = t.exitReason === 'EXTREME_EVENT_EXIT';
+
+    // Grid horizontal e eixo Y
+    let gridSvg = '';
+    for (let i = 0; i <= 5; i++) {
+      const p = minP + (i / 5) * (maxP - minP);
+      const y = getY(p);
+      gridSvg += `<line x1="${padLeft}" y1="${y.toFixed(1)}" x2="${padLeft + plotW}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,0.12)" stroke-width="1" stroke-dasharray="3,3" />`;
+      gridSvg += `<text x="${padLeft - 8}" y="${(y + 3.5).toFixed(1)}" fill="#94a3b8" font-size="9.5" text-anchor="end" font-family="ui-monospace, monospace">${p.toFixed(2).replace('.', ',')}</text>`;
+    }
+
+    // Região posterior ao sinal (D-1)
+    let regionSvg = '';
+    if (sigIdx >= 0) {
+      const sigX = getX(sigIdx);
+      const dividerX = sigX + colW * 0.5;
+      const postW = Math.max(0, padLeft + plotW - dividerX);
+      regionSvg = `
+        <rect x="${dividerX.toFixed(1)}" y="${padTop}" width="${postW.toFixed(1)}" height="${plotH}" fill="rgba(214,173,84,0.045)" />
+        <line x1="${dividerX.toFixed(1)}" y1="${padTop}" x2="${dividerX.toFixed(1)}" y2="${padTop + plotH}" stroke="#D6AD54" stroke-width="1" stroke-dasharray="4,4" stroke-opacity="0.6" />
+        <text x="${(dividerX - 8).toFixed(1)}" y="${padTop - 10}" fill="#94a3b8" font-size="9.5" font-weight="700" text-anchor="end" font-family="system-ui">◀ Contexto no sinal</text>
+        <text x="${(dividerX + 8).toFixed(1)}" y="${padTop - 10}" fill="#E7C87E" font-size="9.5" font-weight="700" font-family="system-ui">Execução &amp; evolução ▶</text>
+      `;
+    }
+
+    // Banda de Keltner (área + linhas superior/inferior), SMA 20 e SMA 200
+    const upperPts = [];
+    const lowerPts = [];
+    let kUpperPath = '';
+    let kLowerPath = '';
+    let sma20Path = '';
+    let sma200Path = '';
+    candles.forEach((c, idx) => {
+      const x = getX(idx);
+      if (Number.isFinite(c.keltnerUpper)) {
+        const y = getY(c.keltnerUpper);
+        kUpperPath += `${kUpperPath ? ' L' : 'M'} ${x.toFixed(1)} ${y.toFixed(1)}`;
+        upperPts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+      }
+      if (Number.isFinite(c.keltnerLower)) {
+        const y = getY(c.keltnerLower);
+        kLowerPath += `${kLowerPath ? ' L' : 'M'} ${x.toFixed(1)} ${y.toFixed(1)}`;
+        lowerPts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+      }
+      if (Number.isFinite(c.sma20) && c.sma20 > 0) {
+        sma20Path += `${sma20Path ? ' L' : 'M'} ${x.toFixed(1)} ${getY(c.sma20).toFixed(1)}`;
+      }
+      if (Number.isFinite(c.sma200) && c.sma200 > 0) {
+        sma200Path += `${sma200Path ? ' L' : 'M'} ${x.toFixed(1)} ${getY(c.sma200).toFixed(1)}`;
+      }
+    });
+    const lastSma200Bar = [...candles].reverse().find(c => Number.isFinite(c.sma200) && c.sma200 > 0);
+    const sigSma200Marker = (sigIdx >= 0 && Number.isFinite(candles[sigIdx]?.sma200) && candles[sigIdx].sma200 > 0)
+      ? `<circle cx="${getX(sigIdx).toFixed(1)}" cy="${getY(candles[sigIdx].sma200).toFixed(1)}" r="3.6" fill="#f59e0b" stroke="#0B0D12" stroke-width="1.4"><title>SMA 200 no sinal (${formatDateBR(candles[sigIdx].time)}): R$ ${candles[sigIdx].sma200.toFixed(2).replace('.', ',')}</title></circle>`
+      : '';
+    const keltnerFill = (upperPts.length > 1 && upperPts.length === lowerPts.length)
+      ? `<polygon points="${upperPts.join(' ')} ${lowerPts.slice().reverse().join(' ')}" fill="rgba(56,189,248,0.06)" />`
+      : '';
+    const indicatorsSvg = `
+      ${keltnerFill}
+      ${kUpperPath ? `<path d="${kUpperPath}" fill="none" stroke="rgba(148,163,184,0.48)" stroke-width="1.1" stroke-dasharray="3,3" />` : ''}
+      ${kLowerPath ? `<path d="${kLowerPath}" fill="none" stroke="rgba(148,163,184,0.48)" stroke-width="1.1" stroke-dasharray="3,3" />` : ''}
+      ${sma200Path ? `<path d="${sma200Path}" class="sim-gm-sma200-path" fill="none" stroke="#f59e0b" stroke-width="2" stroke-opacity="0.96" />` : ''}
+      ${sigSma200Marker}
+      ${sma20Path ? `<path d="${sma20Path}" class="sim-gm-sma20-path" fill="none" stroke="#38bdf8" stroke-width="1.7" stroke-opacity="0.95" />` : ''}
+    `;
+
+    // Níveis horizontais (Alvo, Entrada, Stop, Saída) a partir do sinal (com separação anti-sobreposição no eixo direito)
+    const levelStartX = sigIdx >= 0 ? getX(sigIdx) : padLeft;
+    const usedRightBadgeYs = [];
+    const rightBadge = (price, labelPrefix, color, bg, dash = '4,3') => {
+      if (!Number.isFinite(price) || price < minP || price > maxP) return '';
+      const lineY = getY(price);
+      let badgeY = Math.max(padTop + 10, Math.min(padTop + plotH - 10, lineY));
+      for (let tries = 0; tries < 6; tries++) {
+        const hit = usedRightBadgeYs.find(uy => Math.abs(uy - badgeY) < 18);
+        if (!hit) break;
+        badgeY = badgeY >= hit ? Math.min(padTop + plotH - 10, hit + 18.5) : Math.max(padTop + 10, hit - 18.5);
+      }
+      usedRightBadgeYs.push(badgeY);
+      return `
+        <line x1="${levelStartX.toFixed(1)}" y1="${lineY.toFixed(1)}" x2="${padLeft + plotW}" y2="${lineY.toFixed(1)}" stroke="${color}" stroke-width="1.3" stroke-dasharray="${dash}" stroke-opacity="0.9" />
+        <g transform="translate(${padLeft + plotW + 4}, ${(badgeY - 8.5).toFixed(1)})">
+          <rect width="72" height="17" rx="3.5" fill="${bg}" />
+          <text x="36" y="11.5" fill="#ffffff" font-size="8.6" font-weight="700" text-anchor="middle" font-family="ui-monospace, monospace">${labelPrefix} ${price.toFixed(2).replace('.', ',')}</text>
+        </g>`;
+    };
+    const levelsSvg = [
+      rightBadge(targetPx, 'Alvo', '#10b981', '#065f46', '2,4'),
+      rightBadge(entryPx, 'Ent.', '#38bdf8', '#0284c7', '4,3'),
+      rightBadge(stopPx, 'Stop', '#ef4444', '#991b1b', '4,3'),
+      (Number.isFinite(exitPx) && Math.abs(exitPx - stopPx) > 0.04 && Math.abs(exitPx - targetPx) > 0.04)
+        ? rightBadge(exitPx, 'Saíd.', isGain ? '#10b981' : '#ef4444', isGain ? '#059669' : '#dc2626', '3,2')
+        : '',
+      (lastSma200Bar && Number.isFinite(lastSma200Bar.sma200))
+        ? rightBadge(lastSma200Bar.sma200, 'S200', '#f59e0b', '#b45309', '2,4')
+        : ''
+    ].join('');
+
+    // Candlesticks reais OHLC + eixo X
+    let candlesSvg = '';
+    let axisSvg = '';
+    const tickStep = Math.max(1, Math.ceil(n / 8));
+    candles.forEach((c, idx) => {
+      const cx = getX(idx);
+      const isBull = c.close >= c.open;
+      const color = isBull ? '#10b981' : '#ef4444';
+      const yH = getY(c.high);
+      const yL = getY(c.low);
+      const yO = getY(c.open);
+      const yC = getY(c.close);
+      const topY = Math.min(yO, yC);
+      const bodyH = Math.max(1.8, Math.abs(yO - yC));
+
+      if (idx === sigIdx) {
+        candlesSvg += `<rect x="${(cx - colW / 2).toFixed(1)}" y="${padTop}" width="${colW.toFixed(1)}" height="${plotH}" fill="rgba(56,189,248,0.10)" />`;
+      }
+      if (idx === entryIdx) {
+        candlesSvg += `<rect x="${(cx - colW / 2).toFixed(1)}" y="${padTop}" width="${colW.toFixed(1)}" height="${plotH}" fill="rgba(16,185,129,0.09)" />`;
+      }
+      if (idx === exitIdx) {
+        candlesSvg += `<rect x="${(cx - colW / 2).toFixed(1)}" y="${padTop}" width="${colW.toFixed(1)}" height="${plotH}" fill="${isGain ? 'rgba(16,185,129,0.09)' : 'rgba(239,68,68,0.10)'}" />`;
+      }
+
+      candlesSvg += `<g><title>${escapeHtml(formatDateBR(c.time))} · A: R$ ${c.open.toFixed(2)} · M: R$ ${c.high.toFixed(2)} · m: R$ ${c.low.toFixed(2)} · F: R$ ${c.close.toFixed(2)}</title>`
+        + `<line x1="${cx.toFixed(1)}" y1="${yH.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${yL.toFixed(1)}" stroke="${color}" stroke-width="1.35" />`
+        + `<rect x="${(cx - bodyW / 2).toFixed(1)}" y="${topY.toFixed(1)}" width="${bodyW.toFixed(1)}" height="${bodyH.toFixed(1)}" rx="1" fill="${color}" /></g>`;
+
+      if (idx % tickStep === 0 || idx === n - 1) {
+        const dtParts = String(c.time || '').split('-');
+        const lbl = dtParts.length === 3 ? `${dtParts[2]}/${dtParts[1]}` : c.time;
+        axisSvg += `<text x="${cx.toFixed(1)}" y="${svgH - 11}" fill="#94a3b8" font-size="9" text-anchor="middle" font-family="system-ui">${escapeHtml(lbl)}</text>`;
+        axisSvg += `<line x1="${cx.toFixed(1)}" y1="${padTop + plotH}" x2="${cx.toFixed(1)}" y2="${padTop + plotH + 4}" stroke="#334155" stroke-width="1" />`;
+      }
+    });
+
+    // Marcadores de execução (Gatilho, Entrada, Parcial/Pirâmide, Saída) com anti-colisão 2D
+    let eventsSvg = '';
+    const clampX = (x, halfW) => Math.max(padLeft + halfW + 4, Math.min(padLeft + plotW - halfW - 4, x));
+    const clampY = (y) => Math.max(padTop + 14, Math.min(padTop + plotH - 14, y));
+    const placedLabels = [];
+    const resolveLabelPos = (anchorX, preferredY, halfW, halfH, altYs = [], shiftDir = 0) => {
+      const candidates = [];
+      const xCandidates = shiftDir === 0
+        ? [anchorX, anchorX + halfW + 8, anchorX - halfW - 8]
+        : [anchorX + shiftDir * 14, anchorX, anchorX - shiftDir * (halfW + 10)];
+      const yCandidates = [preferredY, ...altYs, preferredY - 22, preferredY + 22, preferredY - 42, preferredY + 42];
+      for (const cy of yCandidates) {
+        for (const cx of xCandidates) {
+          candidates.push({ x: clampX(cx, halfW), y: clampY(cy) });
+        }
+      }
+      for (const cand of candidates) {
+        const x1 = cand.x - halfW - 3;
+        const x2 = cand.x + halfW + 3;
+        const y1 = cand.y - halfH - 2;
+        const y2 = cand.y + halfH + 2;
+        const overlaps = placedLabels.some(b => !(x2 < b.x1 || x1 > b.x2 || y2 < b.y1 || y1 > b.y2));
+        if (!overlaps) {
+          placedLabels.push({ x1, x2, y1, y2 });
+          return cand;
+        }
+      }
+      const fallback = { x: clampX(anchorX, halfW), y: clampY(preferredY) };
+      placedLabels.push({ x1: fallback.x - halfW, x2: fallback.x + halfW, y1: fallback.y - halfH, y2: fallback.y + halfH });
+      return fallback;
+    };
+
+    if (sigIdx >= 0) {
+      const sc = candles[sigIdx];
+      const sx = getX(sigIdx);
+      const pos = resolveLabelPos(sx - 18, getY(sc.low) + 20, 28, 8.5, [getY(sc.high) - 20], -1);
+      eventsSvg += `
+        <line x1="${sx.toFixed(1)}" y1="${getY(sc.low).toFixed(1)}" x2="${pos.x.toFixed(1)}" y2="${pos.y.toFixed(1)}" stroke="#0284c7" stroke-width="1" stroke-dasharray="2,2" stroke-opacity="0.7" />
+        <g transform="translate(${pos.x.toFixed(1)}, ${pos.y.toFixed(1)})">
+          <rect x="-28" y="-8" width="56" height="16" rx="4" fill="#0284c7" />
+          <text x="0" y="3.5" fill="#ffffff" font-size="8.4" font-weight="700" text-anchor="middle" font-family="system-ui">Sinal</text>
+        </g>`;
+    }
+
+    if (entryIdx >= 0 && Number.isFinite(entryPx)) {
+      const ex = getX(entryIdx);
+      const ey = getY(entryPx);
+      const ec = candles[entryIdx];
+      const pos = resolveLabelPos(ex, Math.min(ey, getY(ec.high)) - 22, 50, 9, [getY(ec.low) + 22], 0);
+      eventsSvg += `
+        <line x1="${ex.toFixed(1)}" y1="${ey.toFixed(1)}" x2="${pos.x.toFixed(1)}" y2="${pos.y.toFixed(1)}" stroke="#10b981" stroke-width="1" stroke-dasharray="2,2" stroke-opacity="0.7" />
+        <circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="4.5" fill="#10b981" stroke="#ffffff" stroke-width="1.5" />
+        <g transform="translate(${pos.x.toFixed(1)}, ${pos.y.toFixed(1)})">
+          <rect x="-50" y="-8.5" width="100" height="17" rx="4" fill="#059669" />
+          <text x="0" y="3.5" fill="#ffffff" font-size="8.4" font-weight="700" text-anchor="middle" font-family="system-ui">▲ Entrada ${entryPx.toFixed(2).replace('.', ',')}</text>
+        </g>`;
+    }
+
+    if (partialIdx >= 0 && Number.isFinite(Number(t.partialExitPrice))) {
+      const px = getX(partialIdx);
+      const py = getY(Number(t.partialExitPrice));
+      const pos = resolveLabelPos(px, py - 22, 46, 8.5, [py + 22], 1);
+      eventsSvg += `
+        <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.5" fill="#8b5cf6" stroke="#ffffff" stroke-width="1.4" />
+        <g transform="translate(${pos.x.toFixed(1)}, ${pos.y.toFixed(1)})">
+          <rect x="-46" y="-8" width="92" height="16" rx="4" fill="#7c3aed" />
+          <text x="0" y="3.4" fill="#ffffff" font-size="8.2" font-weight="700" text-anchor="middle" font-family="system-ui">◆ Parcial ${Number(t.partialExitPrice).toFixed(2).replace('.', ',')}</text>
+        </g>`;
+    }
+
+    if (pyrIdx >= 0 && Number.isFinite(Number(t.pyramidEntryPrice))) {
+      const px = getX(pyrIdx);
+      const py = getY(Number(t.pyramidEntryPrice));
+      eventsSvg += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.2" fill="#38bdf8" stroke="#ffffff" stroke-width="1.4" />`;
+    }
+
+    if (exitIdx >= 0 && Number.isFinite(exitPx)) {
+      const ox = getX(exitIdx);
+      const oy = getY(exitPx);
+      const oc = candles[exitIdx];
+      const outBg = isExtreme ? '#d97706' : (isGain ? '#059669' : (isLoss ? '#dc2626' : '#475569'));
+      const outIcon = isExtreme ? '🛡️' : (isGain ? '★' : (isLoss ? '✕' : '•'));
+      const prefY = isGain ? Math.min(oy, getY(oc.high)) - 22 : Math.max(oy, getY(oc.low)) + 22;
+      const altY = isGain ? Math.max(oy, getY(oc.low)) + 22 : Math.min(oy, getY(oc.high)) - 22;
+      const pos = resolveLabelPos(ox + 18, prefY, 50, 9, [altY], 1);
+      eventsSvg += `
+        <line x1="${ox.toFixed(1)}" y1="${oy.toFixed(1)}" x2="${pos.x.toFixed(1)}" y2="${pos.y.toFixed(1)}" stroke="${outBg}" stroke-width="1" stroke-dasharray="2,2" stroke-opacity="0.75" />
+        <circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="5" fill="${outBg}" stroke="#ffffff" stroke-width="1.6" />
+        <g transform="translate(${pos.x.toFixed(1)}, ${pos.y.toFixed(1)})">
+          <rect x="-50" y="-8.5" width="100" height="17" rx="4" fill="${outBg}" />
+          <text x="0" y="3.5" fill="#ffffff" font-size="8.4" font-weight="700" text-anchor="middle" font-family="system-ui">${outIcon} Saída ${exitPx.toFixed(2).replace('.', ',')}</text>
+        </g>`;
+    }
+
+    return `
+      <div class="sim-gm-chart-card">
+        <div class="sim-gm-chart-legend">
+          <span class="sim-gm-chart-ticker">${escapeHtml(t.symbol)} · Diário (1D)</span>
+          <span class="sim-gm-leg-item" style="color:#38bdf8;">— SMA 20</span>
+          <span class="sim-gm-leg-item" style="color:#f59e0b;">— SMA 200</span>
+          <span class="sim-gm-leg-item" style="color:#94a3b8;">╌ Banda de Keltner</span>
+          <span class="sim-gm-leg-item" style="color:#34d399;">▲ Entrada</span>
+          <span class="sim-gm-leg-item" style="color:#f87171;">╌ Stop Técnico</span>
+          <span class="sim-gm-leg-item" style="color:${isGain ? '#34d399' : '#f87171'};">● Saída (${escapeHtml(formatGoldenMethodExitReason(t.exitReason))})</span>
+        </div>
+        <div class="sim-gm-chart-svg-wrap">
+          <svg viewBox="0 0 ${svgW} ${svgH}" class="sim-gm-chart-svg" role="img" aria-label="Gráfico de candles da operação ${escapeHtml(t.symbol)}">
+            <rect x="0" y="0" width="${svgW}" height="${svgH}" rx="10" fill="#0B0D12" />
+            ${gridSvg}
+            ${regionSvg}
+            ${indicatorsSvg}
+            ${levelsSvg}
+            ${candlesSvg}
+            ${eventsSvg}
+            ${axisSvg}
+          </svg>
+        </div>
+      </div>
+    `;
+  }
+
+  /**
+   * MODAL DE AUDITORIA DETALHADA DE OPERAÇÃO DO MÉTODO OURO (COM GRÁFICO DE CANDLES)
    */
   function renderVolatilityTradeAuditModal() {
     const vState = getActiveVolLikeState();
     if (!vState.selectedVolTradeId) return '';
     const sim = getActiveGoldenMethodResult();
     const trades = sim?.trades || [];
-    const t = trades.find(x => x.id === vState.selectedVolTradeId);
-    if (!t) return '';
+    const currentIndex = trades.findIndex(x => x.id === vState.selectedVolTradeId);
+    if (currentIndex < 0) return '';
+    const t = trades[currentIndex];
+    const prevTrade = currentIndex > 0 ? trades[currentIndex - 1] : null;
+    const nextTrade = currentIndex < trades.length - 1 ? trades[currentIndex + 1] : null;
 
     const isWin = t.netPnl >= 0;
     const qty = t.sharesQuantity || t.quantity || 0;
     const allocCap = t.allocatedCapital || (qty * Number(t.entryPrice || 0));
     const ind = t.indicatorsAtSignal || {};
+    const exitLabelPt = formatGoldenMethodExitReason(t.exitReason);
+    const zoneLabel = ind.supportZone === 'BANDA_INFERIOR'
+      ? 'Banda Inferior de Keltner'
+      : (ind.supportZone === 'MEDIA_20' ? 'Região da SMA 20' : (ind.bandState === 'EXPANSAO_ACIMA_BANDA' ? 'Fora da Banda Superior' : 'Dentro da Banda'));
+
+    // Validação Estrutural — Método Ouro (exatamente no candle fechado do sinal D-1)
+    const sv = t.structuralValidation || null;
+    const svSma20 = Number.isFinite(Number(sv?.sma20)) ? Number(sv.sma20) : (Number.isFinite(Number(ind.sma20)) ? Number(ind.sma20) : null);
+    const svSma200 = Number.isFinite(Number(sv?.sma200)) ? Number(sv.sma200) : (Number.isFinite(Number(ind.sma200)) ? Number(ind.sma200) : null);
+    const svSma20Above = sv ? Boolean(sv.sma20AboveSma200) : (svSma20 !== null && svSma200 !== null && svSma20 > svSma200);
+    const svSma200Asc = sv ? Boolean(sv.sma200Ascending) : (svSma200 !== null);
+    const svSma20PosLabel = sv?.sma20PositionLabel || (svSma20 === null || svSma200 === null
+      ? 'Indisponível'
+      : (svSma20 > svSma200 ? 'Acima da SMA 200' : (svSma20 === svSma200 ? 'Igual à SMA 200' : 'Abaixo da SMA 200')));
+    const svSma200SlopeLabel = sv?.sma200SlopeLabel || (svSma200Asc ? 'Ascendente' : 'Descendente');
+    const svBlockedReasons = Array.isArray(sv?.blockedReasons) ? sv.blockedReasons : [];
+    const svApproved = sv ? Boolean(sv.approved) : (svSma20Above && svSma200Asc);
+
     return `
-      <div class="sim-modal-overlay open" id="volTradeAuditModalOverlay" style="z-index: 1100;">
-        <div class="sim-modal-box" style="max-width: 680px;">
-          <div class="sim-modal-header">
+      <div class="sim-modal-overlay open" id="volTradeAuditModalOverlay" style="z-index: 2500;">
+        <div class="sim-modal-box sim-gm-audit-modal-box">
+          <div class="sim-modal-header sim-gm-audit-header">
             <div>
               <span class="sim-status-pill" style="background:rgba(214,173,84,0.16); color:#D6AD54; margin-bottom:4px;">✦ AUDITORIA DE EXECUÇÃO — MÉTODO OURO (SMA 200 · SMA 20 · KELTNER)</span>
               <h2>${escapeHtml(t.symbol)} — ${escapeHtml(t.companyName || t.symbol)}</h2>
             </div>
-            <button type="button" class="sim-modal-close-btn" id="volTradeAuditModalClose" aria-label="Fechar modal">✕</button>
+            <div class="sim-gm-audit-header-actions">
+              <div class="sim-gm-audit-nav" aria-label="Navegação entre operações">
+                <button type="button" class="sim-gm-nav-btn" ${prevTrade ? `data-vol-audit-nav-id="${escapeHtml(prevTrade.id)}"` : 'disabled'} title="Operação anterior (seta ←)">← Anterior</button>
+                <span class="sim-gm-nav-counter">${currentIndex + 1} / ${trades.length}</span>
+                <button type="button" class="sim-gm-nav-btn" ${nextTrade ? `data-vol-audit-nav-id="${escapeHtml(nextTrade.id)}"` : 'disabled'} title="Próxima operação (seta →)">Próximo →</button>
+              </div>
+              <button type="button" class="sim-modal-close-btn" id="volTradeAuditModalClose" aria-label="Fechar modal">✕</button>
+            </div>
           </div>
-          <div class="sim-modal-body" style="display:flex; flex-direction:column; gap:14px;">
-            <div class="sim-rebuild-kpis-grid" style="grid-template-columns: repeat(3, 1fr);">
+          <div class="sim-modal-body sim-gm-audit-body">
+            <!-- Gráfico de Candlesticks com Entrada, Stop, Alvo, Saída, SMA 20, SMA 200 e Keltner -->
+            ${renderGoldenMethodTradeChartSvg(t)}
+
+            <div class="sim-rebuild-kpis-grid" style="grid-template-columns: repeat(4, 1fr);">
               <div class="sim-mini-kpi-card">
                 <div class="sim-mini-kpi-title">Data do Sinal (D-1)</div>
                 <div class="sim-mini-kpi-val" style="font-size:16px;">${formatDateBR(t.signalDate)}</div>
-                <div class="sim-mini-kpi-sub">${escapeHtml(t.triggerName || '1-2-3 de Compra')}</div>
+                <div class="sim-mini-kpi-sub">${escapeHtml(t.triggerName || '1-2-3 de Compra')} · ${escapeHtml(zoneLabel)}</div>
               </div>
               <div class="sim-mini-kpi-card">
-                <div class="sim-mini-kpi-title">Entrada (T+1)</div>
+                <div class="sim-mini-kpi-title">Entrada Executada (T+1)</div>
                 <div class="sim-mini-kpi-val" style="font-size:16px;">${formatDateBR(t.entryDate)}</div>
-                <div class="sim-mini-kpi-sub">Entrada: ${formatMoney(t.executedEntryPrice || t.entryPrice)} | Stop: ${formatMoney(t.stopPrice || 0)}</div>
+                <div class="sim-mini-kpi-sub">Entrada: ${formatMoney(t.executedEntryPrice || t.entryPrice)} · Stop: ${formatMoney(t.stopPrice || 0)}</div>
               </div>
               <div class="sim-mini-kpi-card">
                 <div class="sim-mini-kpi-title">Saída (${t.holdingSessions} pregões)</div>
                 <div class="sim-mini-kpi-val ${isWin ? 'pos' : 'neg'}" style="font-size:16px;">${formatDateBR(t.exitDate)}</div>
-                <div class="sim-mini-kpi-sub">Preço: ${formatMoney(t.executedExitPrice || t.exitPrice)} (${escapeHtml(t.exitReason || '')})</div>
+                <div class="sim-mini-kpi-sub">${formatMoney(t.executedExitPrice || t.exitPrice)} · ${escapeHtml(exitLabelPt)}</div>
               </div>
+              <div class="sim-mini-kpi-card">
+                <div class="sim-mini-kpi-title">Resultado Líquido</div>
+                <div class="sim-mini-kpi-val ${isWin ? 'pos' : 'neg'}" style="font-size:16px;">${isWin ? '+' : '-'}${formatMoney(Math.abs(t.netPnl))}</div>
+                <div class="sim-mini-kpi-sub">${t.returnPct >= 0 ? '+' : ''}${Number(t.returnPct || 0).toFixed(2)}% · ${Number(t.rMultiple || 0) >= 0 ? '+' : ''}${Number(t.rMultiple || 0).toFixed(2)}R</div>
+              </div>
+            </div>
+
+            <!-- VALIDAÇÃO ESTRUTURAL — MÉTODO OURO (D-1) -->
+            <div class="sim-gm-structural-card" aria-label="Validação Estrutural — Método Ouro">
+              <div class="sim-gm-structural-head">
+                <strong class="sim-gm-structural-title">VALIDAÇÃO ESTRUTURAL — MÉTODO OURO</strong>
+                <span class="sim-gm-structural-pill ${svApproved ? 'is-pass' : 'is-fail'}">
+                  ${svApproved ? '✓ Estrutura Aprovada' : '✕ Estrutura Reprovada'} · Sinal ${formatDateBR(t.signalDate)} (D-1)
+                </span>
+              </div>
+              <div class="sim-gm-structural-table-wrap">
+                <table class="sim-gm-structural-table">
+                  <thead>
+                    <tr>
+                      <th>Condição</th>
+                      <th>Valor (D-1)</th>
+                      <th>Resultado</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>SMA 20</td>
+                      <td class="sim-gm-struct-num">${svSma20 !== null ? formatMoney(svSma20) : 'Indisponível'}</td>
+                      <td><span class="sim-gm-struct-badge ${svSma20Above ? 'is-pass' : 'is-fail'}">${escapeHtml(svSma20PosLabel)}</span></td>
+                    </tr>
+                    <tr>
+                      <td>SMA 200</td>
+                      <td class="sim-gm-struct-num">${svSma200 !== null ? formatMoney(svSma200) : 'Indisponível'}</td>
+                      <td><span class="sim-gm-struct-badge ${svSma200Asc ? 'is-pass' : 'is-fail'}">${escapeHtml(svSma200SlopeLabel)}</span></td>
+                    </tr>
+                    <tr>
+                      <td>SMA 20 &gt; SMA 200</td>
+                      <td class="sim-gm-struct-bool">${svSma20Above ? 'Verdadeiro' : 'Falso'}</td>
+                      <td><span class="sim-gm-struct-badge ${svSma20Above ? 'is-pass' : 'is-fail'}">${svSma20Above ? 'Aprovado' : 'Reprovado'}</span></td>
+                    </tr>
+                    <tr>
+                      <td>SMA 200 ascendente</td>
+                      <td class="sim-gm-struct-bool">${svSma200Asc ? 'Verdadeiro' : 'Falso'}</td>
+                      <td><span class="sim-gm-struct-badge ${svSma200Asc ? 'is-pass' : 'is-fail'}">${svSma200Asc ? 'Aprovado' : 'Reprovado'}</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              ${svBlockedReasons.length > 0 ? `
+                <div class="sim-gm-structural-block-msg" role="alert">
+                  <strong>Motivo do bloqueio:</strong> ${escapeHtml(svBlockedReasons.map(r => r.label).join(' · '))}
+                </div>
+              ` : ''}
             </div>
 
             <div class="sim-audit-conditions-box">
               <strong class="sim-audit-conditions-title">Condições do Método Ouro Validadas no Fechamento do Sinal (${formatDateBR(t.signalDate)}):</strong>
               <ul class="sim-audit-conditions-list">
-                <li><strong>Cenário &amp; Gatilho:</strong> ${escapeHtml(t.scenarioName || 'Método Ouro')} · ${escapeHtml(t.triggerName || '1-2-3 de Compra')}</li>
+                <li><strong>Cenário &amp; Gatilho:</strong> ${escapeHtml(t.scenarioName || 'Método Ouro')} · ${escapeHtml(t.triggerName || '1-2-3 de Compra')} (${escapeHtml(zoneLabel)})</li>
                 <li><strong>SMA 200 Ascendente (Estrutura):</strong> ${formatMoney(ind.sma200 || 0)}</li>
                 <li><strong>SMA 20 (Tracking Intermediário):</strong> ${formatMoney(ind.sma20 || 0)}</li>
                 <li><strong>Banda de Keltner:</strong> Inferior ${formatMoney(ind.keltnerLower || 0)} | Superior ${formatMoney(ind.keltnerUpper || 0)}</li>
                 <li><strong>Estocástico Lento (8,3,3):</strong> %K ${Number(ind.stochK || 0).toFixed(2)} | %D ${Number(ind.stochD || 0).toFixed(2)}</li>
-                <li><strong>Gestão &amp; Alvo:</strong> Stop Técnico ${formatMoney(t.stopPrice || 0)} · Alvo ${formatMoney(t.targetPrice || 0)}</li>
-                <li><strong>Posição e Resultado:</strong> ${qty} ações (${formatMoney(allocCap)}) → <strong>${isWin ? '+' : '-'}R$ ${formatMoney(Math.abs(t.netPnl)).replace('R$ ', '')} (${t.returnPct >= 0 ? '+' : ''}${Number(t.returnPct || 0).toFixed(2)}% | ${Number(t.rMultiple || 0).toFixed(2)}R)</strong></li>
-                <li><strong>Excursão da Operação:</strong> MAE ${Number(t.maePct || 0).toFixed(2)}% | MFE +${Number(t.mfePct || 0).toFixed(2)}%</li>
+                <li><strong>Gestão &amp; Níveis:</strong> Stop Técnico ${formatMoney(t.stopPrice || 0)} · Alvo ${formatMoney(t.targetPrice || 0)} · Saída (${escapeHtml(exitLabelPt)})</li>
+                <li><strong>Posição &amp; Excursão:</strong> ${qty} ações (${formatMoney(allocCap)}) · MAE ${Number(t.maePct || 0).toFixed(2)}% | MFE +${Number(t.mfePct || 0).toFixed(2)}%</li>
               </ul>
             </div>
           </div>
@@ -13343,6 +13782,17 @@
       e.stopPropagation();
       getActiveVolLikeState().selectedVolTradeId = null;
       render();
+    });
+
+    rootEl.querySelectorAll('[data-vol-audit-nav-id]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const targetId = btn.getAttribute('data-vol-audit-nav-id');
+        if (targetId) {
+          getActiveVolLikeState().selectedVolTradeId = targetId;
+          render();
+        }
+      });
     });
 
     rootEl.querySelector('#volTradeAuditModalOverlay')?.addEventListener('click', (e) => {

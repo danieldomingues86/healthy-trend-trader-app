@@ -106,7 +106,29 @@ const BDR_CATALOG = [
   ['DISB34', 'Walt Disney', 'Comunicação', 'DIS', 'NYSE'],
   ['PAGS34', 'PagSeguro', 'Financeiro', 'PAGS', 'NYSE'],
   ['CHVX34', 'Chevron', 'Petróleo e Gás', 'CVX', 'NYSE'],
-  ['ANTH34', 'Anthropic', 'Tecnologia', 'ANT', 'NASDAQ']
+  ['ANTH34', 'Anthropic', 'Tecnologia', 'ANT', 'NASDAQ'],
+  ['JBSS32', 'JBS N.V.', 'Consumo', 'JBS', 'NYSE'],
+  ['INBR34', 'Inter & Co', 'Financeiro', 'INTR', 'NASDAQ'],
+  ['XPBR31', 'XP Inc.', 'Financeiro', 'XP', 'NASDAQ'],
+  ['AURA33', 'Aura Minerals', 'Materiais Básicos', 'AUGO', 'NASDAQ'],
+  ['STOC34', 'StoneCo', 'Financeiro', 'STNE', 'NASDAQ'],
+  ['BSOX39', 'iShares Semiconductor ETF', 'ETF Internacional', 'SOXX', 'NASDAQ'],
+  ['SKHY34', 'SK hynix', 'Tecnologia', '000660.KS', 'KRX'],
+  ['M1RN34', 'Moderna', 'Saúde', 'MRNA', 'NASDAQ'],
+  ['IBIT39', 'iShares Bitcoin Trust', 'ETF Internacional', 'IBIT', 'NASDAQ'],
+  ['ASML34', 'ASML Holding', 'Tecnologia', 'ASML', 'NASDAQ'],
+  ['M2RV34', 'Marvell Technology', 'Tecnologia', 'MRVL', 'NASDAQ'],
+  ['BTLT39', 'iShares 20+ Year Treasury Bond ETF', 'ETF Internacional', 'TLT', 'NASDAQ'],
+  ['UNHH34', 'UnitedHealth Group', 'Saúde', 'UNH', 'NYSE'],
+  ['C2RW34', 'CrowdStrike', 'Tecnologia', 'CRWD', 'NASDAQ'],
+  ['BCPX39', 'Global X Copper Miners ETF', 'ETF Internacional', 'COPX', 'NYSE'],
+  ['BIEI39', 'iShares 3-7 Year Treasury Bond ETF', 'ETF Internacional', 'IEI', 'NASDAQ'],
+  ['D1EL34', 'Dell Technologies', 'Tecnologia', 'DELL', 'NYSE'],
+  ['BSIL39', 'Global X Silver Miners ETF', 'ETF Internacional', 'SIL', 'NYSE'],
+  ['N1OW34', 'ServiceNow', 'Tecnologia', 'NOW', 'NYSE'],
+  ['BURA39', 'Global X Uranium ETF', 'ETF Internacional', 'URA', 'NYSE'],
+  ['DOLL39', 'iShares 0-3 Month Treasury Bond ETF', 'ETF Internacional', 'SGOV', 'NYSE'],
+  ['P2AN34', 'Palo Alto Networks', 'Tecnologia', 'PANW', 'NASDAQ']
 ];
 const BDR_SYMBOLS = BDR_CATALOG.map(([symbol]) => symbol);
 const BDR_ORIGINALS = {
@@ -118,9 +140,15 @@ const BDR_ORIGINALS = {
   JPMC34:['JPM','NYSE'],AVGO34:['AVGO','NASDAQ'],BOAC34:['BAC','NYSE'],C2OI34:['COIN','NASDAQ'],
   COCA34:['KO','NYSE'],BERK34:['BRK.B','NYSE'],BKNG34:['BKNG','NASDAQ'],S2GM34:['SGML','NASDAQ'],
   NIKE34:['NKE','NYSE'],WALM34:['WMT','NYSE'],JNJB34:['JNJ','NYSE'],DISB34:['DIS','NYSE'],
-  PAGS34:['PAGS','NYSE'],CHVX34:['CVX','NYSE'],ANTH34:['ANT','NASDAQ']
+  PAGS34:['PAGS','NYSE'],CHVX34:['CVX','NYSE'],ANTH34:['ANT','NASDAQ'],
+  JBSS32:['JBS','NYSE'],INBR34:['INTR','NASDAQ'],XPBR31:['XP','NASDAQ'],AURA33:['AUGO','NASDAQ'],
+  STOC34:['STNE','NASDAQ'],BSOX39:['SOXX','NASDAQ'],SKHY34:['000660.KS','KRX'],M1RN34:['MRNA','NASDAQ'],
+  IBIT39:['IBIT','NASDAQ'],ASML34:['ASML','NASDAQ'],M2RV34:['MRVL','NASDAQ'],BTLT39:['TLT','NASDAQ'],
+  UNHH34:['UNH','NYSE'],C2RW34:['CRWD','NASDAQ'],BCPX39:['COPX','NYSE'],BIEI39:['IEI','NASDAQ'],
+  D1EL34:['DELL','NYSE'],BSIL39:['SIL','NYSE'],N1OW34:['NOW','NYSE'],BURA39:['URA','NYSE'],
+  DOLL39:['SGOV','NYSE'],P2AN34:['PANW','NASDAQ']
 };
-const BDR_CATALOG_VERSION = 6;
+const BDR_CATALOG_VERSION = 7;
 
 const STOCK_UNITS_ENDING_IN_11 = new Set([
   'ALUP11', 'BIDI11', 'BPAC11', 'CPLE11', 'ENGI11', 'IGTI11', 'KLBN11', 'MODL11',

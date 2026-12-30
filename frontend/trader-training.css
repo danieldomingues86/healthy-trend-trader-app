@@ -2252,3 +2252,528 @@ body[data-theme="black"] #newtrade .trade-workbench-head .tt-contextual-focus-ba
     width: 100% !important;
   }
 }
+
+/* ==========================================================================
+   TEMA BLACK — COBERTURA COMPLETA DE #tradertraining & MODAIS .tt-*
+   (Supera ninja-theme-complete.css por especificidade #tradertraining / html+body)
+   ========================================================================== */
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-card,
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-development-section {
+  background: #14151a !important;
+  border: 1px solid #272830 !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42) !important;
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-card:hover {
+  border-color: #383a47 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-card-header {
+  border-bottom-color: #272830 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-card-icon {
+  background: #20222b !important;
+  border: 1px solid #323542 !important;
+  color: #e4e4e7 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-card-header h2,
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-card-header h3 {
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-card-header > span:not(.tt-badge-status):not(.tt-period-remaining-badge):not(.tt-history-count-badge) {
+  color: #a1a1aa !important;
+}
+
+/* Hero */
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-hero {
+  background-color: #0e0f13 !important;
+  border: 1px solid #272830 !important;
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-hero-overlay {
+  background: linear-gradient(90deg, rgba(14, 15, 19, 0) 0%, rgba(14, 15, 19, 0) 36%, rgba(14, 15, 19, 0.62) 52%, rgba(14, 15, 19, 0.94) 74%, #14151a 100%) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-hero-eyebrow {
+  color: #4ade80 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-hero-title {
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-hero-subtitle {
+  color: #d4d4d8 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-hero-quote {
+  color: #e4e4e7 !important;
+}
+
+/* Status pills & botões */
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-badge-status {
+  background: rgba(22, 163, 74, 0.16) !important;
+  border: 1px solid rgba(34, 197, 94, 0.36) !important;
+  color: #86efac !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-badge-status::before {
+  background: #22c55e !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-badge-status.interrupted {
+  background: rgba(161, 161, 170, 0.14) !important;
+  border-color: rgba(161, 161, 170, 0.32) !important;
+  color: #d4d4d8 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-badge-status.interrupted::before {
+  background: #a1a1aa !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-badge-status.developing {
+  background: rgba(233, 196, 98, 0.14) !important;
+  border-color: rgba(233, 196, 98, 0.36) !important;
+  color: #f6dc8d !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-badge-status.developing::before {
+  background: #e9c462 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-btn-switch {
+  background: #20222b !important;
+  border: 1px solid #383b48 !important;
+  color: #f4f4f5 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-btn-switch:hover {
+  background: #2a2d38 !important;
+  border-color: #4f5365 !important;
+  color: #ffffff !important;
+}
+
+/* Meu objetivo atual */
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-goal-target-icon {
+  background: #1e2028 !important;
+  border: 1.5px solid #343744 !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-goal-kicker {
+  color: #4ade80 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-goal-title {
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-goal-importance-text {
+  color: #d4d4d8 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-goal-meta-grid {
+  border-top-color: #272830 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-meta-label {
+  color: #a1a1aa !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-meta-value {
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-meta-sub {
+  color: #71717a !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-goal-focus-note {
+  background: #1b1d24 !important;
+  border: 1px solid #2c2f3a !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-focus-note-badge {
+  background: #252834 !important;
+  border: 1px solid #3a3e4f !important;
+  color: #e4e4e7 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-focus-note-text {
+  color: #d4d4d8 !important;
+}
+
+/* Aderência atual */
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-adherence-big-score {
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-adherence-ratio strong {
+  color: #e4e4e7 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-adherence-ratio small,
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-adherence-empty-msg {
+  color: #a1a1aa !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-progress-track {
+  background: #252732 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-metric-pill.correct {
+  background: rgba(22, 163, 74, 0.14) !important;
+  border: 1px solid rgba(34, 197, 94, 0.34) !important;
+  color: #86efac !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-metric-pill.correct strong {
+  color: #bbf7d0 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-metric-pill.incorrect {
+  background: rgba(239, 68, 68, 0.14) !important;
+  border: 1px solid rgba(239, 68, 68, 0.36) !important;
+  color: #fca5a5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-metric-pill.incorrect strong {
+  color: #fecaca !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-metric-pill.na {
+  background: #1e2028 !important;
+  border: 1px solid #323542 !important;
+  color: #d4d4d8 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-metric-pill.na strong {
+  color: #f4f4f5 !important;
+}
+
+/* Evolução por semana */
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-weekly-y-axis,
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-weekly-bar-label {
+  color: #a1a1aa !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-weekly-chart {
+  border-bottom-color: #2c2f3a !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-weekly-bar-track {
+  background: #1e2028 !important;
+  border: 1px solid #2b2e3a !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-weekly-bar-val {
+  color: #f4f4f5 !important;
+}
+
+/* Período do treinamento */
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-period-remaining-badge {
+  background: #20222b !important;
+  border: 1px solid #343744 !important;
+  color: #e4e4e7 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-timeline-axis {
+  color: #a1a1aa !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-timeline-track {
+  background: #252732 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-timeline-dot {
+  background: #14151a !important;
+  border-color: #22c55e !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-unified-evolution-block {
+  background: #1b1d24 !important;
+  border: 1px solid #2c2f3a !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-evolution-subhead h3 {
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-evolution-icon-wrap {
+  background: #232530 !important;
+  border: 1px solid #343744 !important;
+  color: #86efac !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-evolution-copy h4 {
+  color: #4ade80 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-evolution-copy p {
+  color: #d4d4d8 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-motivation-box {
+  background: rgba(233, 196, 98, 0.1) !important;
+  border: 1px solid rgba(233, 196, 98, 0.34) !important;
+  color: #e4e4e7 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-motivation-box b {
+  color: #f6dc8d !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-btn-primary,
+html[data-theme="black"] body[data-theme="black"] .tt-modal-dialog .tt-btn-primary {
+  background: #16a34a !important;
+  border: 1px solid #22c55e !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-btn-primary:hover,
+html[data-theme="black"] body[data-theme="black"] .tt-modal-dialog .tt-btn-primary:hover {
+  background: #15803d !important;
+  border-color: #22c55e !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-btn-secondary,
+html[data-theme="black"] body[data-theme="black"] .tt-modal-dialog .tt-btn-secondary {
+  background: #20222b !important;
+  border: 1px solid #343744 !important;
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-btn-secondary:hover,
+html[data-theme="black"] body[data-theme="black"] .tt-modal-dialog .tt-btn-secondary:hover {
+  background: #2a2d38 !important;
+  border-color: #4b4f61 !important;
+  color: #ffffff !important;
+}
+
+/* Histórico de comportamento */
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-history-count-badge {
+  background: #20222b !important;
+  border: 1px solid #323542 !important;
+  color: #d4d4d8 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-table th,
+html[data-theme="black"] body[data-theme="black"] .tt-modal-dialog .tt-table th {
+  background: #1b1d24 !important;
+  border-bottom-color: #2c2f3a !important;
+  color: #a1a1aa !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-table td,
+html[data-theme="black"] body[data-theme="black"] .tt-modal-dialog .tt-table td {
+  border-bottom-color: #22242c !important;
+  color: #e4e4e7 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-table tbody tr:hover td,
+html[data-theme="black"] body[data-theme="black"] .tt-modal-dialog .tt-table tbody tr:hover td {
+  background: #1a1c23 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-ticker-pill,
+html[data-theme="black"] body[data-theme="black"] .tt-modal-dialog .tt-ticker-pill {
+  background: #22242d !important;
+  border: 1px solid #343744 !important;
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-pill-cell.correct,
+html[data-theme="black"] body[data-theme="black"] .tt-modal-dialog .tt-pill-cell.correct {
+  background: rgba(22, 163, 74, 0.18) !important;
+  color: #86efac !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-pill-cell.incorrect,
+html[data-theme="black"] body[data-theme="black"] .tt-modal-dialog .tt-pill-cell.incorrect {
+  background: rgba(239, 68, 68, 0.18) !important;
+  color: #fca5a5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-pill-cell.not_applicable,
+html[data-theme="black"] body[data-theme="black"] .tt-modal-dialog .tt-pill-cell.not_applicable {
+  background: #252732 !important;
+  color: #d4d4d8 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .outcome-gain,
+html[data-theme="black"] body[data-theme="black"] .tt-modal-dialog .outcome-gain {
+  color: #4ade80 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .outcome-loss,
+html[data-theme="black"] body[data-theme="black"] .tt-modal-dialog .outcome-loss {
+  color: #f87171 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .outcome-breakeven,
+html[data-theme="black"] body[data-theme="black"] .tt-modal-dialog .outcome-breakeven {
+  color: #a1a1aa !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .outcome-open,
+html[data-theme="black"] body[data-theme="black"] .tt-modal-dialog .outcome-open {
+  color: #60a5fa !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-notice-disclaimer,
+html[data-theme="black"] body[data-theme="black"] .tt-modal-dialog .tt-notice-disclaimer {
+  background: #1b1d24 !important;
+  border: 1px solid #2c2f3a !important;
+  color: #a1a1aa !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-notice-disclaimer b,
+html[data-theme="black"] body[data-theme="black"] .tt-modal-dialog .tt-notice-disclaimer b {
+  color: #f4f4f5 !important;
+}
+
+/* Meu desenvolvimento */
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-development-card {
+  background: #1b1d24 !important;
+  border: 1px solid #2c2f3a !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-development-card-title {
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-development-card-head strong {
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-development-card-meta {
+  color: #a1a1aa !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #tradertraining .tt-btn-link-viewall {
+  color: #e9c462 !important;
+}
+
+/* Modais da biblioteca / objetivo personalizado */
+html[data-theme="black"] body[data-theme="black"] .tt-modal-dialog {
+  background: #14151a !important;
+  border: 1px solid #2c2f3a !important;
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .tt-modal-header {
+  border-bottom-color: #272830 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .tt-modal-header h3,
+html[data-theme="black"] body[data-theme="black"] .tt-modal-dialog h4,
+html[data-theme="black"] body[data-theme="black"] .tt-modal-summary-box h4 {
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .tt-modal-header small,
+html[data-theme="black"] body[data-theme="black"] .tt-modal-dialog p {
+  color: #a1a1aa !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .tt-modal-close {
+  background: #22242d !important;
+  color: #e4e4e7 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .tt-modal-summary-box,
+html[data-theme="black"] body[data-theme="black"] .tt-skill-detail-block,
+html[data-theme="black"] body[data-theme="black"] .tt-custom-prompt-card {
+  background: #1b1d24 !important;
+  border-color: #2c2f3a !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .tt-modal-summary-box small,
+html[data-theme="black"] body[data-theme="black"] .tt-skill-detail-block small {
+  color: #4ade80 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .tt-tabs-rail {
+  background: #1b1d24 !important;
+  border: 1px solid #2c2f3a !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .tt-tab-btn {
+  color: #a1a1aa !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .tt-tab-btn.active {
+  background: #2b2e3a !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .tt-catalog-item {
+  background: #1b1d24 !important;
+  border-color: #2c2f3a !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .tt-catalog-item:hover {
+  background: #222530 !important;
+  border-color: #3f4354 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .tt-catalog-item.selected {
+  background: rgba(22, 163, 74, 0.14) !important;
+  border-color: rgba(34, 197, 94, 0.5) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .tt-catalog-item-title {
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .tt-catalog-item-desc {
+  color: #a1a1aa !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .tt-catalog-item-info {
+  border-color: #3a3d4a !important;
+  color: #d4d4d8 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .tt-btn-custom-goal {
+  background: #1b1d24 !important;
+  border-color: #3a3d4a !important;
+  color: #e4e4e7 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .tt-selector-btn {
+  background: #1b1d24 !important;
+  border-color: #343744 !important;
+  color: #d4d4d8 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .tt-selector-btn.selected {
+  background: #16a34a !important;
+  border-color: #22c55e !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .tt-modal-actions {
+  border-top-color: #272830 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .tt-modal-dialog input,
+html[data-theme="black"] body[data-theme="black"] .tt-modal-dialog select,
+html[data-theme="black"] body[data-theme="black"] .tt-modal-dialog textarea {
+  background: #0f1014 !important;
+  border: 1px solid #343744 !important;
+  color: #f8fafc !important;
+  color-scheme: dark;
+}
+
+html[data-theme="black"] body[data-theme="black"] .tt-form-group label {
+  color: #d4d4d8 !important;
+}

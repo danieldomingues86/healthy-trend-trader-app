@@ -19,6 +19,7 @@
   'use strict';
 
   const STORAGE_KEY_COLLAPSED = 'healthy-sidebar-collapsed';
+  const STORAGE_KEY_TOP_QUICK_COLLAPSED = 'healthy-topnav-quick-collapsed';
 
   // Master baseline structures preserved for static test suites & fallback
   const NAV_STRUCTURE = [
@@ -214,6 +215,13 @@
           desc: 'Monte Carlo e proteção patrimonial.',
           icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>`,
           page: 'riskofruin'
+        },
+        {
+          id: 'marketcyclesimulator',
+          title: 'Ciclo de Mercado',
+          desc: 'Impacto dos regimes na estratégia.',
+          icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>`,
+          page: 'marketcyclesimulator'
         }
       ]
     },
@@ -433,16 +441,28 @@
       heroBlack: 'assets/menu-themes/analise-mercado-hero-black.png?v=20261225-3',
       idealWidth: 1420,
       headerIcon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v16M6 8h0M12 2v20M18 6v12"/><rect x="4" y="8" width="4" height="6" rx="0.8" fill="currentColor"/><rect x="10" y="6" width="4" height="8" rx="0.8" fill="currentColor"/><rect x="16" y="10" width="4" height="5" rx="0.8" fill="currentColor"/></svg>`
+    }),
+    'daily-routine': Object.freeze({
+      subtitle: 'Organize sua preparação, acompanhe o mercado e mantenha a disciplina operacional.',
+      subtitleEn: 'Organize your preparation, track the market and maintain operational discipline.',
+      bgWhite: 'assets/menu-themes/rotina-diaria-bg-white.jpg?v=20261230-routine-mega-1',
+      bgBlack: 'assets/menu-themes/rotina-diaria-bg-black.jpg?v=20261230-routine-mega-1',
+      idealWidth: 1420,
+      headerIcon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`
     })
   });
 
   class SidebarNavigation {
     constructor() {
       this.isCollapsed = false;
+      this.isTopQuickOpen = false;
       this.activeFlyoutGroup = null;
+      this.activeFlyoutMode = 'sidebar';
       this.activeTriggerBtn = null;
       this.isFlyoutPinned = false;
       this.flyoutEl = null;
+      this.topQuickBarEl = null;
+      this.topMobileDrawerEl = null;
       this.tooltipEl = null;
       this.closeTimeout = null;
       this.activePageId = 'today';
@@ -470,6 +490,12 @@
         if (!document.body.dataset.navigationLayout || document.body.dataset.navigationLayout !== this.model.state.style) {
           document.body.dataset.navigationLayout = this.model.state.style;
         }
+      }
+
+      try {
+        this.isTopQuickOpen = root.localStorage?.getItem?.(STORAGE_KEY_TOP_QUICK_COLLAPSED) === '0';
+      } catch {
+        this.isTopQuickOpen = false;
       }
 
       // Load collapsed state
@@ -598,6 +624,7 @@
       this.flyoutBackdropEl = document.createElement('div');
       this.flyoutBackdropEl.className = 'sidebar-flyout-backdrop';
       this.flyoutBackdropEl.setAttribute('aria-hidden', 'true');
+      this.flyoutBackdropEl.addEventListener('click', () => this.closeFlyout(true));
       document.body.appendChild(this.flyoutBackdropEl);
 
       this.flyoutEl = document.createElement('div');
@@ -703,24 +730,13 @@
           if (routineItems.length > 0) {
             const routineTitle = root.appLanguage === 'en-US' ? 'Daily Routine' : 'Rotina Diária';
             const isRoutineActive = this.activePageId === 'routinehub' || routineSet.has(this.activePageId);
-            const isOpen = this.routineSubmenuPinned || isRoutineActive;
             const routineIcon = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`;
-            const chevronIcon = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
             routineGroupHtml = `
-              <div class="sb-routine-group ${isOpen ? 'is-open' : ''}" data-routine-group="true">
-                <div class="sb-routine-head">
-                  <button class="sidebar-btn nav-btn ${this.activePageId === 'routinehub' ? 'active' : ''}" type="button" data-page="routinehub" data-nav-id="routinehub" data-label="${routineTitle}">
-                    <span class="sidebar-btn-ico">${routineIcon}</span>
-                    <span class="sidebar-btn-label">${routineTitle}</span>
-                  </button>
-                  <button class="sb-routine-chevron-btn" type="button" data-routine-toggle="true" aria-label="Expandir ou recolher submenu ${routineTitle}" aria-expanded="${isOpen ? 'true' : 'false'}">
-                    ${chevronIcon}
-                  </button>
-                </div>
-                <div class="sb-routine-submenu" role="group" aria-label="${routineTitle}">
-                  ${routineItems.map(item => this.renderDirectButton(item).replace('class="sidebar-btn nav-btn', 'class="sidebar-btn nav-btn sb-routine-subitem')).join('')}
-                </div>
-              </div>
+              <button class="sidebar-btn sidebar-group-trigger ${isRoutineActive ? 'parent-active' : ''}" type="button" data-group-id="daily-routine" data-label="${routineTitle}" aria-haspopup="true" aria-expanded="false">
+                <span class="sidebar-btn-ico">${routineIcon}</span>
+                <span class="sidebar-btn-label">${routineTitle}</span>
+                <span class="sidebar-btn-arrow">›</span>
+              </button>
             `;
           }
 
@@ -848,38 +864,6 @@
         btn.addEventListener('mouseleave', () => this.hideTooltip());
       });
 
-      // Grupo agrupado "Rotina Diária" (Central de Rotina Livre + submenu de 6 módulos)
-      sidebar.querySelectorAll('[data-routine-group]').forEach((groupEl) => {
-        const toggleBtn = groupEl.querySelector('[data-routine-toggle]');
-        let hoverCloseTimer = null;
-
-        const setOpen = (open) => {
-          groupEl.classList.toggle('is-open', Boolean(open));
-          toggleBtn?.setAttribute('aria-expanded', open ? 'true' : 'false');
-        };
-
-        // Hover apenas revela o submenu — nunca navega automaticamente
-        groupEl.addEventListener('mouseenter', () => {
-          if (this.isCollapsed) return;
-          if (hoverCloseTimer) { clearTimeout(hoverCloseTimer); hoverCloseTimer = null; }
-          setOpen(true);
-        });
-        groupEl.addEventListener('mouseleave', () => {
-          if (this.isCollapsed || this.routineSubmenuPinned) return;
-          const routineSet = new Set(['routinehub', 'dailyupdate', 'dailyroutine', 'marketreading', 'journal', 'watchlist', 'habits']);
-          if (routineSet.has(this.activePageId)) return;
-          hoverCloseTimer = setTimeout(() => setOpen(false), 180);
-        });
-
-        // Clique/toque no chevron alterna submenu (dispositivos touch e desktop)
-        toggleBtn?.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const nextOpen = !groupEl.classList.contains('is-open');
-          this.routineSubmenuPinned = nextOpen;
-          setOpen(nextOpen);
-        });
-      });
-
       // Category accordion headers (expanded mode)
       sidebar.querySelectorAll('[data-cat-toggle]').forEach((headerBtn) => {
         const catId = headerBtn.dataset.catToggle;
@@ -945,6 +929,40 @@
 
     findGroupDef(groupId) {
       const tree = this.getTree();
+      if (groupId === 'daily-routine') {
+        const isEn = root.appLanguage === 'en-US';
+        const routineOrder = ['dailyupdate', 'dailyroutine', 'marketreading', 'journal', 'watchlist', 'habits'];
+        const routineCopy = {
+          dailyupdate: { title: isEn ? 'Daily Update' : 'Atualização Diária', desc: isEn ? 'Update the essential information to start your day.' : 'Atualize as informações necessárias para iniciar seu dia.' },
+          dailyroutine: { title: isEn ? 'Daily Routine' : 'Rotina Diária', desc: isEn ? 'Track your operational activities and daily steps.' : 'Acompanhe suas atividades e etapas operacionais.' },
+          marketreading: { title: isEn ? 'Market Reading' : 'Leitura de Mercado', desc: isEn ? 'Assess the scenario and prepare your decisions.' : 'Avalie o cenário e prepare suas decisões.' },
+          journal: { title: isEn ? 'Trader Journal' : 'Diário de Trader', desc: isEn ? 'Log trades, observations and lessons learned.' : 'Registre operações, observações e aprendizados.' },
+          watchlist: { title: 'Watchlist', desc: isEn ? 'Track your assets of interest.' : 'Acompanhe os ativos de interesse.' },
+          habits: { title: isEn ? 'Habits' : 'Hábitos', desc: isEn ? 'Build consistency and discipline in your routine.' : 'Desenvolva consistência e disciplina na rotina.' }
+        };
+        const pool = tree ? [...(tree.quickAccess || []), ...(tree.categories || []).flatMap(c => c.items || [])] : [];
+        const items = routineOrder.map((id) => {
+          const found = pool.find(it => it.page === id || it.id === id);
+          if (!found) return null;
+          const copy = routineCopy[id] || {};
+          return {
+            id: found.id,
+            page: found.page,
+            title: copy.title || found.currentLabel || found.label,
+            desc: copy.desc || found.currentDesc || found.desc,
+            icon: found.icon
+          };
+        }).filter(Boolean);
+        if (items.length > 0) {
+          return {
+            id: 'daily-routine',
+            label: isEn ? 'Daily Routine' : 'Rotina Diária',
+            header: isEn ? 'DAILY ROUTINE' : 'ROTINA DIÁRIA',
+            icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+            items
+          };
+        }
+      }
       if (tree) {
         const cat = tree.categories.find(c => c.id === groupId);
         if (cat) {
@@ -971,21 +989,84 @@
       return null;
     }
 
-    openFlyout(groupDef, triggerBtn, isPinned = false) {
-      if (document.body.dataset.navigationLayout === 'top' || document.body.dataset.navigationLayout === 'tiles') {
-        return;
+    isTouchDevice() {
+      try {
+        return Boolean(root.matchMedia && root.matchMedia('(hover: none), (pointer: coarse)').matches);
+      } catch {
+        return false;
+      }
+    }
+
+    setTopQuickBarOpen(open, persist = true) {
+      const next = Boolean(open);
+      this.isTopQuickOpen = next;
+      if (persist) {
+        try {
+          root.localStorage?.setItem?.(STORAGE_KEY_TOP_QUICK_COLLAPSED, next ? '0' : '1');
+        } catch {}
+      }
+      const quickBar = document.getElementById('topNavQuickBar') || this.topQuickBarEl;
+      const toggleBtn = document.getElementById('topNavQuickToggle');
+      if (quickBar) {
+        quickBar.classList.toggle('is-open', next);
+        quickBar.setAttribute('aria-hidden', String(!next));
+        if (next) this.positionTopQuickBar();
+      }
+      if (toggleBtn) {
+        toggleBtn.classList.toggle('is-open', next);
+        toggleBtn.setAttribute('aria-expanded', String(next));
+      }
+      document.body.classList?.toggle?.('has-top-quick-open', next);
+      document.body.classList?.toggle?.('top-nav-quick-collapsed', !next);
+    }
+
+    positionTopQuickBar() {
+      const quickBar = document.getElementById('topNavQuickBar') || this.topQuickBarEl;
+      if (!quickBar) return;
+      const bar = document.querySelector('.sidebar');
+      const bottom = bar ? Math.round(bar.getBoundingClientRect().bottom) : 64;
+      quickBar.style.top = `${Math.max(48, bottom)}px`;
+
+      const inner = quickBar.querySelector('.top-nav-quick-inner');
+      const group = quickBar.querySelector('.top-nav-quick-group');
+      const toggleBtn = document.getElementById('topNavQuickToggle');
+      if (inner) {
+        if (toggleBtn && group) {
+          const toggleLeft = Math.max(14, Math.round(toggleBtn.getBoundingClientRect().left));
+          const groupWidth = group.scrollWidth || 0;
+          const maxLeft = Math.max(14, window.innerWidth - groupWidth - 20);
+          const alignedLeft = window.innerWidth >= 1024 ? Math.min(toggleLeft, maxLeft) : 14;
+          inner.style.paddingLeft = `${alignedLeft}px`;
+          inner.style.paddingRight = '16px';
+        } else {
+          inner.style.paddingLeft = '';
+          inner.style.paddingRight = '';
+        }
+      }
+    }
+
+    openFlyout(groupDef, triggerBtn, isPinned = false, mode = 'sidebar') {
+      const currentLayout = document.body.dataset.navigationLayout;
+      if (currentLayout === 'tiles') return;
+      if (mode === 'sidebar' && currentLayout === 'top') return;
+
+      // Garante exclusividade mútua: abrir mega-menu recolhe automaticamente o Acesso Rápido
+      if (mode === 'top' && this.isTopQuickOpen) {
+        this.setTopQuickBarOpen(false, false);
       }
 
       this.cancelClose();
       this.activeFlyoutGroup = groupDef.id;
+      this.activeFlyoutMode = mode;
       this.activeTriggerBtn = triggerBtn;
       this.isFlyoutPinned = isPinned;
 
-      // Update trigger visual
-      document.querySelectorAll('.sidebar-group-trigger, .sidebar-category-header').forEach((b) => {
-        b.classList.toggle('flyout-open', b === triggerBtn);
-        if (b.classList.contains('sidebar-group-trigger')) {
-          b.setAttribute('aria-expanded', String(b === triggerBtn));
+      // Update trigger visual for active presentation
+      document.querySelectorAll('.sidebar-group-trigger, .sidebar-category-header, .top-nav-cat-trigger').forEach((b) => {
+        const isCurrent = b === triggerBtn;
+        b.classList.toggle('flyout-open', isCurrent);
+        if (b.classList.contains('sidebar-group-trigger') || b.classList.contains('top-nav-cat-trigger')) {
+          b.setAttribute('aria-expanded', String(isCurrent));
         }
       });
 
@@ -1032,10 +1113,11 @@
 
         const subtitleText = isEn ? (themeCfg.subtitleEn || themeCfg.subtitle) : themeCfg.subtitle;
         const hasBgLayer = Boolean(themeCfg.bgWhite || themeCfg.bgBlack);
+        const hasHeroLayer = Boolean(themeCfg.heroWhite || themeCfg.heroBlack);
         this.flyoutEl.innerHTML = `
           ${hasBgLayer ? `<div class="flyout-mega-bg" aria-hidden="true">
-            <img class="flyout-mega-bg-img is-white" src="${themeCfg.bgWhite}" alt="" loading="eager" decoding="async" />
-            <img class="flyout-mega-bg-img is-black" src="${themeCfg.bgBlack}" alt="" loading="eager" decoding="async" />
+            <img class="flyout-mega-bg-img is-white" src="${themeCfg.bgWhite}" alt="" loading="eager" decoding="sync" />
+            <img class="flyout-mega-bg-img is-black" src="${themeCfg.bgBlack}" alt="" loading="eager" decoding="sync" />
           </div>
           <div class="flyout-mega-scrim" aria-hidden="true"></div>` : ''}
           <div class="flyout-mega-layout">
@@ -1054,9 +1136,9 @@
                 ${cardsMarkup}
               </div>
             </div>
-            <div class="flyout-mega-hero" aria-hidden="true">
-              <img class="flyout-mega-hero-img is-white" src="${themeCfg.heroWhite}" alt="" loading="eager" decoding="async" />
-              <img class="flyout-mega-hero-img is-black" src="${themeCfg.heroBlack}" alt="" loading="eager" decoding="async" />
+            <div class="flyout-mega-hero${hasHeroLayer ? '' : ' is-bg-only'}" aria-hidden="true">
+              ${hasHeroLayer ? `<img class="flyout-mega-hero-img is-white" src="${themeCfg.heroWhite}" alt="" loading="eager" decoding="sync" />
+              <img class="flyout-mega-hero-img is-black" src="${themeCfg.heroBlack}" alt="" loading="eager" decoding="sync" />` : ''}
             </div>
           </div>
         `;
@@ -1078,8 +1160,9 @@
         `;
       }
 
-      // Bind item clicks
-      this.flyoutEl.querySelectorAll('.flyout-item-link, .flyout-card-btn').forEach((link) => {
+      // Bind item clicks & keyboard navigation inside mega-menu
+      const cardBtns = Array.from(this.flyoutEl.querySelectorAll('.flyout-item-link, .flyout-card-btn'));
+      cardBtns.forEach((link, idx) => {
         link.addEventListener('click', () => {
           const page = link.dataset.page;
           this.closeFlyout(true);
@@ -1087,14 +1170,87 @@
             root.go(page);
           }
         });
+        link.addEventListener('keydown', (e) => {
+          if (!cardBtns.length) return;
+          if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            cardBtns[(idx + 1) % cardBtns.length].focus();
+          } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            cardBtns[(idx - 1 + cardBtns.length) % cardBtns.length].focus();
+          } else if (e.key === 'Home') {
+            e.preventDefault();
+            cardBtns[0].focus();
+          } else if (e.key === 'End') {
+            e.preventDefault();
+            cardBtns[cardBtns.length - 1].focus();
+          }
+        });
       });
 
+      const pinBadge = this.flyoutEl.querySelector('.flyout-pin-badge');
+      if (pinBadge) {
+        pinBadge.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.closeFlyout(true);
+        });
+      }
+
+      // Toggle top-bar mega mode class
+      this.flyoutEl.classList.toggle('is-top-mega', mode === 'top');
+
       // Calculate position & dynamic width
-      this.positionFlyout(triggerBtn, idealWidth);
+      if (mode === 'top') {
+        this.positionTopMega(triggerBtn, idealWidth);
+      } else {
+        this.positionFlyout(triggerBtn, idealWidth);
+      }
 
       this.flyoutEl.classList.add('active');
       if (this.flyoutBackdropEl) this.flyoutBackdropEl.classList.add('active');
       document.body.classList?.add?.('has-flyout-open');
+      if (mode === 'top') {
+        document.body.classList?.add?.('has-top-mega-open');
+      } else {
+        document.body.classList?.remove?.('has-top-mega-open');
+      }
+    }
+
+    positionTopMega(triggerBtn, idealWidth = 1360) {
+      const windowHeight = window.innerHeight;
+      const windowWidth = window.innerWidth;
+      const bar = document.querySelector('.sidebar');
+      const barRect = bar ? bar.getBoundingClientRect() : (triggerBtn ? triggerBtn.getBoundingClientRect() : { bottom: 72 });
+      const top = Math.max(52, Math.round(barRect.bottom));
+      const horizontalMargin = windowWidth >= 1400 ? 28 : 16;
+      const maxAvailableWidth = Math.max(300, windowWidth - (horizontalMargin * 2));
+      const isThemedMega = this.flyoutEl.classList.contains('is-themed-mega');
+      const targetWidth = Math.min(idealWidth, isThemedMega ? Math.min(1440, maxAvailableWidth) : Math.min(720, maxAvailableWidth));
+
+      this.flyoutEl.style.width = `${targetWidth}px`;
+      this.flyoutEl.style.maxWidth = `${maxAvailableWidth}px`;
+      this.flyoutEl.style.maxHeight = `${Math.max(240, windowHeight - top - 16)}px`;
+
+      const gridEl = this.flyoutEl.querySelector('.flyout-cards-grid');
+      if (gridEl) {
+        const contentWidth = isThemedMega
+          ? Math.round(targetWidth * (windowWidth <= 1080 ? 0.94 : 0.64))
+          : targetWidth;
+        let cols = 3;
+        if (contentWidth < 360) {
+          cols = 1;
+        } else if (contentWidth < 620) {
+          cols = 2;
+        }
+        gridEl.dataset.gridCols = String(cols);
+      }
+
+      // Alinhado à esquerda com o botão disparador, limitado às bordas da viewport
+      const triggerLeft = triggerBtn ? Math.round(triggerBtn.getBoundingClientRect().left) : horizontalMargin;
+      const maxLeft = Math.max(horizontalMargin, windowWidth - targetWidth - horizontalMargin);
+      const left = Math.max(horizontalMargin, Math.min(triggerLeft, maxLeft));
+      this.flyoutEl.style.left = `${left}px`;
+      this.flyoutEl.style.top = `${top}px`;
     }
 
     positionFlyout(triggerBtn, idealWidth = 660) {
@@ -1152,28 +1308,37 @@
       }
     }
 
-    closeFlyout(force = false) {
+    closeFlyout(force = false, restoreFocus = false) {
       if (this.isFlyoutPinned && !force) return;
 
+      const prevTrigger = this.activeTriggerBtn;
       this.cancelClose();
       this.activeFlyoutGroup = null;
+      this.activeFlyoutMode = 'sidebar';
       this.activeTriggerBtn = null;
       this.isFlyoutPinned = false;
 
       if (this.flyoutEl) {
         this.flyoutEl.classList.remove('active');
+        this.flyoutEl.classList.remove('is-top-mega');
+        this.flyoutEl.style.maxHeight = '';
       }
       if (this.flyoutBackdropEl) {
         this.flyoutBackdropEl.classList.remove('active');
       }
       document.body.classList?.remove?.('has-flyout-open');
+      document.body.classList?.remove?.('has-top-mega-open');
 
-      document.querySelectorAll('.sidebar-group-trigger, .sidebar-category-header').forEach((b) => {
+      document.querySelectorAll('.sidebar-group-trigger, .sidebar-category-header, .top-nav-cat-trigger').forEach((b) => {
         b.classList.remove('flyout-open');
-        if (b.classList.contains('sidebar-group-trigger')) {
+        if (b.classList.contains('sidebar-group-trigger') || b.classList.contains('top-nav-cat-trigger')) {
           b.setAttribute('aria-expanded', 'false');
         }
       });
+
+      if (restoreFocus && prevTrigger && typeof prevTrigger.focus === 'function') {
+        prevTrigger.focus();
+      }
     }
 
     showTooltip(element, text) {
@@ -1194,10 +1359,14 @@
 
     bindGlobalEvents() {
       document.addEventListener('click', (e) => {
-        if (!this.activeFlyoutGroup) return;
         const target = e.target;
-        if (!this.flyoutEl.contains(target) && !target.closest('.sidebar-group-trigger')) {
-          this.closeFlyout(true);
+        if (this.activeFlyoutGroup) {
+          if (!this.flyoutEl.contains(target) && !target.closest('.sidebar-group-trigger') && !target.closest('.top-nav-cat-trigger')) {
+            this.closeFlyout(true);
+          }
+        }
+        if (this.isTopQuickOpen && !target.closest('#topNavQuickBar') && !target.closest('#topNavQuickToggle')) {
+          this.setTopQuickBarOpen(false, false);
         }
 
         // Close top dropdowns when clicking outside
@@ -1208,19 +1377,31 @@
 
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-          this.closeFlyout(true);
+          this.closeFlyout(true, true);
+          if (this.isTopQuickOpen) this.setTopQuickBarOpen(false, false);
+          this.closeTopMobileDrawer();
           this.hideTooltip();
           document.querySelectorAll('.top-nav-cat-dropdown.open').forEach(dd => dd.classList.remove('open'));
         }
       });
 
       window.addEventListener('resize', () => {
+        if (this.isTopQuickOpen) {
+          this.positionTopQuickBar();
+        }
         if (this.activeTriggerBtn && this.flyoutEl?.classList.contains('active')) {
           const group = this.findGroupDef(this.activeFlyoutGroup);
+          const themeCfg = group ? FLYOUT_THEME_REGISTRY[group.id] : null;
           const itemCount = group ? (group.items || []).length : 6;
           const maxCols = Math.min(itemCount, 3);
-          const idealWidth = maxCols === 1 ? 280 : (maxCols === 2 ? 460 : 660);
-          this.positionFlyout(this.activeTriggerBtn, idealWidth);
+          const idealWidth = themeCfg
+            ? (themeCfg.idealWidth || 1360)
+            : (maxCols === 1 ? 280 : (maxCols === 2 ? 460 : 660));
+          if (this.activeFlyoutMode === 'top') {
+            this.positionTopMega(this.activeTriggerBtn, idealWidth);
+          } else {
+            this.positionFlyout(this.activeTriggerBtn, idealWidth);
+          }
         }
       });
     }
@@ -1247,6 +1428,11 @@
         btn.classList.toggle('active', isDirect);
       });
 
+      const routinePages = new Set(['routinehub', 'dailyupdate', 'dailyroutine', 'marketreading', 'journal', 'watchlist', 'habits']);
+      document.querySelectorAll('.sidebar-group-trigger[data-group-id="daily-routine"]').forEach((btn) => {
+        btn.classList.toggle('parent-active', routinePages.has(pageId));
+      });
+
       const mindsetPages = new Set(['mindset', 'zen', 'audiolibrary', 'emotionalintelligence', 'traderrules', 'wisdom', 'traderprofile', 'mentalbiases']);
       if (mindsetPages.has(pageId)) {
         document.querySelectorAll('.sidebar-btn[data-page="zen"], .sidebar-btn[data-page="mindset"], .sidebar-category-direct[data-page="mindset"]').forEach((btn) => {
@@ -1269,7 +1455,7 @@
       }
 
       // Update Top Navigation active state
-      document.querySelectorAll('#topNavigationMenu button[data-page]').forEach((btn) => {
+      document.querySelectorAll('#topNavigationMenu button[data-page], #topNavQuickBar button[data-page]').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.page === pageId);
       });
 
@@ -1324,7 +1510,8 @@
               about: 'Sobre',
               tradesimulator: 'Simulador de Trades',
               researchlab: 'Laboratório de Pesquisa',
-              forecast: 'Simulador de Equity'
+              forecast: 'Simulador de Equity',
+              marketcyclesimulator: 'Ciclo de Mercado'
             };
             const t = titleMap[pageId] || (typeof titles !== 'undefined' && titles[pageId]) || 'Dashboard';
             crumb.innerHTML = `NINJA SWING TRADE / <b>${t}</b>`;
@@ -1349,6 +1536,123 @@
      * MENU SUPERIOR (TOP NAVIGATION)
      * Renders Quick Access pills + Category Dropdowns consuming unified tree
      */
+    closeTopMobileDrawer() {
+      if (this.topMobileDrawerEl) {
+        this.topMobileDrawerEl.classList.remove('open');
+      }
+      document.body.classList?.remove?.('has-top-mobile-drawer');
+      const toggleBtn = document.getElementById('topNavMobileToggle');
+      if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    ensureTopMobileDrawer(tree, activePage, isPro, proPages) {
+      let drawer = document.getElementById('topNavMobileDrawer');
+      if (!drawer) {
+        drawer = document.createElement('div');
+        drawer.id = 'topNavMobileDrawer';
+        drawer.className = 'top-nav-mobile-drawer';
+        drawer.setAttribute('role', 'dialog');
+        drawer.setAttribute('aria-modal', 'true');
+        drawer.setAttribute('aria-label', 'Menu de navegação');
+        document.body.appendChild(drawer);
+      }
+      this.topMobileDrawerEl = drawer;
+
+      if (!tree) {
+        drawer.innerHTML = '';
+        return;
+      }
+
+      const isEn = root.appLanguage === 'en-US';
+      const quickHtml = (tree.quickAccess && tree.quickAccess.length > 0)
+        ? `
+          <div class="top-mobile-section">
+            <div class="top-mobile-section-label">${isEn ? 'QUICK ACCESS' : 'ACESSO RÁPIDO'}</div>
+            <div class="top-mobile-quick-grid">
+              ${tree.quickAccess.map((item) => {
+                const isLocked = proPages.has(item.page) && !isPro;
+                return `
+                  <button type="button" class="top-mobile-link ${item.page === activePage ? 'active' : ''} ${isLocked ? 'plan-locked' : ''}" data-page="${item.page}">
+                    <span class="top-mobile-ico">${item.icon}</span>
+                    <span>${item.currentLabel}</span>
+                    ${isLocked ? '<span class="flyout-badge-pro">PRO</span>' : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>`
+        : '';
+
+      const catsHtml = (tree.categories || [])
+        .filter((cat) => cat.id !== 'resources' && cat.id !== 'mindset' && cat.id !== 'daily' && cat.items && cat.items.length > 0)
+        .map((cat) => {
+          const isChildActive = cat.items.some((it) => it.page === activePage);
+          const themeCfg = FLYOUT_THEME_REGISTRY[cat.id] || null;
+          const subtitle = themeCfg ? (isEn ? (themeCfg.subtitleEn || themeCfg.subtitle) : themeCfg.subtitle) : (cat.desc || '');
+          return `
+            <div class="top-mobile-accordion ${isChildActive ? 'is-open parent-active' : ''}" data-cat-id="${cat.id}">
+              <button type="button" class="top-mobile-accordion-trigger" aria-expanded="${isChildActive}">
+                <span class="top-mobile-ico">${cat.icon}</span>
+                <span class="top-mobile-accordion-copy">
+                  <strong>${cat.currentLabel || cat.label}</strong>
+                  ${subtitle ? `<small>${subtitle}</small>` : ''}
+                </span>
+                <span class="top-mobile-chevron" aria-hidden="true">▾</span>
+              </button>
+              <div class="top-mobile-accordion-body">
+                ${cat.items.map((item) => {
+                  const isLocked = proPages.has(item.page) && !isPro;
+                  return `
+                    <button type="button" class="top-mobile-card ${item.page === activePage ? 'active' : ''} ${isLocked ? 'plan-locked' : ''}" data-page="${item.page}">
+                      <span class="top-mobile-ico">${item.icon}</span>
+                      <span class="top-mobile-card-copy">
+                        <strong>${item.currentLabel}${isLocked ? ' <span class="flyout-badge-pro">PRO</span>' : ''}</strong>
+                        <small>${item.currentDesc || ''}</small>
+                      </span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>`;
+        }).join('');
+
+      drawer.innerHTML = `
+        <div class="top-mobile-drawer-backdrop" data-close-mobile-drawer></div>
+        <div class="top-mobile-drawer-panel">
+          <div class="top-mobile-drawer-head">
+            <strong>${isEn ? 'Navigation' : 'Navegação'}</strong>
+            <button type="button" class="top-mobile-close" data-close-mobile-drawer aria-label="${isEn ? 'Close menu' : 'Fechar menu'}">×</button>
+          </div>
+          <div class="top-mobile-drawer-scroll">
+            ${quickHtml}
+            <div class="top-mobile-section">
+              <div class="top-mobile-section-label">${isEn ? 'CATEGORIES' : 'CATEGORIAS'}</div>
+              ${catsHtml}
+            </div>
+          </div>
+        </div>
+      `;
+
+      drawer.querySelectorAll('[data-close-mobile-drawer]').forEach((el) => {
+        el.addEventListener('click', () => this.closeTopMobileDrawer());
+      });
+      drawer.querySelectorAll('.top-mobile-accordion-trigger').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const acc = btn.closest('.top-mobile-accordion');
+          const willOpen = !acc.classList.contains('is-open');
+          acc.classList.toggle('is-open', willOpen);
+          btn.setAttribute('aria-expanded', String(willOpen));
+        });
+      });
+      drawer.querySelectorAll('button[data-page]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const page = btn.dataset.page;
+          this.closeTopMobileDrawer();
+          if (page && typeof root.go === 'function') root.go(page);
+        });
+      });
+    }
+
     ensureTopNavigationItems(forceRender = false) {
       const layout = document.body.dataset.navigationLayout;
       const existingControls = document.getElementById('topNavigationControls');
@@ -1357,11 +1661,19 @@
       if (layout !== 'top') {
         existingControls?.remove();
         existingMenu?.remove();
+        document.getElementById('topNavQuickBar')?.remove();
+        document.getElementById('topNavMobileDrawer')?.remove();
+        document.getElementById('topNavMobileToggle')?.remove();
+        this.topQuickBarEl = null;
+        document.body.classList?.remove?.('has-top-mobile-drawer', 'has-top-mega-open', 'has-top-quick-open', 'top-nav-quick-collapsed');
         return;
       }
 
       const sidebar = document.querySelector('.sidebar');
       if (!sidebar) return;
+
+      document.body.classList?.toggle?.('has-top-quick-open', Boolean(this.isTopQuickOpen));
+      document.body.classList?.toggle?.('top-nav-quick-collapsed', !this.isTopQuickOpen);
 
       let controls = document.getElementById('topNavigationControls');
       let menu = document.getElementById('topNavigationMenu');
@@ -1370,6 +1682,7 @@
         menu = document.createElement('nav');
         menu.id = 'topNavigationMenu';
         menu.className = 'top-navigation-menu';
+        menu.setAttribute('aria-label', root.appLanguage === 'en-US' ? 'Main navigation' : 'Navegação principal');
       }
 
       if (!controls) {
@@ -1386,6 +1699,27 @@
         controls.insertBefore(menu, controls.querySelector('#topNavigationNext'));
       }
 
+      // Mobile drawer trigger inside top bar
+      let mobileToggle = document.getElementById('topNavMobileToggle');
+      if (!mobileToggle) {
+        mobileToggle = document.createElement('button');
+        mobileToggle.id = 'topNavMobileToggle';
+        mobileToggle.type = 'button';
+        mobileToggle.className = 'top-nav-mobile-toggle';
+        mobileToggle.setAttribute('aria-label', root.appLanguage === 'en-US' ? 'Open menu' : 'Abrir menu');
+        mobileToggle.setAttribute('aria-expanded', 'false');
+        mobileToggle.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>`;
+        mobileToggle.addEventListener('click', () => {
+          const drawer = document.getElementById('topNavMobileDrawer');
+          if (!drawer) return;
+          const willOpen = !drawer.classList.contains('open');
+          this.closeFlyout(true);
+          drawer.classList.toggle('open', willOpen);
+          document.body.classList?.toggle?.('has-top-mobile-drawer', willOpen);
+          mobileToggle.setAttribute('aria-expanded', String(willOpen));
+        });
+      }
+
       const actions = sidebar.querySelector('.top-actions') || document.querySelector('.top-actions');
       if (actions && !sidebar.contains(actions)) {
         sidebar.appendChild(actions);
@@ -1393,16 +1727,21 @@
 
       if (actions) {
         sidebar.insertBefore(controls, actions);
+        sidebar.insertBefore(mobileToggle, actions);
       } else {
         sidebar.appendChild(controls);
+        sidebar.appendChild(mobileToggle);
       }
 
-      const tree = (this.model && typeof this.model.getNavigationTree === 'function') 
-        ? this.model.getNavigationTree(null, { includeAllInCategories: true }) 
+      const tree = (this.model && typeof this.model.getNavigationTree === 'function')
+        ? this.model.getNavigationTree(null, { includeAllInCategories: true })
         : this.getTree();
       const activePage = this.activePageId || 'today';
       const isPro = typeof root.isProfessional === 'function' ? root.isProfessional() : false;
       const proPages = root.professionalPages || new Set();
+      const isEn = root.appLanguage === 'en-US';
+
+      const topGroupMap = new Map();
 
       if (tree) {
         let menuHtml = '';
@@ -1413,34 +1752,33 @@
           if (dailyMod) {
             tree.quickAccess.unshift({
               ...dailyMod,
-              currentLabel: root.appLanguage === 'en-US' ? (dailyMod.labelEn || dailyMod.label) : dailyMod.label,
-              currentDesc: root.appLanguage === 'en-US' ? (dailyMod.descEn || dailyMod.desc) : dailyMod.desc,
+              currentLabel: isEn ? (dailyMod.labelEn || dailyMod.label) : dailyMod.label,
+              currentDesc: isEn ? (dailyMod.descEn || dailyMod.desc) : dailyMod.desc,
               isQuickAccess: true
             });
           }
         }
 
-        // 1. QUICK ACCESS DIRECT PILLS
-        if (tree.quickAccess && tree.quickAccess.length > 0) {
-          menuHtml += `<div class="top-nav-quick-group">`;
-          tree.quickAccess.forEach((item) => {
-            const isLocked = proPages.has(item.page) && !isPro;
-            const activeClass = item.page === activePage ? ' active' : '';
-            const lockClass = isLocked ? ' plan-locked' : '';
-            menuHtml += `
-              <button type="button" class="top-nav-quick-pill${activeClass}${lockClass}" data-page="${item.page}" aria-label="${item.currentLabel}" onclick="go('${item.page}')">
-                <span class="top-pill-ico">${item.icon}</span>
-                <span class="top-pill-text">${item.currentLabel}</span>
-              </button>
-            `;
-          });
-          menuHtml += `</div>`;
-          menuHtml += `<div class="top-nav-divider" aria-hidden="true"></div>`;
+        // A. QUICK ACCESS TOGGLE BUTTON + B. MAIN CATEGORIES (Row 1 — sempre fixa e estável)
+        const hasQuickAccess = Boolean(tree.quickAccess && tree.quickAccess.length > 0);
+        if (hasQuickAccess) {
+          const toggleLabel = this.isTopQuickOpen
+            ? (isEn ? 'Collapse quick access' : 'Recolher acesso rápido')
+            : (isEn ? 'Expand quick access' : 'Expandir acesso rápido');
+          menuHtml += `
+            <button type="button" id="topNavQuickToggle" class="top-nav-quick-toggle ${this.isTopQuickOpen ? 'is-open' : ''}" aria-expanded="${Boolean(this.isTopQuickOpen)}" aria-controls="topNavQuickBar" title="${toggleLabel}" aria-label="${toggleLabel}">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15 9 22 9 16.5 14 18.5 21 12 17 5.5 21 7.5 14 2 9 9 9 12 2"/></svg>
+              <span>${isEn ? 'Quick Access' : 'Acesso Rápido'}</span>
+              <svg class="top-quick-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="top-nav-divider" aria-hidden="true"></div>`;
         }
 
-        // 2. CATEGORY DROPDOWNS
+        // B. MAIN CATEGORIES (SHARED THEMED MEGA-MENU TRIGGERS)
+        // 'daily' (Mentalidade) e 'mindset' ficam exclusivamente em Acesso Rápido (igual ao Menu Lateral)
+        menuHtml += `<div class="top-nav-categories-group">`;
         tree.categories.forEach((cat) => {
-          if (cat.id === 'resources' || cat.id === 'mindset') return;
+          if (cat.id === 'resources' || cat.id === 'mindset' || cat.id === 'daily') return;
           if (!cat.items || cat.items.length === 0) return;
           const isChildActive = cat.items.some(it => it.page === activePage);
           if (cat.items.length === 1) {
@@ -1454,56 +1792,137 @@
           `;
             return;
           }
+
+          // Normalize groupDef to the EXACT shape expected by openFlyout()
+          const catLabel = cat.currentLabel || cat.label;
+          topGroupMap.set(cat.id, {
+            id: cat.id,
+            label: catLabel,
+            header: cat.header || catLabel.toUpperCase(),
+            icon: cat.icon,
+            items: cat.items.map((item) => ({
+              id: item.id || item.page,
+              page: item.page,
+              title: item.currentLabel || item.title || item.label,
+              desc: item.currentDesc || item.desc || '',
+              icon: item.icon
+            }))
+          });
+
+          const isOpenNow = this.activeFlyoutMode === 'top' && this.activeFlyoutGroup === cat.id;
           menuHtml += `
             <div class="top-nav-cat-dropdown" data-cat-id="${cat.id}">
-              <button type="button" class="top-nav-cat-trigger ${isChildActive ? 'parent-active' : ''}" aria-haspopup="true" aria-expanded="false">
+              <button type="button" class="top-nav-cat-trigger ${isChildActive ? 'parent-active' : ''} ${isOpenNow ? 'flyout-open' : ''}" data-cat-trigger="${cat.id}" aria-haspopup="menu" aria-expanded="${isOpenNow}">
                 <span class="cat-ico">${cat.icon}</span>
-                <span>${cat.currentLabel || cat.label}</span>
-                <span class="cat-arrow">▾</span>
+                <span>${catLabel}</span>
+                <span class="cat-arrow" aria-hidden="true">▾</span>
               </button>
-              <div class="top-nav-dropdown-menu" role="menu">
-                <div class="top-nav-dropdown-header">
-                  <strong>${cat.currentLabel || cat.label}</strong>
-                  <small>${cat.desc}</small>
-                </div>
-                <div class="top-nav-dropdown-list">
-                  ${cat.items.map((item) => {
-                    const isActive = item.page === activePage;
-                    const isLocked = proPages.has(item.page) && !isPro;
-                    return `
-                      <button type="button" class="top-nav-dropdown-item ${isActive ? 'active' : ''} ${isLocked ? 'plan-locked' : ''}" data-page="${item.page}" onclick="go('${item.page}')">
-                        <span class="dropdown-item-ico">${item.icon}</span>
-                        <div class="dropdown-item-text">
-                          <div class="dropdown-item-title-row">
-                            <b>${item.currentLabel}</b>
-                            ${isLocked ? '<span class="flyout-badge-pro">PRO</span>' : ''}
-                          </div>
-                          <small>${item.currentDesc}</small>
-                        </div>
-                      </button>
-                    `;
-                  }).join('')}
-                </div>
-              </div>
             </div>
           `;
         });
+        menuHtml += `</div>`;
 
         menu.innerHTML = menuHtml;
 
-        // Bind dropdown clicks for touch/click toggling (ignore direct single-item links)
-        menu.querySelectorAll('.top-nav-cat-dropdown .top-nav-cat-trigger').forEach((btn) => {
+        // Render Linha 2 — Quick Access Bar independente (fora do header principal para zero salto/sobreposição)
+        let quickBar = document.getElementById('topNavQuickBar');
+        if (hasQuickAccess) {
+          if (!quickBar) {
+            quickBar = document.createElement('div');
+            quickBar.id = 'topNavQuickBar';
+            quickBar.className = 'top-nav-quick-bar';
+            quickBar.setAttribute('role', 'region');
+            quickBar.setAttribute('aria-label', isEn ? 'Quick access shortcuts' : 'Atalhos de acesso rápido');
+          }
+          if (quickBar.parentElement !== document.body) {
+            document.body.appendChild(quickBar);
+          }
+          this.topQuickBarEl = quickBar;
+          quickBar.classList.toggle('is-open', Boolean(this.isTopQuickOpen));
+          quickBar.setAttribute('aria-hidden', String(!this.isTopQuickOpen));
+          quickBar.innerHTML = `<div class="top-nav-quick-inner"><div class="top-nav-quick-group">${tree.quickAccess.map((item) => {
+            const isLocked = proPages.has(item.page) && !isPro;
+            const activeClass = item.page === activePage ? ' active' : '';
+            const lockClass = isLocked ? ' plan-locked' : '';
+            return `
+              <button type="button" class="top-nav-quick-pill${activeClass}${lockClass}" data-page="${item.page}" aria-label="${item.currentLabel}">
+                <span class="top-pill-ico">${item.icon}</span>
+                <span class="top-pill-text">${item.currentLabel}</span>
+              </button>
+            `;
+          }).join('')}</div></div>`;
+          quickBar.querySelectorAll('.top-nav-quick-pill').forEach((pill) => {
+            pill.addEventListener('click', () => {
+              const page = pill.dataset.page;
+              this.setTopQuickBarOpen(false, false);
+              if (page && typeof root.go === 'function') root.go(page);
+            });
+          });
+          if (this.isTopQuickOpen) {
+            this.positionTopQuickBar();
+          }
+        } else {
+          quickBar?.remove();
+          this.topQuickBarEl = null;
+        }
+
+        const quickToggleBtn = menu.querySelector('#topNavQuickToggle');
+        if (quickToggleBtn) {
+          quickToggleBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const willOpen = !this.isTopQuickOpen;
+            if (willOpen) {
+              // Nunca permitir mega-menu e Acesso Rápido abertos simultaneamente
+              this.closeFlyout(true);
+            }
+            this.setTopQuickBarOpen(willOpen, true);
+          });
+        }
+
+        // Bind shared mega-menu hover, click, touch and keyboard interactions
+        const touchOnly = this.isTouchDevice();
+        menu.querySelectorAll('.top-nav-cat-trigger[data-cat-trigger]').forEach((btn) => {
+          const catId = btn.getAttribute('data-cat-trigger');
+          const groupDef = topGroupMap.get(catId);
+          if (!groupDef) return;
+
+          if (!touchOnly) {
+            btn.addEventListener('mouseenter', () => {
+              this.cancelClose();
+              if (this.activeFlyoutGroup === catId && this.activeFlyoutMode === 'top' && this.flyoutEl?.classList.contains('active')) {
+                return;
+              }
+              this.openFlyout(groupDef, btn, false, 'top');
+            });
+            btn.addEventListener('mouseleave', () => {
+              if (!this.isFlyoutPinned) {
+                this.scheduleClose(240);
+              }
+            });
+          }
+
           btn.addEventListener('click', (e) => {
             e.stopPropagation();
-            const parent = btn.closest('.top-nav-cat-dropdown');
-            const wasOpen = parent.classList.contains('open');
-            menu.querySelectorAll('.top-nav-cat-dropdown.open').forEach(dd => dd.classList.remove('open'));
-            if (!wasOpen) {
-              parent.classList.add('open');
+            const isSameOpen = this.activeFlyoutGroup === catId && this.activeFlyoutMode === 'top' && this.flyoutEl?.classList.contains('active');
+            if (isSameOpen && (this.isFlyoutPinned || touchOnly)) {
+              this.closeFlyout(true);
+            } else {
+              this.openFlyout(groupDef, btn, true, 'top');
+            }
+          });
+
+          btn.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              this.openFlyout(groupDef, btn, true, 'top');
+              const firstCard = this.flyoutEl?.querySelector('.flyout-card-btn');
+              if (firstCard) firstCard.focus();
             }
           });
         });
 
+        // Build synchronized mobile accordion drawer
+        this.ensureTopMobileDrawer(tree, activePage, isPro, proPages);
       } else {
         // Fallback for static render
         const pages = this.getTopNavPages();
@@ -1560,6 +1979,11 @@
         } else {
           document.getElementById('topNavigationControls')?.remove();
           document.getElementById('topNavigationMenu')?.remove();
+          document.getElementById('topNavQuickBar')?.remove();
+          document.getElementById('topNavMobileDrawer')?.remove();
+          document.getElementById('topNavMobileToggle')?.remove();
+          this.topQuickBarEl = null;
+          document.body.classList?.remove?.('has-top-mobile-drawer', 'has-top-mega-open', 'has-top-quick-open', 'top-nav-quick-collapsed');
           if (layout === 'tiles') {
             self.renderNavigationHub();
           }

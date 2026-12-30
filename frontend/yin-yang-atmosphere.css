@@ -67,7 +67,7 @@ body[data-theme="black"] {
   --yy-asset-habits-hero: url('../assets/habits/habits-hero-sombra.jpg');
   --yy-asset-mindset-hero: url('../assets/mindset/mindset-hero-sombra.jpg');
   --yy-asset-materials-hero: url('../assets/materials/materials-hero-sombra.jpg');
-  --yy-asset-mission-hero: url('../assets/mission/mission-hero-sombra.jpg');
+  --yy-asset-mission-hero: url('../assets/mission/mission-hero-sombra-v2.jpg');
   --yy-asset-training-hero: url('../assets/training/training-hero-sombra.jpg');
   --yy-asset-deserving-hero: url('../assets/deserving-diary/deserving-hero-sombra.jpg');
 }
@@ -133,7 +133,7 @@ body[data-theme="white"] {
   --yy-asset-habits-hero: url('../assets/habits/habits-hero-luz.jpg');
   --yy-asset-mindset-hero: url('../assets/mindset/mindset-hero-luz.jpg');
   --yy-asset-materials-hero: url('../assets/materials/materials-hero-luz.jpg');
-  --yy-asset-mission-hero: url('../assets/mission/mission-hero-luz.jpg');
+  --yy-asset-mission-hero: url('../assets/mission/mission-hero-luz-v2.jpg');
   --yy-asset-training-hero: url('../assets/training/training-hero-luz.jpg');
   --yy-asset-deserving-hero: url('../assets/deserving-diary/deserving-hero-luz.jpg');
 }

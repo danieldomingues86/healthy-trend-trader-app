@@ -433,6 +433,48 @@
   // Storage keys & models
   const STORAGE_KEY = 'healthy_trend_manual_progress';
   const BOOKMARKS_STORAGE_KEY = 'healthy_trend_manual_bookmarks';
+  const FAVORITES_STORAGE_KEY = 'healthy_trend_manual_favorites';
+  const RECENT_STORAGE_KEY = 'healthy_trend_manual_recent';
+
+  function loadFavorites() {
+    try {
+      const raw = localStorage.getItem(FAVORITES_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (_) {}
+    return [];
+  }
+
+  function saveFavorites(items) {
+    try {
+      localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(items));
+      if (window.healthyTrendWorkspace && typeof window.healthyTrendWorkspace.save === 'function') {
+        window.healthyTrendWorkspace.save('manualFavorites', items);
+      }
+    } catch (_) {}
+  }
+
+  function loadRecent() {
+    try {
+      const raw = localStorage.getItem(RECENT_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (_) {}
+    return [];
+  }
+
+  function saveRecent(items) {
+    try {
+      localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(items));
+      if (window.healthyTrendWorkspace && typeof window.healthyTrendWorkspace.save === 'function') {
+        window.healthyTrendWorkspace.save('manualRecent', items);
+      }
+    } catch (_) {}
+  }
 
   function loadProgress() {
     try {
@@ -491,14 +533,21 @@
   const ReaderModel = window.BookReaderModel || (typeof require !== 'undefined' ? require('./book-reader-model.js') : null);
 
   const appState = {
-    view: 'hero', // 'hero' (Capa Cinematográfica) | 'library' (Coleção Oficial) | 'reader' (Leitor FlipBook)
+    view: 'hero', // 'hero' | 'overview' | 'volumes' | 'volume' | 'tools' | 'tool' | 'reader'
     selectedBookFilter: 'all',
+    selectedSoftwareCategory: 'all',
+    toolsPage: 1,
+    toolsSearchQuery: '',
+    volumeId: 'livro-1',
+    toolId: null,
     bookId: 'acervo', // Starts directly at Acervo spread
     chapterId: null,
     pageIndex: 0,
     searchQuery: '',
     progress: loadProgress(),
     bookmarks: loadBookmarks(),
+    favorites: loadFavorites(),
+    recent: loadRecent(),
     isDualPage: typeof window !== 'undefined' ? window.innerWidth >= 1050 : true,
     isModalOpen: false,
     isDrawerOpen: false,
@@ -554,6 +603,48 @@
     return { completed, total, percent };
   }
 
+  function isFavorite(type, id) {
+    return appState.favorites.some(f => f.type === type && f.id === id);
+  }
+
+  function toggleFavorite(entry) {
+    if (!entry || !entry.type || !entry.id) return;
+    const idx = appState.favorites.findIndex(f => f.type === entry.type && f.id === entry.id);
+    if (idx >= 0) {
+      appState.favorites.splice(idx, 1);
+    } else {
+      appState.favorites.unshift({
+        type: entry.type,
+        id: entry.id,
+        bookId: entry.bookId || null,
+        title: entry.title || '',
+        subtitle: entry.subtitle || '',
+        category: entry.category || '',
+        cover: entry.cover || '',
+        savedAt: Date.now()
+      });
+    }
+    saveFavorites(appState.favorites);
+    renderApp();
+  }
+
+  function recordRecent(entry) {
+    if (!entry || !entry.type || !entry.id) return;
+    const filtered = appState.recent.filter(r => !(r.type === entry.type && r.id === entry.id));
+    filtered.unshift({
+      type: entry.type,
+      id: entry.id,
+      bookId: entry.bookId || null,
+      title: entry.title || '',
+      subtitle: entry.subtitle || '',
+      category: entry.category || '',
+      cover: entry.cover || '',
+      visitedAt: Date.now()
+    });
+    appState.recent = filtered.slice(0, 8);
+    saveRecent(appState.recent);
+  }
+
   // Navigation handlers
   function openChapter(bookId, chapterId, pageIndex = 0) {
     const book = BooksModel.getBook(bookId);
@@ -572,6 +663,16 @@
     appState.isDrawerOpen = false;
 
     markPageVisited(chapter.id, validPageIndex, pages.length);
+
+    recordRecent({
+      type: 'chapter',
+      id: chapter.id,
+      bookId: book.id,
+      title: chapter.title,
+      subtitle: `${book.title} · Cap. ${chapter.number}`,
+      category: 'Capítulo',
+      cover: chapter.cover || book.cover || ''
+    });
 
     appState.progress.lastRead = {
       bookId: appState.bookId,
@@ -777,17 +878,87 @@
 
   function openBook(bookId, chapterId) {
     const book = BooksModel.getBook(bookId) || BooksModel.BOOKS[0];
-    const targetChapter = chapterId ? (BooksModel.getChapter(bookId, chapterId) || book.chapters[0]) : book.chapters[0];
+    if (!chapterId) {
+      openVolume(book.id);
+      return;
+    }
+    const targetChapter = BooksModel.getChapter(bookId, chapterId) || book.chapters[0];
     openChapter(book.id, targetChapter.id, 0);
   }
 
-  function openLibrary(filterBookId) {
-    appState.view = 'library';
-    if (filterBookId) appState.selectedBookFilter = filterBookId;
+  function openOverview() {
+    appState.view = 'overview';
     appState.isModalOpen = false;
     appState.isDrawerOpen = false;
     renderApp();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    container.scrollTop = 0;
+  }
+
+  function openVolumes() {
+    appState.view = 'volumes';
+    appState.isModalOpen = false;
+    appState.isDrawerOpen = false;
+    renderApp();
+    container.scrollTop = 0;
+  }
+
+  function openVolume(bookId) {
+    const book = BooksModel.getBook(bookId) || BooksModel.BOOKS[0];
+    if (!book) return;
+    appState.view = 'volume';
+    appState.volumeId = book.id;
+    appState.isModalOpen = false;
+    appState.isDrawerOpen = false;
+    recordRecent({
+      type: 'volume',
+      id: book.id,
+      bookId: book.id,
+      title: `Livro ${book.number} — ${book.title}`,
+      subtitle: `${book.chapters.length} capítulos`,
+      category: 'Volume',
+      cover: book.cover || ''
+    });
+    renderApp();
+    container.scrollTop = 0;
+  }
+
+  function openTools(category, page) {
+    appState.view = 'tools';
+    if (category) appState.selectedSoftwareCategory = category;
+    appState.toolsPage = page || 1;
+    appState.isModalOpen = false;
+    appState.isDrawerOpen = false;
+    renderApp();
+    container.scrollTop = 0;
+  }
+
+  function openToolDetail(toolId) {
+    const entry = software.find(([id]) => id === toolId);
+    if (!entry) return;
+    const [id, title, subtitle] = entry;
+    const catLabel = getSoftwareCategoryLabel(getSoftwareCategory(id));
+    appState.view = 'tool';
+    appState.toolId = id;
+    appState.isModalOpen = false;
+    appState.isDrawerOpen = false;
+    recordRecent({
+      type: 'tool',
+      id,
+      title,
+      subtitle,
+      category: catLabel,
+      cover: `assets/manual-knowledge/${id}.jpg`
+    });
+    renderApp();
+    container.scrollTop = 0;
+  }
+
+  function openLibrary(filterBookId) {
+    if (filterBookId) {
+      openVolume(filterBookId);
+      return;
+    }
+    openOverview();
   }
 
   function toggleDrawer(tab) {
@@ -853,6 +1024,14 @@
   function buildSearchCatalog() {
     const list = [];
     for (const b of BooksModel.BOOKS) {
+      list.push({
+        type: 'volume',
+        bookId: b.id,
+        title: `Livro ${b.number} — ${b.title}`,
+        badge: `Volume · ${b.chapters.length} capítulos`,
+        subtitle: b.subtitle || b.description || '',
+        text: `${b.title} ${b.subtitle || ''} ${b.description || ''} volume ${b.number}`
+      });
       for (const c of b.chapters) {
         const pages = BooksModel.getChapterPages(c);
         list.push({
@@ -867,14 +1046,16 @@
         });
       }
     }
-    for (const [id, title, subtitle, , desc] of software) {
+    for (const [id, title, subtitle, sourceSection, desc] of software) {
+      const catLabel = getSoftwareCategoryLabel(getSoftwareCategory(id));
+      const legacyText = sourceSection ? extractLegacySectionText(sourceSection) : '';
       list.push({
         type: 'tool',
         route: id,
         title: title,
-        badge: 'Ferramenta da Plataforma',
+        badge: `Ferramenta · ${catLabel}`,
         subtitle: subtitle,
-        text: `${desc} ${(additionalGuides[id] || []).join(' ')}`
+        text: `${catLabel} ${desc} ${(additionalGuides[id] || []).join(' ')} ${legacyText}`
       });
     }
     const glossary = typeof methodGlossary !== 'undefined' ? methodGlossary : [];
@@ -883,7 +1064,7 @@
         type: 'glossary',
         term: g.term,
         title: g.term,
-        badge: `Glossário · ${g.category || 'Método'}`,
+        badge: `Artigo / Glossário · ${g.category || 'Método'}`,
         subtitle: g.definition,
         text: [g.definition, g.role, g.not].filter(Boolean).join(' ')
       });
@@ -893,15 +1074,40 @@
 
   let searchCatalog = null;
 
-  function performSearch(query) {
+  function performSearchGrouped(query) {
     if (!searchCatalog) searchCatalog = buildSearchCatalog();
     const clean = normalize(query.trim());
-    if (!clean) return [];
+    if (!clean) return { volumes: [], chapters: [], tools: [], articles: [], total: 0 };
     const tokens = clean.split(/\s+/).filter(Boolean);
-    return searchCatalog.filter(item => {
+    const matches = searchCatalog.filter(item => {
       const corpus = normalize(`${item.title} ${item.subtitle} ${item.badge} ${item.text}`);
       return tokens.every(t => corpus.includes(t));
-    }).slice(0, 15);
+    });
+    const volumes = matches.filter(m => m.type === 'volume').slice(0, 6);
+    const chapters = matches.filter(m => m.type === 'chapter').slice(0, 8);
+    const tools = matches.filter(m => m.type === 'tool').slice(0, 10);
+    const articles = matches.filter(m => m.type === 'glossary').slice(0, 6);
+    return { volumes, chapters, tools, articles, total: volumes.length + chapters.length + tools.length + articles.length };
+  }
+
+  function performSearch(query) {
+    const grouped = performSearchGrouped(query);
+    return [...grouped.volumes, ...grouped.chapters, ...grouped.tools, ...grouped.articles].slice(0, 18);
+  }
+
+  function extractLegacySectionHtml(sourceSection) {
+    if (!sourceSection || !legacy) return '';
+    const el = legacy.querySelector('#' + sourceSection);
+    if (!el) return '';
+    const clone = el.cloneNode(true);
+    clone.removeAttribute('id');
+    return clone.innerHTML || '';
+  }
+
+  function extractLegacySectionText(sourceSection) {
+    if (!sourceSection || !legacy) return '';
+    const el = legacy.querySelector('#' + sourceSection);
+    return el ? (el.textContent || '').replace(/\s+/g, ' ').trim() : '';
   }
 
   // =========================================================================
@@ -1001,107 +1207,786 @@
     `;
   }
 
-  // =========================================================================
-  // NÍVEL 1 — BIBLIOTECA EDITORIAL DOS 6 VOLUMES
-  // =========================================================================
-  function renderLibraryView() {
+  const SOFTWARE_CATEGORY_LABELS = {
+    'analise': 'Análise de Mercado',
+    'inteligencia': 'Inteligência de Mercado',
+    'carteira': 'Carteira & Risco',
+    'treinamento': 'Treinamento',
+    'simuladores': 'Simuladores',
+    'performance': 'Dados & Performance',
+    'operacao': 'Operação Diária',
+    'mentalidade': 'Mentalidade',
+    'sistema': 'Sistema'
+  };
+
+  const SOFTWARE_CATEGORY_ORDER = [
+    'analise',
+    'inteligencia',
+    'carteira',
+    'treinamento',
+    'simuladores',
+    'performance',
+    'operacao',
+    'mentalidade',
+    'sistema'
+  ];
+
+  const TOOLS_PAGE_SIZE = 12;
+
+  const SOFTWARE_CATEGORY_BY_ID = {
+    today: 'operacao',
+    newtrade: 'operacao',
+    dailyroutine: 'operacao',
+    dailyupdate: 'operacao',
+    watchlist: 'operacao',
+    habits: 'operacao',
+    marketreading: 'operacao',
+    charts: 'analise',
+    opportunityradar: 'analise',
+    relativestrength: 'analise',
+    marketcycle: 'analise',
+    fundamentals: 'analise',
+    markettreemap: 'analise',
+    marketcentral: 'inteligencia',
+    capitalintelligence: 'inteligencia',
+    bdrintelligence: 'inteligencia',
+    futuresintelligence: 'inteligencia',
+    eventplaybook: 'inteligencia',
+    positions: 'carteira',
+    closedpositions: 'carteira',
+    portfolioheat: 'carteira',
+    riskpolicy: 'carteira',
+    couragechallenge: 'carteira',
+    assetblacklist: 'carteira',
+    tradesimulator: 'simuladores',
+    researchlab: 'simuladores',
+    forecast: 'simuladores',
+    riskofruin: 'simuladores',
+    dashboard: 'performance',
+    analytics: 'performance',
+    systemquality: 'performance',
+    tradeanatomy: 'performance',
+    journal: 'performance',
+    tradelibrary: 'performance',
+    review: 'performance',
+    platformaccess: 'performance',
+    mission: 'treinamento',
+    tradertraining: 'treinamento',
+    conquests: 'treinamento',
+    deservingdiary: 'treinamento',
+    mistakesbook: 'treinamento',
+    commandments: 'treinamento',
+    mindset: 'mentalidade',
+    traderrules: 'mentalidade',
+    emotionalintelligence: 'mentalidade',
+    mentalbiases: 'mentalidade',
+    zen: 'mentalidade',
+    wisdom: 'mentalidade',
+    traderprofile: 'mentalidade',
+    settings: 'sistema',
+    materials: 'sistema',
+    about: 'sistema',
+    glossary: 'sistema'
+  };
+
+  function getSoftwareCategory(id) {
+    return SOFTWARE_CATEGORY_BY_ID[id] || 'sistema';
+  }
+
+  function getSoftwareCategoryLabel(catKey) {
+    return SOFTWARE_CATEGORY_LABELS[catKey] || 'Sistema';
+  }
+
+  // Helpers de UI reutilizáveis nos 4 níveis da Central de Conhecimento
+  function getLibraryCounts() {
+    const totalBooks = BooksModel.BOOKS.length;
+    const totalChapters = typeof BooksModel.getTotalChapters === 'function'
+      ? BooksModel.getTotalChapters()
+      : BooksModel.BOOKS.reduce((acc, b) => acc + (Array.isArray(b.chapters) ? b.chapters.length : 0), 0);
+    const totalTools = software.length;
+    return { totalBooks, totalChapters, totalTools };
+  }
+
+  function renderTopbar({ backAction, backLabel, breadcrumbHtml, activeTab }) {
     return `
-      <div class="ht-editorial-library-screen">
-        <!-- Topbar da Biblioteca -->
-        <header class="ht-library-topbar">
+      <header class="ht-library-topbar">
+        <div class="ht-library-container ht-library-topbar-inner">
           <div class="ht-library-topbar-left">
-            <button type="button" class="ht-library-btn-back" data-action="open-hero" title="Voltar para a Capa Principal">
-              ${icon('arrowLeft', 16)} Capa Principal
+            <button type="button" class="ht-library-btn-back" data-action="${backAction}" title="${esc(backLabel)}">
+              ${icon('arrowLeft', 15)} ${esc(backLabel)}
             </button>
-            <div class="ht-library-breadcrumb">
-              Manual do Software / <strong>Coleção Oficial dos 6 Volumes</strong>
-            </div>
+            <div class="ht-library-breadcrumb">${breadcrumbHtml}</div>
           </div>
-          <div style="display: flex; align-items: center; gap: 14px; position: relative;">
-            <div class="kc-lib-search-box" style="margin: 0; min-width: 320px;">
-              <span class="kc-lib-search-icon">${icon('search', 16)}</span>
-              <input type="text" class="ht-library-search-input" id="kcSearchInput" placeholder="Buscar no manual (risco, setup, rubric...)" autocomplete="off" />
+          <nav class="ht-kc-nav-tabs" aria-label="Áreas da Central de Conhecimento">
+            <button type="button" class="ht-kc-tab ${activeTab === 'overview' ? 'is-active' : ''}" data-action="open-overview">Visão Geral</button>
+            <button type="button" class="ht-kc-tab ${activeTab === 'volumes' ? 'is-active' : ''}" data-action="open-volumes">Biblioteca</button>
+            <button type="button" class="ht-kc-tab ${activeTab === 'tools' ? 'is-active' : ''}" data-action="open-tools">Ferramentas</button>
+          </nav>
+          <div class="ht-library-topbar-right">
+            <div class="kc-lib-search-box ht-library-search-box">
+              <span class="kc-lib-search-icon">${icon('search', 15)}</span>
+              <input type="text" class="ht-library-search-input" id="kcSearchInput" placeholder="Buscar volume, capítulo, ferramenta..." autocomplete="off" />
               <button type="button" class="kc-lib-search-clear" id="kcSearchClear" hidden title="Limpar busca">×</button>
               <div class="kc-search-dropdown" id="kcSearchDropdown" hidden></div>
             </div>
             <button type="button" class="ht-library-btn-reader" data-action="open-acervo" title="Abrir Leitor Interativo">
-              ${icon('book', 16)} Abrir no FlipBook
+              ${icon('book', 15)} FlipBook
             </button>
           </div>
-        </header>
+        </div>
+      </header>
+    `;
+  }
 
-        <!-- Banner Editorial da Coleção -->
-        <section class="ht-library-hero-banner">
-          <div class="ht-library-hero-text">
-            <span class="ht-library-kicker">COLEÇÃO COMPLETA · EDIFICANDO O MÉTODO</span>
-            <h2 class="ht-library-title">Biblioteca Editorial dos 6 Volumes</h2>
-            <p class="ht-library-sub">
-              Uma jornada estruturada do conceito à execução: fundações operacionais, ferramentas da plataforma, análise de mercado, governança de risco, dimensionamento e maestria psicológica.
-            </p>
-          </div>
-          <div class="ht-library-stats">
-            <div class="ht-stat-pill"><strong>6</strong> Volumes</div>
-            <div class="ht-stat-pill"><strong>80</strong> Capítulos</div>
-            <div class="ht-stat-pill"><strong>41</strong> Ferramentas</div>
-          </div>
-        </section>
+  function renderFavoriteButton({ type, id, bookId, title, subtitle, category, cover }) {
+    const active = isFavorite(type, id);
+    return `
+      <button type="button" class="ht-fav-btn ${active ? 'is-fav' : ''}"
+        data-action="toggle-favorite"
+        data-fav-type="${esc(type)}"
+        data-fav-id="${esc(id)}"
+        data-fav-book-id="${esc(bookId || '')}"
+        data-fav-title="${esc(title)}"
+        data-fav-subtitle="${esc(subtitle || '')}"
+        data-fav-category="${esc(category || '')}"
+        data-fav-cover="${esc(cover || '')}"
+        title="${active ? 'Remover dos favoritos' : 'Salvar nos favoritos'}"
+        aria-label="${active ? 'Remover dos favoritos' : 'Salvar nos favoritos'}"
+        aria-pressed="${active ? 'true' : 'false'}">
+        ${icon(active ? 'bookmarkFilled' : 'bookmark', 14)}
+      </button>
+    `;
+  }
 
-        <!-- Grade dos 6 Livros de Colecionador -->
-        <main class="ht-library-books-grid">
-          ${BooksModel.BOOKS.map((b, idx) => `
-            <article class="ht-volume-card" data-action="open-book" data-book-id="${b.id}" tabindex="0" role="button" aria-label="Abrir Livro ${idx + 1}: ${esc(b.title)}">
-              <div class="ht-volume-cover-wrap">
-                <img class="ht-volume-cover-img" src="${b.cover}" alt="${esc(b.title)}" loading="lazy" />
-                <div class="ht-volume-spine-accent"></div>
-                <div class="ht-volume-vol-pill">VOL. 00${idx + 1}</div>
-              </div>
-              <div class="ht-volume-body">
-                <div class="ht-volume-head">
-                  <span class="ht-volume-num-tag">Livro ${b.number}</span>
-                  <span class="ht-volume-ch-badge">${b.chapters.length} Capítulos</span>
+  function renderQuickAccessCard(item) {
+    let actionAttrs = '';
+    if (item.type === 'volume') {
+      actionAttrs = `data-action="open-volume" data-book-id="${esc(item.bookId || item.id)}"`;
+    } else if (item.type === 'chapter') {
+      actionAttrs = `data-action="open-chapter" data-book-id="${esc(item.bookId)}" data-chapter-id="${esc(item.id)}" data-page-index="0"`;
+    } else {
+      actionAttrs = `data-action="open-tool-detail" data-tool-id="${esc(item.id)}"`;
+    }
+    return `
+      <article class="ht-quick-card" ${actionAttrs} tabindex="0" role="button">
+        ${item.cover ? `
+          <div class="ht-quick-thumb">
+            <img src="${esc(item.cover)}" alt="${esc(item.title)}" loading="lazy" decoding="async" />
+          </div>
+        ` : `<div class="ht-quick-thumb is-placeholder">${icon('book', 18)}</div>`}
+        <div class="ht-quick-copy">
+          <span class="ht-quick-cat">${esc(item.category || (item.type === 'volume' ? 'Volume' : item.type === 'chapter' ? 'Capítulo' : 'Ferramenta'))}</span>
+          <strong class="ht-quick-title">${esc(item.title)}</strong>
+          <span class="ht-quick-sub">${esc(item.subtitle || '')}</span>
+        </div>
+        <span class="ht-quick-arrow">${icon('arrowRight', 14)}</span>
+      </article>
+    `;
+  }
+
+  // =========================================================================
+  // NÍVEL 1 — VISÃO GERAL (PORTAL DA CENTRAL DE CONHECIMENTO)
+  // =========================================================================
+  function renderOverviewView() {
+    const { totalBooks, totalChapters, totalTools } = getLibraryCounts();
+    const overall = getOverallProgress();
+    const recentItems = appState.recent.slice(0, 4);
+    const favoriteItems = appState.favorites.slice(0, 4);
+
+    return `
+      <div class="ht-editorial-library-screen ht-kc-overview-screen">
+        ${renderTopbar({
+          backAction: 'open-hero',
+          backLabel: 'Capa Principal',
+          breadcrumbHtml: 'Manual do Software / <strong>Central de Conhecimento</strong>',
+          activeTab: 'overview'
+        })}
+
+        <main class="ht-kc-main">
+          <div class="ht-library-container">
+            <!-- Hero Compacto -->
+            <section class="ht-overview-hero">
+              <div class="ht-overview-hero-copy">
+                <span class="ht-library-kicker">MANUAL DO SOFTWARE · CENTRAL DE CONHECIMENTO</span>
+                <h1 class="ht-overview-title">Encontre o conteúdo certo em segundos.</h1>
+                <p class="ht-overview-sub">
+                  Acesse os 6 volumes editoriais da metodologia, explore o manual completo das ${totalTools} ferramentas ou pesquise diretamente por conceito, capítulo ou módulo.
+                </p>
+                <div class="ht-overview-search-wrap kc-lib-search-box">
+                  <span class="kc-lib-search-icon">${icon('search', 18)}</span>
+                  <input type="text" class="ht-overview-search-input" id="kcHeroSearchInput" placeholder="Buscar volumes, capítulos, ferramentas, risco, ATR, Rubric..." autocomplete="off" />
+                  <button type="button" class="kc-lib-search-clear" id="kcHeroSearchClear" hidden title="Limpar busca">×</button>
+                  <div class="kc-search-dropdown ht-hero-search-dropdown" id="kcHeroSearchDropdown" hidden></div>
                 </div>
-                <h3 class="ht-volume-title">${esc(b.title)}</h3>
-                <p class="ht-volume-desc">${esc(b.description || b.subtitle)}</p>
-                <div class="ht-volume-footer">
-                  <span class="ht-volume-cta-btn">Abrir Volume →</span>
+              </div>
+              <div class="ht-overview-stats-col">
+                <div class="ht-overview-stat-card">
+                  <strong>${totalBooks}</strong>
+                  <span>Volumes Oficiais</span>
+                </div>
+                <div class="ht-overview-stat-card">
+                  <strong>${totalChapters}</strong>
+                  <span>Capítulos</span>
+                </div>
+                <div class="ht-overview-stat-card">
+                  <strong>${totalTools}</strong>
+                  <span>Ferramentas</span>
+                </div>
+                <div class="ht-overview-stat-card">
+                  <strong>${overall.percent}%</strong>
+                  <span>Progresso de Leitura</span>
                 </div>
               </div>
-            </article>
-          `).join('')}
+            </section>
+
+            <!-- Duas Entradas Principais (Sem empilhar o catálogo inteiro!) -->
+            <section class="ht-overview-pillars" aria-label="Áreas principais da Central de Conhecimento">
+              <article class="ht-pillar-entry-card" data-action="open-volumes" tabindex="0" role="button">
+                <div class="ht-pillar-entry-media">
+                  <img src="assets/manual-knowledge/today.jpg" alt="Biblioteca Editorial dos 6 Volumes" loading="eager" />
+                  <span class="ht-pillar-entry-badge">COLEÇÃO OFICIAL</span>
+                </div>
+                <div class="ht-pillar-entry-body">
+                  <span class="ht-level-kicker">Nível 2 · Educação &amp; Método</span>
+                  <h2 class="ht-pillar-entry-title">Biblioteca Editorial dos 6 Volumes</h2>
+                  <p class="ht-pillar-entry-desc">
+                    Do conceito à prática: ${totalBooks} livros estruturados e ${totalChapters} capítulos disponíveis para leitura em página dedicada ou no FlipBook interativo.
+                  </p>
+                  <div class="ht-pillar-entry-foot">
+                    <span class="ht-pillar-entry-meta">${overall.completed}/${overall.total} capítulos concluídos</span>
+                    <span class="ht-pillar-entry-cta">Explorar 6 Volumes →</span>
+                  </div>
+                </div>
+              </article>
+
+              <article class="ht-pillar-entry-card" data-action="open-tools" tabindex="0" role="button">
+                <div class="ht-pillar-entry-media">
+                  <img src="assets/manual-knowledge/charts.jpg" alt="Central de Ferramentas" loading="eager" />
+                  <span class="ht-pillar-entry-badge">DOCUMENTAÇÃO</span>
+                </div>
+                <div class="ht-pillar-entry-body">
+                  <span class="ht-level-kicker">Nível 3 · Módulos da Plataforma</span>
+                  <h2 class="ht-pillar-entry-title">Central de Ferramentas</h2>
+                  <p class="ht-pillar-entry-desc">
+                    Navegue por categoria real do sistema (${totalTools} módulos) com filtros, paginação compacta e manual detalhado individual para cada tela.
+                  </p>
+                  <div class="ht-pillar-entry-foot">
+                    <span class="ht-pillar-entry-meta">9 categorias organizadas</span>
+                    <span class="ht-pillar-entry-cta">Abrir Ferramentas →</span>
+                  </div>
+                </div>
+              </article>
+            </section>
+
+            <!-- Acesso Rápido: Acessados Recentemente & Favoritos -->
+            <section class="ht-overview-quick-grid">
+              <div class="ht-overview-panel">
+                <div class="ht-panel-head">
+                  <div>
+                    <span class="ht-level-kicker">Continuidade</span>
+                    <h3 class="ht-panel-title">Acessados recentemente</h3>
+                  </div>
+                  <span class="ht-level-meta">${recentItems.length} itens</span>
+                </div>
+                ${recentItems.length ? `
+                  <div class="ht-quick-list">
+                    ${recentItems.map(renderQuickAccessCard).join('')}
+                  </div>
+                ` : `
+                  <div class="ht-empty-state">
+                    <strong>Nenhum conteúdo consultado ainda.</strong>
+                    <span>Abra um volume ou ferramenta para retomar rapidamente por aqui.</span>
+                  </div>
+                `}
+              </div>
+
+              <div class="ht-overview-panel">
+                <div class="ht-panel-head">
+                  <div>
+                    <span class="ht-level-kicker">Acesso Rápido</span>
+                    <h3 class="ht-panel-title">Favoritos</h3>
+                  </div>
+                  <span class="ht-level-meta">${appState.favorites.length} salvos</span>
+                </div>
+                ${favoriteItems.length ? `
+                  <div class="ht-quick-list">
+                    ${favoriteItems.map(renderQuickAccessCard).join('')}
+                  </div>
+                ` : `
+                  <div class="ht-empty-state">
+                    <strong>Nenhum favorito salvo.</strong>
+                    <span>Clique no ícone de marcador em qualquer volume ou ferramenta para fixar aqui.</span>
+                  </div>
+                `}
+              </div>
+            </section>
+          </div>
         </main>
+      </div>
+    `;
+  }
 
-        <!-- EXPLORE O SOFTWARE (41 FERRAMENTAS CATALOGADAS) -->
-        <section class="kc-software-catalog-section" style="padding: 24px 48px 48px; border-top: 1px solid #e2e8f0;">
-          <div class="kc-section-head" style="margin-bottom: 20px;">
-            <div>
-              <h3 class="kc-section-title" style="font-size: 20px;">Explore o Software por Ferramenta</h3>
-              <p class="kc-section-subtitle">Guia visual rápido das 41 ferramentas integradas na plataforma.</p>
+  // =========================================================================
+  // NÍVEL 2 — BIBLIOTECA EDITORIAL DOS 6 VOLUMES (INDEPENDENTE)
+  // =========================================================================
+  function renderLibraryView() {
+    const { totalBooks, totalChapters } = getLibraryCounts();
+
+    return `
+      <div class="ht-editorial-library-screen">
+        ${renderTopbar({
+          backAction: 'open-overview',
+          backLabel: 'Visão Geral',
+          breadcrumbHtml: 'Manual do Software / <strong>Biblioteca Editorial</strong>',
+          activeTab: 'volumes'
+        })}
+
+        <section class="ht-library-hero-banner">
+          <div class="ht-library-container ht-library-hero-banner-inner">
+            <div class="ht-library-hero-text">
+              <span class="ht-library-kicker">COLEÇÃO COMPLETA · EDIFICANDO O MÉTODO</span>
+              <h2 class="ht-library-title">Biblioteca Editorial dos 6 Volumes</h2>
+              <p class="ht-library-sub">
+                Selecione um volume para ver seu índice completo de capítulos ou abra diretamente no leitor interativo FlipBook.
+              </p>
+            </div>
+            <div class="ht-library-stats">
+              <div class="ht-stat-pill"><strong>${totalBooks}</strong> Volumes</div>
+              <div class="ht-stat-pill"><strong>${totalChapters}</strong> Capítulos</div>
             </div>
           </div>
+        </section>
 
-          <div class="kc-software-grid">
-            ${software.map(([id, title, subtitle, , desc]) => `
-              <div class="kc-soft-card" data-action="launch-route" data-route="${id}">
-                <div class="kc-soft-thumb">
-                  <img src="assets/manual-knowledge/${id}.jpg" alt="${esc(title)}" />
-                </div>
-                <div class="kc-soft-info">
-                  <h4 class="kc-soft-title">${esc(title)}</h4>
-                  <span class="kc-soft-sub">${esc(subtitle)}</span>
-                  <p class="kc-soft-desc">${esc(desc)}</p>
-                </div>
+        <section class="ht-library-volumes-section" id="manualVolumesSection" aria-labelledby="manualVolumesHeading">
+          <div class="ht-library-container">
+            <div class="ht-section-level-head">
+              <div>
+                <span class="ht-level-kicker">Nível 2 · Coleção Principal</span>
+                <h3 class="ht-level-title" id="manualVolumesHeading">Os 6 Volumes Oficiais</h3>
               </div>
-            `).join('')}
+              <span class="ht-level-meta">${totalBooks} livros · ${totalChapters} capítulos</span>
+            </div>
+
+            <main class="ht-library-books-grid">
+              ${BooksModel.BOOKS.map((b, idx) => {
+                const prog = getBookProgress(b);
+                return `
+                  <article class="ht-volume-card" data-action="open-volume" data-book-id="${b.id}" tabindex="0" role="button" aria-label="Abrir Livro ${idx + 1}: ${esc(b.title)}">
+                    <div class="ht-volume-cover-wrap">
+                      <img class="ht-volume-cover-img" src="${b.cover}" alt="${esc(b.title)}" loading="eager" />
+                      <div class="ht-volume-spine-accent"></div>
+                      <div class="ht-volume-vol-pill">VOL. 00${idx + 1}</div>
+                      ${renderFavoriteButton({
+                        type: 'volume',
+                        id: b.id,
+                        bookId: b.id,
+                        title: `Livro ${b.number} — ${b.title}`,
+                        subtitle: `${b.chapters.length} capítulos`,
+                        category: 'Volume',
+                        cover: b.cover
+                      })}
+                    </div>
+                    <div class="ht-volume-body">
+                      <div class="ht-volume-head">
+                        <span class="ht-volume-num-tag">Livro ${b.number}</span>
+                        <span class="ht-volume-ch-badge">${b.chapters.length} Capítulos</span>
+                      </div>
+                      <h3 class="ht-volume-title">${esc(b.title)}</h3>
+                      <p class="ht-volume-desc" title="${esc(b.description || b.subtitle)}">${esc(b.description || b.subtitle)}</p>
+                      <div class="ht-volume-progress-row">
+                        <div class="ht-mini-progress-track"><span style="width:${prog.percent}%"></span></div>
+                        <small>${prog.completed}/${prog.total} lidos</small>
+                      </div>
+                      <div class="ht-volume-footer">
+                        <span class="ht-volume-cta-btn">Abrir Volume →</span>
+                      </div>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </main>
           </div>
         </section>
 
-        <!-- ELEMENTOS DE COMPATIBILIDADE PARA BUSCA E TESTES DE REGRESSÃO -->
+        <!-- Compatibilidade para suíte de testes de regressão -->
         <div class="kc-library-view" style="display: none;" aria-hidden="true">
-          <section class="kc-lib-hero">
-            <div class="kc-lib-hero-copy"></div>
-          </section>
+          <section class="kc-lib-hero"><div class="kc-lib-hero-copy"></div></section>
           <div class="kc-books-grid"></div>
         </div>
+      </div>
+    `;
+  }
+
+  // =========================================================================
+  // NÍVEL 2B / 4 — PÁGINA INDIVIDUAL DE UM VOLUME
+  // =========================================================================
+  function renderVolumeDetailView() {
+    const idx = BooksModel.BOOKS.findIndex(b => b.id === appState.volumeId);
+    const book = idx >= 0 ? BooksModel.BOOKS[idx] : BooksModel.BOOKS[0];
+    if (!book) {
+      return `
+        <div class="ht-editorial-library-screen">
+          ${renderTopbar({ backAction: 'open-volumes', backLabel: 'Biblioteca', breadcrumbHtml: 'Manual do Software / Biblioteca', activeTab: 'volumes' })}
+          <div class="ht-library-container ht-state-box">
+            <strong>Volume indisponível.</strong>
+            <button type="button" class="ht-library-btn-reader" data-action="open-volumes">Voltar aos 6 Volumes</button>
+          </div>
+        </div>
+      `;
+    }
+    const prevBook = idx > 0 ? BooksModel.BOOKS[idx - 1] : null;
+    const nextBook = idx < BooksModel.BOOKS.length - 1 ? BooksModel.BOOKS[idx + 1] : null;
+    const prog = getBookProgress(book);
+
+    return `
+      <div class="ht-editorial-library-screen">
+        ${renderTopbar({
+          backAction: 'open-volumes',
+          backLabel: '6 Volumes',
+          breadcrumbHtml: `Central / <button type="button" class="ht-crumb-link" data-action="open-volumes">Biblioteca Editorial</button> / <strong>Livro ${esc(book.number)} — ${esc(book.title)}</strong>`,
+          activeTab: 'volumes'
+        })}
+
+        <main class="ht-kc-main">
+          <div class="ht-library-container ht-detail-wrap">
+            <section class="ht-volume-detail-hero">
+              <div class="ht-volume-detail-cover">
+                <img src="${book.cover}" alt="${esc(book.title)}" loading="eager" />
+                <div class="ht-volume-vol-pill">VOL. 00${idx + 1}</div>
+              </div>
+              <div class="ht-volume-detail-copy">
+                <span class="ht-library-kicker">LIVRO ${esc(book.number)} · ${book.chapters.length} CAPÍTULOS</span>
+                <h1 class="ht-detail-title">${esc(book.title)}</h1>
+                ${book.subtitle ? `<p class="ht-detail-subtitle">${esc(book.subtitle)}</p>` : ''}
+                <p class="ht-detail-desc">${esc(book.description || '')}</p>
+                <div class="ht-volume-progress-row is-detail">
+                  <div class="ht-mini-progress-track"><span style="width:${prog.percent}%"></span></div>
+                  <small>${prog.completed} de ${prog.total} capítulos concluídos (${prog.percent}%)</small>
+                </div>
+                <div class="ht-detail-actions">
+                  <button type="button" class="ht-library-btn-reader" data-action="open-chapter" data-book-id="${book.id}" data-chapter-id="${book.chapters[0]?.id || ''}" data-page-index="0">
+                    ${icon('book', 15)} Começar leitura no FlipBook
+                  </button>
+                  ${renderFavoriteButton({
+                    type: 'volume',
+                    id: book.id,
+                    bookId: book.id,
+                    title: `Livro ${book.number} — ${book.title}`,
+                    subtitle: `${book.chapters.length} capítulos`,
+                    category: 'Volume',
+                    cover: book.cover
+                  })}
+                </div>
+              </div>
+            </section>
+
+            <section class="ht-chapters-index-section" aria-label="Índice de capítulos">
+              <div class="ht-section-level-head">
+                <div>
+                  <span class="ht-level-kicker">Índice do Volume</span>
+                  <h2 class="ht-level-title">Capítulos (${book.chapters.length})</h2>
+                </div>
+                <span class="ht-level-meta">Clique para abrir no leitor</span>
+              </div>
+
+              <div class="ht-chapter-index-grid">
+                ${book.chapters.map(ch => {
+                  const pages = BooksModel.getChapterPages(ch);
+                  const done = isChapterCompleted(ch.id);
+                  return `
+                    <article class="ht-chapter-index-card ${done ? 'is-done' : ''}" data-action="open-chapter" data-book-id="${book.id}" data-chapter-id="${ch.id}" data-page-index="0" tabindex="0" role="button">
+                      <div class="ht-ch-idx-head">
+                        <span class="ht-ch-idx-num">Cap. ${ch.number}</span>
+                        <span class="ht-ch-idx-status ${done ? 'is-done' : ''}">${done ? '✓ Concluído' : `${pages.length} págs.`}</span>
+                      </div>
+                      <h3 class="ht-ch-idx-title">${esc(ch.title)}</h3>
+                      <p class="ht-ch-idx-sub">${esc(ch.subtitle || '')}</p>
+                      <div class="ht-ch-idx-foot">
+                        <span>Ler capítulo →</span>
+                      </div>
+                    </article>
+                  `;
+                }).join('')}
+              </div>
+            </section>
+
+            <nav class="ht-detail-pagination" aria-label="Navegação entre volumes">
+              ${prevBook ? `
+                <button type="button" class="ht-detail-nav-btn" data-action="open-volume" data-book-id="${prevBook.id}">
+                  <small>← Volume anterior</small>
+                  <strong>Livro ${esc(prevBook.number)} — ${esc(prevBook.title)}</strong>
+                </button>
+              ` : '<span></span>'}
+              ${nextBook ? `
+                <button type="button" class="ht-detail-nav-btn is-next" data-action="open-volume" data-book-id="${nextBook.id}">
+                  <small>Próximo volume →</small>
+                  <strong>Livro ${esc(nextBook.number)} — ${esc(nextBook.title)}</strong>
+                </button>
+              ` : '<span></span>'}
+            </nav>
+          </div>
+        </main>
+      </div>
+    `;
+  }
+
+  // =========================================================================
+  // NÍVEL 3 — CENTRAL DE FERRAMENTAS (CATEGORIAS, BUSCA & PAGINAÇÃO)
+  // =========================================================================
+  function renderToolsView() {
+    const totalTools = software.length;
+    const activeCat = appState.selectedSoftwareCategory || 'all';
+    const rawQuery = (appState.toolsSearchQuery || '').trim();
+    const cleanQuery = normalize(rawQuery);
+
+    const categoryCounts = software.reduce((acc, [id]) => {
+      const k = getSoftwareCategory(id);
+      acc[k] = (acc[k] || 0) + 1;
+      return acc;
+    }, {});
+
+    let filtered = activeCat === 'all'
+      ? software
+      : software.filter(([id]) => getSoftwareCategory(id) === activeCat);
+
+    if (cleanQuery) {
+      const tokens = cleanQuery.split(/\s+/).filter(Boolean);
+      filtered = filtered.filter(([id, title, subtitle, , desc]) => {
+        const catLabel = getSoftwareCategoryLabel(getSoftwareCategory(id));
+        const corpus = normalize(`${title} ${subtitle} ${catLabel} ${desc}`);
+        return tokens.every(t => corpus.includes(t));
+      });
+    }
+
+    const usePagination = activeCat === 'all' && !cleanQuery && filtered.length > TOOLS_PAGE_SIZE;
+    const totalPages = usePagination ? Math.ceil(filtered.length / TOOLS_PAGE_SIZE) : 1;
+    const currentPage = Math.max(1, Math.min(appState.toolsPage || 1, totalPages));
+    const pageStart = usePagination ? (currentPage - 1) * TOOLS_PAGE_SIZE : 0;
+    const visibleItems = usePagination ? filtered.slice(pageStart, pageStart + TOOLS_PAGE_SIZE) : filtered;
+
+    return `
+      <div class="ht-editorial-library-screen">
+        ${renderTopbar({
+          backAction: 'open-overview',
+          backLabel: 'Visão Geral',
+          breadcrumbHtml: `Central / <strong>Central de Ferramentas</strong>${activeCat !== 'all' ? ` / ${esc(getSoftwareCategoryLabel(activeCat))}` : ''}`,
+          activeTab: 'tools'
+        })}
+
+        <section class="ht-library-hero-banner">
+          <div class="ht-library-container ht-library-hero-banner-inner">
+            <div class="ht-library-hero-text">
+              <span class="ht-library-kicker">CENTRAL DE FERRAMENTAS · ${totalTools} MÓDULOS</span>
+              <h2 class="ht-library-title">Explore os recursos e funcionalidades</h2>
+              <p class="ht-library-sub">
+                Selecione uma categoria do sistema ou pesquise pelo nome da ferramenta para abrir seu manual detalhado.
+              </p>
+            </div>
+            <div class="ht-tools-inline-search kc-lib-search-box">
+              <span class="kc-lib-search-icon">${icon('search', 15)}</span>
+              <input type="text" class="ht-library-search-input" id="kcToolsSearchInput" value="${esc(rawQuery)}" placeholder="Buscar ferramenta, módulo ou funcionalidade..." autocomplete="off" />
+              ${rawQuery ? `<button type="button" class="kc-lib-search-clear" data-action="clear-tools-search" title="Limpar busca">×</button>` : ''}
+            </div>
+          </div>
+        </section>
+
+        <section class="kc-software-catalog-section" id="manualSoftwareSection" aria-labelledby="manualSoftwareHeading">
+          <div class="ht-library-container">
+            <div class="ht-section-level-head kc-software-head">
+              <div class="kc-software-filters" role="tablist" aria-label="Filtrar ferramentas por categoria">
+                <button type="button" class="kc-soft-filter-chip ${activeCat === 'all' ? 'active' : ''}" data-action="filter-software-category" data-category="all">
+                  Todas <span>${totalTools}</span>
+                </button>
+                ${SOFTWARE_CATEGORY_ORDER.filter(k => categoryCounts[k]).map(k => `
+                  <button type="button" class="kc-soft-filter-chip ${activeCat === k ? 'active' : ''}" data-action="filter-software-category" data-category="${k}">
+                    ${esc(getSoftwareCategoryLabel(k))} <span>${categoryCounts[k]}</span>
+                  </button>
+                `).join('')}
+              </div>
+              <span class="ht-level-meta" id="manualSoftwareHeading">
+                ${filtered.length === 0
+                  ? '0 ferramentas'
+                  : (usePagination
+                      ? `Mostrando ${pageStart + 1}–${pageStart + visibleItems.length} de ${filtered.length}`
+                      : `${filtered.length} ${filtered.length === 1 ? 'ferramenta' : 'ferramentas'}`)}
+              </span>
+            </div>
+
+            ${visibleItems.length ? `
+              <div class="kc-software-grid">
+                ${visibleItems.map(([id, title, subtitle, , desc]) => {
+                  const catKey = getSoftwareCategory(id);
+                  const catLabel = getSoftwareCategoryLabel(catKey);
+                  return `
+                    <article class="kc-soft-card" data-action="open-tool-detail" data-tool-id="${id}" tabindex="0" role="button" aria-label="Ver manual de ${esc(title)}">
+                      <div class="kc-soft-thumb">
+                        <img src="assets/manual-knowledge/${id}.jpg" alt="${esc(title)}" loading="lazy" decoding="async" />
+                        <span class="kc-soft-cat-badge">${esc(catLabel)}</span>
+                        ${renderFavoriteButton({
+                          type: 'tool',
+                          id,
+                          title,
+                          subtitle,
+                          category: catLabel,
+                          cover: `assets/manual-knowledge/${id}.jpg`
+                        })}
+                      </div>
+                      <div class="kc-soft-info">
+                        <h4 class="kc-soft-title">${esc(title)}</h4>
+                        <span class="kc-soft-sub">${esc(subtitle)}</span>
+                        <p class="kc-soft-desc" title="${esc(desc)}">${esc(desc)}</p>
+                        <div class="kc-soft-footer">
+                          <span class="kc-soft-cta">Ver manual →</span>
+                        </div>
+                      </div>
+                    </article>
+                  `;
+                }).join('')}
+              </div>
+
+              ${usePagination ? `
+                <nav class="ht-pagination-bar" aria-label="Paginação de ferramentas">
+                  <button type="button" class="ht-page-btn" data-action="tools-page" data-page="${currentPage - 1}" ${currentPage <= 1 ? 'disabled' : ''}>← Anterior</button>
+                  <div class="ht-page-numbers">
+                    ${Array.from({ length: totalPages }, (_, i) => i + 1).map(n => `
+                      <button type="button" class="ht-page-num ${n === currentPage ? 'is-active' : ''}" data-action="tools-page" data-page="${n}">${n}</button>
+                    `).join('')}
+                  </div>
+                  <button type="button" class="ht-page-btn" data-action="tools-page" data-page="${currentPage + 1}" ${currentPage >= totalPages ? 'disabled' : ''}>Próxima →</button>
+                </nav>
+              ` : ''}
+            ` : `
+              <div class="ht-empty-state is-large">
+                <strong>Nenhum conteúdo encontrado para esta pesquisa.</strong>
+                <span>Tente outro termo ou limpe o filtro de categoria.</span>
+                <button type="button" class="ht-library-btn-back" data-action="clear-tools-search">Limpar filtros</button>
+              </div>
+            `}
+          </div>
+        </section>
+      </div>
+    `;
+  }
+
+  // =========================================================================
+  // NÍVEL 4 — DETALHAMENTO INDIVIDUAL DE UMA FERRAMENTA
+  // =========================================================================
+  function renderToolDetailView() {
+    const idx = software.findIndex(([id]) => id === appState.toolId);
+    const entry = idx >= 0 ? software[idx] : null;
+    if (!entry) {
+      return `
+        <div class="ht-editorial-library-screen">
+          ${renderTopbar({ backAction: 'open-tools', backLabel: 'Ferramentas', breadcrumbHtml: 'Central / Ferramentas', activeTab: 'tools' })}
+          <div class="ht-library-container ht-state-box">
+            <strong>Ferramenta indisponível.</strong>
+            <button type="button" class="ht-library-btn-reader" data-action="open-tools">Voltar à Central de Ferramentas</button>
+          </div>
+        </div>
+      `;
+    }
+
+    const [id, title, subtitle, sourceSection, desc] = entry;
+    const catKey = getSoftwareCategory(id);
+    const catLabel = getSoftwareCategoryLabel(catKey);
+    const guideParagraphs = Array.isArray(additionalGuides[id]) ? additionalGuides[id] : [];
+    const legacyHtml = sourceSection ? extractLegacySectionHtml(sourceSection) : '';
+    const sameCatTools = software.filter(([sid]) => getSoftwareCategory(sid) === catKey);
+    const catIdx = sameCatTools.findIndex(([sid]) => sid === id);
+    const prevTool = catIdx > 0 ? sameCatTools[catIdx - 1] : null;
+    const nextTool = catIdx >= 0 && catIdx < sameCatTools.length - 1 ? sameCatTools[catIdx + 1] : null;
+
+    return `
+      <div class="ht-editorial-library-screen">
+        ${renderTopbar({
+          backAction: 'open-tools',
+          backLabel: catLabel,
+          breadcrumbHtml: `Central / <button type="button" class="ht-crumb-link" data-action="open-tools" data-category="all">Ferramentas</button> / <button type="button" class="ht-crumb-link" data-action="open-tools" data-category="${catKey}">${esc(catLabel)}</button> / <strong>${esc(title)}</strong>`,
+          activeTab: 'tools'
+        })}
+
+        <main class="ht-kc-main">
+          <div class="ht-library-container ht-detail-wrap">
+            <section class="ht-tool-detail-hero">
+              <div class="ht-tool-detail-cover">
+                <img src="assets/manual-knowledge/${id}.jpg" alt="${esc(title)}" loading="eager" />
+                <span class="kc-soft-cat-badge">${esc(catLabel)}</span>
+              </div>
+              <div class="ht-tool-detail-copy">
+                <span class="ht-library-kicker">${esc(catLabel)} · MANUAL DA FERRAMENTA</span>
+                <h1 class="ht-detail-title">${esc(title)}</h1>
+                <p class="ht-detail-subtitle">${esc(subtitle)}</p>
+                <p class="ht-detail-desc">${esc(desc)}</p>
+                <div class="ht-detail-actions">
+                  ${id !== 'glossary' ? `
+                    <button type="button" class="ht-library-btn-reader" data-action="launch-route" data-route="${id}">
+                      ${icon('external', 15)} Abrir ferramenta na plataforma
+                    </button>
+                  ` : ''}
+                  <button type="button" class="ht-library-btn-back" data-action="open-tools" data-category="${catKey}">
+                    ← Voltar à categoria
+                  </button>
+                  ${renderFavoriteButton({
+                    type: 'tool',
+                    id,
+                    title,
+                    subtitle,
+                    category: catLabel,
+                    cover: `assets/manual-knowledge/${id}.jpg`
+                  })}
+                </div>
+              </div>
+            </section>
+
+            <article class="ht-tool-detail-content">
+              <div class="ht-section-level-head">
+                <div>
+                  <span class="ht-level-kicker">Documentação Completa</span>
+                  <h2 class="ht-level-title">Como funciona e como utilizar</h2>
+                </div>
+              </div>
+
+              ${guideParagraphs.length ? `
+                <div class="ht-guide-list">
+                  ${guideParagraphs.map((paragraph, i) => `
+                    <div class="ht-guide-item">
+                      <span class="ht-guide-num">${String(i + 1).padStart(2, '0')}</span>
+                      <p>${esc(paragraph)}</p>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+
+              ${legacyHtml ? `
+                <div class="ht-legacy-extracted-doc">
+                  ${legacyHtml}
+                </div>
+              ` : ''}
+
+              ${(!guideParagraphs.length && !legacyHtml) ? `
+                <div class="ht-empty-state">
+                  <strong>Documentação resumida exibida acima.</strong>
+                  <span>Abra a ferramenta diretamente para explorar sua interface completa.</span>
+                </div>
+              ` : ''}
+            </article>
+
+            <nav class="ht-detail-pagination" aria-label="Navegação entre ferramentas da categoria">
+              ${prevTool ? `
+                <button type="button" class="ht-detail-nav-btn" data-action="open-tool-detail" data-tool-id="${prevTool[0]}">
+                  <small>← Anterior em ${esc(catLabel)}</small>
+                  <strong>${esc(prevTool[1])}</strong>
+                </button>
+              ` : '<span></span>'}
+              ${nextTool ? `
+                <button type="button" class="ht-detail-nav-btn is-next" data-action="open-tool-detail" data-tool-id="${nextTool[0]}">
+                  <small>Próxima em ${esc(catLabel)} →</small>
+                  <strong>${esc(nextTool[1])}</strong>
+                </button>
+              ` : '<span></span>'}
+            </nav>
+          </div>
+        </main>
       </div>
     `;
   }
@@ -1906,9 +2791,21 @@ function renderReaderView() {
     if (appState.view === 'hero') {
       container.className = 'knowledge-center is-hero-view';
       container.innerHTML = renderHeroEntryView();
-    } else if (appState.view === 'library') {
+    } else if (appState.view === 'overview') {
+      container.className = 'knowledge-center is-library-view';
+      container.innerHTML = renderOverviewView();
+    } else if (appState.view === 'volumes' || appState.view === 'library') {
       container.className = 'knowledge-center is-library-view';
       container.innerHTML = renderLibraryView();
+    } else if (appState.view === 'volume') {
+      container.className = 'knowledge-center is-library-view';
+      container.innerHTML = renderVolumeDetailView();
+    } else if (appState.view === 'tools') {
+      container.className = 'knowledge-center is-library-view';
+      container.innerHTML = renderToolsView();
+    } else if (appState.view === 'tool') {
+      container.className = 'knowledge-center is-library-view';
+      container.innerHTML = renderToolDetailView();
     } else {
       container.className = 'knowledge-center is-reader-view';
       container.innerHTML = renderReaderView();
@@ -1920,41 +2817,67 @@ function renderReaderView() {
     }
   }
 
-  function renderSearchResults(dropdownEl, matches) {
-    if (!matches || !matches.length) {
-      dropdownEl.innerHTML = '<div class="kc-search-empty">Nenhum resultado encontrado. Tente buscar por “risco”, “stop”, “ATR” ou “Rubric”.</div>';
+  function renderSearchResultItem(m) {
+    let iconSvg = icon('book', 15);
+    let actionAttr = '';
+    if (m.type === 'volume') {
+      iconSvg = icon('book', 15);
+      actionAttr = `data-action="open-volume" data-book-id="${m.bookId}"`;
+    } else if (m.type === 'chapter' || m.type === 'section' || m.type === 'tip') {
+      iconSvg = icon('list', 15);
+      actionAttr = `data-action="open-chapter" data-book-id="${m.bookId}" data-chapter-id="${m.chapterId}" data-page-index="${m.pageIndex || 0}"`;
+    } else if (m.type === 'tool') {
+      iconSvg = icon('monitor', 15);
+      actionAttr = `data-action="open-tool-detail" data-tool-id="${m.route}"`;
+    } else if (m.type === 'glossary') {
+      iconSvg = icon('chart', 15);
+      actionAttr = `data-action="open-glossary" data-term="${esc(m.term)}"`;
+    }
+    return `
+      <button type="button" class="kc-search-result-item" ${actionAttr}>
+        <span class="kc-res-icon">${iconSvg}</span>
+        <div class="kc-res-copy">
+          <span class="kc-res-badge">${esc(m.badge)}</span>
+          <strong class="kc-res-title">${esc(m.title)}</strong>
+          <span class="kc-res-sub">${esc(m.subtitle || m.snippet || '')}</span>
+        </div>
+        <span class="kc-res-arrow">${icon('arrowRight', 14)}</span>
+      </button>
+    `;
+  }
+
+  function renderSearchResults(dropdownEl, grouped) {
+    const isGrouped = grouped && !Array.isArray(grouped) && typeof grouped === 'object';
+    const total = isGrouped ? grouped.total : (Array.isArray(grouped) ? grouped.length : 0);
+
+    if (!total) {
+      dropdownEl.innerHTML = '<div class="kc-search-empty">Nenhum conteúdo encontrado para esta pesquisa.</div>';
       dropdownEl.hidden = false;
       return;
     }
 
-    const html = matches.map(m => {
-      let iconSvg = icon('book', 16);
-      let actionAttr = '';
-      if (m.type === 'chapter' || m.type === 'section' || m.type === 'tip') {
-        iconSvg = icon('book', 16);
-        actionAttr = `data-action="open-chapter" data-book-id="${m.bookId}" data-chapter-id="${m.chapterId}" data-page-index="${m.pageIndex || 0}"`;
-      } else if (m.type === 'tool') {
-        iconSvg = icon('monitor', 16);
-        actionAttr = `data-action="launch-route" data-route="${m.route}"`;
-      } else if (m.type === 'glossary') {
-        iconSvg = icon('chart', 16);
-        actionAttr = `data-action="open-glossary" data-term="${esc(m.term)}"`;
-      }
+    if (!isGrouped) {
+      const html = grouped.map(renderSearchResultItem).join('');
+      dropdownEl.innerHTML = `<div class="kc-search-count">${total} resultado(s)</div>${html}`;
+      dropdownEl.hidden = false;
+      return;
+    }
 
-      return `
-        <button type="button" class="kc-search-result-item" ${actionAttr}>
-          <span class="kc-res-icon">${iconSvg}</span>
-          <div class="kc-res-copy">
-            <span class="kc-res-badge">${esc(m.badge)}</span>
-            <strong class="kc-res-title">${esc(m.title)}</strong>
-            <span class="kc-res-sub">${esc(m.subtitle || m.snippet || '')}</span>
-          </div>
-          <span class="kc-res-arrow">${icon('arrowRight', 14)}</span>
-        </button>
-      `;
-    }).join('');
+    const groups = [
+      { key: 'volumes', label: 'Volumes', items: grouped.volumes },
+      { key: 'chapters', label: 'Capítulos', items: grouped.chapters },
+      { key: 'tools', label: 'Ferramentas', items: grouped.tools },
+      { key: 'articles', label: 'Artigos', items: grouped.articles }
+    ].filter(g => g.items && g.items.length > 0);
 
-    dropdownEl.innerHTML = `<div class="kc-search-count">${matches.length} resultado(s)</div>${html}`;
+    const html = groups.map(g => `
+      <div class="kc-search-group">
+        <div class="kc-search-group-label">${g.label} <span>${g.items.length}</span></div>
+        ${g.items.map(renderSearchResultItem).join('')}
+      </div>
+    `).join('');
+
+    dropdownEl.innerHTML = `<div class="kc-search-count">${total} resultado(s) encontrado(s)</div>${html}`;
     dropdownEl.hidden = false;
   }
 
@@ -1972,33 +2895,54 @@ function renderReaderView() {
       });
     }
 
-    // Search input on Library View
+    // Helper to bind grouped search inputs
+    function bindGroupedSearch(inputEl, dropdownEl, clearEl) {
+      if (!inputEl || !dropdownEl) return;
+      inputEl.addEventListener('input', e => {
+        const val = e.target.value;
+        if (clearEl) clearEl.hidden = !val;
+        if (!val.trim()) {
+          dropdownEl.hidden = true;
+          dropdownEl.innerHTML = '';
+          return;
+        }
+        const grouped = performSearchGrouped(val);
+        renderSearchResults(dropdownEl, grouped);
+      });
+      if (clearEl) {
+        clearEl.addEventListener('click', () => {
+          inputEl.value = '';
+          clearEl.hidden = true;
+          dropdownEl.hidden = true;
+          dropdownEl.innerHTML = '';
+          inputEl.focus();
+        });
+      }
+    }
+
     const searchInput = container.querySelector('#kcSearchInput');
     const searchDropdown = container.querySelector('#kcSearchDropdown');
     const searchClear = container.querySelector('#kcSearchClear');
+    bindGroupedSearch(searchInput, searchDropdown, searchClear);
 
-    if (searchInput && searchDropdown) {
-      searchInput.addEventListener('input', e => {
-        const val = e.target.value;
-        if (searchClear) searchClear.hidden = !val;
-        if (!val.trim()) {
-          searchDropdown.hidden = true;
-          searchDropdown.innerHTML = '';
-          return;
+    const heroSearchInput = container.querySelector('#kcHeroSearchInput');
+    const heroSearchDropdown = container.querySelector('#kcHeroSearchDropdown');
+    const heroSearchClear = container.querySelector('#kcHeroSearchClear');
+    bindGroupedSearch(heroSearchInput, heroSearchDropdown, heroSearchClear);
+
+    const toolsSearchInput = container.querySelector('#kcToolsSearchInput');
+    if (toolsSearchInput) {
+      toolsSearchInput.addEventListener('input', e => {
+        const caret = e.target.selectionStart || 0;
+        appState.toolsSearchQuery = e.target.value;
+        appState.toolsPage = 1;
+        renderApp();
+        const nextInput = container.querySelector('#kcToolsSearchInput');
+        if (nextInput) {
+          nextInput.focus();
+          try { nextInput.setSelectionRange(caret, caret); } catch (_) {}
         }
-        const matches = performSearch(val);
-        renderSearchResults(searchDropdown, matches);
       });
-
-      if (searchClear) {
-        searchClear.addEventListener('click', () => {
-          searchInput.value = '';
-          searchClear.hidden = true;
-          searchDropdown.hidden = true;
-          searchDropdown.innerHTML = '';
-          searchInput.focus();
-        });
-      }
     }
 
     // Search input on Reader View
@@ -2023,6 +2967,15 @@ function renderReaderView() {
         renderSearchResults(readerSearchDropdown, matches);
       });
     }
+
+    // Keyboard activation for clickable volume/tool/entry cards
+    container.onkeydown = function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const card = e.target.closest('.ht-volume-card[data-action], .kc-soft-card[data-action], .ht-pillar-entry-card[data-action], .ht-quick-card[data-action], .ht-chapter-index-card[data-action]');
+      if (!card) return;
+      e.preventDefault();
+      card.click();
+    };
 
     // Dynamic Sizing Calculator input listener
     const eqInput = container.querySelector('#htCalcEquity');
@@ -2082,6 +3035,7 @@ function renderReaderView() {
       const target = e.target.closest('[data-action]');
       if (!target) {
         if (searchDropdown && !e.target.closest('.kc-lib-search-box')) searchDropdown.hidden = true;
+        if (heroSearchDropdown && !e.target.closest('.ht-overview-search-wrap')) heroSearchDropdown.hidden = true;
         if (readerSearchDropdown && !e.target.closest('.ht-reader-search-wrap')) readerSearchDropdown.hidden = true;
         return;
       }
@@ -2090,8 +3044,39 @@ function renderReaderView() {
 
       if (action === 'open-hero') {
         openHero();
-      } else if (action === 'explore-library') {
-        openLibrary();
+      } else if (action === 'open-overview' || action === 'explore-library') {
+        openOverview();
+      } else if (action === 'open-volumes') {
+        openVolumes();
+      } else if (action === 'open-volume') {
+        openVolume(target.dataset.bookId || 'livro-1');
+      } else if (action === 'open-tools') {
+        openTools(target.dataset.category || undefined, 1);
+      } else if (action === 'open-tool-detail') {
+        openToolDetail(target.dataset.toolId);
+      } else if (action === 'toggle-favorite') {
+        e.stopPropagation();
+        toggleFavorite({
+          type: target.dataset.favType,
+          id: target.dataset.favId,
+          bookId: target.dataset.favBookId || null,
+          title: target.dataset.favTitle || '',
+          subtitle: target.dataset.favSubtitle || '',
+          category: target.dataset.favCategory || '',
+          cover: target.dataset.favCover || ''
+        });
+      } else if (action === 'tools-page') {
+        const nextPageNum = parseInt(target.dataset.page || '1', 10);
+        if (!Number.isNaN(nextPageNum)) {
+          appState.toolsPage = nextPageNum;
+          renderApp();
+          container.scrollTop = 0;
+        }
+      } else if (action === 'clear-tools-search') {
+        appState.toolsSearchQuery = '';
+        appState.selectedSoftwareCategory = 'all';
+        appState.toolsPage = 1;
+        renderApp();
       } else if (action === 'open-reader') {
         openAcervo();
       } else if (action === 'open-library' || action === 'open-acervo') {
@@ -2104,6 +3089,19 @@ function renderReaderView() {
         const bookId = target.dataset.bookId;
         appState.selectedBookFilter = bookId;
         renderApp();
+      } else if (action === 'filter-software-category') {
+        const nextCat = target.dataset.category || 'all';
+        appState.selectedSoftwareCategory = nextCat;
+        appState.toolsPage = 1;
+        renderApp();
+        container.scrollTop = 0;
+      } else if (action === 'scroll-section') {
+        const secId = target.dataset.target;
+        const secEl = secId ? container.querySelector('#' + secId) : null;
+        if (secEl) secEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        container.querySelectorAll('.ht-library-jump-pill').forEach(btn => {
+          btn.classList.toggle('is-active', btn === target);
+        });
       } else if (action === 'open-chapter') {
         const bId = target.dataset.bookId;
         const cId = target.dataset.chapterId;
@@ -2306,6 +3304,11 @@ function renderReaderView() {
   // Expose global methods
   window.renderKnowledgeCenter = renderApp;
   window.openManualHero = openHero;
+  window.openManualOverview = openOverview;
+  window.openManualVolumes = openVolumes;
+  window.openManualVolume = openVolume;
+  window.openManualTools = openTools;
+  window.openManualTool = openToolDetail;
   window.openManualBook = openChapter;
   window.openManualLibrary = openLibrary;
   window.openManualPage = openPage;

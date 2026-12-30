@@ -1,5 +1,5 @@
 /* Área de trabalho comum para as páginas operacionais em telas largas. */
-:root{--workspace-max-width:none;--workspace-gutter:clamp(24px,2.2vw,36px)}
+:root{--workspace-max-width:none;--workspace-gutter:clamp(16px,1.5vw,24px)}
 
 /* A moldura do aplicativo permanece fixa, inclusive nas páginas com identidade visual própria. */
 @media (min-width:801px){
@@ -80,7 +80,7 @@ body:has(#watchlist.active) #marketFocusGuard {
   display: none !important;
 }
 @media (min-width:1201px){
-  .content{max-width:none!important;width:100%!important;margin:0!important;padding:24px var(--workspace-gutter) 48px!important;box-sizing:border-box!important}
+  .content{max-width:none!important;width:100%!important;margin:0!important;padding:16px var(--workspace-gutter) 32px!important;box-sizing:border-box!important}
 
   /* A proteção de foco fica alinhada com a página exibida logo abaixo. */
   #marketFocusGuard{
@@ -202,4 +202,108 @@ body:has(#watchlist.active) #marketFocusGuard {
   /* Sem o banner da loja, os filtros passam a iniciar o catálogo. */
   body:has(#materials.active) .content{padding-top:24px!important}
   #materials .materials-toolbar{margin:0 0 18px!important}
+}
+
+/* =========================================================================
+   GLOBAL FULL-WIDTH / FLUID DESKTOP (1366 / 1600 / 1920 / 2560+)
+   Remove travas de largura máxima fixa nos containers de página inteira
+   preservando largura fixa do menu lateral e espaçamento consistente.
+   ========================================================================= */
+@media (min-width: 801px) {
+  .app {
+    width: 100%;
+    min-height: 100vh;
+  }
+
+  .main {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    box-sizing: border-box;
+  }
+
+  .content {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 16px var(--workspace-gutter) 32px !important;
+    box-sizing: border-box !important;
+  }
+
+  .page.active {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Elimina max-width fixo nos wrappers internos de todas as telas principais */
+  #dailyroutine .dr-v2-container,
+  #routinehub.page,
+  #fundamentals .fund-shell,
+  #futuresintelligence .fi-shell,
+  #journal .jv-layout,
+  #manual .ht-library-container,
+  #manual .knowledge-center.is-library-view,
+  #marketnews,
+  #marketscans,
+  #mindset .mindset-hub,
+  #mission .mission-shell,
+  #plan .plans-section-inner,
+  #profile .mp-shell,
+  body #relativestrength.rs-workspace-active.active,
+  #commandments .cmd-shell,
+  #traderprofile .tp-shell,
+  #traderrules .trader-rules-shell,
+  #wisdom .wv-top-inner,
+  .avatar-customizer-shell,
+  #materials .nt-store,
+  #about,
+  #newtrade,
+  #positiondetail,
+  #riskpolicy,
+  #dailyupdate,
+  #tradesimulator,
+  #researchlab,
+  #riskofruin,
+  #marketcyclesimulator {
+    width: 100% !important;
+    max-width: none !important;
+    box-sizing: border-box !important;
+  }
+
+  #dailyroutine .dr-v2-container,
+  #routinehub.page,
+  #fundamentals .fund-shell,
+  #futuresintelligence .fi-shell,
+  #manual .ht-library-container,
+  #manual .knowledge-center.is-library-view,
+  #marketnews,
+  #marketscans,
+  #mindset .mindset-hub,
+  #mission .mission-shell,
+  #plan .plans-section-inner,
+  #profile .mp-shell,
+  body #relativestrength.rs-workspace-active.active,
+  #commandments .cmd-shell,
+  #traderprofile .tp-shell,
+  #traderrules .trader-rules-shell,
+  #wisdom .wv-top-inner,
+  .avatar-customizer-shell {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+
+  /* Evita rolagem horizontal e mantém padding consistente na Rotina Diária */
+  body:has(#dailyroutine.active) .content {
+    padding: 0 !important;
+  }
+  body:has(#dailyroutine.active) #marketFocusGuard {
+    margin: 12px var(--workspace-gutter) 0 !important;
+    width: auto !important;
+  }
 }

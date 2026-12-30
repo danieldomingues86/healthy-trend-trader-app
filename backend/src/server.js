@@ -49,6 +49,7 @@ const volatilityEngine = require('./volatility-engine');
 const volatilitySimulator = require('./volatility-simulator');
 const sma200StochExperiment = require('./sma200-stoch-experiment');
 const goldenMethodSimulator = require('./golden-method-simulator');
+const marketCycleSimulator = require('./market-cycle-simulator');
 const strategyAnalytics = require('./strategy-analytics');
 const capitalIntelligence = require('./capital-intelligence-pipeline');
 
@@ -188,7 +189,7 @@ async function handleStaticOrSpa(request, response, url) {
 
 const server = http.createServer(async (request, response) => {
   const url = new URL(request.url, `http://${request.headers.host}`);
-  if (request.method === 'OPTIONS') return send(response, 204, {});
+  if (request.method === 'OPTIONS') { response.writeHead(204, cors); return response.end(); }
   if (!url.pathname.startsWith('/api/')) {
     return handleStaticOrSpa(request, response, url);
   }
@@ -266,10 +267,13 @@ const server = http.createServer(async (request, response) => {
       return send(response, 200, await habits.migrate(user.id, (await body(request)).state));
     }
     const habitMatch = url.pathname.match(/^\/api\/habits\/([^/]+)$/);
-    if (habitMatch && request.method === 'PUT') { if (!database.configured()) return send(response, 503, { error: 'Persistência ainda não configurada no servidor.' }); const user = await auth.session(bearer(request)); if (!user) return send(response, 401, { error: 'Sessão inválida ou expirada.' }); return send(response, 200, { habit: await habits.save(user.id, { ...(await body(request)), id: habitMatch[1] }) }); }
-    if (habitMatch && request.method === 'DELETE') { if (!database.configured()) return send(response, 503, { error: 'Persistência ainda não configurada no servidor.' }); const user = await auth.session(bearer(request)); if (!user) return send(response, 401, { error: 'Sessão inválida ou expirada.' }); return send(response, 200, { habit: await habits.remove(user.id, habitMatch[1]) }); }
+    const decodeHabitId = raw => { try { return decodeURIComponent(raw); } catch { const err = new Error('Hábito inválido.'); err.status = 400; throw err; } };
+    if (habitMatch && request.method === 'PUT') { if (!database.configured()) return send(response, 503, { error: 'Persistência ainda não configurada no servidor.' }); const user = await auth.session(bearer(request)); if (!user) return send(response, 401, { error: 'Sessão inválida ou expirada.' }); return send(response, 200, { habit: await habits.save(user.id, { ...(await body(request)), id: decodeHabitId(habitMatch[1]) }) }); }
+    if (habitMatch && request.method === 'DELETE') { if (!database.configured()) return send(response, 503, { error: 'Persistência ainda não configurada no servidor.' }); const user = await auth.session(bearer(request)); if (!user) return send(response, 401, { error: 'Sessão inválida ou expirada.' }); return send(response, 200, { habit: await habits.remove(user.id, decodeHabitId(habitMatch[1])) }); }
+    const habitArchiveMatch = url.pathname.match(/^\/api\/habits\/([^/]+)\/archive$/);
+    if (habitArchiveMatch && request.method === 'PUT') { if (!database.configured()) return send(response, 503, { error: 'Persistência ainda não configurada no servidor.' }); const user = await auth.session(bearer(request)); if (!user) return send(response, 401, { error: 'Sessão inválida ou expirada.' }); return send(response, 200, { habit: await habits.archive(user.id, decodeHabitId(habitArchiveMatch[1]), await body(request)) }); }
     const habitCheckinMatch = url.pathname.match(/^\/api\/habits\/([^/]+)\/checkins$/);
-    if (habitCheckinMatch && request.method === 'PUT') { if (!database.configured()) return send(response, 503, { error: 'Persistência ainda não configurada no servidor.' }); const user = await auth.session(bearer(request)); if (!user) return send(response, 401, { error: 'Sessão inválida ou expirada.' }); return send(response, 200, { checkin: await habits.checkin(user.id, habitCheckinMatch[1], await body(request)) }); }
+    if (habitCheckinMatch && request.method === 'PUT') { if (!database.configured()) return send(response, 503, { error: 'Persistência ainda não configurada no servidor.' }); const user = await auth.session(bearer(request)); if (!user) return send(response, 401, { error: 'Sessão inválida ou expirada.' }); return send(response, 200, { checkin: await habits.checkin(user.id, decodeHabitId(habitCheckinMatch[1]), await body(request)) }); }
     if (request.method === 'PUT' && url.pathname === '/api/habits/ignored-days') { if (!database.configured()) return send(response, 503, { error: 'Persistência ainda não configurada no servidor.' }); const user = await auth.session(bearer(request)); if (!user) return send(response, 401, { error: 'Sessão inválida ou expirada.' }); return send(response, 200, { ignoredDay: await habits.ignoredDay(user.id, await body(request)) }); }
     if (request.method === 'GET' && url.pathname === '/api/zen-practices/summary') {
       if (!database.configured()) return send(response, 503, { error: 'Persistência ainda não configurada no servidor.' });
@@ -944,6 +948,23 @@ const server = http.createServer(async (request, response) => {
       const user = await auth.session(bearer(request)).catch(() => null);
       const userId = user ? user.id : 'demo-user';
       return send(response, 200, { items: goldenMethodSimulator.listHistory(userId) });
+    }
+    // Simulador de Ciclo de Mercado (Sem filtro vs. Com filtro de ciclo — dados reais em cache local)
+    if (request.method === 'GET' && url.pathname === '/api/market-cycle-simulator/overview') {
+      const year = url.searchParams.get('year');
+      const confirmDays = url.searchParams.get('confirmDays');
+      const regimeMode = url.searchParams.get('regimeMode');
+      const result = await marketCycleSimulator.getOverview({
+        year: year ? Number(year) : null,
+        confirmDays: confirmDays ? Number(confirmDays) : undefined,
+        regimeMode: regimeMode || undefined
+      });
+      return send(response, 200, result);
+    }
+    if (request.method === 'POST' && url.pathname === '/api/market-cycle-simulator/simulate') {
+      const payload = await body(request);
+      const result = await marketCycleSimulator.runComparison(payload || {});
+      return send(response, 200, result);
     }
     // Volatility Trading Simulator & Experiments (PASSO 7)
     if (request.method === 'POST' && (url.pathname === '/api/volatility/simulator/run' || url.pathname === '/api/volatility-simulator/run')) {

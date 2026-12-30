@@ -100,7 +100,7 @@
   };
 
   const STORAGE_KEY = 'healthy-trend-active-strategy';
-  const DEFAULT_STRATEGY = STRATEGIES.TREND_FOLLOWING;
+  const DEFAULT_STRATEGY = STRATEGIES.VOLATILITY_TRADING;
 
   // Safe storage helper with memory fallback
   let memoryFallback = DEFAULT_STRATEGY;

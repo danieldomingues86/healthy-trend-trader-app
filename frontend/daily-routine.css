@@ -1131,16 +1131,19 @@ body[data-theme="black"] #dailyroutine {
   background: var(--dr-bg) !important;
   color: var(--dr-ink) !important;
   min-height: calc(100vh - 64px);
-  padding: 16px clamp(16px, 2.2vw, 36px) 32px !important;
+  width: 100%;
+  padding: 16px 24px 28px !important;
   box-sizing: border-box;
 }
 
 #dailyroutine .dr-v2-container {
-  max-width: 1520px;
-  margin: 0 auto;
+  width: 100%;
+  max-width: none;
+  margin: 0;
   display: flex;
   flex-direction: column;
   gap: 14px;
+  box-sizing: border-box;
 }
 
 /* ── HERO ARTÍSTICO ──────────────────────────────────────────────────────── */
@@ -1150,10 +1153,13 @@ body[data-theme="black"] #dailyroutine {
   border-radius: 22px;
   border: 1px solid var(--dr-border);
   background: var(--dr-hero-bg);
-  min-height: clamp(290px, 24vw, 370px);
+  min-height: clamp(220px, 16vw, 276px);
+  max-height: 290px;
+  width: 100%;
   display: flex;
   align-items: center;
   box-shadow: var(--dr-shadow);
+  box-sizing: border-box;
 }
 
 .dr-yy-hero-media {
@@ -1169,7 +1175,7 @@ body[data-theme="black"] #dailyroutine {
 .dr-yy-hero-copy {
   position: relative;
   z-index: 1;
-  padding: clamp(24px, 2.6vw, 38px) clamp(24px, 3vw, 44px) clamp(38px, 3.6vw, 52px);
+  padding: clamp(22px, 2.2vw, 32px) clamp(24px, 3vw, 40px);
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -1264,7 +1270,9 @@ body[data-theme="black"] #dailyroutine {
 .dr-yy-progress-panel {
   position: relative;
   z-index: 2;
-  margin: -34px 18px 2px;
+  margin: 0;
+  width: 100%;
+  box-sizing: border-box;
   display: grid;
   grid-template-columns: 1.25fr 0.9fr 0.95fr 1.25fr;
   align-items: center;
@@ -1587,12 +1595,15 @@ body[data-theme="black"] #dailyroutine {
   border-radius: 22px;
   border: 1px solid var(--dr-border);
   background: var(--dr-banner-bg);
-  min-height: clamp(210px, 18vw, 270px);
+  min-height: clamp(164px, 11.5vw, 210px);
+  max-height: 224px;
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   box-shadow: var(--dr-shadow);
   margin-top: 4px;
+  box-sizing: border-box;
 }
 
 .dr-yy-banner-media {
@@ -1638,11 +1649,24 @@ body[data-theme="black"] #dailyroutine {
 }
 
 /* ── RESPONSIVIDADE ──────────────────────────────────────────────────────── */
+@media (min-width: 1920px) {
+  .dr-yy-hero-media {
+    background-position: center bottom, left center, right 36%;
+    background-size: 100% 100%, 100% 100%, cover;
+    background-color: var(--dr-hero-bg);
+  }
+  .dr-yy-banner-media {
+    background-position: center, left 28%;
+    background-size: 100% 100%, cover;
+    background-color: var(--dr-banner-bg);
+  }
+}
+
 @media (max-width: 1100px) {
   .dr-yy-progress-panel {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     row-gap: 16px;
-    margin: -22px 10px 2px;
+    margin: 0;
   }
 
   .dr-yy-stat:nth-child(3)::before {

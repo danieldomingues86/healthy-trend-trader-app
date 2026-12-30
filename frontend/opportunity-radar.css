@@ -3055,3 +3055,60 @@ body[data-theme="black"] .radar-earnings-pill:hover {
 .radar-hist-badge.is-empty { background: rgba(148, 163, 184, 0.16); color: #475569; border-color: rgba(148, 163, 184, 0.34); }
 .radar-hist-exp { padding-left: 5px; border-left: 1px solid currentColor; opacity: 0.92; }
 .radar-hist-sub { font-size: 10.5px; color: var(--muted, #64748b); white-space: nowrap; }
+
+/* =========================================================================
+   TEMA BLACK — CONTRASTE DO STATUS DE CICLO E ESTADO VAZIO DO RADAR
+   ========================================================================= */
+html[data-theme="black"] body[data-theme="black"] #opportunityradar .radar-cycle-status-pill.defensive {
+  background: rgba(220, 38, 38, 0.16) !important;
+  border-color: rgba(248, 113, 113, 0.45) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #opportunityradar .radar-cycle-status-pill.defensive .radar-cycle-status-label {
+  color: #fca5a5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #opportunityradar .radar-cycle-status-pill.defensive .radar-cycle-status-label strong {
+  color: #fecaca !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #opportunityradar .radar-cycle-status-pill.defensive .radar-cycle-status-sub {
+  color: #f8a5a5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #opportunityradar .radar-cycle-status-pill.healthy {
+  background: rgba(16, 185, 129, 0.15) !important;
+  border-color: rgba(52, 211, 153, 0.42) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #opportunityradar .radar-cycle-status-pill.healthy .radar-cycle-status-label {
+  color: #86efac !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #opportunityradar .radar-cycle-status-pill.healthy .radar-cycle-status-label strong {
+  color: #bbf7d0 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #opportunityradar .radar-cycle-status-pill.healthy .radar-cycle-status-sub {
+  color: #a7f3d0 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #opportunityradar .radar-empty-state .radar-empty-icon {
+  background: rgba(22, 163, 74, 0.16) !important;
+  border: 1px solid rgba(34, 197, 94, 0.34) !important;
+  color: #86efac !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #opportunityradar .radar-empty-state h3 {
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #opportunityradar .radar-empty-state p {
+  color: #b4b4bd !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #opportunityradar .radar-vol-defense-notice {
+  background: rgba(220, 38, 38, 0.14) !important;
+  border-color: rgba(248, 113, 113, 0.38) !important;
+  color: #fecaca !important;
+}

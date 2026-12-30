@@ -480,6 +480,17 @@
       descEn: 'Monte Carlo drawdown simulation and statistical survival.',
       proOnly: false
     },
+    {
+      id: 'marketcyclesimulator',
+      page: 'marketcyclesimulator',
+      label: 'Ciclo de Mercado',
+      labelEn: 'Market Cycle',
+      category: 'simulators',
+      icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>`,
+      desc: 'Compare a estratégia sem filtro e com filtro de ciclo anual.',
+      descEn: 'Compare your strategy with and without annual cycle filtering.',
+      proOnly: false
+    },
 
     // Dados & Performance
     {

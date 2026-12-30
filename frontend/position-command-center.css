@@ -483,6 +483,70 @@ body:has(#positiondetail.active) .content {
 .pcc-leg-dot.sma7 { background: #16935a; }
 .pcc-leg-dot.sma200 { background: #2563eb; }
 
+.pcc-chart-box.has-proxy {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+}
+
+.pcc-chart-plot-wrap {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 224px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pcc-chart-proxy-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: #7c580b;
+  background: #fdf6e3;
+  border-bottom: 1px solid #eed9a2;
+  flex-shrink: 0;
+}
+
+.pcc-proxy-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  background: #f5e2b3;
+  color: #6b4905;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pcc-proxy-text strong {
+  color: #5c3f05;
+  font-weight: 800;
+}
+
+.pcc-chart-svg.is-proxy {
+  height: 230px;
+}
+
+.pcc-chart-empty {
+  padding: 24px 20px;
+  text-align: center;
+  max-width: 460px;
+}
+
+.pcc-chart-empty p {
+  margin: 0 0 12px;
+  line-height: 1.45;
+}
+
 .pcc-chart-svg {
   width: 100%;
   height: 256px;
@@ -1111,4 +1175,385 @@ body[data-theme="pigeon"] .pcc-identity-bar {
     display: block;
     overflow-x: auto;
   }
+}
+
+/* =========================================================================
+   TEMA BLACK — COBERTURA COMPLETA DE #positiondetail (.pcc-*)
+   Supera ninja-theme-complete.css por especificidade (#positiondetail).
+   ========================================================================= */
+html[data-theme="black"] body[data-theme="black"]:has(#positiondetail.active) .content,
+html[data-theme="black"] body[data-theme="black"] #positiondetail.page.active {
+  background: #0b0c10 !important;
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-shell {
+  color: #f4f4f5 !important;
+}
+
+/* Top title & navigation */
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-title-block h1 {
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-title-block p {
+  color: #a1a1aa !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-back-btn,
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-pager-btn {
+  background: #18191f !important;
+  border: 1px solid #323542 !important;
+  color: #f4f4f5 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-back-btn:hover,
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-pager-btn:hover:not(:disabled) {
+  background: #232530 !important;
+  border-color: #4b4f62 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-pager-label {
+  color: #e4e4e7 !important;
+}
+
+/* Identity Bar & Main Cards */
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-identity-bar,
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-card {
+  background: #14151a !important;
+  border: 1px solid #272830 !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42) !important;
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-asset-avatar {
+  background: linear-gradient(150deg, #1f222c, #111216) !important;
+  border: 1px solid rgba(223, 192, 112, 0.42) !important;
+  color: #f6e6b8 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-ticker,
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-card-head h2,
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-id-metric strong,
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-perf-body strong,
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-rubric-kpi strong,
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-strat-title-wrap h3,
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-strat-foot strong {
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-asset-sub,
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-id-metric small,
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-perf-body small,
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-rubric-kpi small,
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-strat-title-wrap p,
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-strat-foot,
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-action-sub,
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-chart-empty {
+  color: #a1a1aa !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-asset-sub strong {
+  color: #e4e4e7 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-sub-sep,
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-foot-sep {
+  color: #52525b !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-identity-metrics {
+  border-left-color: #272830 !important;
+  border-top-color: #272830 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-pill-long {
+  background: rgba(22, 163, 74, 0.2) !important;
+  border: 1px solid rgba(34, 197, 94, 0.42) !important;
+  color: #86efac !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-pill-short {
+  background: rgba(220, 38, 38, 0.2) !important;
+  border: 1px solid rgba(239, 68, 68, 0.42) !important;
+  color: #fca5a5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-pill-strategy {
+  background: #1e2028 !important;
+  border: 1px solid #3a3e4f !important;
+  color: #e4e4e7 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-pill-mode {
+  background: rgba(223, 192, 112, 0.14) !important;
+  border: 1px solid rgba(223, 192, 112, 0.42) !important;
+  color: #f6e6b8 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-id-metric.is-pnl.good strong,
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-perf-body strong.good {
+  color: #4ade80 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-id-metric.is-pnl.bad strong,
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-perf-body strong.bad {
+  color: #f87171 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-delta-chip.good,
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-var-pill.good {
+  background: rgba(22, 163, 74, 0.18) !important;
+  border: 1px solid rgba(34, 197, 94, 0.34) !important;
+  color: #86efac !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-delta-chip.bad,
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-var-pill.bad {
+  background: rgba(220, 38, 38, 0.18) !important;
+  border: 1px solid rgba(239, 68, 68, 0.34) !important;
+  color: #fca5a5 !important;
+}
+
+/* Card action links */
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-card-link {
+  background: #1e2028 !important;
+  border: 1px solid #343744 !important;
+  color: #e4e4e7 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-card-link:hover {
+  background: #282b36 !important;
+  border-color: #4e5367 !important;
+  color: #ffffff !important;
+}
+
+/* Daily Chart */
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-chart-box {
+  background: #0f1014 !important;
+  border: 1px solid #272830 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-chart-floating-legend {
+  background: rgba(15, 16, 20, 0.88) !important;
+  border: 1px solid #272830 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-leg-row {
+  color: #d4d4d8 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-leg-row b {
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-chart-proxy-banner {
+  background: rgba(223, 192, 112, 0.1) !important;
+  border-bottom: 1px solid rgba(223, 192, 112, 0.28) !important;
+  color: #ebd397 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-proxy-badge {
+  background: rgba(223, 192, 112, 0.22) !important;
+  color: #f9ebc3 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-proxy-text strong {
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-chart-grid-line {
+  stroke: #22242d !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-chart-axis-text {
+  fill: #9ca3af !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-chart-empty p {
+  color: #b4b4bd !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-chart-empty strong {
+  color: #f4f4f5 !important;
+}
+
+/* Performance Tiles */
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-perf-tile {
+  background: #1b1d24 !important;
+  border: 1px solid #2c2f3a !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-perf-ico {
+  color: #86efac !important;
+}
+
+/* Trading Rubric */
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-rubric-top {
+  border-bottom-color: #272830 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-grade-box.grade-a,
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-grade-box.grade-b,
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-grade-box.grade-c {
+  background: rgba(22, 163, 74, 0.16) !important;
+  border-color: rgba(34, 197, 94, 0.38) !important;
+  color: #86efac !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-grade-box.grade-d {
+  background: rgba(220, 38, 38, 0.16) !important;
+  border-color: rgba(239, 68, 68, 0.38) !important;
+  color: #fca5a5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-grade-box small {
+  color: #d4d4d8 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-rubric-row {
+  border-bottom-color: #22242d !important;
+  color: #e4e4e7 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-rubric-pts {
+  color: #f4f4f5 !important;
+}
+
+/* Strategic Position Management */
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-strat-box {
+  background: #1b1d24 !important;
+  border: 1px solid #2f323f !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-strat-box.is-green {
+  background: linear-gradient(180deg, rgba(22, 163, 74, 0.08) 0%, #181a21 100%) !important;
+  border-color: rgba(34, 197, 94, 0.3) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-strat-box.is-green.is-ready,
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-strat-box.is-active-shield {
+  border-color: rgba(34, 197, 94, 0.56) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-strat-box.is-gold {
+  background: linear-gradient(180deg, rgba(223, 192, 112, 0.08) 0%, #181a21 100%) !important;
+  border-color: rgba(223, 192, 112, 0.34) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-strat-foot {
+  border-top-color: #272934 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-status-pill.good {
+  background: rgba(22, 163, 74, 0.18) !important;
+  border: 1px solid rgba(34, 197, 94, 0.34) !important;
+  color: #86efac !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-status-pill.gold {
+  background: rgba(223, 192, 112, 0.16) !important;
+  border: 1px solid rgba(223, 192, 112, 0.38) !important;
+  color: #f6e6b8 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-status-pill.neutral {
+  background: #232632 !important;
+  border: 1px solid #353846 !important;
+  color: #d4d4d8 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-sell-cta {
+  background: #16a34a !important;
+  border: 1px solid #22c55e !important;
+  color: #ffffff !important;
+}
+
+/* History Table (fixes white-on-white invisible row!) */
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-history-table th {
+  color: #a1a1aa !important;
+  border-bottom-color: #2c2f3a !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-history-table td {
+  color: #e4e4e7 !important;
+  border-bottom-color: #22242d !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-ev-dot {
+  background: #22c55e !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-ev-dot.update {
+  background: #60a5fa !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-ev-dot.peeloff {
+  background: #dfc070 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-ev-dot.close {
+  background: #f87171 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-ev-badge {
+  background: rgba(22, 163, 74, 0.18) !important;
+  color: #86efac !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-ev-badge.update {
+  background: rgba(59, 130, 246, 0.18) !important;
+  color: #93c5fd !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-ev-badge.peeloff {
+  background: rgba(223, 192, 112, 0.18) !important;
+  color: #f6e6b8 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-ev-badge.close {
+  background: rgba(220, 38, 38, 0.18) !important;
+  color: #fca5a5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-thesis-box {
+  background: #1b1d24 !important;
+  border-color: #2c2f3a !important;
+  color: #d4d4d8 !important;
+}
+
+/* Next Action Buttons */
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-act-secondary {
+  background: #1b1d24 !important;
+  border: 1px solid #363947 !important;
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-act-secondary .pcc-btn-ico {
+  color: #86efac !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-act-secondary:hover {
+  background: #252834 !important;
+  border-color: #4f5469 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-act-close {
+  background: linear-gradient(135deg, #16a34a, #15803d) !important;
+  border: 1px solid #22c55e !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px rgba(22, 163, 74, 0.25) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-act-scale {
+  background: rgba(22, 163, 74, 0.1) !important;
+  border: 1.5px dashed rgba(34, 197, 94, 0.45) !important;
+  color: #86efac !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #positiondetail .pcc-screenshot-card img {
+  border-color: #2c2f3a !important;
 }

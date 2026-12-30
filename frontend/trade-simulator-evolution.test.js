@@ -138,9 +138,9 @@ test('9. Authoritative Black Mode and White Mode CSS overrides exist without dea
   assert.match(simCss, /simulator-hero-bull-panorama\.jpg/);
   assert.match(simCss, /banner-bull-light\.jpg/);
   // Cache-busting updated in index.html
-  assert.match(indexHtml, /trade-simulator\.css\?v=20261227-gm-v1/);
-  assert.match(indexHtml, /trade-simulator\.js\?v=20261227-gm-v1/);
-  assert.match(indexHtml, /golden-method-simulator-model\.js\?v=20261227-gm-v1/);
+  assert.match(indexHtml, /trade-simulator\.css\?v=20261227-gm-v5/);
+  assert.match(indexHtml, /trade-simulator\.js\?v=20261227-gm-v6/);
+  assert.match(indexHtml, /golden-method-simulator-model\.js\?v=20261227-gm-v3/);
   // Ensure no dead selectors introduced in our new sections of ninja-design-system.css
   const simSectionStart = designCss.indexOf('26. #tradesimulator');
   assert.ok(simSectionStart > 0, 'Expected section 26 in ninja-design-system.css');
@@ -211,5 +211,5 @@ test('12. Unified Framework Shell wraps header + 3 scenarios and Configuration p
   assert.match(designCss, /#tradesimulator \.sim-architecture-selector-stack\s*\{[\s\S]*border-radius: 18px !important;/);
   assert.match(designCss, /#tradesimulator \.simulator-page\.sim-rebuild-layout \.sim-v6-config-card\.sim-test-config-card\.sim-active-config-summary\s*\{[\s\S]*align-items: stretch !important;/);
   assert.match(designCss, /#tradesimulator \.simulator-page\.sim-rebuild-layout \.sim-v6-config-grid\s*\{[\s\S]*width: 100% !important;[\s\S]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\) !important;/);
-  assert.match(indexHtml, /ninja-design-system\.css\?v=20261227-gm-v1/);
+  assert.match(indexHtml, /ninja-design-system\.css\?v=20261227-gm-v7/);
 });

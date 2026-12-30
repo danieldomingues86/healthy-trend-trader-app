@@ -193,10 +193,20 @@
     }).filter(c => Number.isFinite(c.open) && Number.isFinite(c.high) && Number.isFinite(c.low) && Number.isFinite(c.close));
   }
 
+  function isFuturesPosition(position) {
+    return Boolean(
+      root.FuturesContractsModel?.isFuturesMarket?.(position?.market)
+      || root.FuturesContractsModel?.isFuturesTicker?.(position?.asset)
+    );
+  }
+
   function renderDailyChartInto(container, position, data) {
     if (!container) return;
 
-    if (data?.tickerInfo) {
+    const proxy = data?.referenceProxy?.isProxy ? data.referenceProxy : null;
+    const isFutures = isFuturesPosition(position);
+
+    if (data?.tickerInfo && !proxy) {
       const subEl = document.getElementById('pccIdentitySub');
       if (subEl) {
         const enriched = resolveInstrumentMeta(position, data.tickerInfo);
@@ -227,9 +237,13 @@
 
     const allCandles = extractCandlesAndSmas(data);
     if (allCandles.length < 3) {
+      container.classList.remove('has-proxy');
+      const emptyMsg = isFutures
+        ? `Contratos futuros (<strong>${esc(position.asset)}</strong>) não possuem histórico diário automático no COTAHIST.`
+        : `Histórico diário ainda não sincronizado para <strong>${esc(position.asset)}</strong>.`;
       container.innerHTML = `
         <div class="pcc-chart-empty">
-          <p>Histórico diário ainda não sincronizado para <strong>${esc(position.asset)}</strong>.</p>
+          <p>${emptyMsg}</p>
           <button type="button" class="pcc-card-link" onclick="window.PositionCommandCenter.openFullTickerChart('${esc(position.asset)}')">Abrir gráfico completo ↗</button>
         </div>`;
       return;
@@ -237,7 +251,7 @@
 
     const hostWidth = Math.round(container.clientWidth || 680);
     const W = Math.max(520, hostWidth);
-    const H = 264;
+    const H = proxy ? 236 : 264;
     const targetCandles = W >= 900 ? 110 : (W >= 720 ? 92 : 76);
     const visibleCount = Math.min(targetCandles, allCandles.length);
     const slice = allCandles.slice(allCandles.length - visibleCount);
@@ -249,16 +263,20 @@
       if (Number.isFinite(c.sma7)) values.push(c.sma7);
       if (Number.isFinite(c.sma200)) values.push(c.sma200);
     });
-    const currentPrice = Number(position.currentPrice || last?.close || 0);
+    // Nunca misturar position.currentPrice (B3 R$/unidade) no eixo de um proxy internacional (ex.: ZC=F US¢/bushel)
+    const currentPrice = proxy
+      ? Number(last?.close || 0)
+      : Number(position.currentPrice || last?.close || 0);
     if (currentPrice > 0) values.push(currentPrice);
 
     const minVal = Math.min(...values);
     const maxVal = Math.max(...values);
-    const span = Math.max(0.5, maxVal - minVal);
+    const span = Math.max(maxVal * 0.005, maxVal - minVal, 0.01);
     const yMin = minVal - span * 0.08;
     const yMax = maxVal + span * 0.10;
 
-    const padL = 14, padR = 62, padT = 14, padB = 26;
+    const badgeW = currentPrice >= 10000 ? 64 : 52;
+    const padL = 14, padR = badgeW + 10, padT = 14, padB = 26;
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
     const toX = i => padL + ((i + 0.5) / slice.length) * plotW;
@@ -270,8 +288,8 @@
     for (let s = 0; s <= steps; s++) {
       const val = yMin + ((yMax - yMin) * s) / steps;
       const y = toY(val);
-      gridSvg += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#edf2ee" stroke-width="1" />`;
-      gridSvg += `<text x="${W - padR + 8}" y="${(y + 3.8).toFixed(1)}" font-size="10.5" fill="#4f6658" font-weight="600">${num(val, 2)}</text>`;
+      gridSvg += `<line class="pcc-chart-grid-line" x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#edf2ee" stroke-width="1" />`;
+      gridSvg += `<text class="pcc-chart-axis-text" x="${W - padR + 8}" y="${(y + 3.8).toFixed(1)}" font-size="10.5" fill="#4f6658" font-weight="600">${num(val, currentPrice >= 10000 ? 0 : 2)}</text>`;
     }
 
     const candlesSvg = slice.map((c, i) => {
@@ -315,36 +333,50 @@
       }
     });
     const xAxisSvg = monthLabels.slice(-6).map(m =>
-      `<text x="${m.x.toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="11" font-weight="600" fill="#526a5c">${esc(m.text)}</text>`
+      `<text class="pcc-chart-axis-text" x="${m.x.toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="11" font-weight="600" fill="#526a5c">${esc(m.text)}</text>`
     ).join('');
 
-    const sma7ValTxt = Number.isFinite(last?.sma7) ? num(last.sma7, 2) : '—';
-    const sma200ValTxt = Number.isFinite(last?.sma200) ? num(last.sma200, 2) : '—';
+    const sma7ValTxt = Number.isFinite(last?.sma7) ? num(last.sma7, currentPrice >= 10000 ? 0 : 2) : '—';
+    const sma200ValTxt = Number.isFinite(last?.sma200) ? num(last.sma200, currentPrice >= 10000 ? 0 : 2) : '—';
+    const priceBadgeTxt = num(currentPrice, currentPrice >= 10000 ? 0 : 2);
+    const unitSuffix = proxy?.unitLabel ? ` ${esc(proxy.unitLabel)}` : '';
+
+    container.classList.toggle('has-proxy', Boolean(proxy));
+    const proxyBannerHtml = proxy
+      ? `<div class="pcc-chart-proxy-banner" role="note" title="${esc(proxy.warning || '')}">
+          <span class="pcc-proxy-badge">Ref. visual</span>
+          <span class="pcc-proxy-text">Referência internacional: <strong>${esc(proxy.label)}</strong> (${esc(proxy.unitLabel)}) — não representa a cotação B3 de ${esc(position.asset)}.</span>
+        </div>`
+      : '';
 
     container.innerHTML = `
-      <div class="pcc-chart-floating-legend" data-pcc-chart-legend>
-        <span class="pcc-leg-row"><i class="pcc-leg-dot sma7"></i>SMA 20 <b>${sma7ValTxt}</b></span>
-        <span class="pcc-leg-row"><i class="pcc-leg-dot sma200"></i>SMA 200 <b>${sma200ValTxt}</b></span>
-      </div>
-      <div class="pcc-chart-tooltip" data-pcc-tooltip></div>
-      <svg class="pcc-chart-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" aria-label="Gráfico Diário de ${esc(position.asset)}">
-        <line x1="${W - padR}" y1="${padT}" x2="${W - padR}" y2="${padT + plotH}" stroke="#e1ebe4" stroke-width="1" />
-        <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#e1ebe4" stroke-width="1" />
-        ${gridSvg}
-        ${sma200Path ? `<path d="${sma200Path}" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />` : ''}
-        ${candlesSvg}
-        ${sma7Path ? `<path d="${sma7Path}" fill="none" stroke="#158f56" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />` : ''}
-        <line x1="${padL}" y1="${curY.toFixed(1)}" x2="${W - padR}" y2="${curY.toFixed(1)}" stroke="#158f56" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.75" />
-        <g transform="translate(${W - padR + 3}, ${(curY - 10).toFixed(1)})">
-          <rect width="52" height="20" rx="5" fill="#158049" />
-          <text x="26" y="13.8" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">${num(currentPrice, 2)}</text>
-        </g>
-        ${xAxisSvg}
-      </svg>`;
+      ${proxyBannerHtml}
+      <div class="pcc-chart-plot-wrap">
+        <div class="pcc-chart-floating-legend" data-pcc-chart-legend>
+          <span class="pcc-leg-row"><i class="pcc-leg-dot sma7"></i>SMA 20 <b>${sma7ValTxt}</b></span>
+          <span class="pcc-leg-row"><i class="pcc-leg-dot sma200"></i>SMA 200 <b>${sma200ValTxt}</b></span>
+        </div>
+        <div class="pcc-chart-tooltip" data-pcc-tooltip></div>
+        <svg class="pcc-chart-svg${proxy ? ' is-proxy' : ''}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" aria-label="Gráfico Diário de ${esc(proxy ? proxy.label : position.asset)}">
+          <line class="pcc-chart-grid-line" x1="${W - padR}" y1="${padT}" x2="${W - padR}" y2="${padT + plotH}" stroke="#e1ebe4" stroke-width="1" />
+          <line class="pcc-chart-grid-line" x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#e1ebe4" stroke-width="1" />
+          ${gridSvg}
+          ${sma200Path ? `<path d="${sma200Path}" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />` : ''}
+          ${candlesSvg}
+          ${sma7Path ? `<path d="${sma7Path}" fill="none" stroke="#158f56" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />` : ''}
+          <line x1="${padL}" y1="${curY.toFixed(1)}" x2="${W - padR}" y2="${curY.toFixed(1)}" stroke="#158f56" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.75" />
+          <g transform="translate(${W - padR + 3}, ${(curY - 10).toFixed(1)})">
+            <rect width="${badgeW}" height="20" rx="5" fill="#158049" />
+            <text x="${(badgeW / 2).toFixed(1)}" y="13.8" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">${priceBadgeTxt}</text>
+          </g>
+          ${xAxisSvg}
+        </svg>
+      </div>`;
 
     const svg = container.querySelector('svg');
     const tip = container.querySelector('[data-pcc-tooltip]');
     if (svg && tip) {
+      const decimals = currentPrice >= 10000 ? 0 : 2;
       svg.addEventListener('mousemove', evt => {
         const rect = svg.getBoundingClientRect();
         const relX = ((evt.clientX - rect.left) / rect.width) * W;
@@ -355,7 +387,7 @@
         const idx = Math.max(0, Math.min(slice.length - 1, Math.floor(((relX - padL) / plotW) * slice.length)));
         const c = slice[idx];
         if (!c) return;
-        tip.innerHTML = `<strong>${esc(String(c.date).slice(0, 10))}</strong> · Fch <b>${num(c.close, 2)}</b> (Mín ${num(c.low, 2)} / Máx ${num(c.high, 2)})${Number.isFinite(c.sma7) ? ` · SMA 20: ${num(c.sma7, 2)}` : ''}${Number.isFinite(c.sma200) ? ` · SMA 200: ${num(c.sma200, 2)}` : ''}`;
+        tip.innerHTML = `<strong>${esc(String(c.date).slice(0, 10))}</strong> · Fch <b>${num(c.close, decimals)}${unitSuffix}</b> (Mín ${num(c.low, decimals)} / Máx ${num(c.high, decimals)})${Number.isFinite(c.sma7) ? ` · SMA 20: ${num(c.sma7, decimals)}` : ''}${Number.isFinite(c.sma200) ? ` · SMA 200: ${num(c.sma200, decimals)}` : ''}`;
         tip.classList.add('visible');
       });
       svg.addEventListener('mouseleave', () => tip.classList.remove('visible'));
@@ -366,7 +398,7 @@
     const rawSym = String(position.asset || '').trim().toUpperCase();
     if (!rawSym || !container) return;
 
-    const isFutures = Boolean(root.FuturesContractsModel?.isFuturesMarket?.(position.market));
+    const isFutures = isFuturesPosition(position);
     const candidates = [rawSym];
     if (isFutures && root.FuturesContractsModel) {
       const spec = root.FuturesContractsModel.resolveContractSpec(rawSym);

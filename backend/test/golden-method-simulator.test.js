@@ -59,3 +59,19 @@ test('Golden Method backend runSimulation executes Cenário 01 & Cenário 02 wit
   assert.ok(Array.isArray(hist) && hist.length >= 1, 'History should record executed runs');
   assert.equal(hist[0].frameworkVersion, 2);
 });
+
+test('Golden Method backend IBOV universe with assetClasses=null excludes BDRs (e.g. AAPL34) and returns chartCandles', async () => {
+  const res = await gmService.runSimulation({
+    scenarioId: 'CENARIO_01_CONTRACAO_RETOMADA',
+    universe: 'IBOV',
+    assetClasses: null,
+    market: 'B3',
+    period: '365',
+    initialCapital: 500000,
+    positionManagement: { policyId: '2R', riskPerTradePct: 1.0 }
+  });
+  for (const t of res.trades || []) {
+    assert.ok(!/(34|35|39)$/.test(String(t.symbol || '')), `IBOV universe must not include BDR ticker ${t.symbol}`);
+    assert.ok(Array.isArray(t.chartCandles) && t.chartCandles.length > 0, `Backend trade ${t.id} must preserve chartCandles`);
+  }
+});
