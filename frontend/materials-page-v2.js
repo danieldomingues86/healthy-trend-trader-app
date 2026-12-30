@@ -1,28 +1,30 @@
 (function () {
   const coverById = {
     'forca-verde': 'assets/forca-verde-banner.jpg',
-    rubric: 'assets/materials-rubric-cover-v1.png',
-    cycle: 'assets/materials-market-cover-v1.png',
-    risk: 'assets/materials-risk-cover-v1.png',
-    earnings: 'assets/materials-earnings-cover-v1.png',
-    checklist: 'assets/materials-checklist-cover-v1.png',
-    zen: 'assets/materials-zen-cover-v1.png',
-    audio: 'assets/materials-audio-cover-v1.png',
-    fundamentals: 'assets/materials-fundamentals-cover-v1.png'
+    rubric: 'assets/store/cover-rubric.jpg',
+    cycle: 'assets/store/cover-cycle.jpg',
+    risk: 'assets/store/cover-risk.jpg',
+    earnings: 'assets/store/cover-earnings.jpg',
+    checklist: 'assets/store/cover-checklist.jpg',
+    zen: 'assets/store/cover-zen.jpg',
+    audio: 'assets/store/cover-audio.jpg',
+    fundamentals: 'assets/store/cover-fundamentals.jpg'
   };
+
+  // IDs exibidos na vitrine editorial "Destaques da Metodologia" (evita duplicação no catálogo padrão)
+  const FEATURED_IDS = ['forca-verde', 'rubric', 'risk'];
 
   const materialDetails = {
     'forca-verde': {
-      badge: '★ LIVRO OFICIAL DO MÉTODO',
+      badge: 'Livro Oficial',
       formatIco: '📗',
       rating: '5.0',
       reviews: 'Edição Oficial',
       isFeatured: true,
       isAvailable: true,
-      tagline: 'SWING TRADE COM TENDÊNCIA',
+      tagline: 'Swing Trade com Tendência',
       author: 'Daniel Gonçalves',
-      shortDesc: 'Um guia completo e prático para encontrar, operar e capturar grandes movimentos no mercado, com mais disciplina, paciência e resultados consistentes.',
-      commercialCopy: 'Aprenda a encontrar, operar e capturar grandes movimentos no mercado — com estratégia, disciplina e gestão de risco.',
+      shortDesc: 'Guia completo para encontrar, operar e capturar grandes movimentos com disciplina e gestão de risco.',
       benefits: [
         'Encontre os Líderes: Seleção objetiva com Força Relativa (RS ≥ 80)',
         'Opere com o Ciclo: Direcionamento do capital nos regimes de alta',
@@ -40,7 +42,7 @@
       chapters: [
         { num: 'I', title: 'Filosofia e Mentalidade do Trend Following', desc: 'Por que seguir tendências é o jogo com maior expectativa matemática no longo prazo.' },
         { num: 'II', title: 'Encontrando os Verdadeiros Líderes com Força Relativa', desc: 'Como o cálculo de RS histórico filtra os 20% melhores ativos da B3 antes que o grande movimento aconteça.' },
-        { num: 'III', title: 'O Ciclo de Mercado e a Permissão Estatística', desc: 'O Ibovespa como termômetro: médias móveis 10 e 72 e regimes que autorizam ou vetam novas compras.' },
+        { num: 'III', title: 'O Ciclo de Mercado e a Permissão Estatística', desc: 'O Ibovespa como termômetro: médias móveis SMA 7 e SMA 200 e regimes que autorizam ou vetam novas compras.' },
         { num: 'IV', title: 'Gatilhos Oficiais de Entrada: Inside Bar e 1-2-3 de Compra', desc: 'Padrões gráficos objetivos de rompimento e retorno à média sem margem para subjetividade.' },
         { num: 'V', title: 'Position Sizing e a Matemática do Risco', desc: 'A regra das 3 restrições (stop risk, volatilidade ATR e teto de capital) para blindar seu patrimônio.' },
         { num: 'VI', title: 'Condução da Posição e a Arte de Vender na Força', desc: 'Realização parcial a 2R, trailing stop pela média móvel e a captura de grandes múltiplos assimétricos.' }
@@ -53,7 +55,7 @@
       }
     },
     rubric: {
-      badge: '★ LIVRO',
+      badge: 'Livro',
       formatIco: '📖',
       rating: '5.0',
       reviewCount: 120,
@@ -61,7 +63,7 @@
       isAvailable: false,
       isMethodKey: true,
       tagline: 'O Guia Mestre de Oportunidades',
-      shortDesc: 'Estratégia completa do método.',
+      shortDesc: 'Estratégia objetiva para avaliar qualidade e empilhar probabilidades.',
       benefits: [
         'Identificação de oportunidades com Força Relativa',
         'Fórmula matemática de posicionamento (Position Sizing)',
@@ -69,7 +71,7 @@
       ]
     },
     cycle: {
-      badge: '★ GUIA',
+      badge: 'eBook',
       formatIco: '🧭',
       rating: '4.9',
       reviewCount: 86,
@@ -77,14 +79,14 @@
       isAvailable: false,
       isMethodKey: true,
       tagline: 'O Termômetro dos 4 Regimes de Mercado',
-      shortDesc: 'Mapeamento dos regimes de mercado.',
+      shortDesc: 'Mapeamento objetivo dos regimes do Ibovespa e S&P 500.',
       benefits: [
         'Mapeamento objetivo dos 4 regimes do Ibovespa e S&P 500',
         'Blindagem do capital durante transições defensivas'
       ]
     },
     risk: {
-      badge: '★ LIVRO',
+      badge: 'Guia',
       formatIco: '🛡️',
       rating: '5.0',
       reviewCount: 74,
@@ -92,77 +94,77 @@
       isAvailable: false,
       isMethodKey: true,
       tagline: 'A Armadura Matemática do Capital',
-      shortDesc: 'Position Sizing e controle do capital.',
+      shortDesc: 'Position Sizing, R-Múltiplo e regras práticas de proteção.',
       benefits: [
         'Cálculo exato de R-Multiple e risco assimétrico positivo',
-        'Regras estritas de trailing stop e condução pela EMA 10'
+        'Regras estritas de trailing stop e condução técnica'
       ]
     },
     earnings: {
-      badge: '★ GUIA',
+      badge: 'Apresentação',
       formatIco: '📊',
       rating: '4.8',
       reviewCount: 62,
       reviews: 'Em breve',
       isAvailable: false,
       tagline: 'Operações Estratégicas em Balanços',
-      shortDesc: 'Estratégias práticas para balanços.',
+      shortDesc: 'Estratégias práticas para resultados trimestrais.',
       benefits: [
         'Estratégias de antecipação e reação a resultados trimestrais',
         'Como evitar ser pego em gaps de baixa devastadores'
       ]
     },
     checklist: {
-      badge: 'TEMPLATE',
+      badge: 'Template',
       formatIco: '⚡',
       rating: '4.9',
       reviewCount: 45,
       reviews: 'Em breve',
       isAvailable: false,
       tagline: 'Checklist Executivo do Trader de Tendência',
-      shortDesc: 'Rotina completa de execução.',
+      shortDesc: 'Rotina sequencial pré-abertura, pregão e pós-fechamento.',
       benefits: [
         'Rotina sequencial pré-abertura, pregão e pós-fechamento',
         'Filtro anti-impulso para eliminar 90% dos erros operacionais'
       ]
     },
     zen: {
-      badge: 'CURSO',
+      badge: 'Livro',
       formatIco: '🧘',
       rating: '5.0',
       reviewCount: 58,
       reviews: 'Em breve',
       isAvailable: false,
       tagline: 'Pausas Conscientes e Maestria Emocional',
-      shortDesc: 'Disciplina e controle emocional.',
+      shortDesc: 'Disciplina, foco e controle emocional durante as operações.',
       benefits: [
         'Protocolo de descompressão neural pós-perda ou stop',
         'Como eliminar o FOMO e a tentação de overtrading'
       ]
     },
     audio: {
-      badge: 'ÁUDIO',
+      badge: 'Áudio',
       formatIco: '🎧',
       rating: '4.9',
       reviewCount: 39,
       reviews: 'Em breve',
       isAvailable: false,
       tagline: 'Condicionamento Neural Pré-Pregão',
-      shortDesc: 'Condicionamento mental pré-pregão.',
+      shortDesc: 'Áudios de foco, disciplina e estado de fluxo pré-pregão.',
       benefits: [
         'Frequências alfa e teta para estado de fluxo mental profundo',
         'Áudios de ativação de disciplina antes do pregão'
       ]
     },
     fundamentals: {
-      badge: '★ GUIA',
+      badge: 'Curso',
       formatIco: '🌱',
       rating: '4.8',
       reviewCount: 33,
       reviews: 'Em breve',
       isAvailable: false,
       tagline: 'Filtros Fundamentalistas para Trend Following',
-      shortDesc: 'Fundamentos para Trend Following.',
+      shortDesc: 'Como filtrar empresas consistentes e evitar armadilhas.',
       benefits: [
         'Filtros objetivos de lucros consistentes, margens e ROE',
         'Alertas determinísticos de endividamento que salvam trades'
@@ -195,23 +197,61 @@
     }
   });
 
-  let ownedIds = [];
+  let ownedIds = (typeof purchasedMaterials === 'function') ? purchasedMaterials() : [];
+  let isLoadingEntitlements = false;
+  let loadError = null;
+  let materialsSort = 'recent';
+
+  function getSupportWhatsAppUrl() {
+    const number = (typeof SUPPORT_WHATSAPP_NUMBER === 'string' && SUPPORT_WHATSAPP_NUMBER.trim())
+      ? SUPPORT_WHATSAPP_NUMBER.trim()
+      : '5511963065856';
+    const message = encodeURIComponent('Olá! Preciso de suporte sobre os materiais da Loja do Trader no NINJA SWING TRADE.');
+    return `https://wa.me/${number}?text=${message}`;
+  }
+
+  function escapeHtml(value) {
+    if (typeof safe === 'function') return safe(value);
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function formatPrice(value) {
+    if (typeof moneyBR === 'function') return moneyBR(value);
+    return `R$ ${Number(value || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  }
+
   async function loadEntitlements() {
+    loadError = null;
     if (!window.healthyTrendApi?.isAuthenticated()) {
-      ownedIds = purchasedMaterials();
-      renderMaterials();
+      const nextLocal = purchasedMaterials();
+      const changed = nextLocal.length !== ownedIds.length || nextLocal.some((id) => !ownedIds.includes(id));
+      ownedIds = nextLocal;
+      isLoadingEntitlements = false;
+      if (changed) renderMaterials();
       return;
     }
+    // Não bloqueia o catálogo com skeleton: os materiais já estão carregados localmente.
+    // Sincroniza posse (entitlements) em segundo plano e re-renderiza só se houver mudança.
     try {
       const response = await window.healthyTrendApi.request('/api/materials');
       const apiOwned = (response.entitlements || []).map((item) => item.material_id);
       const localOwned = purchasedMaterials();
-      ownedIds = Array.from(new Set([...apiOwned, ...localOwned]));
+      const merged = Array.from(new Set([...apiOwned, ...localOwned]));
+      const changed = merged.length !== ownedIds.length || merged.some((id) => !ownedIds.includes(id));
+      ownedIds = merged;
+      if (changed) renderMaterials();
     } catch (error) {
       console.warn('Não foi possível carregar a biblioteca do servidor.', error);
       ownedIds = purchasedMaterials();
+      loadError = 'Não foi possível sincronizar seu acervo com o servidor.';
+      renderMaterials();
+    } finally {
+      isLoadingEntitlements = false;
     }
-    renderMaterials();
   }
 
   async function acquireMaterial(id) {
@@ -220,12 +260,11 @@
 
     if (!item.available) {
       if (typeof showToast === 'function') {
-        showToast('Material em produção editorial. Em breve disponível na Loja Trader.', 'info');
+        showToast('Material em produção editorial. Em breve disponível na Loja do Trader.', 'info');
       }
       return;
     }
 
-    // Salva localmente
     const owned = purchasedMaterials();
     if (!owned.includes(id)) {
       owned.push(id);
@@ -235,7 +274,6 @@
       ownedIds.push(id);
     }
 
-    // Persiste no backend se autenticado
     if (window.healthyTrendApi?.isAuthenticated()) {
       try {
         await window.healthyTrendApi.request('/api/materials/entitlements', {
@@ -248,627 +286,578 @@
     }
 
     if (typeof showToast === 'function') {
-      showToast('Parabéns! O livro Força Verde foi adicionado ao seu Acervo Pessoal.');
+      showToast(`"${item.title}" foi adicionado ao seu Acervo Pessoal.`);
     }
     renderMaterials();
   }
 
-  let materialsSort = 'recent';
+  function buildCategories(items) {
+    const base = [
+      { label: 'Todos', type: null },
+      { label: 'Livros', type: 'Livro' },
+      { label: 'eBooks', type: 'eBook' },
+      { label: 'Guias', type: 'Guia' },
+      { label: 'Templates', type: 'Template' },
+      { label: 'Apresentações', type: 'Apresentação' },
+      { label: 'Áudios', type: 'Áudio' },
+      { label: 'Cursos', type: 'Curso' }
+    ];
+    const knownTypes = new Set(base.map((c) => c.type).filter(Boolean));
+    items.forEach((item) => {
+      if (item.type && !knownTypes.has(item.type)) {
+        knownTypes.add(item.type);
+        base.push({ label: item.type, type: item.type });
+      }
+    });
+    return base.filter((c) => !c.type || items.some((item) => item.type === c.type));
+  }
+
+  function renderDetailDrawer(item, owned) {
+    if (!item) return '';
+    const meta = materialDetails[item.id] || {};
+    const acquired = owned.includes(item.id);
+    const isAvailable = item.available === true;
+    const isForcaVerde = item.id === 'forca-verde';
+
+    return `
+      <section class="nt-store-drawer flagship-details-drawer" id="storeMaterialDrawer" aria-label="Detalhes de ${escapeHtml(item.title)}">
+        <div class="nt-store-drawer-head">
+          <div>
+            <span class="nt-store-kicker">${escapeHtml(isForcaVerde ? 'Sumário e estrutura da obra' : (meta.badge || item.type))}</span>
+            <h3>${escapeHtml(item.title)}</h3>
+            <p>${escapeHtml(meta.tagline || item.description)}</p>
+          </div>
+          <button type="button" class="nt-store-btn-ghost" data-material-detail="${escapeHtml(item.id)}" aria-label="Fechar detalhes">✕ Fechar</button>
+        </div>
+
+        <div class="nt-store-drawer-grid">
+          <div class="nt-store-drawer-main">
+            ${Array.isArray(meta.chapters) && meta.chapters.length ? `
+              <h4>Sumário dos ${meta.chapters.length} capítulos essenciais</h4>
+              <div class="nt-store-chapters">
+                ${meta.chapters.map((ch) => `
+                  <div class="nt-store-chapter">
+                    <span class="nt-store-chapter-num">Cap. ${escapeHtml(ch.num)}</span>
+                    <div>
+                      <strong>${escapeHtml(ch.title)}</strong>
+                      <p>${escapeHtml(ch.desc)}</p>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `
+              <h4>O que você vai dominar</h4>
+              <ul class="nt-store-benefits">
+                ${(meta.benefits || [item.description]).map((b) => `<li>${escapeHtml(b)}</li>`).join('')}
+              </ul>
+            `}
+          </div>
+
+          <aside class="nt-store-drawer-side">
+            <div class="nt-store-specs-card">
+              <div class="nt-store-specs-media">
+                <img src="${escapeHtml(isForcaVerde ? 'assets/forca-verde-book-3d.png' : item.cover)}" alt="Capa de ${escapeHtml(item.title)}" loading="lazy" />
+              </div>
+              <dl class="nt-store-specs-list">
+                <div><dt>Categoria</dt><dd>${escapeHtml(item.type)}</dd></div>
+                ${meta.author ? `<div><dt>Autor</dt><dd>${escapeHtml(meta.author)}</dd></div>` : ''}
+                ${meta.specs?.pages ? `<div><dt>Extensão</dt><dd>${escapeHtml(meta.specs.pages)}</dd></div>` : ''}
+                ${meta.specs?.format ? `<div><dt>Formato</dt><dd>${escapeHtml(meta.specs.format)}</dd></div>` : ''}
+                <div><dt>Status</dt><dd>${acquired ? 'Adquirido' : (isAvailable ? 'Disponível' : 'Em produção editorial')}</dd></div>
+                ${isAvailable ? `<div><dt>Investimento</dt><dd class="nt-store-price">${escapeHtml(formatPrice(item.price))}</dd></div>` : ''}
+              </dl>
+              ${isAvailable ? `
+                <button type="button" class="nt-store-btn-primary nt-store-btn-full" data-material-action="${escapeHtml(item.id)}">
+                  ${acquired ? 'Abrir no meu acervo →' : `Garantir exemplar — ${escapeHtml(formatPrice(item.price))}`}
+                </button>
+              ` : `
+                <button type="button" class="nt-store-btn-disabled nt-store-btn-full" disabled aria-disabled="true">
+                  Em breve
+                </button>
+              `}
+            </div>
+          </aside>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderStatusBadge(acquired, isAvailable) {
+    if (acquired) {
+      return '<span class="nt-store-status is-owned">✓ Adquirido</span>';
+    }
+    if (isAvailable) {
+      return '<span class="nt-store-status is-available">Disponível</span>';
+    }
+    return '<span class="nt-store-status is-soon">Em breve</span>';
+  }
+
+  function renderSkeletonGrid(count) {
+    return Array.from({ length: count }).map(() => `
+      <div class="nt-store-card is-skeleton" aria-hidden="true">
+        <div class="nt-store-card-media nt-skel"></div>
+        <div class="nt-store-card-body">
+          <div class="nt-skel nt-skel-line sm"></div>
+          <div class="nt-skel nt-skel-line lg"></div>
+          <div class="nt-skel nt-skel-line md"></div>
+          <div class="nt-skel nt-skel-btn"></div>
+        </div>
+      </div>
+    `).join('');
+  }
 
   renderMaterials = function () {
     const root = document.getElementById('materialsRoot');
     if (!root) return;
 
     const owned = ownedIds;
-    const isForcaVerdeOwned = owned.includes('forca-verde');
-    const categories = ['Todos', 'Livros', 'Apresentações', 'Guias', 'Templates', 'Áudios', 'Cursos'];
-    const categoryMap = {
-      Livros: 'Livro',
-      Apresentações: 'Apresentação',
-      Guias: 'Guia',
-      Templates: 'Template',
-      Áudios: 'Áudio',
-      Cursos: 'Curso'
-    };
-    const query = materialsQuery.toLocaleLowerCase('pt-BR');
+    const rawQuery = String(materialsQuery || '');
+    const query = rawQuery.trim().toLocaleLowerCase('pt-BR');
+    const categories = buildCategories(healthyMaterials);
+    const activeCatObj = categories.find((c) => c.label === materialsFilter) || categories[0];
 
-    // Catálogo secundário exclui o produto carro-chefe para evitar duplicação com o Hero
-    const secondaryMaterials = healthyMaterials.filter((item) => !item.isFlagship && item.id !== 'forca-verde');
+    const isDefaultCatalogView = !materialsLibraryOnly && activeCatObj.label === 'Todos' && !query;
 
-    const visible = (materialsLibraryOnly
-      ? healthyMaterials.filter((item) => owned.includes(item.id))
-      : secondaryMaterials.filter((item) => {
-          const inCategory = materialsFilter === 'Todos' || item.type === categoryMap[materialsFilter];
-          return inCategory && (!query || Object.values(item).join(' ').toLocaleLowerCase('pt-BR').includes(query));
-        })
-    ).sort((a, b) => {
-      if (materialsSort === 'price-asc') return a.price - b.price;
-      if (materialsSort === 'price-desc') return b.price - a.price;
+    const featuredItems = FEATURED_IDS
+      .map((id) => healthyMaterials.find((item) => item.id === id))
+      .filter(Boolean);
+    const featuredIdSet = new Set(featuredItems.map((i) => i.id));
+
+    const sortFn = (a, b) => {
+      if (materialsSort === 'name-asc') return a.title.localeCompare(b.title, 'pt-BR');
+      if (materialsSort === 'price-asc') return Number(a.price || 0) - Number(b.price || 0);
+      if (materialsSort === 'price-desc') return Number(b.price || 0) - Number(a.price || 0);
       return 0;
-    });
+    };
 
-    const fvMeta = materialDetails['forca-verde'];
-    const isFvExpanded = materialsDetail === 'forca-verde';
+    const matchesQuery = (item) => {
+      if (!query) return true;
+      const meta = materialDetails[item.id] || {};
+      const haystack = [
+        item.title,
+        item.description,
+        item.type,
+        meta.tagline,
+        meta.shortDesc,
+        meta.author
+      ].filter(Boolean).join(' ').toLocaleLowerCase('pt-BR');
+      return haystack.includes(query);
+    };
 
-    // 1. HERO CINEMATOGRÁFICO DO FORÇA VERDE (PRIMEIRA DOBRA OBRIGATÓRIA)
-    const heroSpotlightMarkup = !materialsLibraryOnly ? `
-      <section class="materials-hero-cinematic materials-hero-spotlight forca-verde-flagship yy-hero-surface" data-yy-scene="materials" data-yy-overlay="none" aria-label="Destaque Editorial — Livro Força Verde">
-        <!-- Backdrop Panorâmico Oficial controlado pela camada compartilhada Luz & Sombra -->
-        <div class="hero-cinematic-bg"></div>
-        <div class="hero-cinematic-vignette"></div>
+    // Sem duplicação na visão padrão: Destaques exibem FEATURED_IDS; Catálogo exibe os demais.
+    // Ao filtrar por categoria, pesquisar ou abrir Acervo, todos os materiais reais entram na busca.
+    const catalogItems = (materialsLibraryOnly
+      ? healthyMaterials.filter((item) => owned.includes(item.id))
+      : healthyMaterials.filter((item) => {
+          if (isDefaultCatalogView && featuredIdSet.has(item.id)) return false;
+          const inCategory = !activeCatObj.type || item.type === activeCatObj.type;
+          return inCategory && matchesQuery(item);
+        })
+    ).slice().sort(sortFn);
 
-        <div class="hero-cinematic-body">
-          <!-- Coluna Esquerda: Tipografia Monumental, Proposta de Valor e Ações -->
-          <div class="hero-cinematic-left spotlight-content">
-            <div class="spotlight-badge-row">
-              <span class="spotlight-badge-gold">★ LIVRO OFICIAL DO MÉTODO</span>
-              <span class="spotlight-rating">★★★★★ 5.0 <i>(Edição Oficial)</i></span>
-            </div>
+    const activeDetailItem = materialsDetail
+      ? healthyMaterials.find((item) => item.id === materialsDetail) || null
+      : null;
 
-            <div class="flagship-title-group">
-              <h1 class="flagship-title">
-                <span class="title-forca">FORÇA</span>
-                <span class="title-verde">VERDE</span>
-              </h1>
-              <p class="flagship-tagline">SWING TRADE COM TENDÊNCIA</p>
-            </div>
+    const acquiredList = healthyMaterials.filter((item) => owned.includes(item.id));
+    const acervoPreview = acquiredList.slice(0, 3);
+    const supportUrl = getSupportWhatsAppUrl();
 
-            <p class="spotlight-subtitle flagship-commercial-copy">
-              Um guia completo e prático para encontrar, operar e capturar grandes movimentos no mercado, com mais disciplina, paciência e resultados consistentes.
-            </p>
-
-            <!-- Linha de Ações (CTAs) -->
-            <div class="spotlight-action-row flagship-action-row">
-              <button type="button" class="btn-hero-primary spotlight-cta-btn ${isForcaVerdeOwned ? 'is-acquired' : ''}" data-material-action="forca-verde" title="${isForcaVerdeOwned ? 'Abrir leitura na Biblioteca' : 'Garantir exemplar oficial por R$ 97,00'}">
-                <span class="btn-hero-icon">🛒</span>
-                <span class="btn-hero-text">${isForcaVerdeOwned ? 'Acessar Obra na Biblioteca' : 'GARANTIR MEU EXEMPLAR'}</span>
-                <span class="btn-hero-arrow">→</span>
-              </button>
-
-              <button type="button" class="btn-hero-secondary spotlight-detail-btn" data-material-detail="forca-verde">
-                <span class="btn-hero-play-icon">▶</span>
-                <span>${isFvExpanded ? 'Ocultar detalhes' : 'Conhecer o método'}</span>
-              </button>
-            </div>
-
-            <div class="hero-microcopy">
-              <span class="hero-microcopy-item"><span class="lock-icon">🔒</span> Acesso imediato</span>
-              <span class="hero-microcopy-item"><span class="doc-icon">📄</span> PDF HD</span>
-              <span class="hero-microcopy-item"><span class="device-icon">📱</span> Formato Kindle</span>
-              <span class="hero-microcopy-item"><span class="book-icon">📖</span> Leitura na Biblioteca</span>
-            </div>
-          </div>
-
-          <!-- Coluna Direita: Mockup 3D Oficial Grande do Livro (Transparência Pura sem Camadas Extras) -->
-          <div class="hero-cinematic-right spotlight-book-stage flagship-stage" data-material-detail="forca-verde" title="Clique para explorar o sumário da obra">
-            <div class="hero-book-wrap flagship-book-3d">
-              <img src="assets/forca-verde-book-3d.png" alt="Capa Oficial 3D — Livro Força Verde por Daniel Gonçalves" class="hero-book-img spotlight-cover-img flagship-cover-img" />
-            </div>
-          </div>
-        </div>
-
-        <!-- 2. FAIXA DE BENEFÍCIOS E PILARES DO MÉTODO (5 PILARES OFICIAIS INTEGRADOS) -->
-        <div class="hero-pillars-strip flagship-pillars-strip" aria-label="Os 5 Pilares do Método Força Verde">
-          <div class="pillar-col">
-            <div class="pillar-icon-box">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M18 20V10M12 20V4M6 20v-6"/>
-              </svg>
-            </div>
-            <div class="pillar-text">
-              <strong class="pillar-title">ENCONTRE <span class="highlight-green">OS LÍDERES</span></strong>
-              <span class="pillar-sub">com Força Relativa (RS ≥ 80)</span>
-            </div>
-          </div>
-
-          <div class="pillar-divider"></div>
-
-          <div class="pillar-col">
-            <div class="pillar-icon-box">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="9"/>
-                <path d="M12 8v4l3 3"/>
-              </svg>
-            </div>
-            <div class="pillar-text">
-              <strong class="pillar-title">LEIA O CICLO <span class="highlight-green">DE MERCADO</span></strong>
-              <span class="pillar-sub">no seu favor</span>
-            </div>
-          </div>
-
-          <div class="pillar-divider"></div>
-
-          <div class="pillar-col">
-            <div class="pillar-icon-box">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-                <rect x="4" y="6" width="3" height="12" rx="0.5"/>
-                <line x1="5.5" y1="3" x2="5.5" y2="21" stroke="currentColor" stroke-width="1.5"/>
-                <rect x="10.5" y="9" width="3" height="6" rx="0.5"/>
-                <line x1="12" y1="5" x2="12" y2="19" stroke="currentColor" stroke-width="1.5"/>
-                <rect x="17" y="5" width="3" height="14" rx="0.5"/>
-                <line x1="18.5" y1="2" x2="18.5" y2="22" stroke="currentColor" stroke-width="1.5"/>
-              </svg>
-            </div>
-            <div class="pillar-text">
-              <strong class="pillar-title">GATILHOS OFICIAIS</strong>
-              <span class="pillar-sub">Inside Bar e 1-2-3 de Compra</span>
-            </div>
-          </div>
-
-          <div class="pillar-divider"></div>
-
-          <div class="pillar-col">
-            <div class="pillar-icon-box">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                <path d="m9 12 2 2 4-4"/>
-              </svg>
-            </div>
-            <div class="pillar-text">
-              <strong class="pillar-title">GESTÃO DE RISCO</strong>
-              <span class="pillar-sub">profissional e matemática</span>
-            </div>
-          </div>
-
-          <div class="pillar-divider"></div>
-
-          <div class="pillar-col">
-            <div class="pillar-icon-box">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="7" y1="17" x2="17" y2="7"/>
-                <polyline points="7 7 17 7 17 17"/>
-              </svg>
-            </div>
-            <div class="pillar-text">
-              <strong class="pillar-title">VENDA NA FORÇA</strong>
-              <span class="pillar-sub">capture múltiplos de risco (R)</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- GAVETA EXPANSÍVEL DE DETALHES DO FORÇA VERDE -->
-      ${isFvExpanded ? `
-        <section class="flagship-details-drawer" id="forcaVerdeDetails" aria-label="Sumário da Obra Força Verde">
-          <div class="drawer-header">
-            <div class="drawer-header-left">
-              <span class="drawer-kicker">SUMÁRIO E ESTRUTURA DA OBRA</span>
-              <h2>Por dentro do livro Força Verde</h2>
-              <p>O mapa completo para transformar o trading em um processo sistemático, matemático e emocionalmente blindado.</p>
-            </div>
-            <button type="button" class="btn-drawer-close" data-material-detail="forca-verde">✕ Fechar</button>
-          </div>
-
-          <div class="drawer-grid">
-            <div class="drawer-chapters-col">
-              <h3>Sumário dos 6 Capítulos Essenciais:</h3>
-              <div class="chapters-list">
-                ${fvMeta.chapters.map((ch) => `
-                  <div class="chapter-item">
-                    <span class="chapter-badge">Capítulo ${ch.num}</span>
-                    <div class="chapter-body">
-                      <b>${ch.title}</b>
-                      <p>${ch.desc}</p>
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-
-            <div class="drawer-specs-col">
-              <div class="specs-card">
-                <h3>Ficha Técnica da Obra</h3>
-                <dl class="specs-list">
-                  <div><dt>Título:</dt><dd>Força Verde — Swing Trade com Tendência</dd></div>
-                  <div><dt>Autor:</dt><dd>Daniel Gonçalves</dd></div>
-                  <div><dt>Metodologia:</dt><dd>NINJA SWING TRADE</dd></div>
-                  <div><dt>Formato:</dt><dd>Livro Digital (PDF HD + Kindle / ePub)</dd></div>
-                  <div><dt>Extensão:</dt><dd>248 páginas com estudos reais B3</dd></div>
-                  <div><dt>Acesso:</dt><dd>Vitalício imediato na sua Biblioteca</dd></div>
-                  <div><dt>Investimento:</dt><dd class="specs-price">R$ 97,00</dd></div>
-                </dl>
-                <button type="button" class="btn-specs-buy ${isForcaVerdeOwned ? 'is-acquired' : ''}" data-material-action="forca-verde">
-                  ${isForcaVerdeOwned ? 'Acessar Obra na Biblioteca ↗' : 'Garantir meu Exemplar — R$ 97,00 🛒'}
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
-      ` : ''}
-    ` : '';
-
-    // 3. RENDERIZADOR DE CARDS DE PRODUTOS DO CATÁLOGO (ESTILO PREMIUM ELEGANTE)
-    const card = (item) => {
+    const renderFeaturedCard = (item) => {
       const acquired = owned.includes(item.id);
       const isAvailable = item.available === true;
-      const meta = materialDetails[item.id] || {
-        badge: item.type,
-        formatIco: '📖',
-        rating: '5.0',
-        reviewCount: 50,
-        reviews: isAvailable ? 'Edição oficial' : 'Em breve',
-        tagline: 'Material Prático da Metodologia',
-        shortDesc: item.description,
-        benefits: ['Aplicação imediata no dia a dia', 'Conhecimento fundamentado no método']
-      };
-
-      return `<article class="material-card store-product-card store-catalog-card material-card-${item.id} ${acquired ? 'is-acquired' : ''} ${!isAvailable ? 'is-coming-soon' : ''}" data-network="${item.id}">
-        <!-- Estágio da Capa com Badge e Selo EM BREVE (se indisponível) -->
-        <div class="card-cover-stage">
-          <div class="card-cover-wrapper">
-            <img src="${item.cover}" alt="Capa de ${item.title}" class="card-book-front card-cover-img" />
-            <span class="material-type-pill card-category-badge">
-              ${meta.badge || item.type}
-            </span>
-            ${!isAvailable ? `
-              <div class="stamp-coming-soon pill-coming-soon" aria-label="Material em produção editorial — Em Breve">
-                <span>EM BREVE</span>
-              </div>
-            ` : ''}
+      const meta = materialDetails[item.id] || {};
+      const isExpanded = materialsDetail === item.id;
+      const isForcaVerdeBook = item.id === 'forca-verde';
+      const cardImgSrc = isForcaVerdeBook ? 'assets/forca-verde-book-3d.png' : item.cover;
+      return `
+        <article class="nt-store-featured-card featured-highlight-card ${item.id === 'rubric' ? 'featured-lead-card' : ''} ${acquired ? 'is-acquired' : ''} ${!isAvailable ? 'is-coming-soon' : ''}" data-material-detail="${escapeHtml(item.id)}" tabindex="0" role="button" aria-expanded="${isExpanded ? 'true' : 'false'}" aria-label="Ver detalhes de ${escapeHtml(item.title)}">
+          <div class="nt-store-featured-media ${isForcaVerdeBook ? 'is-book-stage' : ''}">
+            <img src="${escapeHtml(cardImgSrc)}" alt="Capa de ${escapeHtml(item.title)}" loading="lazy" />
+            <div class="nt-store-media-overlay"></div>
+            <div class="nt-store-media-top">
+              <span class="nt-store-cat-pill">${escapeHtml(meta.badge || item.type)}</span>
+              ${renderStatusBadge(acquired, isAvailable)}
+            </div>
           </div>
-        </div>
-
-        <!-- Corpo do Card -->
-        <div class="material-body card-body">
-          <div class="material-card-header">
-            <h3 class="material-card-title card-title">${item.title}</h3>
-            <p class="material-card-tagline card-subtitle">${meta.shortDesc || item.description}</p>
+          <div class="nt-store-featured-body">
+            <h3>${escapeHtml(item.title)}</h3>
+            <p>${escapeHtml(meta.shortDesc || item.description)}</p>
+            <div class="nt-store-featured-foot">
+              ${isAvailable
+                ? `<span class="nt-store-featured-price">${acquired ? 'Acesso liberado' : escapeHtml(formatPrice(item.price))}</span>`
+                : '<span class="nt-store-featured-meta">Produção editorial</span>'
+              }
+              <span class="nt-store-featured-link">${isExpanded ? 'Ocultar detalhes' : 'Ver detalhes →'}</span>
+            </div>
           </div>
-
-          <!-- Linha de Avaliação / Estrelas -->
-          <div class="card-rating-row">
-            ${isAvailable ? `
-              <span class="rating-stars">★★★★★</span>
-              <span class="rating-score">${meta.rating || '5.0'}</span>
-              <span class="rating-count">(${meta.reviewCount || 100})</span>
-            ` : `
-              <span class="rating-stars rating-stars-dimmed">★★★★★</span>
-              <span class="rating-label-cs">Material em produção editorial</span>
-            `}
-          </div>
-
-          <!-- Rodapé com Ações -->
-          <div class="card-actions-row">
-            ${!isAvailable ? `
-              <button type="button" class="btn-card-disabled" disabled aria-disabled="true" title="Material em produção editorial. Em breve disponível para compra.">
-                <span>Em breve</span>
-              </button>
-            ` : `
-              <button type="button" class="btn-card-detail" data-material-detail="${item.id}">
-                Ver detalhes
-              </button>
-              <button type="button" class="btn-card-buy ${acquired ? 'access' : 'buy'}" data-material-action="${item.id}">
-                ${acquired ? '<span>Acessar</span>' : '<span>Garantir</span>'}
-              </button>
-            `}
-          </div>
-        </div>
-      </article>`;
+        </article>
+      `;
     };
 
-    // 4. SEÇÃO DESTAQUES DA METODOLOGIA (GRID COM 3 CARDS, SELO EM BREVE E FONTE ÚNICA DA VERDADE)
-    const showFeatured = !materialsLibraryOnly && !query && (materialsFilter === 'Todos' || materialsFilter === 'Livros');
-    const rubricItem = healthyMaterials.find((m) => m.id === 'rubric');
-    const riskItem = healthyMaterials.find((m) => m.id === 'risk');
-    const cycleItem = healthyMaterials.find((m) => m.id === 'cycle');
-
-    const featuredSectionMarkup = showFeatured && rubricItem ? `
-      <section class="store-featured-section" aria-label="Destaques da Metodologia">
-        <div class="store-section-header featured-header-row">
-          <div>
-            <span class="section-kicker">— SELEÇÃO ESPECIAL</span>
-            <h2 class="section-title">DESTAQUES DA METODOLOGIA</h2>
-            <p class="section-desc">Materiais essenciais para transformar o trading em um sistema matemático e profissional.</p>
+    const renderCatalogCard = (item) => {
+      const acquired = owned.includes(item.id);
+      const isAvailable = item.available === true;
+      const meta = materialDetails[item.id] || {};
+      return `
+        <article class="nt-store-card store-catalog-card ${acquired ? 'is-acquired' : ''} ${!isAvailable ? 'is-coming-soon' : ''}" data-material-id="${escapeHtml(item.id)}">
+          <div class="nt-store-card-media" data-material-detail="${escapeHtml(item.id)}" title="Ver detalhes de ${escapeHtml(item.title)}">
+            <img src="${escapeHtml(item.cover)}" alt="Capa de ${escapeHtml(item.title)}" loading="lazy" />
+            <div class="nt-store-media-top">
+              <span class="nt-store-cat-pill">${escapeHtml(meta.badge || item.type)}</span>
+              ${renderStatusBadge(acquired, isAvailable)}
+            </div>
           </div>
-          <button type="button" class="btn-view-all-materials" data-material-filter="Todos">
-            Ver todos os materiais →
-          </button>
-        </div>
-
-        <div class="featured-editorial-layout featured-tri-grid">
-          <!-- Card de Destaque 1 (Trading Rubric - Em Breve conforme referência) -->
-          <article class="featured-lead-card featured-highlight-card">
-            <div class="highlight-card-stage lead-card-stage">
-              <img src="${rubricItem.cover}" alt="Capa de ${rubricItem.title}" class="highlight-card-cover lead-card-cover" />
-              <span class="highlight-badge">★ LIVRO</span>
-              <div class="stamp-coming-soon pill-coming-soon" aria-label="Material em produção editorial — Em Breve">
-                <span>EM BREVE</span>
-              </div>
+          <div class="nt-store-card-body">
+            <div class="nt-store-card-copy">
+              <h3 class="nt-store-card-title">${escapeHtml(item.title)}</h3>
+              <p class="nt-store-card-desc">${escapeHtml(meta.shortDesc || item.description)}</p>
             </div>
-            <div class="highlight-card-body lead-card-info">
-              <h3 class="highlight-title lead-title">${rubricItem.title}</h3>
-              <p class="highlight-desc lead-tagline">O guia completo do método NINJA SWING TRADE. Estratégia, disciplina e prática para capturar grandes movimentos no mercado.</p>
+            <div class="nt-store-card-actions">
+              ${!isAvailable ? `
+                <button type="button" class="nt-store-btn-secondary" data-material-detail="${escapeHtml(item.id)}">
+                  Detalhes
+                </button>
+                <button type="button" class="nt-store-btn-disabled btn-card-disabled pill-coming-soon" disabled aria-disabled="true" title="Material em produção editorial.">
+                  Em breve
+                </button>
+              ` : `
+                <button type="button" class="nt-store-btn-secondary" data-material-detail="${escapeHtml(item.id)}">
+                  Detalhes
+                </button>
+                <button type="button" class="nt-store-btn-primary" data-material-action="${escapeHtml(item.id)}">
+                  ${acquired ? 'Abrir' : 'Garantir'}
+                </button>
+              `}
             </div>
-          </article>
-
-          <!-- Destaques Secundários em Grid Duplo Integrado -->
-          <div class="featured-dual-grid" style="display: contents;">
-            ${cycleItem ? `
-              <article class="featured-sub-card featured-highlight-card">
-                <div class="highlight-card-stage sub-card-stage">
-                  <img src="${cycleItem.cover}" alt="Capa de ${cycleItem.title}" class="highlight-card-cover sub-card-cover" />
-                  <span class="highlight-badge sub-badge">★ GUIA</span>
-                  <div class="stamp-coming-soon pill-coming-soon" aria-label="Material em produção editorial — Em Breve">
-                    <span>EM BREVE</span>
-                  </div>
-                </div>
-                <div class="highlight-card-body sub-card-body">
-                  <h3 class="highlight-title sub-title">${cycleItem.title}</h3>
-                  <p class="highlight-desc sub-desc">Mapeamento objetivo dos regimes de mercado do Ibovespa e S&P 500, para operar sempre a favor do cenário.</p>
-                </div>
-              </article>
-            ` : ''}
-
-            ${riskItem ? `
-              <article class="featured-sub-card featured-highlight-card">
-                <div class="highlight-card-stage sub-card-stage">
-                  <img src="${riskItem.cover}" alt="Capa de ${riskItem.title}" class="highlight-card-cover sub-card-cover" />
-                  <span class="highlight-badge sub-badge">★ APRESENTAÇÃO</span>
-                  <div class="stamp-coming-soon pill-coming-soon" aria-label="Material em produção editorial — Em Breve">
-                    <span>EM BREVE</span>
-                  </div>
-                </div>
-                <div class="highlight-card-body sub-card-body">
-                  <h3 class="highlight-title sub-title">${riskItem.title}</h3>
-                  <p class="highlight-desc sub-desc">Cálculo exato de R-Múltiplo, sizing matemático e regras práticas de proteção do capital.</p>
-                </div>
-              </article>
-            ` : ''}
           </div>
-        </div>
-      </section>
-    ` : '';
+        </article>
+      `;
+    };
 
-    // 5. MEU ACERVO PESSOAL INTEGRADO
-    const acquiredList = healthyMaterials.filter((item) => owned.includes(item.id));
-    // Se o usuário já tiver obras adquiridas, renderiza as obras reais;
-    // Se ainda não tiver nenhuma obra adquirida, exibe as 4 obras de demonstração do acervo (ou mensagem explicativa)
-    const libraryItemsMarkup = acquiredList.length
-      ? acquiredList.map((item) => `
-          <div class="acervo-item-card">
-            <div class="acervo-item-cover-wrap">
-              <img src="${item.id === 'forca-verde' ? 'assets/forca-verde-book-3d.png' : item.cover}" alt="${item.title}" class="acervo-item-cover" />
+    const countLabel = materialsLibraryOnly
+      ? `${catalogItems.length} ${catalogItems.length === 1 ? 'material no acervo' : 'materiais no acervo'}`
+      : (isDefaultCatalogView
+          ? `${catalogItems.length} no catálogo · ${featuredItems.length} em destaque`
+          : `${catalogItems.length} ${catalogItems.length === 1 ? 'resultado' : 'resultados'}`);
+
+    const libraryMarkup = acervoPreview.length
+      ? acervoPreview.map((item) => `
+          <div class="nt-store-acervo-item">
+            <img src="${escapeHtml(item.id === 'forca-verde' ? 'assets/forca-verde-book-3d.png' : item.cover)}" alt="${escapeHtml(item.title)}" class="nt-store-acervo-thumb ${item.id === 'forca-verde' ? 'is-book-thumb' : ''}" loading="lazy" />
+            <div class="nt-store-acervo-meta">
+              <strong>${escapeHtml(item.title)}</strong>
+              <span>${escapeHtml(item.type)} · Acesso vitalício</span>
             </div>
-            <div class="acervo-item-info">
-              <h4 class="acervo-item-title">${item.title}</h4>
-              <span class="acervo-item-type">${item.type}</span>
-              <button type="button" class="btn-acervo-open" data-material-action="${item.id}">Abrir</button>
-            </div>
+            <button type="button" class="nt-store-btn-secondary sm" data-material-action="${escapeHtml(item.id)}">Abrir</button>
           </div>
         `).join('')
       : `
-          <!-- Obras do Acervo (Acesso Vitalício) -->
-          <div class="acervo-item-card">
-            <div class="acervo-item-cover-wrap">
-              <img src="assets/forca-verde-book-3d.png" alt="Força Verde" class="acervo-item-cover" />
+          <div class="nt-store-acervo-empty">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
+              <path d="M8 7h8M8 11h6"/>
+            </svg>
+            <div>
+              <strong>Nenhum material adquirido ainda.</strong>
+              <span>Explore os destaques e o catálogo para montar seu arsenal.</span>
             </div>
-            <div class="acervo-item-info">
-              <h4 class="acervo-item-title">Força Verde</h4>
-              <span class="acervo-item-type">Ebook Oficial</span>
-              <button type="button" class="btn-acervo-open" data-material-action="forca-verde">Abrir</button>
-            </div>
-          </div>
-
-          <div class="acervo-item-card">
-            <div class="acervo-item-cover-wrap">
-              <img src="assets/materials-risk-cover-v1.png" alt="Gestão de Risco" class="acervo-item-cover" />
-            </div>
-            <div class="acervo-item-info">
-              <h4 class="acervo-item-title">Gestão de Risco</h4>
-              <span class="acervo-item-type">Guia Prático</span>
-              <button type="button" class="btn-acervo-open" data-material-detail="risk">Abrir</button>
-            </div>
-          </div>
-
-          <div class="acervo-item-card">
-            <div class="acervo-item-cover-wrap">
-              <img src="assets/materials-earnings-cover-v1.png" alt="Playbook de Earnings" class="acervo-item-cover" />
-            </div>
-            <div class="acervo-item-info">
-              <h4 class="acervo-item-title">Playbook de Earnings</h4>
-              <span class="acervo-item-type">Apresentação</span>
-              <button type="button" class="btn-acervo-open" data-material-detail="earnings">Abrir</button>
-            </div>
+            <button type="button" class="nt-store-btn-secondary sm" data-store-scroll-catalog="true">Explorar catálogo</button>
           </div>
         `;
 
-    // MONTAGEM GERAL DA PÁGINA (ESTRUTURA EDITORIAL COMMERCIAL EM FLUXO COMPLETO)
-    root.innerHTML = `<main class="materials-page materials-v2">
-      <!-- 1. Hero Cinematográfico Força Verde -->
-      ${heroSpotlightMarkup}
-
-      <!-- 2. Barra de Navegação Comercial por Categorias e Ferramentas -->
-      <section class="store-nav-strip">
-        <nav class="materials-filters" aria-label="Filtro de Categorias">
-          ${categories.map((category) => {
-            const count = category === 'Todos'
-              ? secondaryMaterials.length
-              : secondaryMaterials.filter((i) => i.type === categoryMap[category]).length;
-            const isActive = !materialsLibraryOnly && materialsFilter === category;
-            return `
-              <button type="button" class="${isActive ? 'active' : ''}" data-material-filter="${category}">
-                <span>${category}</span>
-                <small class="category-count">(${count})</small>
+    root.innerHTML = `
+      <main class="nt-store materials-page materials-v2">
+        <!-- 1. HERO PRINCIPAL (BLACK / WHITE CINEMATOGRÁFICO) -->
+        <section class="nt-store-hero" aria-label="Loja do Trader — Ninja Swing Trade">
+          <div class="nt-store-hero-art" aria-hidden="true"></div>
+          <div class="nt-store-hero-scrim" aria-hidden="true"></div>
+          <div class="nt-store-hero-content">
+            <span class="nt-store-hero-kicker">NINJA SWING TRADE</span>
+            <h1 class="nt-store-hero-title">LOJA DO TRADER</h1>
+            <p class="nt-store-hero-subtitle">Seu arsenal para dominar o mercado.</p>
+            <p class="nt-store-hero-desc">Livros, estratégias, ferramentas e conhecimento para evoluir sua performance no trading.</p>
+            <div class="nt-store-hero-actions">
+              <button type="button" class="nt-store-btn-primary" data-store-scroll-catalog="true">
+                Explorar materiais →
               </button>
-            `;
-          }).join('')}
-        </nav>
-
-        <div class="store-nav-tools">
-          <label class="materials-search">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
-            </svg>
-            <input id="materialsSearch" value="${safe(materialsQuery)}" placeholder="Buscar materiais...">
-          </label>
-
-          <select id="materialsSort" aria-label="Ordenar materiais">
-            <option value="recent" ${materialsSort === 'recent' ? 'selected' : ''}>Mais recentes ⌵</option>
-            <option value="price-asc" ${materialsSort === 'price-asc' ? 'selected' : ''}>Menor preço</option>
-            <option value="price-desc" ${materialsSort === 'price-desc' ? 'selected' : ''}>Maior preço</option>
-          </select>
-        </div>
-      </section>
-
-      <!-- 3. Seção Destaques da Metodologia -->
-      ${featuredSectionMarkup}
-
-      <!-- 4. Catálogo Completo de Materiais (Grade de 4 Colunas) -->
-      <section class="store-catalog-section" aria-label="Catálogo de Obras">
-        <div class="store-section-header">
-          <span class="section-kicker">TODOS OS MATERIAIS</span>
-          <h2 class="section-title">Catálogo Completo de Materiais</h2>
-          <p class="section-desc">Livros, guias, templates, apresentações, áudios e cursos para aprofundar seu conhecimento.</p>
-        </div>
-
-        <div class="materials-grid store-full-grid">
-          ${visible.map(card).join('') || '<div class="materials-empty">Nenhum material encontrado nesta seleção.</div>'}
-        </div>
-      </section>
-
-      <!-- 5. Seção Meu Acervo Pessoal & Suporte VIP (Integrada em Linha Dupla) -->
-      ${!materialsLibraryOnly ? `
-        <section class="store-bottom-split-section" aria-label="Acervo Pessoal e Suporte">
-          <!-- Coluna Esquerda: Meu Acervo Pessoal -->
-          <div class="store-my-library-section" id="myPersonalLibrarySection">
-            <div class="acervo-header-row">
-              <div class="acervo-title-group">
-                <div class="acervo-icon-box">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
-                    <path d="M6 6h10M6 10h10"/>
-                  </svg>
-                </div>
-                <div>
-                  <h3 class="acervo-title">Meu Acervo Pessoal</h3>
-                  <p class="acervo-desc">Seus materiais adquiridos com acesso vitalício na plataforma.</p>
-                </div>
-              </div>
-              <button type="button" class="btn-store-library-shortcut btn-acervo-all" data-material-library="true">
-                Ver todo o meu acervo →
+              <button type="button" class="nt-store-btn-hero-ghost" data-store-method="true">
+                Conhecer o método
               </button>
             </div>
-
-            <div class="acervo-items-grid">
-              ${libraryItemsMarkup}
-            </div>
-          </div>
-
-          <!-- Coluna Direita: Suporte VIP de Conhecimento -->
-          <div class="store-support-banner" aria-label="Suporte VIP de Conhecimento">
-            <div class="support-header-group">
-              <div class="support-icon-box">
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
-                  <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
-                </svg>
-              </div>
-              <h3 class="support-title">Suporte VIP de Conhecimento</h3>
-              <p class="support-desc">Dúvidas sobre os materiais, acesso aos arquivos ou aplicação no software? Fale direto com nossa equipe.</p>
-            </div>
-            <button type="button" class="btn-support-whatsapp" data-material-support>
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2M12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.15 12.04 20.15C10.56 20.15 9.11 19.76 7.85 19L7.55 18.83L4.43 19.65L5.26 16.61L5.06 16.29C4.24 14.99 3.8 13.47 3.8 11.91C3.81 7.37 7.5 3.67 12.05 3.67Z"/>
-              </svg>
-              <span>Falar no WhatsApp →</span>
-            </button>
           </div>
         </section>
-      ` : ''}
 
-      <!-- 6. Rodapé Editorial Premium -->
-      <footer class="store-editorial-footer">
-        <div class="footer-pillars-list">
-          <div class="footer-pillar-item">
-            <span class="footer-pillar-ico">📊</span>
+        <!-- 2. DESTAQUES DA METODOLOGIA -->
+        ${!materialsLibraryOnly && featuredItems.length ? `
+          <section class="nt-store-section store-featured-section" aria-label="Destaques da Metodologia">
+            <header class="nt-store-section-head">
+              <div>
+                <span class="nt-store-kicker">Seleção especial</span>
+                <h2>Destaques da Metodologia</h2>
+                <p>Materiais essenciais para transformar o trading em um sistema matemático e profissional.</p>
+              </div>
+              <button type="button" class="nt-store-link-btn" data-store-scroll-catalog="true">
+                Ver catálogo completo →
+              </button>
+            </header>
+            <div class="nt-store-featured-grid featured-dual-grid">
+              ${featuredItems.map(renderFeaturedCard).join('')}
+            </div>
+          </section>
+        ` : ''}
+
+        <!-- Gaveta de detalhes expandida (somente quando acionada) -->
+        ${activeDetailItem ? renderDetailDrawer(activeDetailItem, owned) : ''}
+
+        <!-- 3. CATÁLOGO DE MATERIAIS -->
+        <section class="nt-store-section store-catalog-section" id="storeCatalogSection" aria-label="Catálogo de Materiais">
+          <header class="nt-store-section-head">
             <div>
-              <strong>MÉTODO</strong>
-              <small>Regras claras e objetivas</small>
+              <span class="nt-store-kicker">${materialsLibraryOnly ? 'Acesso vitalício' : 'Biblioteca completa'}</span>
+              <h2>${materialsLibraryOnly ? 'Meu Acervo Completo' : 'Catálogo de Materiais'}</h2>
+              <p>${materialsLibraryOnly ? 'Seus materiais adquiridos e prontos para consulta imediata.' : 'Explore livros, guias, templates, apresentações, áudios e cursos.'}</p>
+            </div>
+            <div class="nt-store-head-meta">
+              <span class="nt-store-count-pill">${escapeHtml(countLabel)}</span>
+              ${materialsLibraryOnly ? `
+                <button type="button" class="nt-store-link-btn" data-material-library="false">← Voltar para a loja</button>
+              ` : ''}
+            </div>
+          </header>
+
+          ${loadError ? `
+            <div class="nt-store-error-banner" role="alert">
+              <span>${escapeHtml(loadError)}</span>
+              <button type="button" class="nt-store-btn-secondary sm" data-store-retry="true">Tentar novamente</button>
+            </div>
+          ` : ''}
+
+          <div class="nt-store-toolbar">
+            <div class="nt-store-search-wrap">
+              <label for="materialsSearch" class="nt-store-sr-only">Buscar materiais</label>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+              </svg>
+              <input id="materialsSearch" type="search" value="${escapeHtml(rawQuery)}" placeholder="Buscar por nome, descrição ou categoria..." autocomplete="off" />
+              ${rawQuery ? '<button type="button" class="nt-store-search-clear" data-store-clear-search="true" aria-label="Limpar pesquisa">×</button>' : ''}
+            </div>
+
+            ${!materialsLibraryOnly ? `
+              <nav class="nt-store-filters" aria-label="Filtrar por categoria">
+                ${categories.map((cat) => {
+                  const catCount = !cat.type
+                    ? healthyMaterials.length
+                    : healthyMaterials.filter((i) => i.type === cat.type).length;
+                  const isActive = activeCatObj.label === cat.label;
+                  return `
+                    <button type="button" class="nt-store-chip ${isActive ? 'active' : ''}" data-material-filter="${escapeHtml(cat.label)}" aria-pressed="${isActive ? 'true' : 'false'}">
+                      ${escapeHtml(cat.label)} <span>${catCount}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </nav>
+            ` : ''}
+
+            <div class="nt-store-sort-wrap">
+              <label for="materialsSort" class="nt-store-sr-only">Ordenar materiais</label>
+              <select id="materialsSort" aria-label="Ordenar materiais">
+                <option value="recent" ${materialsSort === 'recent' ? 'selected' : ''}>Mais recentes</option>
+                <option value="name-asc" ${materialsSort === 'name-asc' ? 'selected' : ''}>Nome (A–Z)</option>
+                <option value="price-asc" ${materialsSort === 'price-asc' ? 'selected' : ''}>Menor preço</option>
+                <option value="price-desc" ${materialsSort === 'price-desc' ? 'selected' : ''}>Maior preço</option>
+              </select>
             </div>
           </div>
-          <div class="footer-pillar-item">
-            <span class="footer-pillar-ico">⚙</span>
-            <div>
-              <strong>PROCESSO</strong>
-              <small>Disciplina na execução</small>
-            </div>
+
+          <div class="nt-store-grid">
+            ${isLoadingEntitlements
+              ? renderSkeletonGrid(4)
+              : (catalogItems.length
+                  ? catalogItems.map(renderCatalogCard).join('')
+                  : `
+                    <div class="nt-store-empty">
+                      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+                      </svg>
+                      <strong>Nenhum material encontrado.</strong>
+                      <p>${materialsLibraryOnly ? 'Você ainda não adquiriu materiais nesta conta.' : 'Tente ajustar a pesquisa ou selecionar outra categoria.'}</p>
+                      <button type="button" class="nt-store-btn-secondary" data-store-reset-filters="true">${materialsLibraryOnly ? 'Explorar loja' : 'Limpar filtros'}</button>
+                    </div>
+                  `
+                )
+            }
           </div>
-          <div class="footer-pillar-item">
-            <span class="footer-pillar-ico">🛡</span>
-            <div>
-              <strong>DISCIPLINA</strong>
-              <small>Gestão emocional</small>
+        </section>
+
+        <!-- 4. MEU ACERVO PESSOAL & SUPORTE VIP -->
+        ${!materialsLibraryOnly ? `
+          <section class="nt-store-bottom-split" aria-label="Meu Acervo Pessoal e Suporte VIP">
+            <div class="nt-store-acervo-card store-my-library-section" id="myPersonalLibrarySection">
+              <div class="nt-store-acervo-head">
+                <div>
+                  <span class="nt-store-kicker">${acquiredList.length} ${acquiredList.length === 1 ? 'material' : 'materiais'}</span>
+                  <h3>Meu Acervo Pessoal</h3>
+                  <p>Seus materiais adquiridos com acesso vitalício na plataforma.</p>
+                </div>
+                <button type="button" class="nt-store-link-btn btn-store-library-shortcut" data-material-library="true">
+                  Ver todo o meu acervo →
+                </button>
+              </div>
+              <div class="nt-store-acervo-list">
+                ${libraryMarkup}
+              </div>
             </div>
+
+            <aside class="nt-store-support-card store-support-banner" aria-label="Suporte VIP de Conhecimento">
+              <div class="nt-store-support-copy">
+                <div class="nt-store-support-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+                    <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+                  </svg>
+                </div>
+                <span class="nt-store-kicker">Atendimento direto</span>
+                <h3>Suporte VIP de Conhecimento</h3>
+                <p>Dúvidas sobre os materiais, acesso aos arquivos ou aplicação no software? Fale diretamente com nossa equipe.</p>
+              </div>
+              <a class="nt-store-support-btn btn-support-whatsapp" data-material-support href="${escapeHtml(supportUrl)}" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
+                  <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2Z"/>
+                </svg>
+                <span>Falar no WhatsApp →</span>
+              </a>
+            </aside>
+          </section>
+        ` : ''}
+
+        <!-- 5. RODAPÉ EDITORIAL -->
+        <footer class="nt-store-footer store-editorial-footer">
+          <div class="nt-store-footer-pillars">
+            <div><strong>MÉTODO</strong><small>Regras claras e objetivas</small></div>
+            <div><strong>PROCESSO</strong><small>Disciplina na execução</small></div>
+            <div><strong>DISCIPLINA</strong><small>Gestão emocional</small></div>
+            <div><strong>LIBERDADE</strong><small>Mais tempo para o que importa</small></div>
           </div>
-          <div class="footer-pillar-item">
-            <span class="footer-pillar-ico">🌿</span>
-            <div>
-              <strong>LIBERDADE</strong>
-              <small>Mais tempo para o que importa</small>
-            </div>
+          <div class="nt-store-footer-quote">
+            <span>“Um trader melhor a cada dia.”</span>
+            <strong>— NINJA SWING TRADE</strong>
           </div>
-        </div>
+        </footer>
+      </main>
+    `;
 
-        <div class="footer-quote-wrap">
-          <span class="footer-quote">“Um trader melhor a cada dia.”</span>
-          <span class="footer-brand">— NINJA SWING TRADE</span>
-        </div>
+    // Bindings
+    const searchInput = root.querySelector('#materialsSearch');
+    if (searchInput) {
+      searchInput.oninput = (event) => {
+        const pos = event.target.selectionStart;
+        materialsQuery = event.target.value;
+        renderMaterials();
+        const nextInput = document.getElementById('materialsSearch');
+        if (nextInput) {
+          nextInput.focus();
+          try { nextInput.setSelectionRange(pos, pos); } catch (_) {}
+        }
+      };
+    }
 
-        <!-- Botão Flutuante do WhatsApp Conforme Referência -->
-        <a href="https://wa.me/5511999999999" target="_blank" rel="noopener noreferrer" class="store-whatsapp-float" aria-label="Falar no WhatsApp" title="Fale com nosso Suporte VIP">
-          <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
-            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
-          </svg>
-        </a>
-      </footer>
-    </main>`;
-
-    // Eventos e Interações
-    root.querySelector('#materialsSearch').oninput = (event) => {
-      materialsQuery = event.target.value;
-      renderMaterials();
-      document.getElementById('materialsSearch')?.focus();
-    };
-
-    root.querySelector('#materialsSort').onchange = (event) => {
+    root.querySelector('#materialsSort')?.addEventListener('change', (event) => {
       materialsSort = event.target.value;
       renderMaterials();
-    };
+    });
 
-    root.querySelectorAll('[data-material-filter]').forEach((button) => (button.onclick = () => {
-      materialsLibraryOnly = false;
-      materialsFilter = button.dataset.materialFilter;
-      renderMaterials();
-    }));
+    root.querySelectorAll('[data-material-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        materialsLibraryOnly = false;
+        materialsFilter = btn.dataset.materialFilter;
+        renderMaterials();
+      });
+    });
 
-    root.querySelectorAll('[data-material-library]').forEach((button) => (button.onclick = () => {
-      materialsLibraryOnly = button.dataset.materialLibrary === 'true';
-      renderMaterials();
-      if (materialsLibraryOnly) {
-        document.querySelector('.store-catalog-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    root.querySelectorAll('[data-store-clear-search]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        materialsQuery = '';
+        renderMaterials();
+        document.getElementById('materialsSearch')?.focus();
+      });
+    });
+
+    root.querySelectorAll('[data-store-reset-filters]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        materialsQuery = '';
+        materialsFilter = 'Todos';
+        materialsLibraryOnly = false;
+        renderMaterials();
+      });
+    });
+
+    root.querySelectorAll('[data-store-retry]').forEach((btn) => {
+      btn.addEventListener('click', () => loadEntitlements());
+    });
+
+    root.querySelectorAll('[data-store-scroll-catalog]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.getElementById('storeCatalogSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    root.querySelectorAll('[data-store-method]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (typeof go === 'function') {
+          go('about');
+        } else {
+          materialsDetail = materialsDetail === 'forca-verde' ? null : 'forca-verde';
+          renderMaterials();
+        }
+      });
+    });
+
+    root.querySelectorAll('[data-material-library]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        materialsLibraryOnly = btn.dataset.materialLibrary === 'true';
+        materialsDetail = null;
+        renderMaterials();
+        if (materialsLibraryOnly) {
+          document.getElementById('storeCatalogSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    root.querySelectorAll('[data-material-detail]').forEach((el) => {
+      const openDetail = () => {
+        const targetId = el.dataset.materialDetail;
+        materialsDetail = materialsDetail === targetId ? null : targetId;
+        renderMaterials();
+        if (materialsDetail) {
+          document.getElementById('storeMaterialDrawer')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      };
+      el.addEventListener('click', (evt) => {
+        if (evt.target.closest('button') && evt.target.closest('button') !== el) return;
+        openDetail();
+      });
+      if (el.getAttribute('role') === 'button') {
+        el.addEventListener('keydown', (evt) => {
+          if (evt.key === 'Enter' || evt.key === ' ') {
+            evt.preventDefault();
+            openDetail();
+          }
+        });
       }
-    }));
+    });
 
-    root.querySelectorAll('[data-material-detail]').forEach((button) => (button.onclick = () => {
-      const targetId = button.dataset.materialDetail;
-      materialsDetail = materialsDetail === targetId ? null : targetId;
-      renderMaterials();
-      if (materialsDetail === 'forca-verde') {
-        document.getElementById('forcaVerdeDetails')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
-    }));
-
-    root.querySelectorAll('[data-material-action]').forEach((button) => (button.onclick = () => {
-      const id = button.dataset.materialAction;
-      if (owned.includes(id)) {
-        accessMaterial(id);
-      } else {
-        acquireMaterial(id);
-      }
-    }));
-
-    root.querySelector('[data-material-support]').onclick = () =>
-      showToast('O suporte está disponível pelo WhatsApp no canto inferior direito.');
+    root.querySelectorAll('[data-material-action]').forEach((btn) => {
+      btn.addEventListener('click', (evt) => {
+        evt.stopPropagation();
+        const id = btn.dataset.materialAction;
+        if (owned.includes(id)) {
+          accessMaterial(id);
+        } else {
+          acquireMaterial(id);
+        }
+      });
+    });
 
     const crumb = document.getElementById('crumb');
     if (crumb) crumb.textContent = window.appLanguage === 'en-US' ? 'Trader Store' : 'Loja do Trader';
@@ -884,11 +873,7 @@
         });
       } else {
         const textNode = Array.from(navBtn.childNodes).find((n) => n.nodeType === Node.TEXT_NODE && n.nodeValue.trim());
-        if (textNode) {
-          textNode.nodeValue = labelText;
-        } else if (navBtn.lastChild && navBtn.lastChild.nodeType === Node.TEXT_NODE) {
-          navBtn.lastChild.nodeValue = labelText;
-        }
+        if (textNode) textNode.nodeValue = labelText;
       }
     }
   };

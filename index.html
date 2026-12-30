@@ -16,7 +16,7 @@
 <meta name="twitter:image" content="assets/brand/png/ninja-horizontal-dark.png" />
 <script src="frontend/favicon-theme-model.js?v=20261102-2"></script>
 <script src="frontend/operational-scenarios-model.js?v=20261215-metodo-ouro-ux1"></script>
-<script src="frontend/yin-yang-scene-model.js?v=20261212-7"></script>
+<script src="frontend/yin-yang-scene-model.js?v=20261228-mission-ninja-5"></script>
 <script>
 (function(){
   try{
@@ -39,25 +39,25 @@
 <link rel="stylesheet" href="frontend/trader-zen.css?v=20261220-zen-bg-6" />
 <link rel="stylesheet" href="frontend/market-scans-page.css" />
 <link rel="stylesheet" href="frontend/portfolio-heat-page.css" />
-<link rel="stylesheet" href="frontend/today-cockpit.css?v=20261109-capital-efficiency-1" />
+<link rel="stylesheet" href="frontend/today-cockpit.css?v=20261230-dashboard-v2" />
 <link rel="stylesheet" href="frontend/forecast-simulator.css?v=20261223-fc-v4" />
 <link rel="stylesheet" href="frontend/navigation-hub-support.css?v=20260927-recursos-compact-1" />
 <link rel="stylesheet" href="frontend/weekly-review.css?v=20261227-mr-v2" />
 <link rel="stylesheet" href="frontend/market-cycle-v2.css?v=20261209-4" />
-<link rel="stylesheet" href="frontend/daily-routine.css?v=20261221-yy-2" />
+<link rel="stylesheet" href="frontend/daily-routine.css?v=20261230-fullwidth-1" />
 <link rel="stylesheet" href="frontend/routine-hub.css?v=20261222-rh-1" />
 <link rel="stylesheet" href="frontend/closed-positions-dashboard.css?v=20261226-cpd-workspace-1" />
 <link rel="stylesheet" href="frontend/emerging-leaders.css" />
-<link rel="stylesheet" href="frontend/opportunity-radar.css?v=20261127-fix-1" />
+<link rel="stylesheet" href="frontend/opportunity-radar.css?v=20261229-radar-black-1" />
   <link rel="stylesheet" href="frontend/asset-setup-stats.css?v=20261204-2" />
 <link rel="stylesheet" href="frontend/watchlist.css?v=20261209-black-1" />
-<link rel="stylesheet" href="frontend/sidebar-navigation.css?v=20261225-analise-mercado-3" />
+<link rel="stylesheet" href="frontend/sidebar-navigation.css?v=20261230-routine-mega-1" />
 <link rel="stylesheet" href="frontend/asset-blacklist.css?v=20260924-fullscreen-1" />
 <link rel="stylesheet" href="frontend/courage-challenge.css" />
 <link rel="stylesheet" href="frontend/login-cinematic.css?v=20261115-fullscreen-4k-1" />
-<link rel="stylesheet" href="frontend/ninja-design-system.css?v=20261227-gm-v1" />
-<link rel="stylesheet" href="frontend/yin-yang-atmosphere.css?v=20261212-7" />
-<link rel="stylesheet" href="frontend/yin-yang-integration.css?v=20261220-zen-bg-6" />
+<link rel="stylesheet" href="frontend/ninja-design-system.css?v=20261227-gm-v7" />
+<link rel="stylesheet" href="frontend/yin-yang-atmosphere.css?v=20261228-mission-ninja-5" />
+<link rel="stylesheet" href="frontend/yin-yang-integration.css?v=20261228-mission-ninja-5" />
 <link rel="stylesheet" href="frontend/mindset-hub.css?v=20261217-yinyang-gallery-1" />
 <link rel="stylesheet" href="frontend/mental-biases.css?v=20261220-pt-wide-1" />
 <link rel="stylesheet" href="frontend/trader-profile.css" />
@@ -66,9 +66,9 @@
 <link rel="stylesheet" href="frontend/trader-rules.css?v=20261220-redesign-1" />
 <link rel="stylesheet" href="frontend/ticker-chart.css?v=20261204-idx-4" />
   <link rel="stylesheet" href="frontend/ticker-chart-price-action.css?v=20261203-pa-2" />
-<link rel="stylesheet" href="frontend/trade-simulator.css?v=20261227-gm-v1" />
+<link rel="stylesheet" href="frontend/trade-simulator.css?v=20261227-gm-v5" />
 <link rel="stylesheet" href="frontend/research-lab.css?v=20261223-rl-v2" />
-<link rel="stylesheet" href="frontend/mission.css" />
+<link rel="stylesheet" href="frontend/mission.css?v=20261229-mission-ninja-7" />
 <link rel="stylesheet" href="frontend/market-central.css?v=20261013-1" />
 <link rel="stylesheet" href="frontend/capital-intelligence.css?v=20261122-ci-art-v1" />
 <link rel="stylesheet" href="frontend/event-playbook.css?v=20261227-ep-v2" />
@@ -82,7 +82,7 @@
 <link rel="stylesheet" href="frontend/strategy-configuration-center.css?v=20261109-capital-efficiency-1" />
 <link rel="stylesheet" href="frontend/market-reading.css?v=20261221-luz-1" />
 
-<script src="frontend/instrument-catalog.js?v=20261217-anth34-1"></script>
+<script src="frontend/instrument-catalog.js?v=20261229-bdr57-1"></script>
 <script src="frontend/setup-triggers-catalog.js?v=20261026-inside-bar-stop-1"></script>
 <style>
 /* Scans é uma tela de leitura comparativa: ocupa a largura total do workspace. */
@@ -758,7 +758,7 @@ body[data-theme="black"] #traderprofile .platform-access-panel{border-color:#393
   </nav></div>
 </aside>
 <main class="main">
-<header class="topbar"><div class="crumb">NINJA SWING TRADE / <b id="crumb">Dashboard</b></div><div class="top-actions"><div class="strategy-workspace-selector" id="strategyWorkspaceSelector" role="tablist" aria-label="Selecionar cenário operacional ativo"><button type="button" class="strat-pill-btn strat-volatility" role="tab" aria-selected="false" data-strategy-target="volatility_trading" data-operational-scenario="CENARIO_01_CONTRACAO_RETOMADA" title="Cenário 01 — Contração e Retomada (Volatilidade): contração dentro da Banda de Keltner centrada na SMA 20 com gatilho 1-2-3 de compra"><span class="strat-pill-icon" aria-hidden="true">⚡</span><span class="strat-pill-text">Cenário 01 · Contração</span></button><button type="button" class="strat-pill-btn strat-trend active" role="tab" aria-selected="true" data-strategy-target="trend_following" data-operational-scenario="CENARIO_02_ROMPIMENTO_EXPANSAO" title="Cenário 02 — Rompimento e Expansão (Tendência): rompimento da Banda de Keltner na direção da estrutura predominante"><span class="strat-pill-icon" aria-hidden="true">📈</span><span class="strat-pill-text">Cenário 02 · Expansão</span></button><button type="button" class="strat-config-quick-btn" id="stratConfigQuickBtn" title="Central de Configurações de Estratégia & Parâmetros" onclick="window.openStrategyConfigCenter?.()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg><span>Perfis</span></button></div><button type="button" class="topbar-daily-close-btn" onclick="go('dailyupdate')" title="Central de Atualização Diária"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg><span>Fechamento Diário</span></button><button type="button" class="yy-theme-toggle" id="topbarThemeToggle" data-theme-toggle aria-label="Alternar atmosfera entre Luz (White Mode) e Sombra (Black Mode)" aria-pressed="false" title="Alternar atmosfera Luz / Sombra" onclick="toggleThemeAtmosphere()"><span class="yy-theme-toggle-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.6"/><path d="M12 2a10 10 0 0 1 0 20 5 5 0 0 1 0-10 5 5 0 0 0 0-10Z" fill="currentColor"/><circle cx="12" cy="7" r="1.5" fill="currentColor"/><circle cx="12" cy="17" r="1.5" fill="var(--surface, #18181b)"/></svg></span><span class="yy-theme-toggle-icon" aria-hidden="true"><svg class="yy-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="yy-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span><span class="yy-theme-toggle-label yy-label-luz">Luz</span><span class="yy-theme-toggle-label yy-label-sombra">Sombra</span></button><div class="pill" id="currentPlanPill">Plano Atual - —</div><button class="avatar account-trigger" type="button" aria-label="Abrir menu da conta" onclick="window.setupAccountMenu?.();window.requestAnimationFrame(()=>document.getElementById('accountTrigger')?.click())">DG</button></div></header>
+<header class="topbar"><div class="crumb">NINJA SWING TRADE / <b id="crumb">Dashboard</b></div><div class="top-actions"><div class="strategy-workspace-selector" id="strategyWorkspaceSelector" role="tablist" aria-label="Selecionar cenário operacional ativo"><button type="button" class="strat-pill-btn strat-volatility active" role="tab" aria-selected="true" data-strategy-target="volatility_trading" data-operational-scenario="CENARIO_01_CONTRACAO_RETOMADA" title="Cenário 01 — Contração e Retomada (Volatilidade): contração dentro da Banda de Keltner centrada na SMA 20 com gatilho 1-2-3 de compra"><span class="strat-pill-icon" aria-hidden="true">⚡</span><span class="strat-pill-text">Cenário 01 · Contração</span></button><button type="button" class="strat-pill-btn strat-trend" role="tab" aria-selected="false" data-strategy-target="trend_following" data-operational-scenario="CENARIO_02_ROMPIMENTO_EXPANSAO" title="Cenário 02 — Rompimento e Expansão (Tendência): rompimento da Banda de Keltner na direção da estrutura predominante"><span class="strat-pill-icon" aria-hidden="true">📈</span><span class="strat-pill-text">Cenário 02 · Expansão</span></button><button type="button" class="strat-config-quick-btn" id="stratConfigQuickBtn" title="Central de Configurações de Estratégia & Parâmetros" onclick="window.openStrategyConfigCenter?.()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg><span>Perfis</span></button></div><button type="button" class="topbar-daily-close-btn" onclick="go('dailyupdate')" title="Central de Atualização Diária"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg><span>Fechamento Diário</span></button><button type="button" class="yy-theme-toggle" id="topbarThemeToggle" data-theme-toggle aria-label="Alternar atmosfera entre Luz (White Mode) e Sombra (Black Mode)" aria-pressed="false" title="Alternar atmosfera Luz / Sombra" onclick="toggleThemeAtmosphere()"><span class="yy-theme-toggle-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.6"/><path d="M12 2a10 10 0 0 1 0 20 5 5 0 0 1 0-10 5 5 0 0 0 0-10Z" fill="currentColor"/><circle cx="12" cy="7" r="1.5" fill="currentColor"/><circle cx="12" cy="17" r="1.5" fill="var(--surface, #18181b)"/></svg></span><span class="yy-theme-toggle-icon" aria-hidden="true"><svg class="yy-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="yy-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span><span class="yy-theme-toggle-label yy-label-luz">Luz</span><span class="yy-theme-toggle-label yy-label-sombra">Sombra</span></button><div class="pill" id="currentPlanPill">Plano Atual - —</div><button class="avatar account-trigger" type="button" aria-label="Abrir menu da conta" onclick="window.setupAccountMenu?.();window.requestAnimationFrame(()=>document.getElementById('accountTrigger')?.click())">DG</button></div></header>
 <div class="content">
 <div id="marketPauseBannerRoot" class="market-pause-banner-root"></div>
 <div id="marketFocusGuard" aria-live="polite"></div>
@@ -1281,6 +1281,7 @@ body[data-theme="black"] #traderprofile .platform-access-panel{border-color:#393
 <section class="page" id="portfolioheat" aria-label="Controle de Portfolio Heat"><div id="portfolioHeatRoot"></div></section>
 <section class="page" id="forecast" aria-label="Simulador de Equity"><div id="forecastRoot"></div></section>
 <section class="page" id="riskofruin" aria-label="Risco de Ruína"><div id="riskOfRuinRoot"></div></section>
+<section class="page" id="marketcyclesimulator" aria-label="Ciclo de Mercado"><div id="marketCycleSimulatorRoot"></div></section>
 </div>
 </main></div>
 
@@ -1331,7 +1332,7 @@ body[data-theme="black"][data-navigation-layout="tiles"] .navigation-hub-tile.pl
 <script src="frontend/liquidity-gate-model.js"></script>
 <script src="frontend/futures-contracts-model.js?v=20261223-fi-v2"></script>
 <script src="frontend/futures-intelligence-model.js?v=20261202-1"></script>
-<script src="frontend/habits-master-path-model.js?v=20261208-1"></script>
+<script src="frontend/habits-master-path-model.js?v=20261228-habits-v3"></script>
 <script src="frontend/trading-rubrics.js?v=20261222-sma20-1"></script>
 <script>
 var __yyThemeTimer=null;
@@ -1351,8 +1352,8 @@ titles.opportunityradar='Radar de Oportunidades';
 titles.assetstats='Estatísticas dos Ativos';
 titles.watchlist='Watchlist';
 titles.about='Sobre';
-titles.couragechallenge='Desafio Grade A';titles.charts='Gráficos';titles.markettreemap='Setores';titles.bdrintelligence='Inteligência BDR';titles.futuresintelligence='Inteligência de Futuros';titles.deservingdiary='Diário do Merecimento';titles.tradertraining='Prática Deliberada';titles.mission='Missão';titles.rebuild='Rebuild Mode';titles.tradesimulator='Simulador de Trades';titles.researchlab='Laboratório de Pesquisa';titles.riskofruin='Risco de Ruína';titles.marketnews='Notícias';titles.news='Notícias';titles.marketcentral='Central de Mercado';titles.capitalintelligence='Visão Sistêmica';titles.eventplaybook='Registro de Eventos';titles.conquests='Minhas Conquistas';titles.dailyupdate='Atualização Diária';titles.marketreading='Leitura de Mercado';
-function go(id, extra){if(typeof updateThemeFavicon==='function')updateThemeFavicon();if(id==='news'||id==='marketnews')id='marketcentral';if(id==='marketscans')id='opportunityradar';if(id==='emergingleaders')id='relativestrength';if(id==='couragechallenge')id='mission';if(id==='rebuild')id='mission';document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));const targetPage=document.getElementById(id);if(targetPage)targetPage.classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));const crumb=document.querySelector('.crumb')||document.getElementById('crumb');if(crumb){if(id==='dailyupdate'){crumb.innerHTML='NINJA SWING TRADE / Carteira & Risco / <b>Atualização Diária</b>';}else if(id==='dashboard'){crumb.innerHTML='NINJA SWING TRADE / Dados & Performance / <b>Patrimônio</b>';}else if(id==='systemquality'){crumb.innerHTML='NINJA SWING TRADE / Dados & Performance / <b>Qualidade Estatística do Sistema</b>';}else if(id==='mission'){crumb.innerHTML='NINJA SWING TRADE / Treinamento / <b>Missão</b>';}else if(id==='rebuild'){crumb.innerHTML='NINJA SWING TRADE / Treinamento / <b>Missão</b>';}else if(id==='tradertraining'){crumb.innerHTML='NINJA SWING TRADE / Treinamento / <b>Prática Deliberada</b>';}else if(id==='conquests'){crumb.innerHTML='NINJA SWING TRADE / Treinamento / <b>Minhas Conquistas</b>';}else if(id==='deservingdiary'){crumb.innerHTML='NINJA SWING TRADE / Treinamento / <b>Diário do Merecimento</b>';}else if(id==='commandments'){crumb.innerHTML='NINJA SWING TRADE / Treinamento / <b>Os Mandamentos do Trader</b>';}else if(id==='tradesimulator'){crumb.innerHTML='NINJA SWING TRADE / Simuladores / <b>Simulador de Trades</b>';}else if(id==='researchlab'){crumb.innerHTML='NINJA SWING TRADE / Simuladores / <b>Laboratório de Pesquisa</b>';}else if(id==='forecast'){crumb.innerHTML='NINJA SWING TRADE / Simuladores / <b>Simulador de Equity</b>';}else if(id==='riskofruin'){crumb.innerHTML='NINJA SWING TRADE / Simuladores / <b>Risco de Ruína</b>';}else if(id==='marketcentral'){crumb.innerHTML='NINJA SWING TRADE / Inteligência de Mercado / <b>Central de Mercado</b>';}else if(id==='capitalintelligence'){crumb.innerHTML='NINJA SWING TRADE / Inteligência de Mercado / <b>Visão Sistêmica</b>';}else if(id==='eventplaybook'){crumb.innerHTML='NINJA SWING TRADE / Análise de Mercado / <b>Registro de Eventos</b>';}else if(id==='opportunityradar'){crumb.innerHTML='NINJA SWING TRADE / Análise de Mercado / <b>Radar de Oportunidades</b>';}else if(id==='assetstats'){crumb.innerHTML='NINJA SWING TRADE / Análise de Mercado / <b>Estatísticas dos Ativos</b>';}else if(id==='markettreemap'){crumb.innerHTML='NINJA SWING TRADE / Análise de Mercado / <b>Setores</b>';}else if(id==='bdrintelligence'){crumb.innerHTML='NINJA SWING TRADE / Inteligência de Mercado / <b>Inteligência BDR</b>';}else if(id==='futuresintelligence'){crumb.innerHTML='NINJA SWING TRADE / Inteligência de Mercado / <b>Inteligência de Futuros</b>';}else if(id==='marketreading'){crumb.innerHTML='NINJA SWING TRADE / Acesso Rápido / <b>Leitura de Mercado</b>';}else{const t=typeof uiText==='function'?uiText(titles[id]):titles[id];crumb.innerHTML='NINJA SWING TRADE / <b>'+(t||'Dashboard')+'</b>';}}if(id==='dailyupdate'){if(typeof window.DailyUpdateHub?.syncFromOperationalState==='function')window.DailyUpdateHub.syncFromOperationalState();if(window.healthyTrendApi?.isAuthenticated?.()&&typeof window.DailyUpdateHub?.syncWithBackend==='function'){window.DailyUpdateHub.syncWithBackend().then(()=>{if(typeof window.DailyUpdateHub?.render==='function')window.DailyUpdateHub.render();}).catch(()=>{});}if(typeof window.DailyUpdateHub?.render==='function')window.DailyUpdateHub.render();}if(id==='marketcentral'&&typeof window.renderMarketCentral==='function'){window.renderMarketCentral();}if(id==='capitalintelligence'&&typeof window.CapitalIntelligenceHub?.render==='function'){window.CapitalIntelligenceHub.render();}if(id==='eventplaybook'&&typeof window.EventPlaybook?.render==='function'){window.EventPlaybook.render();}if(id==='mindset'&&typeof renderMindsetHub==='function'){renderMindsetHub();}if(id==='traderrules'&&typeof renderTraderRules==='function'){renderTraderRules();}if(id==='dashboard'&&typeof window.renderWealthV2==='function'){window.renderWealthV2();}if(id==='platformaccess'&&typeof renderPlatformAccessMetrics==='function')renderPlatformAccessMetrics();if(id==='dailyroutine'&&typeof window.DailyRoutineController?.renderDailyRoutineCard==='function'){window.DailyRoutineController.renderDailyRoutineCard();}if(id==='opportunityradar'&&typeof window.renderOpportunityRadar==='function'){window.renderOpportunityRadar();}if(id==='assetstats'&&typeof window.AssetSetupStatsPage?.init==='function'){window.AssetSetupStatsPage.init();}if(id==='markettreemap'&&typeof window.renderMarketTreemap==='function'){window.renderMarketTreemap();}if(id==='bdrintelligence'&&typeof window.BdrIntelligence?.render==='function'){window.BdrIntelligence.render(extra);}if(id==='futuresintelligence'&&typeof window.renderFuturesIntelligence==='function'){window.renderFuturesIntelligence(extra);}if(id==='watchlist'&&typeof window.renderWatchlistPage==='function'){window.renderWatchlistPage();}if(id==='relativestrength'){if(typeof window.loadRelativeStrengthClassesForTimeframe==='function'){window.loadRelativeStrengthClassesForTimeframe(window.currentRelativeStrengthTimeframe||'daily');}else if(typeof window.renderRelativeStrengthClassesPage==='function'){window.renderRelativeStrengthClassesPage();}}if(id==='couragechallenge'&&typeof window.renderCourageChallengePage==='function'){window.renderCourageChallengePage();}if(id==='charts'&&typeof window.loadTickerChart==='function'){const targetTicker=extra||window.__pendingChartsTicker;window.__pendingChartsTicker=null;window.loadTickerChart(targetTicker);}if(id==='marketcycle'){const targetMarket=extra||window.__pendingMarketCycle;window.__pendingMarketCycle=null;if(targetMarket&&typeof window.loadMarketCycleV2==='function'){window.loadMarketCycleV2(targetMarket);}}if(id==='tradertraining'&&typeof window.renderTraderTraining==='function'){window.renderTraderTraining();}if(id==='commandments'&&typeof window.renderTraderCommandments==='function'){window.renderTraderCommandments();}if(id==='conquests'&&typeof window.ProfitCelebration?.renderPage==='function'){window.ProfitCelebration.renderPage();}if(id==='deservingdiary'&&typeof window.renderDeservingDiaryPage==='function'){window.renderDeservingDiaryPage();}if(id==='mission'&&typeof window.renderMissionPage==='function'){window.renderMissionPage();}if(id==='rebuild'&&typeof window.renderRebuildPage==='function'){window.renderRebuildPage();}if(id==='tradesimulator'&&typeof window.TradeSimulator?.render==='function'){window.TradeSimulator.render();}if(id==='researchlab'&&typeof window.ResearchLab?.render==='function'){window.ResearchLab.render();}if(id==='riskofruin'&&typeof window.renderRiskOfRuinPage==='function'){window.renderRiskOfRuinPage();}if(id==='forecast'&&typeof window.renderForecastSimulator==='function'){window.renderForecastSimulator();}if(id==='riskpolicy'&&typeof window.RiskOfRuinController?.renderRiskPolicySection==='function'){window.RiskOfRuinController.renderRiskPolicySection();}if(id==='analytics'&&typeof window.RiskOfRuinController?.renderAnalyticsSummarySection==='function'){window.RiskOfRuinController.renderAnalyticsSummarySection();}if(id==='newtrade'&&typeof window.populateTradeAccountSelect==='function'){window.populateTradeAccountSelect();}if(id==='newtrade'&&typeof window.TraderTraining?.syncWorkbenchFocusBanner==='function'){window.TraderTraining.syncWorkbenchFocusBanner();}if(id==='newtrade'&&typeof updateTradingRubric==='function'){updateTradingRubric();}if(id==='newtrade'&&window.__pendingTradeContext&&typeof window.applyTradeContext==='function'){const pendingCtx=window.__pendingTradeContext;window.__pendingTradeContext=null;window.applyTradeContext(pendingCtx);}if(id==='manual'&&typeof window.renderKnowledgeCenter==='function'){window.renderKnowledgeCenter();}if(id==='marketreading'&&typeof window.MarketReadingController?.renderPage==='function'){window.MarketReadingController.renderPage();}if(id==='systemquality'&&typeof window.renderSystemQualityPage==='function'){window.renderSystemQualityPage();}if(!window.__preserveScrollOnNavigation)window.scrollTo({top:0,behavior:'smooth'});}
+titles.couragechallenge='Desafio Grade A';titles.charts='Gráficos';titles.markettreemap='Setores';titles.bdrintelligence='Inteligência BDR';titles.futuresintelligence='Inteligência de Futuros';titles.deservingdiary='Diário do Merecimento';titles.tradertraining='Prática Deliberada';titles.mission='Missão';titles.rebuild='Rebuild Mode';titles.tradesimulator='Simulador de Trades';titles.researchlab='Laboratório de Pesquisa';titles.riskofruin='Risco de Ruína';titles.marketcyclesimulator='Ciclo de Mercado';titles.marketnews='Notícias';titles.news='Notícias';titles.marketcentral='Central de Mercado';titles.capitalintelligence='Visão Sistêmica';titles.eventplaybook='Registro de Eventos';titles.conquests='Minhas Conquistas';titles.dailyupdate='Atualização Diária';titles.marketreading='Leitura de Mercado';
+function go(id, extra){if(typeof updateThemeFavicon==='function')updateThemeFavicon();if(id==='news'||id==='marketnews')id='marketcentral';if(id==='marketscans')id='opportunityradar';if(id==='emergingleaders')id='relativestrength';if(id==='couragechallenge')id='mission';if(id==='rebuild')id='mission';document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));const targetPage=document.getElementById(id);if(targetPage)targetPage.classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));const crumb=document.querySelector('.crumb')||document.getElementById('crumb');if(crumb){if(id==='dailyupdate'){crumb.innerHTML='NINJA SWING TRADE / Carteira & Risco / <b>Atualização Diária</b>';}else if(id==='dashboard'){crumb.innerHTML='NINJA SWING TRADE / Dados & Performance / <b>Patrimônio</b>';}else if(id==='systemquality'){crumb.innerHTML='NINJA SWING TRADE / Dados & Performance / <b>Qualidade Estatística do Sistema</b>';}else if(id==='mission'){crumb.innerHTML='NINJA SWING TRADE / Treinamento / <b>Missão</b>';}else if(id==='rebuild'){crumb.innerHTML='NINJA SWING TRADE / Treinamento / <b>Missão</b>';}else if(id==='tradertraining'){crumb.innerHTML='NINJA SWING TRADE / Treinamento / <b>Prática Deliberada</b>';}else if(id==='conquests'){crumb.innerHTML='NINJA SWING TRADE / Treinamento / <b>Minhas Conquistas</b>';}else if(id==='deservingdiary'){crumb.innerHTML='NINJA SWING TRADE / Treinamento / <b>Diário do Merecimento</b>';}else if(id==='commandments'){crumb.innerHTML='NINJA SWING TRADE / Treinamento / <b>Os Mandamentos do Trader</b>';}else if(id==='tradesimulator'){crumb.innerHTML='NINJA SWING TRADE / Simuladores / <b>Simulador de Trades</b>';}else if(id==='researchlab'){crumb.innerHTML='NINJA SWING TRADE / Simuladores / <b>Laboratório de Pesquisa</b>';}else if(id==='forecast'){crumb.innerHTML='NINJA SWING TRADE / Simuladores / <b>Simulador de Equity</b>';}else if(id==='riskofruin'){crumb.innerHTML='NINJA SWING TRADE / Simuladores / <b>Risco de Ruína</b>';}else if(id==='marketcyclesimulator'){crumb.innerHTML='NINJA SWING TRADE / Simuladores / <b>Ciclo de Mercado</b>';}else if(id==='marketcentral'){crumb.innerHTML='NINJA SWING TRADE / Inteligência de Mercado / <b>Central de Mercado</b>';}else if(id==='capitalintelligence'){crumb.innerHTML='NINJA SWING TRADE / Inteligência de Mercado / <b>Visão Sistêmica</b>';}else if(id==='eventplaybook'){crumb.innerHTML='NINJA SWING TRADE / Análise de Mercado / <b>Registro de Eventos</b>';}else if(id==='opportunityradar'){crumb.innerHTML='NINJA SWING TRADE / Análise de Mercado / <b>Radar de Oportunidades</b>';}else if(id==='assetstats'){crumb.innerHTML='NINJA SWING TRADE / Análise de Mercado / <b>Estatísticas dos Ativos</b>';}else if(id==='markettreemap'){crumb.innerHTML='NINJA SWING TRADE / Análise de Mercado / <b>Setores</b>';}else if(id==='bdrintelligence'){crumb.innerHTML='NINJA SWING TRADE / Inteligência de Mercado / <b>Inteligência BDR</b>';}else if(id==='futuresintelligence'){crumb.innerHTML='NINJA SWING TRADE / Inteligência de Mercado / <b>Inteligência de Futuros</b>';}else if(id==='marketreading'){crumb.innerHTML='NINJA SWING TRADE / Acesso Rápido / <b>Leitura de Mercado</b>';}else{const t=typeof uiText==='function'?uiText(titles[id]):titles[id];crumb.innerHTML='NINJA SWING TRADE / <b>'+(t||'Dashboard')+'</b>';}}if(id==='dailyupdate'){if(typeof window.DailyUpdateHub?.syncFromOperationalState==='function')window.DailyUpdateHub.syncFromOperationalState();if(window.healthyTrendApi?.isAuthenticated?.()&&typeof window.DailyUpdateHub?.syncWithBackend==='function'){window.DailyUpdateHub.syncWithBackend().then(()=>{if(typeof window.DailyUpdateHub?.render==='function')window.DailyUpdateHub.render();}).catch(()=>{});}if(typeof window.DailyUpdateHub?.render==='function')window.DailyUpdateHub.render();}if(id==='marketcentral'&&typeof window.renderMarketCentral==='function'){window.renderMarketCentral();}if(id==='capitalintelligence'&&typeof window.CapitalIntelligenceHub?.render==='function'){window.CapitalIntelligenceHub.render();}if(id==='eventplaybook'&&typeof window.EventPlaybook?.render==='function'){window.EventPlaybook.render();}if(id==='mindset'&&typeof renderMindsetHub==='function'){renderMindsetHub();}if(id==='traderrules'&&typeof renderTraderRules==='function'){renderTraderRules();}if(id==='dashboard'&&typeof window.renderWealthV2==='function'){window.renderWealthV2();}if(id==='platformaccess'&&typeof renderPlatformAccessMetrics==='function')renderPlatformAccessMetrics();if(id==='dailyroutine'&&typeof window.DailyRoutineController?.renderDailyRoutineCard==='function'){window.DailyRoutineController.renderDailyRoutineCard();}if(id==='opportunityradar'&&typeof window.renderOpportunityRadar==='function'){window.renderOpportunityRadar();}if(id==='assetstats'&&typeof window.AssetSetupStatsPage?.init==='function'){window.AssetSetupStatsPage.init();}if(id==='markettreemap'&&typeof window.renderMarketTreemap==='function'){window.renderMarketTreemap();}if(id==='bdrintelligence'&&typeof window.BdrIntelligence?.render==='function'){window.BdrIntelligence.render(extra);}if(id==='futuresintelligence'&&typeof window.renderFuturesIntelligence==='function'){window.renderFuturesIntelligence(extra);}if(id==='watchlist'&&typeof window.renderWatchlistPage==='function'){window.renderWatchlistPage();}if(id==='relativestrength'){if(typeof window.loadRelativeStrengthClassesForTimeframe==='function'){window.loadRelativeStrengthClassesForTimeframe(window.currentRelativeStrengthTimeframe||'daily');}else if(typeof window.renderRelativeStrengthClassesPage==='function'){window.renderRelativeStrengthClassesPage();}}if(id==='couragechallenge'&&typeof window.renderCourageChallengePage==='function'){window.renderCourageChallengePage();}if(id==='charts'&&typeof window.loadTickerChart==='function'){const targetTicker=extra||window.__pendingChartsTicker;window.__pendingChartsTicker=null;window.loadTickerChart(targetTicker);}if(id==='marketcycle'){const targetMarket=extra||window.__pendingMarketCycle;window.__pendingMarketCycle=null;if(targetMarket&&typeof window.loadMarketCycleV2==='function'){window.loadMarketCycleV2(targetMarket);}}if(id==='tradertraining'&&typeof window.renderTraderTraining==='function'){window.renderTraderTraining();}if(id==='commandments'&&typeof window.renderTraderCommandments==='function'){window.renderTraderCommandments();}if(id==='conquests'&&typeof window.ProfitCelebration?.renderPage==='function'){window.ProfitCelebration.renderPage();}if(id==='deservingdiary'&&typeof window.renderDeservingDiaryPage==='function'){window.renderDeservingDiaryPage();}if(id==='mission'&&typeof window.renderMissionPage==='function'){window.renderMissionPage();}if(id==='rebuild'&&typeof window.renderRebuildPage==='function'){window.renderRebuildPage();}if(id==='tradesimulator'&&typeof window.TradeSimulator?.render==='function'){window.TradeSimulator.render();}if(id==='researchlab'&&typeof window.ResearchLab?.render==='function'){window.ResearchLab.render();}if(id==='riskofruin'&&typeof window.renderRiskOfRuinPage==='function'){window.renderRiskOfRuinPage();}if(id==='marketcyclesimulator'&&typeof window.MarketCycleSimulator?.render==='function'){window.MarketCycleSimulator.render();}if(id==='forecast'&&typeof window.renderForecastSimulator==='function'){window.renderForecastSimulator();}if(id==='riskpolicy'&&typeof window.RiskOfRuinController?.renderRiskPolicySection==='function'){window.RiskOfRuinController.renderRiskPolicySection();}if(id==='analytics'&&typeof window.RiskOfRuinController?.renderAnalyticsSummarySection==='function'){window.RiskOfRuinController.renderAnalyticsSummarySection();}if(id==='newtrade'&&typeof window.populateTradeAccountSelect==='function'){window.populateTradeAccountSelect();}if(id==='newtrade'&&typeof window.TraderTraining?.syncWorkbenchFocusBanner==='function'){window.TraderTraining.syncWorkbenchFocusBanner();}if(id==='newtrade'&&typeof updateTradingRubric==='function'){updateTradingRubric();}if(id==='newtrade'&&window.__pendingTradeContext&&typeof window.applyTradeContext==='function'){const pendingCtx=window.__pendingTradeContext;window.__pendingTradeContext=null;window.applyTradeContext(pendingCtx);}if(id==='manual'&&typeof window.renderKnowledgeCenter==='function'){window.renderKnowledgeCenter();}if(id==='marketreading'&&typeof window.MarketReadingController?.renderPage==='function'){window.MarketReadingController.renderPage();}if(id==='systemquality'&&typeof window.renderSystemQualityPage==='function'){window.renderSystemQualityPage();}if(!window.__preserveScrollOnNavigation)window.scrollTo({top:0,behavior:'smooth'});}
 
 function marketCandles(seed=0,count=16){return Array.from({length:count},(_,i)=>{const h=18+((i*17+seed*11)%46),mb=7+((i*13+seed*7)%38),wick=h+13+((i*7+seed)%20),trend=i>count*.62?'down':'up';return `<i class="market-candle ${trend}" style="--h:${h}px;--mb:${mb}px;--wick:${wick}px"></i>`}).join('')}
 function setMarketRange(button){document.querySelectorAll('.market-range button').forEach(item=>item.classList.toggle('active',item===button));}
@@ -1604,11 +1605,11 @@ function setupTradePlanner(){
        <div class="nt-scenario-header-text">
          <h4 class="nt-scenario-heading">${selectorCopy.title}</h4>
        </div>
-       <span class="trade-strat-badge is-trend nt-scenario-active-pill" id="tradeActiveStrategyBadge">Cenário 02 · Tendência</span>
+       <span class="trade-strat-badge is-vol nt-scenario-active-pill" id="tradeActiveStrategyBadge">Cenário 01 · Volatilidade</span>
      </div>
      <div class="nt-scenario-grid" role="group" aria-label="${selectorCopy.title}">
        <div class="nt-scenario-card-wrap" data-scenario-wrap="01">
-         <button type="button" class="nt-scenario-card is-vol" id="btnScenario01" data-scenario="${SC1_ID}" aria-pressed="false" aria-describedby="tooltipScenario01" onclick="selectTradeStrategy('${SC1_ID}')">
+         <button type="button" class="nt-scenario-card is-vol is-active" id="btnScenario01" data-scenario="${SC1_ID}" aria-pressed="true" aria-describedby="tooltipScenario01" onclick="selectTradeStrategy('${SC1_ID}')">
            <div class="nt-scenario-card-top">
              <span class="nt-scenario-code">CENÁRIO 01 — ${sc1Meta.secondaryTag}</span>
            </div>
@@ -1633,7 +1634,7 @@ function setupTradePlanner(){
          </div>
        </div>
        <div class="nt-scenario-card-wrap" data-scenario-wrap="02">
-         <button type="button" class="nt-scenario-card is-trend is-active" id="btnScenario02" data-scenario="${SC2_ID}" aria-pressed="true" aria-describedby="tooltipScenario02" onclick="selectTradeStrategy('${SC2_ID}')">
+         <button type="button" class="nt-scenario-card is-trend" id="btnScenario02" data-scenario="${SC2_ID}" aria-pressed="false" aria-describedby="tooltipScenario02" onclick="selectTradeStrategy('${SC2_ID}')">
            <div class="nt-scenario-card-top">
              <span class="nt-scenario-code">CENÁRIO 02 — ${sc2Meta.secondaryTag}</span>
            </div>
@@ -1658,8 +1659,8 @@ function setupTradePlanner(){
          </div>
        </div>
      </div>
-     <input type="hidden" id="tradeStrategyType" value="${SC2_ID}" />
-     <input type="hidden" id="tradeOperationalScenario" value="${SC2_ID}" />
+     <input type="hidden" id="tradeStrategyType" value="${SC1_ID}" />
+     <input type="hidden" id="tradeOperationalScenario" value="${SC1_ID}" />
    `;
    form.insertAdjacentElement('beforebegin',stratRow);
  }
@@ -1813,7 +1814,7 @@ function setupTradePlanner(){
  const market=fields[0].querySelector('select'),asset=fields[1].querySelector('input'),direction=fields[2].querySelector('select'),setup=fields[3].querySelector('select'),thesis=form.querySelector('textarea');
  market.id='tradeMarket';asset.id='tradeAsset';direction.id='tradeDirection';setup.id='tradeSetup';thesis.id='tradeThesis';
  const setupLabel=setup.closest('.field')?.querySelector('label');if(setupLabel)setupLabel.textContent='Gatilho de entrada';
- const currentWsStrat=window.healthyTrendWorkspace?.getStrategy()||SC2_ID;
+ const currentWsStrat=window.healthyTrendWorkspace?.getStrategy()||SC1_ID;
  const initialScenario=resolveScenarioMeta(currentWsStrat).id;
  window.selectTradeStrategy(initialScenario);
  setup.addEventListener('change',()=>{
@@ -1933,10 +1934,10 @@ function clearPlannerScreenshot(){tradePlanningScreenshot='';if(window.TradeVisu
 function plannerPayload(){
   const value=id=>document.getElementById(id)?.value||'';
   const osc=window.OperationalScenariosModel;
-  const rawScenario=value('tradeOperationalScenario')||value('tradeStrategyType')||(window.healthyTrendWorkspace?.getStrategy()||'CENARIO_02_ROMPIMENTO_EXPANSAO');
+  const rawScenario=value('tradeOperationalScenario')||value('tradeStrategyType')||(window.healthyTrendWorkspace?.getStrategy()||'CENARIO_01_CONTRACAO_RETOMADA');
   const operationalScenario=(osc&&typeof osc.normalizeActiveScenario==='function')
-    ?(osc.normalizeActiveScenario(rawScenario)||osc.SCENARIO_IDS.ROMPIMENTO_EXPANSAO)
-    :'CENARIO_02_ROMPIMENTO_EXPANSAO';
+    ?(osc.normalizeActiveScenario(rawScenario)||osc.SCENARIO_IDS.CONTRACAO_RETOMADA)
+    :'CENARIO_01_CONTRACAO_RETOMADA';
   const scenarioMeta=osc?osc.getScenarioById(operationalScenario):null;
   const suggested=Number((document.getElementById('qty').textContent.match(/[\d.]+/)||['0'])[0].replace('.',''))||0;
   const rawSetup=value('tradeSetup');
@@ -2468,7 +2469,7 @@ function renderHabitMasterBanner(){const progress=window.HabitsMasterPathModel?w
 function renderHabitTracker(){const root=document.getElementById('habits');if(!root)return;const days=habitDaysInMonth(),stats=habitStats(),today=new Date(),viewIsCurrent=today.getFullYear()===habitViewMonth.getFullYear()&&today.getMonth()===habitViewMonth.getMonth();const gridHead=Array.from({length:days},(_,index)=>`<div class="habit-grid-head">${index+1}</div>`).join('');const gridRows=habitState.habits.map(habit=>{const recordCells=Array.from({length:days},(_,index)=>{const day=index+1,key=habitKey(habit.id,day),status=habitState.records[key]||'';return `<button class="habit-day ${status}" type="button" onclick="cycleHabitDay('${habit.id}',${day})" aria-label="${habitCopy('Alterar registro do hábito','Change habit record')}"></button>`}).join('');return `<div class="habit-grid-row"><div class="habit-name"><div class="habit-name-main"><span class="habit-category"></span><div><b>${escapeJournalHTML(habit.name)}</b><small>${habitCategoryLabel(habit.category)}</small></div></div><button class="habit-remove" type="button" onclick="removeHabit('${habit.id}')" title="${habitCopy('Remover hábito','Remove habit')}">×</button></div>${recordCells}</div>`}).join('');const consistencyIcon=`<span class="habit-summary-icon consistency" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5" opacity=".28"/><path d="M12 2.5a9.5 9.5 0 0 1 9.5 9.5"/><path d="M8.2 10.5c0-2.1 1.7-3.6 3.8-3.6s3.8 1.5 3.8 3.6v2.1c0 2.3-1.7 4-3.8 4s-3.8-1.7-3.8-4v-2.1Z"/><path d="M8.5 10.6h7"/></svg></span>`;const trackedIcon=`<span class="habit-summary-icon tracked" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.1 7.9L22 12l-7.9 2.1L12 22l-2.1-7.9L2 12l7.9-2.1L12 2zm0 8.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z"/></svg></span>`;const completedIcon=`<span class="habit-summary-icon completed" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>`;root.innerHTML=`<div class="habit-shell">${renderHabitMasterBanner()}<section class="habit-hero"><div><div class="eyebrow">${habitCopy('Alta Performance','High Performance')}</div><h1>${habitCopy('Pequenos hábitos. Uma rotina que sustenta você.','Small habits. A routine that supports you.')}</h1></div><div><p>${habitCopy('Você não precisa ser perfeito. Registre o que apoia a sua energia, clareza e consistência — dentro e fora do mercado.','You do not need to be perfect. Track what supports your energy, clarity and consistency — inside and outside the market.')}</p><small>${habitCopy('Privado · sem impacto nos cálculos de risco','Private · no impact on risk calculations')}</small></div></section><div class="habit-summary"><article class="card habit-summary-card">${consistencyIcon}<small>${habitCopy('Consistência do mês','Monthly consistency')}</small><b>${stats.rate}%</b><span>${habitCopy('Presença, não perfeição.','Presence, not perfection.')}</span></article><article class="card habit-summary-card">${trackedIcon}<small>${habitCopy('Hábitos acompanhados','Habits tracked')}</small><b>${habitState.habits.length}</b><span>${habitCopy('Você define o que importa.','You define what matters.')}</span></article><article class="card habit-summary-card">${completedIcon}<small>${habitCopy('Registros concluídos','Completed check-ins')}</small><b>${stats.done}</b><span>${habitCopy('Cada pequeno passo conta.','Every small step counts.')}</span></article></div><section class="card habit-workspace"><header class="habit-workspace-head"><div><div class="eyebrow">${habitCopy('Seu mês','Your month')}</div><h2>${habitMonthLabel()}</h2></div><div><p>${habitCopy('Clique em cada dia para alternar entre concluído, não realizado e sem registro.','Click each day to alternate between completed, not completed and not recorded.')}</p><div class="operations-actions" style="margin-top:10px"><button class="secondary" type="button" onclick="changeHabitMonth(-1)">←</button><button class="secondary" type="button" onclick="changeHabitMonth(1)">→</button></div></div></header><div class="habit-grid-wrap"><div class="habit-grid"><div class="habit-grid-row"><div class="habit-grid-head">${habitCopy('Hábito','Habit')}</div>${gridHead}</div>${gridRows}</div></div><div class="habit-grid-legend"><span><i class="done"></i>${habitCopy('Concluído','Completed')}</span><span><i class="skipped"></i>${habitCopy('Não realizado','Not completed')}</span><span><i></i>${habitCopy('Sem registro','No record')}</span></div></section><div class="habit-bottom"><section class="card habit-card"><div class="eyebrow">${habitCopy('Personalize sua rotina','Customize your routine')}</div><h2>${habitCopy('Adicionar um hábito','Add a habit')}</h2><p>${habitCopy('Pode ser algo de saúde, descanso, estudo, relações ou organização. O hábito precisa fazer sentido para você.','It can be about health, rest, study, relationships or organization. The habit needs to make sense for you.')}</p><form class="habit-form" onsubmit="addHabit(event)"><input id="habitNewName" required maxlength="48" placeholder="${habitCopy('Ex.: Caminhar 20 minutos','Example: Walk for 20 minutes')}"><select id="habitNewCategory">${Object.entries(habitCategories).map(([key,item])=>`<option value="${key}">${habitCopy(item.pt,item.en)}</option>`).join('')}</select><button class="primary" type="submit">${habitCopy('Adicionar','Add')}</button></form></section><aside class="card habit-card habit-routine"><div class="eyebrow">${habitCopy('Ritual de atleta','Athlete ritual')}</div><h2>${habitCopy('A rotina prepara a decisão.','Routine prepares decision-making.')}</h2><p>${habitCopy('Alta performance não é intensidade o tempo todo. É criar condições para estar presente quando importa.','High performance is not intensity all the time. It is creating conditions to be present when it matters.')}</p><div class="habit-routine-list"><div><span>1</span><b>${habitCopy('Registre sem julgamento.','Track without judgment.')}</b></div><div><span>2</span><b>${habitCopy('Observe padrões, não culpas.','Notice patterns, not blame.')}</b></div><div><span>3</span><b>${habitCopy('Ajuste uma coisa por vez.','Adjust one thing at a time.')}</b></div></div></aside></div></div>`;}
 function cycleHabitDay(id,day){const key=habitKey(id,day),current=habitState.records[key]||'';const next=current===''?'done':current==='done'?'skipped':'';if(next)habitState.records[key]=next;else delete habitState.records[key];saveHabitState();renderHabitTracker();}
 function addHabit(event){event.preventDefault();const input=document.getElementById('habitNewName'),category=document.getElementById('habitNewCategory'),name=input.value.trim();if(!name)return;habitState.habits.push({id:`habit-${Date.now()}`,name,category:category.value});saveHabitState();renderHabitTracker();showToast(habitCopy('Hábito adicionado à sua rotina.','Habit added to your routine.'));}
-function removeHabit(id){const habit=habitState.habits.find(item=>item.id===id);if(!habit)return;const allowed=window.confirm(habitCopy(`Remover o hábito “${habit.name}”? Os registros dele também serão removidos.`,`Remove the habit “${habit.name}”? Its records will also be removed.`));if(!allowed)return;habitState.habits=habitState.habits.filter(item=>item.id!==id);Object.keys(habitState.records).forEach(key=>{if(key.endsWith(`:${id}`))delete habitState.records[key]});saveHabitState();renderHabitTracker();}
+function removeHabit(id){const habit=habitState.habits.find(item=>String(item.id)===String(id));if(!habit)return;const execute=()=>{habitState.habits=habitState.habits.filter(item=>String(item.id)!==String(id));Object.keys(habitState.records).forEach(key=>{if(key.endsWith(`:${id}`))delete habitState.records[key]});saveHabitState();renderHabitTracker();};if(typeof window.openHabitConfirmModal==='function'){window.openHabitConfirmModal(habit,execute);return;}execute();}
 function changeHabitMonth(delta){habitViewMonth=new Date(habitViewMonth.getFullYear(),habitViewMonth.getMonth()+delta,1);renderHabitTracker();}
 
 function toggleHabitDayIgnored(day){const key=habitDayKey(day);if(habitState.ignoredDays[key])delete habitState.ignoredDays[key];else habitState.ignoredDays[key]=true;saveHabitState();renderHabitTracker();}
@@ -2678,7 +2679,7 @@ function saveTradingRubricPolicy(){window.healthyTrendWorkspace?.storage.setItem
 function rubricValueLabel(value){return ({'-2':'Muito desfavorável','-1':'Desfavorável','0':'Neutro','1':'Favorável','2':'Muito favorável'})[value]||'Neutro'}
 function syncRubricRiskBaseControl(value=0){const risk=document.getElementById('riskPct');if(!risk)return;const normalized=Number(value);const options=[...TradingRubrics.riskBaseOptions(tradingRubricPolicy),...(Number.isFinite(normalized)?[normalized]:[])].filter((item,index,items)=>items.indexOf(item)===index).sort((a,b)=>a-b);risk.replaceChildren(...options.map(item=>new Option(`${numBR(item*100,2)}%`,String(item))));risk.value=String(Number.isFinite(normalized)?normalized:0);risk.disabled=true;risk.title='Calculado automaticamente pela Trading Rubric.'}
 function getActiveRubricCriteria(){
-  const activeScenario=document.getElementById('tradeOperationalScenario')?.value||document.getElementById('tradeStrategyType')?.value||'CENARIO_02_ROMPIMENTO_EXPANSAO';
+  const activeScenario=document.getElementById('tradeOperationalScenario')?.value||document.getElementById('tradeStrategyType')?.value||'CENARIO_01_CONTRACAO_RETOMADA';
   if(typeof TradingRubrics!=='undefined'&&typeof TradingRubrics.getRubricCriteriaForStrategy==='function'){
     return TradingRubrics.getRubricCriteriaForStrategy(activeScenario,tradingRubricPolicy);
   }
@@ -2833,7 +2834,7 @@ advanceFromTradingRubricExperience=function(){document.querySelector('.workbench
 function setupManualRubricControls(){const root=document.getElementById('rubricCriteria');if(!root)return;root.querySelectorAll('.rubric-criterion').forEach(row=>{if(row.querySelector('.manual-rubric-controls'))return;const select=row.querySelector('[data-rubric-key]');const key=select?.dataset.rubricKey;if(!key)return;if(!manualRubricRatings[key]){select.value='0';}else if(MANUAL_RUBRIC_RATINGS[manualRubricRatings[key]]){select.value=String(MANUAL_RUBRIC_RATINGS[manualRubricRatings[key]].score);}select.setAttribute('aria-hidden','true');const controls=document.createElement('div');controls.className='manual-rubric-controls';controls.innerHTML=Object.entries(MANUAL_RUBRIC_RATINGS).map(([rating,meta])=>`<button type="button" data-rating="${rating}" class="${manualRubricRatings[key]===rating?'active':''}" onclick="setManualRubricRating('${key}','${rating}')">${meta.label}</button>`).join('');row.insertBefore(controls,select);});root.dataset.manualControls='true';}
 function setManualRubricRating(key,rating){if(!MANUAL_RUBRIC_RATINGS[rating])return;manualRubricRatings={...manualRubricRatings,[key]:rating};const select=document.querySelector(`[data-rubric-key="${key}"]`);if(select)select.value=String(MANUAL_RUBRIC_RATINGS[rating].score);document.querySelectorAll(`[data-rubric-key="${key}"]`).forEach(item=>item.dataset.selectedRating=rating);updateTradingRubric()}
 const currentRubricInputWithManual=currentRubricInput;
-currentRubricInput=function(){const input=currentRubricInputWithManual();input.operationalScenario=document.getElementById('tradeOperationalScenario')?.value||document.getElementById('tradeStrategyType')?.value||'CENARIO_02_ROMPIMENTO_EXPANSAO';const activeCriteria=getActiveRubricCriteria();activeCriteria.forEach(criterion=>{if(!manualRubricRatings[criterion.key])delete input[criterion.key]});input.ratings={...manualRubricRatings};return input};
+currentRubricInput=function(){const input=currentRubricInputWithManual();input.operationalScenario=document.getElementById('tradeOperationalScenario')?.value||document.getElementById('tradeStrategyType')?.value||'CENARIO_01_CONTRACAO_RETOMADA';const activeCriteria=getActiveRubricCriteria();activeCriteria.forEach(criterion=>{if(!manualRubricRatings[criterion.key])delete input[criterion.key]});input.ratings={...manualRubricRatings};return input};
 function renderManualRubricState(result){const state=result||TradingRubrics.calculateRubric(currentRubricInput(),tradingRubricPolicy);document.querySelectorAll('#tradingRubric .rubric-criterion').forEach(row=>{const key=row.querySelector('[data-rubric-key]')?.dataset.rubricKey;const contribution=state.contributions?.find(item=>item.key===key);const rating=manualRubricRatings[key];row.style.setProperty('--rubric-fill',`${(rating&&contribution)?Math.max(8,Number(contribution.value||0)/2*100):4}%`);row.querySelectorAll('.manual-rubric-controls button').forEach(button=>button.classList.toggle('active',button.dataset.rating===rating));const score=row.querySelector('b');if(score&&contribution)score.textContent=rating?`+${contribution.points} / ${2*contribution.weight}`:'— / '+(2*contribution.weight)});syncQualityRulerExperience(state);const footer=document.getElementById('rubricExperienceFooter');if(footer)footer.innerHTML=`<span>SCORE TOTAL <b>${numBR(state.score,2)} / 100,00</b></span><span>GRADE DO SETUP <b>${state.grade}</b></span>`}
 setupManualRubricControls();
 const updateTradingRubricWithManualRatings=updateTradingRubric;
@@ -3055,7 +3056,7 @@ go=function(id, ...args){const destination=id==='risk'?'newtrade':id;goWithEmbed
 <script src="frontend/trader-zen.js?v=20260908-2"></script>
 <script src="frontend/workspace-data.js?v=20260908-1"></script>
 <script src="frontend/error-handler-model.js?v=20261012-1"></script>
-<script src="frontend/auth-client.js?v=20261226-timeout-1"></script>
+<script src="frontend/auth-client.js?v=20261228-delete-ct-1"></script>
 <link rel="stylesheet" href="frontend/signup.css?v=20260911-2" />
 <link rel="stylesheet" href="frontend/account-menu.css?v=20260911-1" />
 <link rel="stylesheet" href="frontend/password-recovery.css?v=20261014-1" />
@@ -4218,7 +4219,14 @@ const BDR_NAME_MAP = {
   JPMC34: 'JPMorgan Chase', AVGO34: 'Broadcom', BOAC34: 'Bank of America', C2OI34: 'Coinbase',
   COCA34: 'Coca-Cola', BERK34: 'Berkshire Hathaway', BKNG34: 'Booking Holdings', S2GM34: 'Sigma Lithium',
   NIKE34: 'Nike', WALM34: 'Walmart', JNJB34: 'Johnson & Johnson', DISB34: 'Walt Disney',
-  PAGS34: 'PagSeguro', CHVX34: 'Chevron', ANTH34: 'Anthropic'
+  PAGS34: 'PagSeguro', CHVX34: 'Chevron', ANTH34: 'Anthropic',
+  JBSS32: 'JBS N.V.', INBR34: 'Inter & Co', XPBR31: 'XP Inc.', AURA33: 'Aura Minerals',
+  STOC34: 'StoneCo', BSOX39: 'iShares Semiconductor ETF', SKHY34: 'SK hynix', M1RN34: 'Moderna',
+  IBIT39: 'iShares Bitcoin Trust', ASML34: 'ASML Holding', M2RV34: 'Marvell Technology',
+  BTLT39: 'iShares 20+ Year Treasury Bond ETF', UNHH34: 'UnitedHealth Group', C2RW34: 'CrowdStrike',
+  BCPX39: 'Global X Copper Miners ETF', BIEI39: 'iShares 3-7 Year Treasury Bond ETF',
+  D1EL34: 'Dell Technologies', BSIL39: 'Global X Silver Miners ETF', N1OW34: 'ServiceNow',
+  BURA39: 'Global X Uranium ETF', DOLL39: 'iShares 0-3 Month Treasury Bond ETF', P2AN34: 'Palo Alto Networks'
 };
 const FII_NAME_MAP = {
   HGLG11: 'CSHG Logística', KNIP11: 'Kinea Índices de Preços', KNCR11: 'Kinea Rendimentos Imobiliários',
@@ -4350,7 +4358,7 @@ body:has(#capitalintelligence.active) #marketFocusGuard,body:has(#capitalintelli
 #capitalIntelligenceRoot{width:100%!important;max-width:none!important;height:100%!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;display:flex!important;flex-direction:column!important;flex:1 1 auto!important;overflow:hidden!important;background:#030b08!important}
 @media(max-width:1080px){body:has(#capitalintelligence.active) .content{height:auto!important;min-height:calc(100vh - 78px)!important;overflow-y:auto!important}}
 </style>
-<link rel="stylesheet" href="frontend/materials-page-v2.css?v=20261027-store-cinematic-rebuild-1" />
+<link rel="stylesheet" href="frontend/materials-page-v2.css?v=20261229-store-redesign-2" />
 <link rel="stylesheet" href="frontend/fundamentals.css?v=20261202-premium-3" />
 <script>
 const MATERIALS_STORAGE='healthy-trend-trader-materials-v1';
@@ -4393,7 +4401,7 @@ const goWithMaterials=go;
 go=function(id, ...args){goWithMaterials(id, ...args);if(id==='materials')renderMaterials()};
 renderMaterials();
 </script>
-<script src="frontend/materials-page-v2.js?v=20261027-store-cinematic-rebuild-1"></script>
+<script src="frontend/materials-page-v2.js?v=20261229-store-fast-1"></script>
 <script src="frontend/manual-rubric-page.js?v=20260922-grading-abcd-1"></script>
 <script src="frontend/journal-v2-model.js?v=20261215-metodo-ouro-7"></script>
 <script src="frontend/journal-export-model.js?v=20261215-metodo-ouro-7"></script>
@@ -4401,7 +4409,7 @@ renderMaterials();
 <script src="frontend/trade-library-model.js?v=20261226-library-v2-3"></script>
 <script src="frontend/trade-library.js?v=20261226-library-v2-3"></script>
 <script src="frontend/mistakes-book-model.js?v=1"></script>
-<script src="frontend/mistakes-book.js?v=1"></script>
+<script src="frontend/mistakes-book.js?v=20261229-lang-title-1"></script>
 <script src="frontend/emotional-intelligence-model.js?v=20260914-import-1"></script>
 <script src="frontend/behavior-activity.js?v=20260914-1"></script>
 <script src="frontend/emotional-intelligence.js?v=20261220-ei-hero-1"></script>
@@ -4438,26 +4446,27 @@ window.openPositionFromJournal = function (positionId) {
 <script src="frontend/forecast-simulator-model.js"></script>
 <script src="frontend/forecast-simulator.js?v=20261223-fc-v4"></script>
 <script src="frontend/workspace-persistence.js?v=20260908-1"></script>
-<script src="frontend/habits-persistence.js?v=20260908-1"></script>
-<script src="frontend/today-cockpit-model.js?v=20260922-grading-abcd-1"></script>
+<script src="frontend/habits-tracker-model.js?v=20261228-habits-v4"></script>
+<script src="frontend/habits-persistence.js?v=20261228-habits-v4"></script>
+<script src="frontend/today-cockpit-model.js?v=20261230-dashboard-v2"></script>
 <script src="frontend/personal-desktop-state.js?v=20260922-grading-abcd-1"></script>
 <script src="frontend/focus-guardian-model.js?v=20261124-guardian-v2"></script>
 <script src="frontend/focus-guardian.js?v=20261124-guardian-v2"></script>
 <script src="frontend/wisdom-catalog.js?v=20260910-v3-1"></script>
 <script src="frontend/daily-wisdom-model.js?v=20261018-1"></script>
 <script src="frontend/daily-wisdom.js?v=20261018-1"></script>
-<script src="frontend/home-widget-registry.js?v=20261018-1"></script>
+<script src="frontend/home-widget-registry.js?v=20261230-dashboard-v2"></script>
 <script src="frontend/desktop-layout.js?v=20260923-desktop-resize-3"></script>
-<script src="frontend/today-cockpit.js?v=20261213-1"></script>
+<script src="frontend/today-cockpit.js?v=20261230-dashboard-v2"></script>
 <link rel="stylesheet" href="frontend/manual-knowledge.css?v=20261125-manual-v2" />
 <link rel="stylesheet" href="frontend/book-reader.css?v=20261125-manual-v2" />
 <link rel="stylesheet" href="frontend/manual-blocks.css?v=20261125-manual-v2" />
-<link rel="stylesheet" href="frontend/manual-editorial.css?v=20261125-manual-v2" />
+<link rel="stylesheet" href="frontend/manual-editorial.css?v=20261228-kc-4levels-2" />
 <script src="frontend/manual-knowledge-books.js?v=20261125-manual-v2"></script>
 <script src="frontend/book-reader-model.js?v=20261125-manual-v2"></script>
 <script src="frontend/manual-blocks-model.js?v=20261125-manual-v2"></script>
 <script src="frontend/manual-blocks.js?v=20261125-manual-v2"></script>
-<script src="frontend/manual-knowledge.js?v=20261125-manual-v2"></script>
+<script src="frontend/manual-knowledge.js?v=20261228-kc-4levels-2"></script>
 <script src="frontend/relative-strength-equity-segments.js?v=20260909-1"></script>
 <style>
 #relativestrength .rs-benchmark-divider td{padding:11px 14px;background:color-mix(in srgb,var(--class-color) 12%,#f7faf5);border-top:2px solid color-mix(in srgb,var(--class-color) 55%,transparent)}
@@ -4469,13 +4478,13 @@ window.openPositionFromJournal = function (positionId) {
 <link rel="stylesheet" href="frontend/relative-strength-stable-colors.css?v=20260909-1" />
 <script src="frontend/settings-experience.js?v=20261205-1"></script>
 <script src="frontend/localization-completeness.js?v=20260923-risk-budget-1"></script>
-<link rel="stylesheet" href="frontend/relative-strength-v3.css?v=20261222-rs-black-2" />
-<link rel="stylesheet" href="frontend/relative-strength-resilience-12m.css?v=20261101-1" />
-<script src="frontend/market-resilience-model.js"></script>
+<link rel="stylesheet" href="frontend/relative-strength-v3.css?v=20261227-rs-black-3" />
+<link rel="stylesheet" href="frontend/relative-strength-resilience-12m.css?v=20261227-rs-modal-2" />
+<script src="frontend/market-resilience-model.js?v=20261227-rs-modal-1"></script>
 <script src="frontend/relative-strength-data-cache.js?v=20261012-1"></script>
-<script src="frontend/relative-strength-v3.js?v=20261012-weekly-layout-3"></script>
+<script src="frontend/relative-strength-v3.js?v=20261227-rs-modal-2"></script>
 <link rel="stylesheet" href="frontend/trader-wisdom-v3.css?v=20261221-wb-1" />
-<link rel="stylesheet" href="frontend/workspace-layout.css?v=20260921-desktop" />
+<link rel="stylesheet" href="frontend/workspace-layout.css?v=20261230-fullwidth-1" />
 <script src="frontend/wisdom-library.js?v=20260911-v3-2"></script>
 <script src="frontend/trader-wisdom-v3.js?v=20261221-wb-1"></script>
 <script>
@@ -5375,9 +5384,9 @@ renderEffectiveRiskPolicy();
   window.marketCycleManualOverrides = marketCycleManualOverrides;
 
   const getActiveOperationalScenarioId=()=>{
-    const raw=document.getElementById('tradeOperationalScenario')?.value||document.getElementById('tradeStrategyType')?.value||'CENARIO_02_ROMPIMENTO_EXPANSAO';
+    const raw=document.getElementById('tradeOperationalScenario')?.value||document.getElementById('tradeStrategyType')?.value||'CENARIO_01_CONTRACAO_RETOMADA';
     if(window.OperationalScenariosModel&&typeof window.OperationalScenariosModel.normalizeActiveScenario==='function'){
-      return window.OperationalScenariosModel.normalizeActiveScenario(raw)||window.OperationalScenariosModel.SCENARIO_IDS.ROMPIMENTO_EXPANSAO;
+      return window.OperationalScenariosModel.normalizeActiveScenario(raw)||window.OperationalScenariosModel.SCENARIO_IDS.CONTRACAO_RETOMADA;
     }
     return raw;
   };
@@ -6084,10 +6093,10 @@ ${cycleInfo.description ? '• Status: ' + cycleInfo.description : ''}`;
 <script src="frontend/scale-in-model.js"></script>
 <script src="frontend/position-free-roll.js?v=20260923-risk-budget-1"></script>
 <script src="frontend/scale-in.js"></script>
-<link rel="stylesheet" href="frontend/position-command-center.css?v=20261202-3" />
-<script src="frontend/position-command-center.js?v=20261222-sma20-1"></script>
+<link rel="stylesheet" href="frontend/position-command-center.css?v=20261229-pcc-futures-1" />
+<script src="frontend/position-command-center.js?v=20261229-pcc-futures-1"></script>
 <script src="frontend/position-action-badges.js?v=20260915-2"></script>
-<link rel="stylesheet" href="frontend/risk-policy-rubric.css?v=20260915-1" />
+<link rel="stylesheet" href="frontend/risk-policy-rubric.css?v=20261229-rp-black-1" />
 <link rel="stylesheet" href="frontend/risk-heat-gate.css?v=20260915-1" />
 <script src="frontend/risk-heat-gate.js?v=20261001-gate-click-2"></script>
 <script src="frontend/login-cinematic.js?v=20261115-fullscreen-4k-1"></script>
@@ -6103,10 +6112,10 @@ ${cycleInfo.description ? '• Status: ' + cycleInfo.description : ''}`;
 <script src="frontend/emerging-leaders-model.js"></script>
 <script src="frontend/watchlist-model.js"></script>
 <script src="frontend/watchlist-page.js?v=20261101-pigeon-light-1"></script>
-<link rel="stylesheet" href="frontend/about-page.css?v=20260924-centered-canvas-1" />
-<script src="frontend/about-page.js?v=20260924-centered-canvas-1"></script>
-<link rel="stylesheet" href="frontend/trader-commandments.css?v=20261202-1" />
-<script src="frontend/trader-commandments.js?v=20261202-1"></script>
+<link rel="stylesheet" href="frontend/about-page.css?v=20261228-about-v4" />
+<script src="frontend/about-page.js?v=20261228-about-v2"></script>
+<link rel="stylesheet" href="frontend/trader-commandments.css?v=20261229-cmd-visual-3" />
+<script src="frontend/trader-commandments.js?v=20261229-cmd-visual-2"></script>
 <link rel="stylesheet" href="frontend/futures-intelligence.css?v=20261223-fi-v3" />
 <script src="frontend/futures-intelligence.js?v=20261223-fi-v4"></script>
 <link rel="stylesheet" href="frontend/trade-workbench-v2.css?v=20261221-grade-fix-1" />
@@ -6829,9 +6838,9 @@ go=function(id, ...args){goWithAboutPage(id, ...args);if(id==='about')renderAbou
   <script src="frontend/strategy-analytics.js?v=20261109-capital-efficiency-2"></script>
   <script src="frontend/trade-anatomy-model.js?v=20260924-1"></script>
 <script src="frontend/trade-anatomy.js?v=20261226-library-v2-2"></script>
-<script src="frontend/strategy-workspace-model.js?v=20261109-capital-efficiency-1"></script>
-<script src="frontend/navigation-system-model.js?v=20261221-mindset-quick-1"></script>
-<script src="frontend/sidebar-navigation.js?v=20261225-analise-mercado-3"></script>
+<script src="frontend/strategy-workspace-model.js?v=20261229-default-c1"></script>
+<script src="frontend/navigation-system-model.js?v=20261227-mcs-1"></script>
+<script src="frontend/sidebar-navigation.js?v=20261230-routine-mega-1"></script>
 <script src="frontend/strategy-workspace.js?v=20261109-capital-efficiency-1"></script>
 <script src="frontend/strategy-configuration-model.js?v=20261109-capital-efficiency-1"></script>
 <script src="frontend/strategy-configuration-center.js?v=20261109-capital-efficiency-1"></script>
@@ -6856,23 +6865,23 @@ go=function(id, ...args){goWithAboutPage(id, ...args);if(id==='about')renderAbou
   <script src="frontend/price-action-rubric-panel.js?v=20261206-2"></script>
   <script src="frontend/ticker-chart-price-action.js?v=20261203-pa-2"></script>
   <script src="frontend/ticker-chart.js?v=20261224-stoch-ctrl-1"></script>
-<link rel="stylesheet" href="frontend/trader-training.css?v=20261221-opt1-1" />
+<link rel="stylesheet" href="frontend/trader-training.css?v=20261228-tt-black-1" />
 <script src="frontend/trader-training-model.js?v=20261215-metodo-ouro-9"></script>
 <script src="frontend/trader-training.js?v=20261221-opt1-1"></script>
 <script src="frontend/rebuild-mode-model.js"></script>
 <script src="frontend/rebuild-mode.js"></script>
 <script src="frontend/mission-model.js"></script>
-<script src="frontend/mission.js"></script>
+<script src="frontend/mission.js?v=20261228-mission-ninja-3"></script>
 <script src="frontend/system-quality-analytics-model.js?v=20261115-multi-strategy-1"></script>
 <script src="frontend/system-quality-analytics.js?v=20261226-sqn-black-1"></script>
 <script src="frontend/system-quality-page.js?v=20261226-sqn-black-1"></script>
-<script src="frontend/trade-simulator-model.js?v=20261027-sizing-target-grade-1"></script>
+<script src="frontend/trade-simulator-model.js?v=20261227-gm-v6"></script>
   <script src="frontend/volatility-trade-simulator-model.js?v=20261115-multi-strategy-1"></script>
 <script src="frontend/sma200-stoch-experiment-model.js?v=20261208-sma200-stoch-1"></script>
-<script src="frontend/golden-method-simulator-model.js?v=20261227-gm-v1"></script>
+<script src="frontend/golden-method-simulator-model.js?v=20261227-gm-v3"></script>
 <script src="frontend/trade-simulator-export-model.js?v=20261027-remove-double-ib-1"></script>
 <script src="frontend/trade-simulator-wealth-projection-model.js?v=20261202-wealth-proj-1"></script>
-<script src="frontend/trade-simulator.js?v=20261227-gm-v1"></script>
+<script src="frontend/trade-simulator.js?v=20261227-gm-v6"></script>
 <script src="frontend/research-lab-model.js?v=20261027-remove-double-ib-1"></script>
 <script src="frontend/research-lab.js?v=20261223-rl-v2"></script>
 <script src="frontend/event-playbook-model.js?v=20261013-1"></script>
@@ -6881,7 +6890,7 @@ go=function(id, ...args){goWithAboutPage(id, ...args);if(id==='about')renderAbou
 <script src="frontend/capital-intelligence-model.js?v=20261122-ci-art-v1"></script>
 <script src="frontend/capital-intelligence.js?v=20261122-ci-art-v1"></script>
 <script src="frontend/event-playbook.js?v=20261227-ep-v2"></script>
-<link rel="stylesheet" href="frontend/profit-celebration.css?v=20261017-1" />
+<link rel="stylesheet" href="frontend/profit-celebration.css?v=20261228-conquests-hero-2" />
 <script src="frontend/profit-celebration-model.js?v=20261017-1"></script>
 <script src="frontend/profit-celebration.js?v=20261017-1"></script>
 <script src="frontend/opportunity-radar-model.js?v=20261222-sma20-1"></script>
@@ -6891,6 +6900,9 @@ go=function(id, ...args){goWithAboutPage(id, ...args);if(id==='about')renderAbou
 <link rel="stylesheet" href="frontend/risk-of-ruin.css?v=20261018-5" />
 <script src="frontend/risk-of-ruin-model.js?v=20261018-2"></script>
 <script src="frontend/risk-of-ruin.js?v=20261226-wealth-black-1"></script>
+<link rel="stylesheet" href="frontend/market-cycle-simulator.css?v=20261227-mcs-4" />
+<script src="frontend/market-cycle-simulator-model.js?v=20261227-mcs-4"></script>
+<script src="frontend/market-cycle-simulator.js?v=20261227-mcs-4"></script>
 <script src="frontend/browser-history-navigation-model.js?v=20261018-1"></script>
 <script src="frontend/browser-history-navigation.js?v=20261018-1"></script>
 <link rel="stylesheet" href="frontend/market-treemap.css?v=20261105-finviz-v3" />
@@ -6914,14 +6926,14 @@ go=function(id, ...args){goWithAboutPage(id, ...args);if(id==='about')renderAbou
 <script src="frontend/market-reading.js?v=20261221-luz-1"></script>
 <script src="frontend/correlation-intelligence-model.js?v=20261221-corr-fix-1"></script>
 <script src="frontend/correlation-intelligence.js?v=20261221-corr-fix-1"></script>
-<link rel="stylesheet" href="frontend/ninja-theme-complete.css?v=20261222-radar-contrast-2" />
-<link rel="stylesheet" href="frontend/ninja-design-system.css?v=20261227-gm-v1" />
+<link rel="stylesheet" href="frontend/ninja-theme-complete.css?v=20261229-today-source-1" />
+<link rel="stylesheet" href="frontend/ninja-design-system.css?v=20261227-gm-v7" />
 <link rel="stylesheet" href="frontend/platform-access.css?v=20261226-pa-v2" />
 <script src="frontend/platform-access-model.js?v=20261226-pa-v2"></script>
 <script src="frontend/platform-access.js?v=20261226-pa-v2"></script>
-<link rel="stylesheet" href="frontend/yin-yang-atmosphere.css?v=20261212-7" />
-<link rel="stylesheet" href="frontend/yin-yang-integration.css?v=20261220-zen-bg-6" />
-<link rel="stylesheet" href="frontend/habits-master-path.css?v=20261216-black-1" />
+<link rel="stylesheet" href="frontend/yin-yang-atmosphere.css?v=20261228-mission-ninja-5" />
+<link rel="stylesheet" href="frontend/yin-yang-integration.css?v=20261228-mission-ninja-5" />
+<link rel="stylesheet" href="frontend/habits-master-path.css?v=20261228-habits-v4" />
 <link rel="stylesheet" href="frontend/new-trade-scenario-identity.css?v=20261216-3" />
 </body></html>
 

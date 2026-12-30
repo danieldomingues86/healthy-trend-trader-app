@@ -225,12 +225,119 @@
     return null;
   }
 
+  const MIN_RELIABLE_SAMPLE_DAYS = 15;
+
+  function formatBenchmarkName(benchmarkLabel = 'IBOV') {
+    const code = String(benchmarkLabel || 'IBOV').trim();
+    const upper = code.toUpperCase();
+    if (upper === 'IBOV' || upper === 'IBOVESPA') return 'Ibovespa';
+    if (upper === 'QQQ' || upper === 'NDX') return 'Nasdaq-100 (QQQ)';
+    return code;
+  }
+
+  /**
+   * Avalia o estado operacional do modal de Resiliência sem inventar métricas.
+   * Retorna: 'loading' | 'error' | 'no_data' | 'insufficient_sample' | 'ready'
+   */
+  function evaluateModalState(res, options = {}) {
+    if (options.loading) return 'loading';
+    if (options.error) return 'error';
+    if (!res || typeof res !== 'object') return 'no_data';
+
+    const hasNumericMetrics = Number.isFinite(Number(res.outperformance))
+      && Number.isFinite(Number(res.beatRate))
+      && Number.isFinite(Number(res.avgAssetDrop))
+      && Number.isFinite(Number(res.avgBenchDrop));
+
+    if (!hasNumericMetrics) return 'no_data';
+
+    const sampleDays = Number(res.matchedDays ?? res.marketDownDays ?? 0);
+    const minSample = Number.isFinite(Number(options.minReliableSample))
+      ? Number(options.minReliableSample)
+      : MIN_RELIABLE_SAMPLE_DAYS;
+
+    if (sampleDays > 0 && sampleDays < minSample) {
+      return 'insufficient_sample';
+    }
+    if (sampleDays <= 0 && res.matchedDays !== undefined) {
+      return 'no_data';
+    }
+    return 'ready';
+  }
+
+  /**
+   * Gera leitura analítica curta, objetiva e estritamente derivada dos dados reais.
+   * Nunca sugere compra/venda, nunca atribui causalidade sem evidência.
+   */
+  function buildObjectiveReading(res, symbol = '', benchmarkLabel = 'IBOV') {
+    if (!res || typeof res !== 'object') {
+      return 'Não existem dados suficientes para este ativo no período selecionado.';
+    }
+    const sym = String(symbol || 'O ativo').trim().toUpperCase();
+    const benchName = formatBenchmarkName(res.benchmark || benchmarkLabel);
+    const assetDrop = Number(res.avgAssetDrop);
+    const benchDrop = Number(res.avgBenchDrop);
+    const outperf = Number(res.outperformance);
+
+    if (!Number.isFinite(assetDrop) || !Number.isFinite(benchDrop) || !Number.isFinite(outperf)) {
+      return 'Não existem dados suficientes para este ativo no período selecionado.';
+    }
+
+    const assetFmt = formatPercent(assetDrop);
+    const benchFmt = formatPercent(benchDrop);
+    const diffFmt = formatOutperformance(outperf);
+
+    if (assetDrop > 0 && outperf > 0.15) {
+      return `Durante os períodos de queda analisados, ${sym} registrou variação média positiva (${assetFmt}) frente à retração média do ${benchName} (${benchFmt}), com diferença relativa de ${diffFmt}, indicando menor sensibilidade negativa nessas condições.`;
+    }
+    if (outperf > 0.15) {
+      return `Durante os períodos de queda analisados, ${sym} apresentou retração média inferior à do ${benchName} (${assetFmt} contra ${benchFmt}, diferença de ${diffFmt}), indicando menor sensibilidade negativa nessas condições.`;
+    }
+    if (outperf < -0.15) {
+      return `Durante os períodos de queda analisados, ${sym} apresentou retração média superior à do ${benchName} (${assetFmt} contra ${benchFmt}, diferença de ${diffFmt}), indicando maior sensibilidade negativa nessas condições.`;
+    }
+    return `Durante os períodos de queda analisados, ${sym} apresentou retração média próxima à do ${benchName} (${assetFmt} contra ${benchFmt}, diferença de ${diffFmt}), acompanhando o comportamento médio do índice nessas condições.`;
+  }
+
+  /**
+   * Calcula geometria proporcional em escala comum para comparação visual do ativo vs. benchmark.
+   * Os valores do gráfico usam exatamente avgAssetDrop e avgBenchDrop (zero recálculo independente).
+   */
+  function computeComparativeScale(avgAssetDrop, avgBenchDrop) {
+    const a = Number(avgAssetDrop);
+    const b = Number(avgBenchDrop);
+    const safeA = Number.isFinite(a) ? a : 0;
+    const safeB = Number.isFinite(b) ? b : 0;
+    const maxMag = Math.max(Math.abs(safeA), Math.abs(safeB), 0.5);
+    // Margem confortável de 15% na escala comum para legibilidade
+    const scaleMax = Number((maxMag * 1.15).toFixed(2));
+    const hasPositive = safeA > 0 || safeB > 0;
+    const toPct = (v) => Math.min(100, Math.max(4, Number(((Math.abs(v) / scaleMax) * 100).toFixed(1))));
+
+    return {
+      assetValue: safeA,
+      benchValue: safeB,
+      scaleMax,
+      hasPositive,
+      assetWidthPct: toPct(safeA),
+      benchWidthPct: toPct(safeB),
+      assetIsPositive: safeA >= 0,
+      benchIsPositive: safeB >= 0,
+      assetFellMore: safeA < safeB
+    };
+  }
+
   return {
     TIERS,
     TOOLTIPS,
+    MIN_RELIABLE_SAMPLE_DAYS,
     getScoreTier,
     formatOutperformance,
     formatPercent,
+    formatBenchmarkName,
+    evaluateModalState,
+    buildObjectiveReading,
+    computeComparativeScale,
     getInterpretation,
     calculate,
     filterByResilienceTier,

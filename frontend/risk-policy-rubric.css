@@ -41,3 +41,328 @@
 body[data-theme="black"] .risk-policy-shell .risk-policy-quality:has(.risk-weight-total.invalid) {
   background: linear-gradient(135deg, rgba(137, 38, 35, .42), rgba(68, 22, 21, .55));
 }
+
+/* =========================================================================
+   TEMA BLACK — COBERTURA COMPLETA DE #riskpolicy
+   Sobrescreve estilos inline claros e regras de ninja-theme-complete.css
+   sem alterar o tema White.
+   ========================================================================= */
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-policy-shell {
+  background: #101116 !important;
+  border: 1px solid #272830 !important;
+  color: #f4f4f5 !important;
+}
+
+/* Cabeçalho e Fórmula Central */
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-policy-heading > div:first-child > span {
+  color: #4ade80 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-policy-heading h3 {
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-policy-heading p {
+  color: #a1a1aa !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-policy-formula {
+  background: #1b1d24 !important;
+  border: 1px solid #333746 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-policy-formula small {
+  color: #dfc070 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-policy-formula b {
+  color: #f4f4f5 !important;
+}
+
+/* Todos os blocos principais (1–7) */
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-policy-block,
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-policy-profile,
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-policy-grades,
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-policy-quality,
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-policy-atr-volatility,
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-policy-volatility-trading,
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-policy-cycle {
+  background: #14151a !important;
+  border: 1px solid #272830 !important;
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-block-title > span {
+  background: #15803d !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-block-title h4 {
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-block-title p {
+  color: #a1a1aa !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-rubric-suggestion {
+  color: #d4d4d8 !important;
+}
+
+/* Bloco 1 & 2 — Cards de perfil e grades */
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-profile-card,
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-grade-card,
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-weight-item {
+  background: #1a1c22 !important;
+  border: 1px solid #2e313d !important;
+  color: #f4f4f5 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-profile-card.active {
+  background: linear-gradient(180deg, rgba(22, 163, 74, 0.11) 0%, #171d1a 100%) !important;
+  border-color: rgba(34, 197, 94, 0.58) !important;
+  box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.22) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-profile-card > b,
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-grade-card > b,
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-grade-card b {
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-profile-card small,
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-grade-card span {
+  color: #a1a1aa !important;
+}
+
+/* Campos e rótulos dentro da shell */
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-policy-shell .field label {
+  color: #b4b4bd !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-policy-shell .field input,
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-policy-shell .field select {
+  background: #0e1015 !important;
+  border: 1px solid #353846 !important;
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-policy-shell .field input:disabled,
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-policy-shell .field select:disabled {
+  background: #14161c !important;
+  border-color: #272934 !important;
+  color: #71717a !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-policy-shell .field small {
+  color: #8f96a3 !important;
+}
+
+/* Bloco 3 — Barra de validação de pesos */
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-weight-total {
+  border-radius: 10px !important;
+  padding: 10px 14px !important;
+  border: 1px solid #2e313d !important;
+  background: #1a1c22 !important;
+  color: #e4e4e7 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-weight-total.valid {
+  background: rgba(22, 163, 74, 0.14) !important;
+  border-color: rgba(34, 197, 94, 0.36) !important;
+  color: #d4d4d8 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-weight-total.valid b,
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-weight-total.valid small {
+  color: #86efac !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-weight-total.invalid {
+  background: rgba(220, 38, 38, 0.14) !important;
+  border-color: rgba(239, 68, 68, 0.38) !important;
+  color: #fecaca !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-weight-total.invalid b,
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-weight-total.invalid small {
+  color: #fca5a5 !important;
+}
+
+/* Bloco 4 — Faixas de Volatilidade (ATR) */
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-atr-bands-card {
+  background: #1a1c22 !important;
+  border: 1px solid #2e313d !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-atr-band-row.band-green {
+  background: rgba(22, 163, 74, 0.12) !important;
+  border-color: rgba(34, 197, 94, 0.34) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-atr-band-row.band-yellow {
+  background: rgba(234, 179, 8, 0.12) !important;
+  border-color: rgba(234, 179, 8, 0.34) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-atr-band-row.band-red {
+  background: rgba(220, 38, 38, 0.12) !important;
+  border-color: rgba(239, 68, 68, 0.34) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-atr-band-badge.state-green {
+  color: #86efac !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-atr-band-badge.state-yellow {
+  color: #fde047 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-atr-band-badge.state-red {
+  color: #fca5a5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-atr-band-desc,
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-atr-inclusive,
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-atr-note {
+  color: #a1a1aa !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-atr-note.is-invalid {
+  color: #fca5a5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-atr-band-rule {
+  color: #d4d4d8 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-atr-bound {
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-atr-input-wrap {
+  background: #0e1015 !important;
+  border: 1px solid #353846 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-atr-input-wrap:focus-within {
+  border-color: #22c55e !important;
+  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-atr-input {
+  background: transparent !important;
+  border: none !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-atr-input-wrap .unit {
+  color: #a1a1aa !important;
+}
+
+/* Itens de Ciclo de Mercado (caso exibidos) */
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-cycle-item {
+  background: #1a1c22 !important;
+  border-color: #2e313d !important;
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-cycle-item small {
+  color: #a1a1aa !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-cycle-item.healthy {
+  background: rgba(22, 163, 74, 0.14) !important;
+  border-color: rgba(34, 197, 94, 0.36) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-cycle-item.improving {
+  background: rgba(132, 204, 22, 0.12) !important;
+  border-color: rgba(132, 204, 22, 0.34) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-cycle-item.transition {
+  background: rgba(234, 179, 8, 0.12) !important;
+  border-color: rgba(234, 179, 8, 0.34) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-cycle-item.defensive {
+  background: rgba(249, 115, 22, 0.12) !important;
+  border-color: rgba(249, 115, 22, 0.34) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-cycle-item.riskOff {
+  background: rgba(220, 38, 38, 0.14) !important;
+  border-color: rgba(239, 68, 68, 0.36) !important;
+}
+
+/* Nota Peel-Off (.wealth-note) */
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-policy-shell .wealth-note {
+  background: rgba(223, 192, 112, 0.1) !important;
+  border: 1px solid rgba(223, 192, 112, 0.28) !important;
+  color: #e7d9b0 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy .risk-policy-shell .wealth-note b {
+  color: #f6e6b8 !important;
+}
+
+/* Seção Monte Carlo (#riskPolicyRorSection) */
+html[data-theme="black"] body[data-theme="black"] #riskpolicy #riskPolicyRorSection.ror-embedded-card {
+  background: #14151a !important;
+  border: 1px solid #272830 !important;
+  color: #f4f4f5 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy #riskPolicyRorSection h3 {
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy #riskPolicyRorSection span,
+html[data-theme="black"] body[data-theme="black"] #riskpolicy #riskPolicyRorSection p {
+  color: #a1a1aa !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy #riskPolicyRorSection label {
+  color: #d4d4d8 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy #riskPolicyRorSection .ror-banner-btn {
+  background: #1e2028 !important;
+  border: 1px solid #3b3f4f !important;
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy #riskPolicyRorSection .ror-banner-btn:hover {
+  background: #272a36 !important;
+  border-color: #22c55e !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy #riskPolicyRorSection .ror-input-group {
+  background: #0e1015 !important;
+  border: 1px solid #353846 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy #riskPolicyRorSection .ror-input-group input {
+  background: transparent !important;
+  border: none !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy #riskPolicyRorSection .ror-input-group span {
+  color: #a1a1aa !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy #riskPolicyRorSection .ror-recalc-btn {
+  background: #16a34a !important;
+  border: 1px solid #22c55e !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #riskpolicy #riskPolicyRorSection .ror-recalc-btn:hover {
+  background: #15803d !important;
+}

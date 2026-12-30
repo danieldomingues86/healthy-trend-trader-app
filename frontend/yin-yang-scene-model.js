@@ -135,8 +135,8 @@
       fetchPriority: 'auto',
       cleanArea: 'base limpa para etapas e leitura do propósito',
       assets: Object.freeze({
-        white: 'assets/mission/mission-hero-luz.jpg',
-        black: 'assets/mission/mission-hero-sombra.jpg'
+        white: 'assets/mission/mission-hero-luz-v2.jpg',
+        black: 'assets/mission/mission-hero-sombra-v2.jpg'
       })
     }),
     tradertraining: Object.freeze({

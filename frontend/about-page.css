@@ -1,11 +1,11 @@
 /* =========================================================================
-   HEALTHY TREND TRADER — ABOUT PAGE (FULL-WIDTH & MULTI-SCREEN FIDELITY)
-   Pure atmospheric dark green / gold palette matching the reference image.
+   HEALTHY TREND TRADER — TELA SOBRE (INSTITUCIONAL)
+   Paleta exclusiva: Preto, Branco, Grafite e Dourado.
+   Temas suportados: Black e White.
+   Narrativa: IDENTIDADE → FILOSOFIA → MÉTODO → HISTÓRIA → AUTORIA → RODAPÉ
    ========================================================================= */
 
-/* ── 1. GLOBAL OVERRIDES FOR THE ABOUT ROUTE ────────────────────────────── */
-
-/* Hide market focus banner ("Seu plano já está registrado") on the About route */
+/* Hide market focus banner on About route */
 body:has(#about.active) #marketFocusGuard,
 body:has(#about.page.active) #marketFocusGuard {
   display: none !important;
@@ -14,634 +14,790 @@ body:has(#about.page.active) #marketFocusGuard {
   height: 0 !important;
 }
 
-/* Ensure full width and deep green background without any beige margins */
-body:has(#about.active) {
-  background: #07150e !important;
-}
-
-body:has(#about.active) .main {
-  background: #07150e !important;
-}
-
 body:has(#about.active) .content {
   max-width: none !important;
   width: 100% !important;
   margin: 0 !important;
   padding: 0 !important;
-  background: #07150e !important;
+  overflow-x: clip;
 }
-
-/* ── 2. TOPBAR THEME INTEGRATION ────────────────────────────────────────── */
-
-/* Topbar & navigation are managed authoritatively by sidebar-navigation.css for both themes */
-
-/* ── 3. PAGE CONTAINER & FULL-WIDTH WRAPPER ─────────────────────────────── */
 
 #about.page.active {
   display: block !important;
   width: 100% !important;
   max-width: none !important;
   margin: 0 !important;
-  padding: 0 0 50px 0 !important;
-  min-height: calc(100vh - 78px) !important;
-  background:
-    radial-gradient(ellipse at 76% 8%, rgba(43, 91, 57, 0.28), transparent 43%),
-    radial-gradient(ellipse at 48% 46%, rgba(16, 58, 37, 0.2), transparent 48%),
-    linear-gradient(145deg, #06130d 0%, #071b12 48%, #04120c 100%) !important;
-  color: #d6ded8 !important;
+  padding: 0 0 42px !important;
+  min-height: calc(100vh - 68px) !important;
   box-sizing: border-box !important;
 }
 
-/* Fluid wrapper without rigid max-width, occupying full width like reference */
 .about-wrapper {
-  --about-composition-width: 1580px;
-  --about-content-gutter: clamp(22px, 2.2vw, 42px);
+  --about-max-w: min(1680px, 94vw);
+  --about-gutter: clamp(18px, 2.5vw, 44px);
+  --about-gold: #c8a84e;
+  --about-gold-bright: #e0c36c;
+  --about-gold-soft: rgba(200, 168, 78, 0.14);
+  --about-gold-border: rgba(200, 168, 78, 0.34);
   width: 100%;
-  max-width: none;
   margin: 0;
-  padding: 0 0 40px;
+  padding: 0;
   box-sizing: border-box;
 }
 
 .about-content {
-  width: min(calc(100% - (2 * var(--about-content-gutter))), var(--about-composition-width));
+  width: min(calc(100% - (2 * var(--about-gutter))), var(--about-max-w));
   margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(32px, 4vh, 50px);
 }
 
-/* ── 4. HERO SECTION ────────────────────────────────────────────────────── */
-
-.about-hero {
+/* ── SEÇÃO 01 — HERO INSTITUCIONAL ──────────────────────────────────────── */
+#about .about-hero {
   position: relative;
   width: 100%;
-  min-height: clamp(510px, 57vh, 680px);
-  margin-bottom: clamp(24px, 3vh, 38px);
-  box-sizing: border-box;
+  min-height: clamp(370px, 43vh, 490px);
+  margin-bottom: clamp(28px, 3.6vh, 42px);
   overflow: hidden;
-  background:
-    radial-gradient(ellipse at 68% 38%, rgba(58, 122, 76, 0.3), transparent 34%),
-    radial-gradient(ellipse at 50% 88%, rgba(195, 152, 60, 0.09), transparent 30%),
-    linear-gradient(105deg, #05110c 0%, #071b12 42%, #0a2618 66%, #04110b 100%);
-  border-bottom: 1px solid rgba(200, 168, 78, 0.16);
-}
-
-.about-hero::before,
-.about-hero::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.about-hero::before {
-  opacity: .5;
-  background:
-    radial-gradient(ellipse at 22% 35%, rgba(44, 111, 70, .18), transparent 35%),
-    linear-gradient(118deg, transparent 24%, rgba(90, 139, 86, .08) 47%, transparent 68%);
-  filter: blur(2px);
-}
-
-.about-hero::after {
-  background:
-    linear-gradient(90deg, rgba(4,15,10,.5), transparent 22%, transparent 78%, rgba(4,15,10,.3)),
-    linear-gradient(0deg, #06150f 0%, transparent 13%, transparent 86%, rgba(2,10,7,.42) 100%);
-}
-
-.about-hero-stage {
-  position: relative;
-  z-index: 1;
   display: flex;
   align-items: center;
-  width: min(calc(100% - (2 * var(--about-content-gutter))), var(--about-composition-width));
-  min-height: inherit;
-  margin-inline: auto;
-  isolation: isolate;
+  border-bottom: 1px solid var(--about-gold-border);
+  box-sizing: border-box;
 }
 
-.about-hero-stage::after {
-  content: "";
+#about .about-hero-art {
   position: absolute;
-  z-index: -1;
-  inset: 0;
+  inset: 0 0 0 28%;
+  z-index: 0;
+  background: url('../assets/about-bull-art.png') right center / contain no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.25) 14%, #000 38%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.25) 14%, #000 38%, #000 100%);
   pointer-events: none;
-  background:
-    linear-gradient(90deg, #05110cf7 0%, #05110ce5 28%, rgba(5,17,12,.58) 46%, rgba(5,17,12,.07) 68%, rgba(5,17,12,.03) 100%),
-    radial-gradient(ellipse at 58% 13%, rgba(117, 181, 112, .18), transparent 31%);
 }
 
-.about-hero-art {
+#about .about-hero-scrim {
   position: absolute;
-  z-index: -2;
-  inset: -7% -1% -9% 27%;
-  display: block;
-  background: url('../assets/about-bull-art.png') right center / cover no-repeat;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.16) 9%, #000 30%, #000 100%);
-  mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.16) 9%, #000 30%, #000 100%);
-  filter: saturate(.96) contrast(1.05);
-  transform: scale(1.045);
-  transform-origin: right center;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
 }
 
-.about-hero-content {
+#about .about-hero::before,
+#about .about-hero::after,
+#about .about-hero-stage::after {
+  content: none !important;
+  display: none !important;
+}
+
+#about .about-hero-stage {
   position: relative;
   z-index: 2;
-  width: 100%;
-  max-width: min(850px, 55vw);
-  padding: clamp(24px, 4vh, 54px) clamp(6px, .7vw, 12px);
+  width: min(calc(100% - (2 * var(--about-gutter))), var(--about-max-w));
+  margin-inline: auto;
+  padding: clamp(34px, 4.5vh, 56px) 0;
+  box-sizing: border-box;
 }
 
-.about-hero-kicker {
+#about .about-hero-content {
+  max-width: min(740px, 56vw);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+#about .about-hero-kicker {
   display: flex;
   align-items: center;
-  gap: 18px;
-  width: min(100%, 720px);
-  margin-bottom: clamp(22px, 3vh, 34px);
-  color: #e6e7df;
-  font-size: 12px;
+  gap: 14px;
+  max-width: 520px;
+  margin-bottom: 16px;
+  font-size: 11px;
   font-weight: 800;
-  letter-spacing: .16em;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
 }
 
-.about-hero-kicker i {
+#about .about-hero-kicker i {
   flex: 1;
   height: 1px;
-  background: linear-gradient(90deg, rgba(200,168,78,.55), rgba(200,168,78,.05));
+  background: linear-gradient(90deg, rgba(200, 168, 78, 0.65), transparent);
 }
 
-/* Brand Header */
-.about-brand-header {
+#about .about-brand-header {
   display: flex;
-  align-items: flex-start;
-  gap: clamp(14px, 1.4vw, 20px);
-  margin-bottom: 6px;
+  align-items: center;
+  gap: clamp(14px, 1.3vw, 20px);
 }
 
-.about-brand-icon {
-  width: clamp(74px, 5.8vw, 108px);
-  height: clamp(66px, 5.2vw, 96px);
+#about .about-brand-icon {
+  width: clamp(56px, 4.4vw, 76px);
+  height: clamp(50px, 4vw, 68px);
   flex-shrink: 0;
-  margin-top: 4px;
 }
 
-.about-brand-icon svg {
+#about .about-brand-icon svg {
   width: 100%;
   height: 100%;
   display: block;
 }
 
-.about-brand-text {
+#about .about-brand-text {
   display: flex;
   flex-direction: column;
-  line-height: 0.92;
+  line-height: 0.94;
 }
 
-.about-title-healthy {
-  font-size: clamp(54px, 4.65vw, 88px);
+#about .about-title-healthy,
+#about .about-title-trend,
+#about .about-title-trader {
+  font-size: clamp(38px, 3.6vw, 62px);
   font-weight: 900;
-  letter-spacing: 0.07em;
-  color: #f2ede4;
+  letter-spacing: 0.055em;
   text-transform: uppercase;
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
 }
 
-.about-title-bottom {
+#about .about-title-bottom {
   display: flex;
-  gap: clamp(10px, 1vw, 14px);
+  gap: clamp(10px, 1vw, 16px);
 }
 
-.about-title-trend {
-  font-size: clamp(54px, 4.65vw, 88px);
-  font-weight: 900;
-  letter-spacing: 0.07em;
-  color: #4db374;
-  text-transform: uppercase;
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+#about .about-title-trend {
+  color: var(--about-gold) !important;
 }
 
-.about-title-trader {
-  font-size: clamp(54px, 4.65vw, 88px);
-  font-weight: 900;
-  letter-spacing: 0.07em;
-  color: #d4bc6a;
-  text-transform: uppercase;
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
-}
-
-/* Tagline */
-.about-tagline {
-  font-size: clamp(13px, 1.02vw, 17px);
-  font-weight: 750;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: #c8a84e;
-  margin-top: 17px;
-  margin-bottom: 22px;
-}
-
-/* Description */
-.about-desc {
-  font-size: clamp(15px, 1.06vw, 18px);
-  line-height: 1.72;
-  color: #a4b8ac;
-  max-width: 620px;
-  margin: 0 0 26px 0;
-}
-
-/* Quote */
-.about-quote {
-  margin: 0;
-  padding: 14px 0 14px clamp(18px, 1.5vw, 24px);
-  border-left: 3.5px solid #c8a84e;
-  font-family: 'Georgia', 'Times New Roman', serif;
-  font-style: italic;
-  font-size: clamp(18px, 1.34vw, 23px);
-  line-height: 1.65;
-  color: #e5d7ad;
-  max-width: 590px;
-}
-
-/* ── 5. SECTION HEADERS & DIVIDERS ──────────────────────────────────────── */
-
-.about-section-header {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  margin: clamp(28px, 3vh, 38px) 0 clamp(20px, 2.4vh, 28px);
-  width: 100%;
-}
-
-.about-section-title {
-  font-size: clamp(12px, 0.84vw, 14px);
-  font-weight: 800;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: #c8a84e;
-  white-space: nowrap;
-}
-
-.about-section-line {
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, rgba(200, 168, 78, 0.45) 0%, rgba(200, 168, 78, 0.1) 85%, transparent 100%);
-}
-
-/* ── 6. A FILOSOFIA (5 Columns, Full-Width Fluid) ───────────────────────── */
-
-.about-philosophy-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: clamp(14px, 2vw, 34px);
-  margin-bottom: clamp(30px, 4vh, 46px);
-  width: 100%;
-}
-
-/* ── 7. O MÉTODO (8 Columns, Full-Width Fluid) ──────────────────────────── */
-
-.about-method-grid {
-  display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  gap: clamp(10px, 1.25vw, 22px);
-  margin-bottom: clamp(30px, 4vh, 46px);
-  width: 100%;
-}
-
-/* ── Shared Item Box for Filosofia & Método ─────────────────────────────── */
-
-.about-icon-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: 10px 5px;
-}
-
-.about-icon-box {
-  width: clamp(54px, 3.75vw, 68px);
-  height: clamp(54px, 3.75vw, 68px);
-  border-radius: 14px;
-  border: 1px solid rgba(200, 168, 78, 0.32);
-  background: rgba(200, 168, 78, 0.04);
-  display: grid;
-  place-items: center;
+#about .about-tagline {
+  margin-top: 14px;
   margin-bottom: 14px;
-  transition: border-color 0.2s, background 0.2s, transform 0.2s;
+  font-size: clamp(11px, 0.88vw, 13.5px);
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--about-gold) !important;
 }
 
-.about-icon-box:hover {
-  border-color: rgba(200, 168, 78, 0.7);
-  background: rgba(200, 168, 78, 0.09);
-  transform: translateY(-2px);
+#about .about-desc {
+  margin: 0 0 18px;
+  max-width: 590px;
+  font-size: clamp(14px, 1vw, 16.5px);
+  line-height: 1.62;
 }
 
-.about-icon-box svg {
-  display: block;
-  width: clamp(26px, 1.75vw, 32px);
-  height: clamp(26px, 1.75vw, 32px);
-}
-
-.about-philosophy-grid .about-icon-label {
-  font-size: clamp(13px, 0.93vw, 15px);
-  font-weight: 600;
-  color: #d6ded8;
-  line-height: 1.45;
-  text-align: center;
-}
-
-.about-method-grid .about-icon-label {
-  font-size: clamp(12px, 0.83vw, 13.5px);
-  font-weight: 600;
-  color: #d6ded8;
-  line-height: 1.4;
-  text-align: center;
-}
-
-/* ── 8. BOTTOM GRID: A HISTÓRIA + CRIADO POR ────────────────────────────── */
-
-.about-bottom-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(32px, 4vw, 64px);
-  margin-top: 10px;
-  margin-bottom: 38px;
-  width: 100%;
-}
-
-.about-bottom-col {
-  display: flex;
-  flex-direction: column;
-}
-
-.about-history-content {
-  padding-right: clamp(16px, 2vw, 32px);
-}
-
-.about-history-content p {
-  font-size: clamp(13.5px, 0.95vw, 15px);
-  line-height: 1.8;
-  color: #a4b8ac;
-  margin: 0 0 16px 0;
-}
-
-.about-creator-content {
-  display: flex;
-  align-items: center;
-  gap: clamp(16px, 1.5vw, 24px);
-  margin-top: 6px;
-  flex-wrap: nowrap;
-}
-
-.about-monogram-circle {
-  width: clamp(64px, 4.5vw, 76px);
-  height: clamp(64px, 4.5vw, 76px);
-  border-radius: 50%;
-  border: 1.8px solid rgba(200, 168, 78, 0.5);
-  background: rgba(200, 168, 78, 0.04);
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-}
-
-.about-monogram-text {
-  font-family: 'Georgia', 'Times New Roman', serif;
+#about .about-quote {
+  margin: 0;
+  padding: 8px 0 8px 18px;
+  border-left: 3px solid var(--about-gold) !important;
+  max-width: 590px;
+  font-family: Georgia, 'Times New Roman', serif;
   font-style: italic;
-  font-size: clamp(26px, 2vw, 32px);
-  font-weight: 700;
-  color: #c8a84e;
-  line-height: 1;
+  font-size: clamp(15px, 1.08vw, 18.5px);
+  line-height: 1.55;
 }
 
-.about-creator-details {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  flex-shrink: 0;
-}
-
-.about-creator-name {
-  font-size: clamp(16.5px, 1.2vw, 19px);
-  font-weight: 750;
-  color: #f2ede4;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-}
-
-.about-creator-tag {
-  font-size: clamp(10px, 0.75vw, 11px);
-  font-weight: 750;
-  letter-spacing: 0.20em;
-  text-transform: uppercase;
-  color: #c8a84e;
-  white-space: nowrap;
-}
-
-.about-creator-pillars {
-  margin-left: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  text-align: right;
-  flex-shrink: 0;
-}
-
-.about-creator-pillars div {
-  font-size: clamp(9.5px, 0.72vw, 11px);
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #6e8677;
-  white-space: nowrap;
-}
-
-/* ── 9. FOOTER ──────────────────────────────────────────────────────────── */
-
-.about-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 22px;
-  border-top: 1px solid rgba(200, 168, 78, 0.18);
-  font-size: clamp(10.5px, 0.78vw, 11.5px);
-  color: #798e82;
+/* ── CABEÇALHOS DE SEÇÃO ────────────────────────────────────────────────── */
+#about .about-section {
   width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
 }
 
-.about-footer-left {
+#about .about-section-head {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 8px;
 }
 
-.about-footer-sep {
+#about .about-section-kicker {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+#about .about-section-title {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--about-gold) !important;
+  white-space: nowrap;
+}
+
+#about .about-section-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(200, 168, 78, 0.48), rgba(200, 168, 78, 0.08) 80%, transparent) !important;
+}
+
+#about .about-section-heading {
+  margin: 0;
+  font-size: clamp(20px, 1.7vw, 27px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+/* ── SEÇÃO 02 — NOSSA FILOSOFIA (5 PRINCÍPIOS HORIZONTAIS) ─────────────── */
+#about .about-philosophy-band {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+#about .about-principle-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 24px 16px 22px;
+  position: relative;
+}
+
+#about .about-principle-item:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 1px;
+}
+
+#about .about-principle-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--about-gold-border);
+  background: var(--about-gold-soft);
+  color: var(--about-gold);
+  display: grid;
+  place-items: center;
+  margin-bottom: 13px;
+}
+
+#about .about-principle-title {
+  margin: 0 0 7px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.35;
+}
+
+#about .about-principle-desc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  max-width: 210px;
+}
+
+/* ── SEÇÃO 03 — O MÉTODO (3 PILARES COM IMAGENS CINEMATOGRÁFICAS) ───────── */
+#about .about-pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 1.6vw, 24px);
+}
+
+#about .about-pillar-card {
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#about .about-pillar-card:hover {
+  transform: translateY(-2px);
+}
+
+#about .about-pillar-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #08110c;
+}
+
+#about .about-pillar-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+#about .about-pillar-card:hover .about-pillar-media img {
+  transform: scale(1.03);
+}
+
+#about .about-pillar-media-fade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(6, 12, 9, 0.14) 0%, rgba(6, 12, 9, 0.04) 48%, rgba(6, 12, 9, 0.72) 100%);
+  pointer-events: none;
+}
+
+#about .about-pillar-num {
+  position: absolute;
+  left: 16px;
+  top: 14px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(10, 14, 12, 0.78);
+  border: 1px solid rgba(200, 168, 78, 0.5);
+  color: #e0c36c;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  backdrop-filter: blur(4px);
+}
+
+#about .about-pillar-body {
+  padding: 20px 22px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1 1 auto;
+}
+
+#about .about-pillar-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+#about .about-pillar-desc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.58;
+  flex: 1 1 auto;
+}
+
+#about .about-pillar-tags {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 12px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+#about .about-pillar-tags li {
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  border: 1px solid var(--about-gold-border);
+  background: var(--about-gold-soft);
+}
+
+/* ── SEÇÃO 04 — NOSSA HISTÓRIA & NOSSA MISSÃO (2 COLUNAS) ───────────────── */
+#about .about-story-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(24px, 3vw, 48px);
+}
+
+#about .about-story-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+#about .about-editorial-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.75;
+  max-width: 64ch;
+}
+
+#about .about-mission-tagline {
+  margin: 4px 0 0;
+  padding-left: 16px;
+  border-left: 3px solid var(--about-gold);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* ── SEÇÃO 05 — CRIADO POR (EDITORIAL) ──────────────────────────────────── */
+#about .about-founder-panel {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 2.2vw, 32px);
+  padding: clamp(22px, 2.4vw, 30px);
+  border-radius: 18px;
+}
+
+#about .about-monogram-circle {
+  width: clamp(72px, 5vw, 88px);
+  height: clamp(72px, 5vw, 88px);
+  border-radius: 50%;
+  border: 2px solid var(--about-gold);
+  background: var(--about-gold-soft);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+#about .about-monogram-text {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: clamp(28px, 2.2vw, 36px);
+  font-weight: 700;
+  color: var(--about-gold);
+  line-height: 1;
+}
+
+#about .about-founder-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  max-width: 780px;
+}
+
+#about .about-founder-name {
+  margin: 0;
+  font-size: clamp(22px, 1.6vw, 27px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+#about .about-founder-role {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--about-gold);
+}
+
+#about .about-founder-bio {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.68;
+}
+
+/* ── SEÇÃO 06 — RODAPÉ INSTITUCIONAL ────────────────────────────────────── */
+#about .about-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-top: 22px;
+  border-top: 1px solid rgba(200, 168, 78, 0.22);
+  font-size: 11.5px;
+}
+
+#about .about-footer-left,
+#about .about-footer-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+#about .about-footer-sep {
   opacity: 0.35;
 }
 
-.about-footer-right {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.about-footer-right a {
-  color: #798e82;
+#about .about-footer-right a {
   text-decoration: none;
-  transition: color 0.2s;
+  font-weight: 600;
+  transition: color 0.16s ease;
 }
 
-.about-footer-right a:hover {
-  color: #c8a84e;
+#about .about-footer-right a:hover {
+  color: var(--about-gold) !important;
 }
 
-.about-footer-globe {
+#about .about-footer-globe {
   display: inline-flex;
   align-items: center;
-  margin-left: 6px;
-  opacity: 0.75;
+  color: var(--about-gold);
 }
 
-/* ── 10. RESPONSIVE ADAPTATIONS ─────────────────────────────────────────── */
-
-@media (min-width: 1800px) {
-  .about-hero-art {
-    background-size: auto 112%;
-  }
+/* ==========================================================================
+   TEMA BLACK (Preto, grafite e dourado)
+   ========================================================================== */
+html[data-theme="black"] body[data-theme="black"]:has(#about.active),
+html[data-theme="black"] body[data-theme="black"]:has(#about.active) .main,
+html[data-theme="black"] body[data-theme="black"]:has(#about.active) .content,
+html[data-theme="black"] body[data-theme="black"] #about.page.active {
+  background: #0d0e11 !important;
+  color: #f4f4f5 !important;
 }
 
-/* 15-inch common laptops (~1366px - 1440px): Ensure spacious clean fit */
-@media (max-width: 1440px) {
-  .about-hero {
-    min-height: 480px;
-  }
-
-  .about-hero-art { left: 25%; }
-
-  .about-method-grid {
-    gap: 8px;
-  }
+html[data-theme="black"] body[data-theme="black"] #about .about-hero {
+  background: #06130d !important;
+  border-bottom-color: rgba(200, 168, 78, 0.28) !important;
 }
 
-/* Compact screens and tablets */
-@media (max-width: 1100px) {
-  .about-hero {
-    min-height: 460px;
-  }
-
-  .about-hero-art {
-    inset: -3% -10% -4% 22%;
-    opacity: .78;
-  }
-
-  .about-hero-stage::after {
-    background:
-      linear-gradient(90deg, #05110cf7 0%, #05110eea 37%, rgba(5,17,12,.62) 59%, rgba(5,17,12,.18) 100%),
-      radial-gradient(ellipse at 58% 13%, rgba(117, 181, 112, .14), transparent 31%);
-  }
-
-  .about-philosophy-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  .about-method-grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
+html[data-theme="black"] body[data-theme="black"] #about .about-hero-scrim {
+  background: linear-gradient(90deg, rgba(10, 11, 13, 0.98) 0%, rgba(10, 11, 13, 0.92) 44%, rgba(10, 11, 13, 0.32) 60%, rgba(10, 11, 13, 0) 76%);
 }
 
-@media (max-width: 860px) {
+html[data-theme="black"] body[data-theme="black"] #about .about-hero-kicker {
+  color: #a1a1aa !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #about .about-title-healthy,
+html[data-theme="black"] body[data-theme="black"] #about .about-title-trader,
+html[data-theme="black"] body[data-theme="black"] #about .about-section-heading,
+html[data-theme="black"] body[data-theme="black"] #about .about-principle-title,
+html[data-theme="black"] body[data-theme="black"] #about .about-pillar-title,
+html[data-theme="black"] body[data-theme="black"] #about .about-founder-name {
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #about .about-desc,
+html[data-theme="black"] body[data-theme="black"] #about .about-principle-desc,
+html[data-theme="black"] body[data-theme="black"] #about .about-pillar-desc,
+html[data-theme="black"] body[data-theme="black"] #about .about-editorial-text,
+html[data-theme="black"] body[data-theme="black"] #about .about-founder-bio {
+  color: #a1a1aa !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #about .about-editorial-text strong {
+  color: #f4f4f5;
+}
+
+html[data-theme="black"] body[data-theme="black"] #about .about-quote,
+html[data-theme="black"] body[data-theme="black"] #about .about-mission-tagline {
+  color: #e8d9a8 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #about .about-philosophy-band,
+html[data-theme="black"] body[data-theme="black"] #about .about-pillar-card,
+html[data-theme="black"] body[data-theme="black"] #about .about-founder-panel {
+  background: #141519 !important;
+  border: 1px solid #27282e !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #about .about-pillar-card:hover {
+  border-color: rgba(200, 168, 78, 0.5) !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="black"] body[data-theme="black"] #about .about-principle-item:not(:last-child)::after {
+  background: #27282e;
+}
+
+html[data-theme="black"] body[data-theme="black"] #about .about-pillar-tags {
+  border-top: 1px solid #23242a;
+}
+
+html[data-theme="black"] body[data-theme="black"] #about .about-pillar-tags li {
+  color: #e8d9a8;
+}
+
+html[data-theme="black"] body[data-theme="black"] #about .about-footer,
+html[data-theme="black"] body[data-theme="black"] #about .about-footer-right a {
+  color: #8b8b96 !important;
+}
+
+/* ==========================================================================
+   TEMA WHITE (Branco, grafite e dourado — transição elegante com o touro)
+   ========================================================================== */
+html[data-theme="white"] body[data-theme="white"]:has(#about.active),
+html[data-theme="white"] body[data-theme="white"]:has(#about.active) .main,
+html[data-theme="white"] body[data-theme="white"]:has(#about.active) .content,
+html[data-theme="white"] body[data-theme="white"] #about.page.active {
+  background: #fafaf8 !important;
+  color: #18181b !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #about .about-hero {
+  background: #f5f4f0 !important;
+  border-bottom-color: rgba(168, 134, 52, 0.28) !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #about .about-hero-art {
+  background-color: transparent;
+  opacity: 0.96;
+  filter: contrast(1.04) saturate(0.92);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, transparent 24%, rgba(0, 0, 0, 0.35) 38%, #000 56%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, transparent 24%, rgba(0, 0, 0, 0.35) 38%, #000 56%, #000 100%);
+}
+
+html[data-theme="white"] body[data-theme="white"] #about .about-hero-scrim {
+  background: linear-gradient(90deg, rgba(250, 250, 248, 1) 0%, rgba(250, 250, 248, 1) 51%, rgba(250, 250, 248, 0.78) 57%, rgba(250, 250, 248, 0) 71%);
+}
+
+html[data-theme="white"] body[data-theme="white"] #about .about-hero-kicker {
+  color: #52525b !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #about .about-title-healthy,
+html[data-theme="white"] body[data-theme="white"] #about .about-title-trader,
+html[data-theme="white"] body[data-theme="white"] #about .about-section-heading,
+html[data-theme="white"] body[data-theme="white"] #about .about-principle-title,
+html[data-theme="white"] body[data-theme="white"] #about .about-pillar-title,
+html[data-theme="white"] body[data-theme="white"] #about .about-founder-name {
+  color: #111113 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #about .about-title-trend,
+html[data-theme="white"] body[data-theme="white"] #about .about-tagline,
+html[data-theme="white"] body[data-theme="white"] #about .about-section-title,
+html[data-theme="white"] body[data-theme="white"] #about .about-founder-role {
+  color: #9e7b27 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #about .about-desc,
+html[data-theme="white"] body[data-theme="white"] #about .about-principle-desc,
+html[data-theme="white"] body[data-theme="white"] #about .about-pillar-desc,
+html[data-theme="white"] body[data-theme="white"] #about .about-editorial-text,
+html[data-theme="white"] body[data-theme="white"] #about .about-founder-bio {
+  color: #52525b !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #about .about-editorial-text strong {
+  color: #111113;
+}
+
+html[data-theme="white"] body[data-theme="white"] #about .about-quote,
+html[data-theme="white"] body[data-theme="white"] #about .about-mission-tagline {
+  color: #27272a !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #about .about-philosophy-band,
+html[data-theme="white"] body[data-theme="white"] #about .about-pillar-card,
+html[data-theme="white"] body[data-theme="white"] #about .about-founder-panel {
+  background: #ffffff !important;
+  border: 1px solid #e4e4e0 !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+}
+
+html[data-theme="white"] body[data-theme="white"] #about .about-pillar-card:hover {
+  border-color: rgba(168, 134, 52, 0.55) !important;
+  box-shadow: 0 16px 34px rgba(15, 23, 42, 0.09);
+}
+
+html[data-theme="white"] body[data-theme="white"] #about .about-principle-icon {
+  color: #9e7b27;
+  border-color: rgba(168, 134, 52, 0.35);
+  background: rgba(200, 168, 78, 0.1);
+}
+
+html[data-theme="white"] body[data-theme="white"] #about .about-principle-item:not(:last-child)::after {
+  background: #e4e4e0;
+}
+
+html[data-theme="white"] body[data-theme="white"] #about .about-pillar-tags {
+  border-top: 1px solid #ecece8;
+}
+
+html[data-theme="white"] body[data-theme="white"] #about .about-pillar-tags li {
+  color: #7c5e18;
+  border-color: rgba(168, 134, 52, 0.32);
+  background: rgba(200, 168, 78, 0.1);
+}
+
+html[data-theme="white"] body[data-theme="white"] #about .about-monogram-circle {
+  border-color: #b48d32;
+  background: rgba(200, 168, 78, 0.1);
+}
+
+html[data-theme="white"] body[data-theme="white"] #about .about-monogram-text {
+  color: #9e7b27;
+}
+
+html[data-theme="white"] body[data-theme="white"] #about .about-footer,
+html[data-theme="white"] body[data-theme="white"] #about .about-footer-right a {
+  color: #63636b !important;
+}
+
+/* ==========================================================================
+   RESPONSIVIDADE
+   ========================================================================== */
+@media (min-width: 2000px) {
   .about-wrapper {
-    --about-content-gutter: 20px;
-    padding: 0 0 20px;
+    --about-max-w: min(2100px, 92vw);
+  }
+}
+
+@media (max-width: 1180px) {
+  #about .about-philosophy-band {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .about-hero {
-    min-height: 500px;
+  #about .about-principle-item:not(:last-child)::after {
+    display: none;
   }
 
-  .about-hero-art {
-    inset: 0 -26% 0 16%;
-    opacity: .42;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 32%);
-    mask-image: linear-gradient(90deg, transparent, #000 32%);
+  #about .about-pillars-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  #about .about-hero-art {
+    inset: 0;
+    opacity: 0.28;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 
-  .about-hero-stage::after {
-    background: linear-gradient(90deg, #05110cfa 0%, #05110ee8 56%, rgba(5,17,12,.48) 100%);
-  }
-
-  .about-hero-content {
+  #about .about-hero-content {
     max-width: 100%;
   }
 
-  .about-bottom-grid {
+  html[data-theme="white"] body[data-theme="white"] #about .about-hero-scrim {
+    background: linear-gradient(90deg, rgba(250, 250, 248, 0.94) 0%, rgba(250, 250, 248, 0.86) 100%);
+  }
+
+  html[data-theme="black"] body[data-theme="black"] #about .about-hero-scrim {
+    background: linear-gradient(90deg, rgba(10, 11, 13, 0.92) 0%, rgba(10, 11, 13, 0.82) 100%);
+  }
+
+  #about .about-story-grid {
     grid-template-columns: 1fr;
-    gap: 24px;
+    gap: 26px;
   }
 
-  .about-creator-pillars {
-    margin-left: 0;
-    text-align: left;
-    margin-top: 12px;
-  }
-
-  .about-creator-content {
-    flex-wrap: wrap;
-  }
-
-  .about-footer {
+  #about .about-founder-panel {
     flex-direction: column;
-    gap: 12px;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 680px) {
+  #about .about-hero {
+    min-height: 360px;
+  }
+
+  #about .about-title-healthy,
+  #about .about-title-trend,
+  #about .about-title-trader {
+    font-size: clamp(30px, 9vw, 40px);
+  }
+
+  #about .about-philosophy-band {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #about .about-pillars-grid {
+    grid-template-columns: 1fr;
+  }
+
+  #about .about-footer {
+    flex-direction: column;
+    align-items: center;
     text-align: center;
   }
-}
 
-@media (max-width: 620px) {
-  .about-hero { min-height: 540px; }
-  .about-hero-kicker { margin-bottom: 22px; }
-  .about-brand-icon { width: 58px; height: 54px; }
-  .about-title-healthy,
-  .about-title-trend,
-  .about-title-trader { font-size: clamp(34px, 10vw, 46px); letter-spacing: .035em; }
-  .about-title-bottom { gap: 7px; }
-  .about-tagline { font-size: 11px; letter-spacing: .16em; }
-  .about-desc { font-size: 14px; }
-  .about-quote { font-size: 16px; }
-  .about-philosophy-grid,
-  .about-method-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .about-footer-left,
-  .about-footer-right { flex-wrap: wrap; justify-content: center; }
-}
-
-/* ── 9. WIDESCREEN & ULTRAWIDE RESPONSIVE EXTENSIONS ────────────────────── */
-
-@media (min-width: 1600px) {
-  .about-wrapper {
-    --about-composition-width: min(1860px, 94vw);
-  }
-  .about-hero-content {
-    max-width: min(960px, 50vw);
-  }
-  .about-hero {
-    min-height: clamp(540px, 58vh, 700px);
-  }
-}
-
-@media (min-width: 2000px) {
-  .about-wrapper {
-    --about-composition-width: min(2300px, 94vw);
-  }
-  .about-hero-content {
-    max-width: min(1100px, 46vw);
-  }
-  .about-hero {
-    min-height: clamp(580px, 58vh, 740px);
-  }
-}
-
-@media (min-width: 2600px) {
-  .about-wrapper {
-    --about-composition-width: min(2900px, 92vw);
-  }
-  .about-hero-content {
-    max-width: min(1300px, 44vw);
-  }
-  .about-hero {
-    min-height: clamp(620px, 58vh, 780px);
+  #about .about-footer-left,
+  #about .about-footer-right {
+    justify-content: center;
   }
 }

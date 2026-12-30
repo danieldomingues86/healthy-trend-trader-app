@@ -104,10 +104,23 @@ html[data-theme="white"] body[data-theme="white"] #habits .habit-hero::after {
 }
 
 /* ── 4. HEROES INTEGRADOS VIA [data-yy-scene] (CAMADA COMPARTILHADA) ───────── */
-.yy-hero-surface > :not(.yy-scene-media):not(.tt-hero-bg):not(.hero-cinematic-bg):not(.mindset-hero-overlay):not(.mission-hero-readability-overlay):not(.hero-cinematic-vignette),
+.yy-hero-surface > :not(.yy-scene-media):not(.tt-hero-bg):not(.hero-cinematic-bg):not(.mindset-hero-overlay):not(.mission-hero-readability-overlay):not(.mission-hero-ninja-art):not(.hero-cinematic-vignette),
 .yy-banner-surface > :not(.yy-scene-media) {
   position: relative;
   z-index: 2;
+}
+
+/* Missão usa o Hero horizontal compacto próprio (.mission-hero-ninja-art) */
+#mission .mission-hero-panorama.yy-hero-surface {
+  aspect-ratio: auto !important;
+  --yy-scene-aspect: auto;
+  background-image: none !important;
+}
+
+#mission .mission-hero-panorama.yy-hero-surface > .yy-scene-media {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
 
 /* Remove o fundo verde legado da Loja do Trader quando gerenciado pelo componente */

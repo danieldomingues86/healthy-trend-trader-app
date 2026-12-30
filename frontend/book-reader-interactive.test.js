@@ -363,6 +363,37 @@ test('Manual Editorial 2.2: Biblioteca Editorial dos 6 Volumes e Navegação Int
   assert.ok(cssCode.includes('@media (max-width: 1200px)'), 'CSS deve prever layout responsivo');
 });
 
+test('Manual Editorial 2.2: Reestruturação wide compacta, grade de ferramentas e hierarquia de 3 níveis', () => {
+  const mkCode = fs.readFileSync(path.join(__dirname, 'manual-knowledge.js'), 'utf8');
+  const cssCode = fs.readFileSync(path.join(__dirname, 'manual-editorial.css'), 'utf8');
+
+  // Hierarquia 4 níveis e lazy loading nas imagens
+  assert.ok(mkCode.includes('ht-kc-overview-screen'), 'Deve conter tela independente de Visão Geral (Nível 1)');
+  assert.ok(mkCode.includes('ht-library-volumes-section'), 'Deve identificar seção de Nível 2 (6 volumes)');
+  assert.ok(mkCode.includes('ht-volume-detail-hero'), 'Deve conter página individual de Volume');
+  assert.ok(mkCode.includes('kc-software-catalog-section'), 'Deve identificar seção de Nível 3 (catálogo)');
+  assert.ok(mkCode.includes('ht-tool-detail-hero'), 'Deve conter página individual de Ferramenta (Nível 4)');
+  assert.ok(mkCode.includes('kc-soft-filter-chip'), 'Deve oferecer filtros por categoria sem remover conteúdo');
+  assert.ok(mkCode.includes('TOOLS_PAGE_SIZE = 12'), 'Exibição "Todas" deve ser paginada');
+  assert.ok(mkCode.includes('performSearchGrouped'), 'Busca global deve agrupar resultados por tipo');
+  assert.ok(mkCode.includes('Nenhum conteúdo encontrado para esta pesquisa.'), 'Busca deve ter estado vazio oficial');
+  assert.ok(mkCode.includes('toggleFavorite') && mkCode.includes('recordRecent'), 'Deve suportar Favoritos e Acessados recentemente');
+  assert.ok(mkCode.includes('loading="lazy" decoding="async"'), 'Thumbnails devem usar lazy loading');
+  assert.ok(mkCode.includes('BooksModel.getTotalChapters()'), 'Contagem de capítulos deve ser dinâmica');
+  assert.ok(mkCode.includes('const totalTools = software.length;'), 'Contagem de ferramentas deve ser dinâmica');
+
+  // Container wide e CSS completo para o catálogo de ferramentas
+  assert.ok(cssCode.includes('.ht-library-container'), 'Deve usar container editorial responsivo');
+  assert.match(cssCode, /\.ht-library-container\s*\{[^}]*width:\s*94%/, 'Container deve aproveitar 94% da largura disponível');
+  assert.match(cssCode, /\.ht-library-container\s*\{[^}]*max-width:\s*1760px/, 'Container deve ter max-width amplo para wide monitors');
+  assert.match(cssCode, /\.ht-library-books-grid\s*\{[^}]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/, 'Volumes em 3 colunas balanceadas');
+  assert.match(cssCode, /\.kc-software-grid\s*\{[^}]*grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)/, 'Catálogo em 4 colunas em desktop wide');
+  assert.match(cssCode, /\.kc-soft-thumb\s*\{[^}]*aspect-ratio:\s*16\s*\/\s*9/, 'Thumbnails das ferramentas em 16:9');
+  assert.match(cssCode, /\.ht-volume-cover-wrap\s*\{[^}]*aspect-ratio:\s*16\s*\/\s*9/, 'Capas dos volumes em 16:9');
+  assert.ok(cssCode.includes('@media (max-width: 1440px)'), 'Breakpoint para desktop convencional');
+  assert.ok(cssCode.includes('@media (max-width: 640px)'), 'Breakpoint para smartphone');
+});
+
 
 
 

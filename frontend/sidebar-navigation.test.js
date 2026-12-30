@@ -35,7 +35,7 @@ test('SidebarNavigation reúne Simulador de Trades e Simulador de Equity no menu
 
   // 2. Simuladores deve conter as telas de simulação (Simulador de Trades, Simulador de Equity e Risco de Ruína)
   const itemIds = Array.from(simulatorsGroup.items.map(item => item.id));
-  assert.deepEqual([...itemIds], ['tradesimulator', 'researchlab', 'forecast', 'riskofruin']);
+  assert.deepEqual([...itemIds], ['tradesimulator', 'researchlab', 'forecast', 'riskofruin', 'marketcyclesimulator']);
 
   const tradeSim = simulatorsGroup.items.find(item => item.id === 'tradesimulator');
   assert.equal(tradeSim.title, 'Simulador de Trades');
@@ -287,4 +287,75 @@ test('SidebarNavigation: todos os menus expansíveis são renderizados recolhido
   const itemsCollapsedMatches = navGroupsHtml.match(/class="sidebar-category-items collapsed"/g) || [];
   assert.equal(itemsCollapsedMatches.length, expectedCategoryIds.length, 'Todos os grupos expansíveis devem ter a classe collapsed em seus itens');
 });
+
+test('sidebar-navigation.css: card ativo nos mega-menus temáticos garante contraste legível para título e seta em White e Black', () => {
+  const css = fs.readFileSync(path.join(__dirname, 'sidebar-navigation.css'), 'utf8');
+
+  assert.match(
+    css,
+    /html\[data-theme="white"\] body\[data-theme="white"\] \.sidebar-flyout\.is-themed-mega \.flyout-card-btn\.active \.flyout-card-title[\s\S]*?color:\s*#ffffff\s*!important;/
+  );
+  assert.match(
+    css,
+    /html\[data-theme="white"\] body\[data-theme="white"\] \.sidebar-flyout\.is-themed-mega \.flyout-card-btn\.active \.flyout-card-arrow[\s\S]*?color:\s*#ffffff\s*!important;/
+  );
+  assert.match(
+    css,
+    /html\[data-theme="black"\] body\[data-theme="black"\] \.sidebar-flyout\.is-themed-mega \.flyout-card-btn\.active \.flyout-card-title[\s\S]*?color:\s*#18181b\s*!important;/
+  );
+  assert.match(
+    css,
+    /html\[data-theme="black"\] body\[data-theme="black"\] \.sidebar-flyout\.is-themed-mega \.flyout-card-btn\.active \.flyout-card-arrow[\s\S]*?color:\s*#18181b\s*!important;/
+  );
+});
+
+test('Menu Superior reutiliza os mega-menus temáticos compartilhados, overlay, drawer mobile e identidade monocromática', () => {
+  const js = fs.readFileSync(path.join(__dirname, 'sidebar-navigation.js'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, 'sidebar-navigation.css'), 'utf8');
+
+  // Reuso do motor compartilhado de mega-menu
+  assert.ok(js.includes("openFlyout(groupDef, btn, false, 'top')"), 'Hover no menu superior deve abrir o mega-menu compartilhado');
+  assert.ok(js.includes("openFlyout(groupDef, btn, true, 'top')"), 'Clique no menu superior deve fixar o mega-menu compartilhado');
+  assert.ok(js.includes('positionTopMega('), 'Deve posicionar o mega-menu horizontalmente abaixo da barra superior');
+  assert.ok(js.includes('ensureTopMobileDrawer('), 'Deve construir drawer mobile expansível sincronizado');
+  assert.ok(!js.includes('class="top-nav-dropdown-menu"'), 'Menu superior não deve duplicar dropdown antigo de lista de texto');
+
+  // Todas as 6 categorias principais no registro temático
+  [
+    'market-analysis',
+    'market-intelligence',
+    'portfolio-risk',
+    'training-recovery',
+    'simulators',
+    'data-performance'
+  ].forEach((catId) => {
+    assert.ok(js.includes(`'${catId}': Object.freeze`), `Categoria ${catId} deve existir em FLYOUT_THEME_REGISTRY`);
+  });
+
+  // CSS: visibilidade, ponte anti-fechamento, temas monocromáticos e mobile
+  assert.ok(css.includes('body[data-navigation-layout="top"] .sidebar-flyout.is-top-mega.active'));
+  assert.ok(css.includes('.sidebar-flyout.is-top-mega::before'));
+  assert.ok(css.includes('.top-nav-mobile-drawer'));
+  assert.ok(css.includes('html[data-theme="white"] body[data-theme="white"][data-navigation-layout="top"] .sidebar'));
+  assert.ok(css.includes('html[data-theme="black"] body[data-theme="black"][data-navigation-layout="top"] .sidebar'));
+  assert.ok(css.includes('@media (max-width: 860px)'));
+  assert.ok(js.includes("cat.id === 'resources' || cat.id === 'mindset' || cat.id === 'daily'"), 'Mentalidade (daily) não deve abrir dropdown no Menu Superior');
+  assert.ok(js.includes('setTopQuickBarOpen('), 'Deve gerenciar Quick Access Bar independente');
+  assert.ok(js.includes('if (mode === \'top\' && this.isTopQuickOpen)'), 'Abrir mega-menu deve recolher Quick Access Bar automaticamente');
+  assert.ok(css.includes('body[data-navigation-layout="top"] #topNavQuickBar'), 'CSS deve estilizar Quick Access Bar independente');
+});
+
+test('Rotina Diária no Acesso Rápido reutiliza o Mega Menu temático compartilhado (sem submenu vertical expansível)', () => {
+  const js = fs.readFileSync(path.join(__dirname, 'sidebar-navigation.js'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, 'sidebar-navigation.css'), 'utf8');
+
+  assert.ok(js.includes("'daily-routine': Object.freeze"), 'daily-routine deve estar registrado em FLYOUT_THEME_REGISTRY');
+  assert.ok(js.includes('data-group-id="daily-routine"'), 'Rotina Diária deve renderizar como trigger de mega menu compartilhado');
+  assert.ok(!js.includes('data-routine-group="true"'), 'Não deve mais renderizar o submenu vertical antigo data-routine-group');
+  assert.ok(!js.includes('data-routine-toggle="true"'), 'Não deve mais renderizar o chevron de expansão vertical');
+  assert.ok(js.includes('rotina-diaria-bg-black.jpg'), 'Deve apontar para a arte Black de Rotina Diária');
+  assert.ok(js.includes('rotina-diaria-bg-white.jpg'), 'Deve apontar para a arte White de Rotina Diária');
+  assert.ok(css.includes('data-flyout-group="daily-routine"'), 'CSS deve conter ajustes temáticos para daily-routine');
+});
+
 

@@ -335,3 +335,221 @@ test('8. Migration audit — ZERO legacy IFR(2), SMA(7), Recuperação da SMA(7)
   assert.match(simJs, /\/api\/trade-simulator\/golden-method\/run/, 'Frontend must call Golden Method run endpoint');
   assert.match(simJs, /\/api\/trade-simulator\/golden-method\/compare/, 'Frontend must call Golden Method compare endpoint');
 });
+
+test('9. Closed trades include authentic chartCandles (OHLC + SMA 20 + SMA 200 + Keltner) for trade audit chart modal', () => {
+  const map = buildUniverseMap(3);
+  const res = GM.simulateUniverse(map, {
+    scenarioId: GM.SCENARIO_IDS.CONTRACAO_RETOMADA,
+    period: 'ALL',
+    initialCapital: 500000,
+    positionManagement: { policyId: '2R', riskPerTradePct: 1.0, maxConcurrentPositions: 6 }
+  });
+  assert.ok(res.trades.length > 0, 'Expected at least 1 closed trade');
+  for (const t of res.trades) {
+    assert.ok(Array.isArray(t.chartCandles) && t.chartCandles.length >= 10, `Trade ${t.id} must include chartCandles slice`);
+    const times = new Set(t.chartCandles.map(c => c.time));
+    assert.ok(times.has(t.signalDate), 'chartCandles must include signalDate');
+    assert.ok(times.has(t.entryDate), 'chartCandles must include entryDate');
+    assert.ok(times.has(t.exitDate), 'chartCandles must include exitDate');
+    const sigBar = t.chartCandles.find(c => c.time === t.signalDate);
+    assert.ok(Number.isFinite(sigBar.sma20) && Number.isFinite(sigBar.sma200), 'Signal candle must include SMA 20 & SMA 200');
+    assert.ok(Number.isFinite(sigBar.keltnerUpper) && Number.isFinite(sigBar.keltnerLower), 'Signal candle must include Keltner bands');
+  }
+});
+
+test('10. Trade audit modal renders candlestick chart + PT-BR exit labels, and Mass Lab modal removes redundant trigger selector', () => {
+  // Chart renderer & PT-BR exit translator present
+  assert.match(simJs, /function renderGoldenMethodTradeChartSvg\(/);
+  assert.match(simJs, /function formatGoldenMethodExitReason\(/);
+  assert.match(simJs, /sim-gm-chart-card/);
+  assert.match(simJs, /data-vol-audit-nav-id="/);
+  assert.match(simJs, /Stop Técnico/);
+
+  // Mass modal must NOT render redundant Gatilho Operacional selector card
+  const massModalStart = simJs.indexOf('function renderMassModal()');
+  const massModalEnd = simJs.indexOf('function renderFrameworkConfigModal()');
+  assert.ok(massModalStart > 0 && massModalEnd > massModalStart);
+  const massModalCode = simJs.slice(massModalStart, massModalEnd);
+  assert.ok(!massModalCode.includes('Gatilho Operacional'), 'Mass modal must not show redundant Gatilho Operacional selector');
+  assert.ok(!massModalCode.includes('data-mass-trigger='), 'Mass modal must not render selectable trigger chips');
+  assert.ok(!massModalCode.includes('PFR de Compra'), 'Mass modal must not list inapplicable triggers like PFR de Compra');
+  assert.match(massModalCode, /sim-mass-auto-trigger-pill/, 'Mass modal must display read-only automatic trigger pill');
+
+  // IBOV universe isolation (must not forward multiclass BDR array for standard universes)
+  assert.match(simJs, /const isStandardUniverse = \['IBOV', 'LIQUID_B3', 'ALL_B3', 'NASDAQ'\]\.includes\(String\(universe\)\.toUpperCase\(\)\);/);
+  assert.match(simJs, /assetClasses: customOpts\.assetClasses !== undefined \? customOpts\.assetClasses : \(isStandardUniverse \? null : \(massCfg\.assetClasses \|\| null\)\)/);
+});
+
+// Helper para criar fixture controlada de indicadores estruturais em D-1
+function buildStructuralFixture(length = 220, {
+  sma20AtIdx = 35.0,
+  sma200AtIdx = 30.0,
+  sma200Prev = 29.5,
+  sma200Prev1 = 29.9,
+  closeAtIdx = 34.8
+} = {}) {
+  const idx = length - 1;
+  const candles = [];
+  let ms = Date.UTC(2025, 0, 2);
+  for (let i = 0; i < length; i++) {
+    const dt = new Date(ms);
+    ms += 86400000;
+    const isSignal = i === idx;
+    const isPrev = i === idx - 1;
+    const isPrev2 = i === idx - 2;
+    const c = isSignal ? closeAtIdx : (isPrev ? closeAtIdx - 0.5 : (isPrev2 ? closeAtIdx + 0.2 : 34.0));
+    const l = isPrev ? c - 0.8 : c - 0.3;
+    const h = c + 0.5;
+    candles.push({
+      time: dt.toISOString().slice(0, 10),
+      open: c - 0.1,
+      high: h,
+      low: l,
+      close: c,
+      trades: 1500
+    });
+  }
+  const sma20 = new Array(length).fill(34.5);
+  const sma200 = new Array(length).fill(29.0);
+  const keltnerUpper = new Array(length).fill(37.5);
+  const keltnerLower = new Array(length).fill(31.5);
+  const stochK = new Array(length).fill(35);
+  const stochD = new Array(length).fill(30);
+
+  sma20[idx] = sma20AtIdx;
+  if (idx - 5 >= 0) sma200[idx - 5] = sma200Prev;
+  if (idx - 1 >= 0) sma200[idx - 1] = sma200Prev1;
+  sma200[idx] = sma200AtIdx;
+
+  return {
+    candles,
+    idx,
+    indicators: { sma20, sma200, keltnerUpper, keltnerLower, stochK, stochD },
+    simConfig: GM.buildSimulationConfig({ scenarioId: GM.SCENARIO_IDS.CONTRACAO_RETOMADA })
+  };
+}
+
+test('11. Validação Estrutural — 1) SMA 20 > SMA 200 e SMA 200 ascendente: estrutura APROVADA e sinal permitido', () => {
+  const f = buildStructuralFixture(220, { sma20AtIdx: 35.0, sma200AtIdx: 30.0, sma200Prev: 29.4, sma200Prev1: 29.9, closeAtIdx: 34.8 });
+  const sv = GM.validateGoldenMethodStructureAt(f.candles, f.idx, f.indicators, f.simConfig.framework.params);
+  assert.equal(sv.approved, true);
+  assert.equal(sv.sma20AboveSma200, true);
+  assert.equal(sv.sma200Ascending, true);
+  assert.equal(sv.sma20PositionLabel, 'Acima da SMA 200');
+  assert.equal(sv.sma200SlopeLabel, 'Ascendente');
+  assert.equal(sv.blockedReasons.length, 0);
+
+  const sig = GM.evaluateScenarioSignalAt(f.candles, f.idx, f.indicators, f.simConfig);
+  assert.ok(sig !== null, 'Sinal 1-2-3 válido com estrutura aprovada deve ser gerado');
+  assert.equal(sig.structuralValidation.approved, true);
+});
+
+test('12. Validação Estrutural — 2) SMA 20 abaixo da SMA 200: compra BLOQUEADA com motivo registrado', () => {
+  const f = buildStructuralFixture(220, { sma20AtIdx: 29.2, sma200AtIdx: 30.0, sma200Prev: 29.4, sma200Prev1: 29.9, closeAtIdx: 30.8 });
+  const sv = GM.validateGoldenMethodStructureAt(f.candles, f.idx, f.indicators, f.simConfig.framework.params);
+  assert.equal(sv.approved, false);
+  assert.equal(sv.sma20AboveSma200, false);
+  assert.equal(sv.sma20PositionLabel, 'Abaixo da SMA 200');
+  assert.ok(sv.blockedReasons.some(r => r.code === 'SMA20_BELOW_SMA200'));
+
+  const sigC1 = GM.evaluateScenarioSignalAt(f.candles, f.idx, f.indicators, f.simConfig);
+  const sigC2 = GM.evaluateScenarioSignalAt(f.candles, f.idx, f.indicators, GM.buildSimulationConfig({ scenarioId: GM.SCENARIO_IDS.ROMPIMENTO_EXPANSAO }));
+  assert.equal(sigC1, null, 'Cenário 01 deve bloquear compra quando SMA 20 < SMA 200');
+  assert.equal(sigC2, null, 'Cenário 02 deve bloquear compra quando SMA 20 < SMA 200');
+});
+
+test('13. Validação Estrutural — 3) SMA 20 > SMA 200 e SMA 200 descendente: compra BLOQUEADA', () => {
+  const f = buildStructuralFixture(220, { sma20AtIdx: 35.0, sma200AtIdx: 30.0, sma200Prev: 30.8, sma200Prev1: 30.2, closeAtIdx: 34.8 });
+  const sv = GM.validateGoldenMethodStructureAt(f.candles, f.idx, f.indicators, f.simConfig.framework.params);
+  assert.equal(sv.approved, false);
+  assert.equal(sv.sma20AboveSma200, true);
+  assert.equal(sv.sma200Ascending, false);
+  assert.equal(sv.sma200SlopeLabel, 'Descendente');
+  assert.ok(sv.blockedReasons.some(r => r.code === 'SMA200_NOT_ASCENDING'));
+
+  const sig = GM.evaluateScenarioSignalAt(f.candles, f.idx, f.indicators, f.simConfig);
+  assert.equal(sig, null, 'Compra deve ser bloqueada quando SMA 200 está descendente');
+});
+
+test('14. Validação Estrutural — 4) SMA 20 igual à SMA 200: compra BLOQUEADA (regra estrita >)', () => {
+  const f = buildStructuralFixture(220, { sma20AtIdx: 30.0, sma200AtIdx: 30.0, sma200Prev: 29.4, sma200Prev1: 29.9, closeAtIdx: 31.5 });
+  const sv = GM.validateGoldenMethodStructureAt(f.candles, f.idx, f.indicators, f.simConfig.framework.params);
+  assert.equal(sv.approved, false);
+  assert.equal(sv.sma20AboveSma200, false);
+  assert.equal(sv.sma20PositionLabel, 'Igual à SMA 200');
+  assert.ok(sv.blockedReasons.some(r => r.code === 'SMA20_EQUAL_SMA200'));
+
+  const sig = GM.evaluateScenarioSignalAt(f.candles, f.idx, f.indicators, f.simConfig);
+  assert.equal(sig, null, 'Igualdade exata SMA 20 === SMA 200 deve bloquear compra');
+});
+
+test('15. Validação Estrutural — 5) SMA 200 indisponível (null/NaN): compra BLOQUEADA', () => {
+  const f = buildStructuralFixture(220, { sma20AtIdx: 35.0, sma200AtIdx: null, sma200Prev: 29.4, sma200Prev1: 29.9, closeAtIdx: 34.8 });
+  const sv = GM.validateGoldenMethodStructureAt(f.candles, f.idx, f.indicators, f.simConfig.framework.params);
+  assert.equal(sv.approved, false);
+  assert.equal(sv.hasValidIndicators, false);
+  assert.ok(sv.blockedReasons.some(r => r.code === 'INDICATOR_UNAVAILABLE'));
+
+  const sig = GM.evaluateScenarioSignalAt(f.candles, f.idx, f.indicators, f.simConfig);
+  assert.equal(sig, null, 'SMA 200 indisponível deve bloquear compra');
+});
+
+test('16. Validação Estrutural — 6) Histórico insuficiente (< 200 períodos + lookback): compra BLOQUEADA', () => {
+  const f = buildStructuralFixture(150, { sma20AtIdx: 35.0, sma200AtIdx: 30.0, sma200Prev: 29.4, sma200Prev1: 29.9, closeAtIdx: 34.8 });
+  const sv = GM.validateGoldenMethodStructureAt(f.candles, f.idx, f.indicators, f.simConfig.framework.params);
+  assert.equal(sv.approved, false);
+  assert.equal(sv.hasSufficientHistory, false);
+  assert.ok(sv.blockedReasons.some(r => r.code === 'INSUFFICIENT_HISTORY'));
+
+  const sig = GM.evaluateScenarioSignalAt(f.candles, f.idx, f.indicators, f.simConfig);
+  assert.equal(sig, null, 'Histórico insuficiente para SMA 200 deve bloquear compra');
+});
+
+test('17. Validação Estrutural — 7) Entrada em T+1 validada exclusivamente com dados de D-1 (ZERO look-ahead)', () => {
+  const f = buildStructuralFixture(220, { sma20AtIdx: 35.0, sma200AtIdx: 30.0, sma200Prev: 29.4, sma200Prev1: 29.9, closeAtIdx: 34.8 });
+  // Acrescenta candle futuro T+1 com colapso severo nas médias — NÃO pode alterar validação de D-1
+  const d1Idx = f.idx;
+  const sigBeforeFuture = GM.evaluateScenarioSignalAt(f.candles, d1Idx, f.indicators, f.simConfig);
+  assert.ok(sigBeforeFuture !== null);
+
+  f.candles.push({ time: '2025-12-31', open: 35.0, high: 36.0, low: 10.0, close: 10.0, trades: 2000 });
+  f.indicators.sma20.push(15.0);
+  f.indicators.sma200.push(40.0);
+  f.indicators.keltnerUpper.push(20.0);
+  f.indicators.keltnerLower.push(10.0);
+  f.indicators.stochK.push(5);
+  f.indicators.stochD.push(5);
+
+  const sigWithFuture = GM.evaluateScenarioSignalAt(f.candles, d1Idx, f.indicators, f.simConfig);
+  assert.ok(sigWithFuture !== null);
+  assert.equal(sigWithFuture.structuralValidation.sma20, sigBeforeFuture.structuralValidation.sma20);
+  assert.equal(sigWithFuture.structuralValidation.sma200, sigBeforeFuture.structuralValidation.sma200);
+  assert.equal(sigWithFuture.structuralValidation.signalDate, f.candles[d1Idx].time);
+});
+
+test('18. Regressão Cenário 01 & Cenário 02 + Gráfico SMA 200 visível + Tabela de Validação Estrutural na Auditoria', () => {
+  const map = buildUniverseMap(5);
+  for (const scenarioId of [GM.SCENARIO_IDS.CONTRACAO_RETOMADA, GM.SCENARIO_IDS.ROMPIMENTO_EXPANSAO]) {
+    const res = GM.simulateUniverse(map, { scenarioId, period: 'ALL', initialCapital: 500000 });
+    assert.ok(res.trades.length > 0, `Esperado trades reais em ${scenarioId}`);
+    assert.ok(res.metadata.structuralAudit, 'Resultado deve registrar telemetria structuralAudit');
+    for (const t of res.trades) {
+      assert.ok(t.structuralValidation && t.structuralValidation.approved === true, `Trade ${t.id} deve ter structuralValidation aprovada`);
+      assert.ok(t.structuralValidation.sma20 > t.structuralValidation.sma200, `Trade ${t.id} exige SMA 20 > SMA 200`);
+      assert.equal(t.structuralValidation.sma200Ascending, true, `Trade ${t.id} exige SMA 200 ascendente`);
+      const sigBar = t.chartCandles.find(c => c.time === t.signalDate);
+      assert.ok(sigBar, `chartCandles deve conter candle D-1 de ${t.id}`);
+      assert.equal(sigBar.sma200, t.structuralValidation.sma200, 'SMA 200 do gráfico deve ser idêntica à do motor em D-1');
+      assert.equal(sigBar.sma20, t.structuralValidation.sma20, 'SMA 20 do gráfico deve ser idêntica à do motor em D-1');
+    }
+  }
+
+  // Gráfico inclui obrigatoriamente c.sma200 na escala vertical e renderiza seção VALIDAÇÃO ESTRUTURAL — MÉTODO OURO
+  assert.match(simJs, /if \(Number\.isFinite\(c\.sma200\) && c\.sma200 > 0\)/);
+  assert.match(simJs, /class="sim-gm-sma200-path"/);
+  assert.match(simJs, /rightBadge\(lastSma200Bar\.sma200, 'S200'/);
+  assert.match(simJs, /VALIDAÇÃO ESTRUTURAL — MÉTODO OURO/);
+  assert.match(simJs, /sim-gm-structural-table/);
+  assert.match(simJs, /vState\.selectedVolTradeId = trades\[currentIndex \+ 1\]\.id/);
+  assert.match(simJs, /vState\.selectedVolTradeId = trades\[currentIndex - 1\]\.id/);
+});

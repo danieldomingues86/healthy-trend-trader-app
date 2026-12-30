@@ -421,6 +421,15 @@
     return { kArray, dArray };
   }
 
+  const STRUCTURAL_BLOCK_REASONS = Object.freeze({
+    INSUFFICIENT_HISTORY: 'Histórico insuficiente para calcular SMA 200',
+    INDICATOR_UNAVAILABLE: 'Indicador indisponível ou inválido',
+    SMA20_BELOW_SMA200: 'SMA 20 abaixo da SMA 200',
+    SMA20_EQUAL_SMA200: 'SMA 20 igual à SMA 200 (exige SMA 20 > SMA 200)',
+    SMA200_NOT_ASCENDING: 'SMA 200 sem inclinação positiva',
+    CLOSE_NOT_ABOVE_SMA200: 'Fechamento não está acima da SMA 200'
+  });
+
   function isSmaAscending(series, idx, lookback = 5) {
     if (!Array.isArray(series) || idx < lookback) return false;
     const curr = series[idx];
@@ -428,6 +437,127 @@
     const prev1 = series[idx - 1];
     if (!Number.isFinite(curr) || !Number.isFinite(prev) || !Number.isFinite(prev1)) return false;
     return curr > prev && curr >= prev1;
+  }
+
+  /**
+   * Validação Estrutural Compartilhada do Framework Método Ouro (D-1 fechado, ZERO look-ahead).
+   * Fonte única de verdade para Cenário 01 e Cenário 02:
+   * - Condição 1: SMA 20 > SMA 200 (estritamente superior; igualdade é bloqueada)
+   * - Condição 2: SMA 200 com inclinação estritamente positiva (ascendente)
+   * - Integridade: histórico suficiente (>= período SMA 200 + lookback) e indicadores válidos
+   */
+  function validateGoldenMethodStructureAt(candles, idx, indicators, frameworkParams = DEFAULT_FRAMEWORK_PARAMS) {
+    const fw = frameworkParams || DEFAULT_FRAMEWORK_PARAMS;
+    const smaLongPeriod = Math.max(20, Math.round(Number(fw.smaLongPeriod || 200)));
+    const slopeLookback = Math.max(1, Math.round(Number(fw.smaLongSlopeLookback || 5)));
+    const minRequiredIndex = (smaLongPeriod - 1) + slopeLookback;
+    const signalDate = (Array.isArray(candles) && candles[idx]) ? getCandleDate(candles[idx]) : '';
+
+    const sma20Series = indicators && Array.isArray(indicators.sma20) ? indicators.sma20 : null;
+    const sma200Series = indicators && Array.isArray(indicators.sma200) ? indicators.sma200 : null;
+    const c2 = Array.isArray(candles) ? candles[idx] : null;
+    const close = c2 ? Number(c2.close) : NaN;
+    const rawSma20 = sma20Series ? sma20Series[idx] : null;
+    const rawSma200 = sma200Series ? sma200Series[idx] : null;
+    const rawSma200Prev = (sma200Series && idx >= slopeLookback) ? sma200Series[idx - slopeLookback] : null;
+    const rawSma200Prev1 = (sma200Series && idx >= 1) ? sma200Series[idx - 1] : null;
+
+    const sma20 = (rawSma20 !== null && rawSma20 !== undefined && Number.isFinite(Number(rawSma20)) && Number(rawSma20) > 0) ? Number(rawSma20) : null;
+    const sma200 = (rawSma200 !== null && rawSma200 !== undefined && Number.isFinite(Number(rawSma200)) && Number(rawSma200) > 0) ? Number(rawSma200) : null;
+    const sma200Prev = (rawSma200Prev !== null && rawSma200Prev !== undefined && Number.isFinite(Number(rawSma200Prev)) && Number(rawSma200Prev) > 0) ? Number(rawSma200Prev) : null;
+    const sma200Prev1 = (rawSma200Prev1 !== null && rawSma200Prev1 !== undefined && Number.isFinite(Number(rawSma200Prev1)) && Number(rawSma200Prev1) > 0) ? Number(rawSma200Prev1) : null;
+
+    const blockedReasons = [];
+    const hasSufficientHistory = Array.isArray(candles) && candles.length > minRequiredIndex && idx >= minRequiredIndex;
+    if (!hasSufficientHistory) {
+      blockedReasons.push({
+        code: 'INSUFFICIENT_HISTORY',
+        label: STRUCTURAL_BLOCK_REASONS.INSUFFICIENT_HISTORY
+      });
+    }
+
+    const hasValidIndicators = sma20 !== null && sma200 !== null && sma200Prev !== null && sma200Prev1 !== null && Number.isFinite(close) && close > 0;
+    if (!hasValidIndicators) {
+      blockedReasons.push({
+        code: 'INDICATOR_UNAVAILABLE',
+        label: STRUCTURAL_BLOCK_REASONS.INDICATOR_UNAVAILABLE
+      });
+    }
+
+    let sma20AboveSma200 = false;
+    let sma20PositionLabel = 'Indisponível';
+    if (sma20 !== null && sma200 !== null) {
+      if (sma20 > sma200) {
+        sma20AboveSma200 = true;
+        sma20PositionLabel = 'Acima da SMA 200';
+      } else if (sma20 === sma200) {
+        sma20AboveSma200 = false;
+        sma20PositionLabel = 'Igual à SMA 200';
+        blockedReasons.push({
+          code: 'SMA20_EQUAL_SMA200',
+          label: STRUCTURAL_BLOCK_REASONS.SMA20_EQUAL_SMA200
+        });
+      } else {
+        sma20AboveSma200 = false;
+        sma20PositionLabel = 'Abaixo da SMA 200';
+        blockedReasons.push({
+          code: 'SMA20_BELOW_SMA200',
+          label: STRUCTURAL_BLOCK_REASONS.SMA20_BELOW_SMA200
+        });
+      }
+    }
+
+    let sma200Ascending = false;
+    let sma200SlopeLabel = 'Indisponível';
+    if (sma200 !== null && sma200Prev !== null && sma200Prev1 !== null) {
+      sma200Ascending = sma200 > sma200Prev && sma200 >= sma200Prev1;
+      if (sma200Ascending) {
+        sma200SlopeLabel = 'Ascendente';
+      } else if (sma200 < sma200Prev || sma200 < sma200Prev1) {
+        sma200SlopeLabel = 'Descendente';
+        blockedReasons.push({
+          code: 'SMA200_NOT_ASCENDING',
+          label: STRUCTURAL_BLOCK_REASONS.SMA200_NOT_ASCENDING
+        });
+      } else {
+        sma200SlopeLabel = 'Estável (sem inclinação positiva)';
+        blockedReasons.push({
+          code: 'SMA200_NOT_ASCENDING',
+          label: STRUCTURAL_BLOCK_REASONS.SMA200_NOT_ASCENDING
+        });
+      }
+    }
+
+    const closeAboveSma200 = Number.isFinite(close) && sma200 !== null ? close > sma200 : false;
+    if (hasValidIndicators && !closeAboveSma200) {
+      blockedReasons.push({
+        code: 'CLOSE_NOT_ABOVE_SMA200',
+        label: STRUCTURAL_BLOCK_REASONS.CLOSE_NOT_ABOVE_SMA200
+      });
+    }
+
+    const approved = hasSufficientHistory && hasValidIndicators && sma20AboveSma200 && sma200Ascending && closeAboveSma200;
+
+    return {
+      approved,
+      signalDate,
+      signalBarIndex: idx,
+      smaLongPeriod,
+      smaLongSlopeLookback: slopeLookback,
+      hasSufficientHistory,
+      hasValidIndicators,
+      sma20: sma20 !== null ? round4(sma20) : null,
+      sma200: sma200 !== null ? round4(sma200) : null,
+      sma200Prev: sma200Prev !== null ? round4(sma200Prev) : null,
+      sma200SlopeDelta: (sma200 !== null && sma200Prev !== null) ? round4(sma200 - sma200Prev) : null,
+      sma20AboveSma200,
+      sma200Ascending,
+      closeAboveSma200,
+      sma20PositionLabel,
+      sma200SlopeLabel,
+      blockedReasons,
+      primaryBlockReason: blockedReasons.length > 0 ? blockedReasons[0].label : null
+    };
   }
 
   function resolveExtremeEventCutoffSet(allTradingDates) {
@@ -471,11 +601,23 @@
   /**
    * Avalia sinal de entrada no candle fechado `idx` (ZERO look-ahead).
    * Derivado exclusivamente do Framework Método Ouro + ScenarioConfig selecionado.
+   * Quando `auditHook` é fornecido, registra bloqueios estruturais sem gerar sinal.
    */
-  function evaluateScenarioSignalAt(candles, idx, indicators, simConfig) {
+  function evaluateScenarioSignalAt(candles, idx, indicators, simConfig, auditHook = null) {
     const fw = simConfig.framework.params;
     const sc = simConfig.scenario;
-    const minIdx = Math.max(fw.smaLongPeriod + fw.smaLongSlopeLookback, fw.smaMidPeriod + fw.keltnerAtrPeriod, 5);
+    const minIdx = Math.max(fw.smaLongPeriod - 1 + fw.smaLongSlopeLookback, fw.smaMidPeriod + fw.keltnerAtrPeriod, 5);
+
+    // 1. Filtro estrutural obrigatório compartilhado do Framework Método Ouro (D-1 fechado):
+    // SMA 20 > SMA 200 (estrito), SMA 200 ascendente, Close > SMA 200 e histórico/indicadores válidos.
+    const structural = validateGoldenMethodStructureAt(candles, idx, indicators, fw);
+    if (!structural.approved) {
+      if (typeof auditHook === 'function') {
+        auditHook({ blocked: true, structural });
+      }
+      return null;
+    }
+
     if (idx < minIdx || idx < 2) return null;
 
     const c0 = candles[idx - 2];
@@ -487,8 +629,8 @@
     const high = Number(c2.high);
     const low = Number(c2.low);
     const close = Number(c2.close);
-    const s200 = indicators.sma200[idx];
-    const s20 = indicators.sma20[idx];
+    const s200 = structural.sma200;
+    const s20 = structural.sma20;
     const kUpper = indicators.keltnerUpper[idx];
     const kLower = indicators.keltnerLower[idx];
     const kNow = indicators.stochK[idx];
@@ -499,12 +641,6 @@
       !Number.isFinite(open) || !Number.isFinite(high) || !Number.isFinite(low) || !Number.isFinite(close) ||
       !Number.isFinite(s200) || !Number.isFinite(s20) || !Number.isFinite(kUpper) || !Number.isFinite(kLower)
     ) {
-      return null;
-    }
-
-    // 1. Filtro estrutural compartilhado do Framework Método Ouro:
-    // SMA 200 estritamente ascendente, Close > SMA 200 e SMA 20 > SMA 200
-    if (!isSmaAscending(indicators.sma200, idx, fw.smaLongSlopeLookback) || close <= s200 || s20 <= s200) {
       return null;
     }
 
@@ -556,12 +692,16 @@
       }
 
       const stopPrice = Math.min(Number(c1.low), low);
+      if (typeof auditHook === 'function') {
+        auditHook({ blocked: false, structural });
+      }
       return {
         scenarioId: SCENARIO_IDS.CONTRACAO_RETOMADA,
         triggerName: '1-2-3 de Compra',
         triggerCode: '123_COMPRA',
         entryTriggerPrice: high,
         stopPrice: Math.max(0.01, stopPrice),
+        structuralValidation: structural,
         indicatorsAtSignal: {
           close: round4(close),
           sma200: round4(s200),
@@ -593,12 +733,16 @@
     }
     if (!matchedTrigger) return null;
 
+    if (typeof auditHook === 'function') {
+      auditHook({ blocked: false, structural });
+    }
     return {
       scenarioId: SCENARIO_IDS.ROMPIMENTO_EXPANSAO,
       triggerName: matchedTrigger.triggerName,
       triggerCode: matchedTrigger.triggerCode,
       entryTriggerPrice: matchedTrigger.entryTriggerPrice,
       stopPrice: Math.max(0.01, matchedTrigger.stopPrice),
+      structuralValidation: structural,
       indicatorsAtSignal: {
         close: round4(close),
         sma200: round4(s200),
@@ -703,11 +847,39 @@
     const pendingEntries = new Map(); // symbol -> signal (gerado em D0 para execução em D1)
     const closedTrades = [];
     const equityCurve = [];
+    const structuralAudit = {
+      approvedSignals: 0,
+      blockedByStructure: 0,
+      blockedBreakdown: {
+        INSUFFICIENT_HISTORY: 0,
+        INDICATOR_UNAVAILABLE: 0,
+        SMA20_BELOW_SMA200: 0,
+        SMA20_EQUAL_SMA200: 0,
+        SMA200_NOT_ASCENDING: 0,
+        CLOSE_NOT_ABOVE_SMA200: 0
+      }
+    };
     let daysWithExposure = 0;
     let totalAllocatedRatioSum = 0;
     let tradeSeq = 0;
 
     const slippageFactor = simConfig.slippagePct / 100;
+
+    // Filtro opcional de Ciclo de Mercado (estritamente no-op quando omitido)
+    const cycleFilter = rawConfig.marketCycleFilter && typeof rawConfig.marketCycleFilter === 'object'
+      ? rawConfig.marketCycleFilter
+      : null;
+    const cycleRegimeLookup = cycleFilter?.regimeByDate
+      ? (cycleFilter.regimeByDate instanceof Map
+        ? (d) => cycleFilter.regimeByDate.get(d) || 'INSUFFICIENT_DATA'
+        : (d) => cycleFilter.regimeByDate[d] || 'INSUFFICIENT_DATA')
+      : null;
+    const cycleApplyPolicy = Boolean(cycleFilter && cycleFilter.applyPolicy === true && cycleRegimeLookup);
+    const cyclePolicy = cycleFilter?.policy || {};
+    const cycleReduceFactor = Number.isFinite(Number(cyclePolicy.reduceFactor))
+      ? Math.max(0.1, Math.min(1, Number(cyclePolicy.reduceFactor)))
+      : 0.5;
+    const cycleOnDecision = typeof cycleFilter?.onDecision === 'function' ? cycleFilter.onDecision : null;
 
     for (let dIdx = 0; dIdx < activeDates.length; dIdx++) {
       const today = activeDates[dIdx];
@@ -739,8 +911,9 @@
           const riskPerShare = entryPrice - stopPrice;
           if (!Number.isFinite(riskPerShare) || riskPerShare <= 0) continue;
 
-          const riskBudget = equity * (pm.riskPerTradePct / 100);
-          const maxAlloc = equity * (pm.maxPositionPct / 100);
+          const exposureFactor = Number.isFinite(Number(sig.exposureFactor)) ? Math.max(0.1, Math.min(1, Number(sig.exposureFactor))) : 1;
+          const riskBudget = equity * (pm.riskPerTradePct / 100) * exposureFactor;
+          const maxAlloc = equity * (pm.maxPositionPct / 100) * exposureFactor;
           const qtyByRisk = Math.floor(riskBudget / riskPerShare);
           const qtyByCap = Math.floor(maxAlloc / entryPrice);
           const quantity = Math.max(1, Math.min(qtyByRisk, qtyByCap));
@@ -753,14 +926,18 @@
             companyName: (metadataMap[sym] && metadataMap[sym].name) || sym,
             sector: (metadataMap[sym] && metadataMap[sym].sector) || 'B3',
             signalDate: sig.signalDate,
+            signalBarIndex: sig.signalBarIndex != null ? sig.signalBarIndex : Math.max(0, barIdx - 1),
             entryDate: today,
             entryBarIndex: barIdx,
             triggerName: sig.triggerName,
             triggerCode: sig.triggerCode,
             scenarioId: sc.id,
             scenarioName: sc.name,
+            structuralValidation: sig.structuralValidation || null,
             indicatorsAtSignal: sig.indicatorsAtSignal,
             marketRegime: sig.marketRegime,
+            entryMarketCycleRegime: sig.entryMarketCycleRegime || null,
+            cycleExposureFactor: exposureFactor,
             entryPrice,
             stopPrice,
             currentStop: stopPrice,
@@ -836,6 +1013,7 @@
             pos.pyramided = true;
             pos.pyramidQuantity = pos.initialQuantity;
             pos.pyramidEntryPrice = round4(pyrPrice * (1 + slippageFactor));
+            pos.pyramidEntryDate = today;
             pos.remainingQuantity += pos.pyramidQuantity;
           }
         }
@@ -913,6 +1091,25 @@
 
           equity = round2(Math.max(100, equity + netPnl));
 
+          const chartStartIdx = Math.max(0, (pos.signalBarIndex != null ? pos.signalBarIndex : pos.entryBarIndex) - 26);
+          const chartEndIdx = Math.min(asset.candles.length - 1, barIdx + 8);
+          const chartCandles = [];
+          for (let ci = chartStartIdx; ci <= chartEndIdx; ci++) {
+            const cc = asset.candles[ci];
+            if (!cc) continue;
+            chartCandles.push({
+              time: getCandleDate(cc),
+              open: round4(Number(cc.open)),
+              high: round4(Number(cc.high)),
+              low: round4(Number(cc.low)),
+              close: round4(Number(cc.close)),
+              sma200: Number.isFinite(asset.indicators.sma200[ci]) ? round4(asset.indicators.sma200[ci]) : null,
+              sma20: Number.isFinite(asset.indicators.sma20[ci]) ? round4(asset.indicators.sma20[ci]) : null,
+              keltnerUpper: Number.isFinite(asset.indicators.keltnerUpper[ci]) ? round4(asset.indicators.keltnerUpper[ci]) : null,
+              keltnerLower: Number.isFinite(asset.indicators.keltnerLower[ci]) ? round4(asset.indicators.keltnerLower[ci]) : null
+            });
+          }
+
           closedTrades.push({
             id: pos.id,
             symbol: pos.symbol,
@@ -951,9 +1148,17 @@
             mfeR,
             exitReason,
             partialTaken: pos.partialTaken,
+            partialExitDate: pos.partialExitDate || null,
+            partialExitPrice: pos.partialExitPrice || null,
             pyramided: pos.pyramided,
+            pyramidEntryDate: pos.pyramidEntryDate || null,
+            pyramidEntryPrice: pos.pyramidEntryPrice || null,
             marketRegime: pos.marketRegime,
+            entryMarketCycleRegime: pos.entryMarketCycleRegime || null,
+            cycleExposureFactor: pos.cycleExposureFactor ?? 1,
+            structuralValidation: pos.structuralValidation || null,
             indicatorsAtSignal: pos.indicatorsAtSignal,
+            chartCandles,
             avoidedLossAmount,
             avoidedLossR: pos.initialRiskCash > 0 ? round2(avoidedLossAmount / pos.initialRiskCash) : 0,
             extremeEvent: extremeEventToday ? {
@@ -992,12 +1197,73 @@
           if (openPositions.has(sym)) continue;
           const barIdx = asset.dateIndex.get(today);
           if (barIdx == null) continue;
-          const sig = evaluateScenarioSignalAt(asset.candles, barIdx, asset.indicators, simConfig);
+          const sig = evaluateScenarioSignalAt(asset.candles, barIdx, asset.indicators, simConfig, (ev) => {
+            if (ev && ev.blocked && ev.structural) {
+              structuralAudit.blockedByStructure += 1;
+              for (const reason of (ev.structural.blockedReasons || [])) {
+                if (Object.prototype.hasOwnProperty.call(structuralAudit.blockedBreakdown, reason.code)) {
+                  structuralAudit.blockedBreakdown[reason.code] += 1;
+                }
+              }
+            } else if (ev && !ev.blocked) {
+              structuralAudit.approvedSignals += 1;
+            }
+          });
           if (sig) {
+            const entryMarketCycleRegime = cycleRegimeLookup ? cycleRegimeLookup(today) : null;
+            let exposureFactor = 1;
+            if (cycleApplyPolicy && entryMarketCycleRegime) {
+              const regimeAction = String(cyclePolicy[entryMarketCycleRegime] || 'ALLOW').toUpperCase();
+              const regimeNames = {
+                UP: 'Alta (Tendência)',
+                SIDEWAYS: 'Lateral (Consolidação)',
+                DOWN: 'Baixa (Correção)',
+                INSUFFICIENT_DATA: 'Sem Classificação'
+              };
+              const rLabel = regimeNames[entryMarketCycleRegime] || entryMarketCycleRegime;
+              if (regimeAction === 'BLOCK') {
+                if (cycleOnDecision) {
+                  cycleOnDecision({
+                    status: 'BLOCKED',
+                    symbol: sym,
+                    signalDate: today,
+                    regime: entryMarketCycleRegime,
+                    exposureFactor: 0,
+                    reason: `Nova entrada bloqueada pela política no regime ${rLabel}.`
+                  });
+                }
+                continue;
+              }
+              if (regimeAction === 'REDUCE') {
+                exposureFactor = cycleReduceFactor;
+                if (cycleOnDecision) {
+                  cycleOnDecision({
+                    status: 'REDUCED',
+                    symbol: sym,
+                    signalDate: today,
+                    regime: entryMarketCycleRegime,
+                    exposureFactor,
+                    reason: `Exposição reduzida para ${Math.round(exposureFactor * 100)}% no regime ${rLabel}.`
+                  });
+                }
+              } else if (cycleOnDecision) {
+                cycleOnDecision({
+                  status: 'ACCEPTED',
+                  symbol: sym,
+                  signalDate: today,
+                  regime: entryMarketCycleRegime,
+                  exposureFactor: 1,
+                  reason: `Entrada permitida integralmente no regime ${rLabel}.`
+                });
+              }
+            }
             pendingEntries.set(sym, {
               ...sig,
               signalDate: today,
-              marketRegime: classifyMarketRegimeAt(asset.candles, barIdx, asset.indicators.sma200, asset.indicators.sma20)
+              signalBarIndex: barIdx,
+              marketRegime: classifyMarketRegimeAt(asset.candles, barIdx, asset.indicators.sma200, asset.indicators.sma20),
+              entryMarketCycleRegime,
+              exposureFactor
             });
           }
         }
@@ -1029,6 +1295,7 @@
         scenario: simConfig.scenario,
         positionManagement: simConfig.positionManagement,
         config: simConfig,
+        structuralAudit,
         period: {
           label: simConfig.period,
           startDate: windowStart,
@@ -1372,6 +1639,7 @@
     MIN_SAMPLE_SIZE,
     SCENARIO_IDS,
     SCENARIO_02_TRIGGER_DETECTORS,
+    STRUCTURAL_BLOCK_REASONS,
     EXIT_MECHANISMS,
     POSITION_POLICIES,
     DEFAULT_FRAMEWORK_PARAMS,
@@ -1385,6 +1653,7 @@
     calculateKeltner,
     calculateSlowStochastic,
     isSmaAscending,
+    validateGoldenMethodStructureAt,
     evaluateScenarioSignalAt,
     simulateUniverse,
     compareScenarios

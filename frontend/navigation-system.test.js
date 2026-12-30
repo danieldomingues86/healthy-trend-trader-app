@@ -335,7 +335,8 @@ test('NavigationSystemModel: Categoria Simuladores inclui Simulador de Trades e 
     'tradesimulator',
     'researchlab',
     'forecast',
-    'riskofruin'
+    'riskofruin',
+    'marketcyclesimulator'
   ], 'Simuladores deve conter Modo Oficial e Laboratório de Pesquisa como itens distintos');
 
   const tradeSim = simCat.items.find(i => i.page === 'tradesimulator');

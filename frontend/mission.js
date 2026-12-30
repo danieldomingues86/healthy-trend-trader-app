@@ -161,16 +161,13 @@
     const waypoints = progress.waypoints;
     const openPositions = getOpenPositionsCount();
 
-    // Coordenadas exatas na montanha para os 7 marcos ao longo da crista
-    const waypointCoords = [
-      { left: 36.5, top: 51.5 }, // Marco 1
-      { left: 44.5, top: 48.5 }, // Marco 2
-      { left: 53.5, top: 46.5 }, // Marco 3
-      { left: 61.5, top: 44.0 }, // Marco 4
-      { left: 70.0, top: 40.0 }, // Marco 5
-      { left: 78.0, top: 35.0 }, // Marco 6
-      { left: 83.5, top: 25.5 }  // Marco 7 (Cume / Baú)
-    ];
+    const activeWaypoint = waypoints.find(wp => wp.status === 'ACTIVE') || null;
+    const nextWaypoint = activeWaypoint
+      ? (waypoints.find(wp => wp.stationNumber === activeWaypoint.stationNumber + 1) || null)
+      : null;
+    const selectedWaypoint = selectedWaypointNumber != null
+      ? (waypoints.find(wp => wp.stationNumber === selectedWaypointNumber) || null)
+      : null;
 
     // Cálculos do Gauge Radial
     const radius = 48;
@@ -179,8 +176,9 @@
 
     const html = `
       <div class="mission-shell ${isRebuild ? 'is-rebuild-mode' : 'is-standard-mode'}">
-        <!-- Hero Artístico da Montanha com Soldado e Trilha -->
-        <section class="mission-hero-panorama yy-hero-surface ${isRebuild ? 'theme-rebuild-hero' : ''}" data-yy-scene="mission" data-yy-overlay="none" aria-label="Jornada da Missão" onclick="window.handleSelectWaypoint(null)">
+        <!-- Hero Cinematográfico Ninja (Identidade Urbana Noturna) -->
+        <section class="mission-hero-panorama yy-hero-surface ${isRebuild ? 'theme-rebuild-hero' : ''}" data-yy-scene="mission" data-yy-overlay="none" aria-label="Apresentação da Missão">
+          <div class="mission-hero-ninja-art" aria-hidden="true"></div>
           <!-- Overlay de Leitura Independente e Contraste Uniforme -->
           <div class="mission-hero-readability-overlay" aria-hidden="true"></div>
 
@@ -216,98 +214,96 @@
                 <span class="mission-principle-tag">CONSISTÊNCIA</span>
               `}
             </div>
+          </div>
 
-            <!-- Card Superior Central: MINHA MISSÃO / MOTIVO DA RECUPERAÇÃO -->
-            <div class="mission-center-card ${isRebuild ? 'theme-rebuild-card' : ''}" onclick="event.stopPropagation()">
-              <div class="mission-center-head">
-                <span class="mission-center-kicker">
-                  ${isRebuild ? 'MOTIVO DA RECUPERAÇÃO' : 'MINHA MISSÃO'}
-                </span>
-                <button id="missionHeroEditBtn" class="mission-edit-btn" type="button" onclick="window.openEditMissionModal(event)" title="Editar informações da recuperação">
-                  ✎ Editar
-                </button>
-              </div>
-              <h2 class="mission-goal-text">${escapeHtml(currentMission.title)}</h2>
-              <div class="mission-reason-label">
-                ${isRebuild ? 'POR QUE ESTOU EM RECUPERAÇÃO' : 'MOTIVO / PORQUÊ'}
-              </div>
-              <p class="mission-reason-text">${escapeHtml(currentMission.reason || 'Sem motivo registrado. Clique em Editar para registrar.')}</p>
+          <!-- Card Compacto Direita: MOTIVO DA RECUPERAÇÃO / MINHA MISSÃO -->
+          <div class="mission-center-card ${isRebuild ? 'theme-rebuild-card' : ''}" onclick="event.stopPropagation()">
+            <div class="mission-center-head">
+              <span class="mission-center-kicker">
+                ${isRebuild ? 'MOTIVO DA RECUPERAÇÃO' : 'MINHA MISSÃO'}
+              </span>
+              <button id="missionHeroEditBtn" class="mission-edit-btn" type="button" onclick="window.openEditMissionModal(event)" title="Editar informações da missão">
+                ✎ Editar
+              </button>
+            </div>
+            <h2 class="mission-goal-text">${escapeHtml(currentMission.title)}</h2>
+            <p class="mission-reason-text">${escapeHtml(currentMission.reason || 'Sem motivo registrado. Clique em Editar para registrar.')}</p>
 
+            <div class="mission-rebuild-meta-row">
               ${isRebuild ? `
-                <div class="mission-rebuild-meta-row">
-                  <span class="mission-meta-chip">📅 Retorno: <b>${M.formatDateBR(currentMission.plannedReturnDate)}</b></span>
-                  <span class="mission-meta-chip highlight">🔒 <b>1 Posição por Vez</b></span>
-                  <span class="mission-meta-chip">🛡️ Teto: <b>${M.formatPctBR(currentMission.riskPct, 2)}</b></span>
-                </div>
+                <span class="mission-meta-chip">📅 Retorno: <b>${M.formatDateBR(currentMission.plannedReturnDate)}</b></span>
+                <span class="mission-meta-chip highlight">🔒 <b>1 Posição por Vez</b></span>
+                <span class="mission-meta-chip">🛡️ Teto: <b>${M.formatPctBR(currentMission.riskPct, 2)}</b></span>
+              ` : (currentMission.reward ? `
+                <span class="mission-meta-chip highlight" title="Recompensa / objetivo ao concluir">🎁 <b>${escapeHtml(currentMission.reward)}</b></span>
+              ` : '')}
+            </div>
+          </div>
+        </section>
+
+        <!-- Componente Independente: JORNADA DA MISSÃO (separado fisicamente do Hero) -->
+        <section class="mission-journey-section" aria-label="Jornada da Missão">
+          <div class="mission-journey-head">
+            <div class="mission-journey-title-group">
+              <span class="mission-journey-eyebrow">JORNADA DA MISSÃO</span>
+              <h2 class="mission-journey-heading">${progress.completedStations} de ${waypoints.length} marcos concluídos</h2>
+            </div>
+            <div class="mission-journey-meta">
+              ${activeWaypoint ? `
+                <span class="mission-journey-pill is-active">
+                  <strong>Atual:</strong> ${escapeHtml(activeWaypoint.fullName || `Marco ${activeWaypoint.stationNumber}`)} (${escapeHtml(activeWaypoint.rangeLabel)})
+                </span>
+              ` : (progress.completedStations >= waypoints.length ? `
+                <span class="mission-journey-pill is-done">✓ Todos os marcos concluídos</span>
+              ` : '')}
+              ${nextWaypoint ? `
+                <span class="mission-journey-pill is-next">
+                  <strong>Próximo:</strong> Marco ${nextWaypoint.stationNumber} (${escapeHtml(nextWaypoint.rangeLabel)})
+                </span>
               ` : ''}
             </div>
           </div>
 
-          <!-- Destino no Cume (Baú da Recompensa Topo Direito) -->
-          <div class="mission-reward-destination ${isRebuild ? 'theme-rebuild-destination' : ''}" onclick="window.openEditMissionModal(event); event.stopPropagation();" title="Clique para editar a recompensa / objetivo">
-            <span class="mission-reward-kicker">${isRebuild ? 'OBJETIVO DO CICLO' : 'RECOMPENSA'}</span>
-            <span class="mission-reward-sub">
-              ${isRebuild ? 'RECUPERAR A CONFIANÇA<br>E ALEGRIA DE OPERAR' : 'POR TER CONCLUÍDO<br>A SUA MISSÃO'}
-            </span>
-            ${currentMission.reward ? `<div class="mission-reward-preview">🎁 ${escapeHtml(currentMission.reward)}</div>` : ''}
-          </div>
-
-          <!-- Waypoints Marcados ao Longo da Trilha Natural na Montanha -->
-          <div class="mission-interactive-trail" onclick="event.stopPropagation()">
-            ${waypoints.map((wp, idx) => {
-              const coords = waypointCoords[idx] || { left: 50, top: 50 };
+          <div class="mission-journey-track" role="list" aria-label="Marcos do ciclo">
+            ${waypoints.map((wp) => {
+              const statusKey = wp.status.toLowerCase();
               const isSelected = selectedWaypointNumber === wp.stationNumber;
-
+              const statusIcon = wp.status === 'COMPLETED'
+                ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>`
+                : (wp.status === 'ACTIVE'
+                  ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></line></svg>`
+                  : `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>`);
+              const nextToggle = isSelected ? 'null' : wp.stationNumber;
               return `
-                <div class="mission-waypoint-node ${wp.status.toLowerCase()} ${isSelected ? 'is-selected' : ''}"
-                     style="left: ${coords.left}%; top: ${coords.top}%;"
-                     onclick="window.handleSelectWaypoint(${wp.stationNumber})"
-                     title="${escapeHtml(wp.fullName)}: ${wp.rangeLabel} (${wp.statusLabel})">
-
-                  ${wp.status === 'ACTIVE' ? '<div class="mission-node-active-crown" aria-hidden="true">◆</div>' : ''}
-
-                  <div class="mission-node-disc">
-                    ${wp.status === 'COMPLETED' ? `
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                    ` : (wp.status === 'ACTIVE' ? `
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></line></svg>
-                    ` : `
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-                    `)}
-                  </div>
-
-                  <div class="mission-waypoint-label-card">
-                    <span class="mission-waypoint-title">Marco ${wp.stationNumber}</span>
-                    <span class="mission-waypoint-range">${wp.rangeLabel}</span>
-                    <span class="mission-waypoint-pill ${wp.status.toLowerCase()}">${wp.statusLabel}</span>
-                  </div>
-
-                  ${isSelected ? `
-                    <div class="mission-waypoint-info-card" onclick="event.stopPropagation()">
-                      <div class="mission-waypoint-info-head">
-                        <b>${escapeHtml(wp.fullName)}</b>
-                        <button type="button" class="mission-waypoint-info-close" onclick="window.handleSelectWaypoint(null)" aria-label="Fechar">✕</button>
-                      </div>
-                      <div class="mission-waypoint-info-body">
-                        <div class="mission-waypoint-info-line">
-                          <span class="mission-info-icon">⚑</span>
-                          <span>${escapeHtml(wp.targetTradesText)}</span>
-                        </div>
-                        <div class="mission-waypoint-info-line">
-                          <span class="mission-info-icon">⚑</span>
-                          <span>${escapeHtml(wp.progressText)}</span>
-                        </div>
-                        <div class="mission-waypoint-info-line highlight">
-                          <span class="mission-info-icon">⚑</span>
-                          <span>${escapeHtml(wp.remainingText)}</span>
-                        </div>
-                      </div>
-                    </div>
-                  ` : ''}
-                </div>
+                <button type="button"
+                        role="listitem"
+                        class="mission-journey-step is-${statusKey} ${isSelected ? 'is-selected' : ''}"
+                        aria-pressed="${isSelected}"
+                        onclick="window.handleSelectWaypoint(${nextToggle})"
+                        title="${escapeHtml(`${wp.fullName || `Marco ${wp.stationNumber}`} · ${wp.rangeLabel} — ${wp.statusLabel} (${wp.progressText})`)}">
+                  <span class="mission-journey-node" aria-hidden="true">${statusIcon}</span>
+                  <span class="mission-journey-step-label">Marco ${wp.stationNumber}</span>
+                  <span class="mission-journey-step-range">${escapeHtml(wp.rangeLabel)}</span>
+                  <span class="mission-journey-step-status">${escapeHtml(wp.statusLabel)}</span>
+                </button>
               `;
             }).join('')}
           </div>
+
+          ${selectedWaypoint ? `
+            <div class="mission-journey-detail" role="region" aria-label="Detalhes do ${escapeHtml(selectedWaypoint.fullName || `Marco ${selectedWaypoint.stationNumber}`)}">
+              <div class="mission-journey-detail-head">
+                <strong>${escapeHtml(selectedWaypoint.fullName || `Marco ${selectedWaypoint.stationNumber}`)}</strong>
+                <span class="mission-journey-detail-badge is-${selectedWaypoint.status.toLowerCase()}">${escapeHtml(selectedWaypoint.statusLabel)}</span>
+                <button type="button" class="mission-journey-detail-close" onclick="window.handleSelectWaypoint(null)" aria-label="Fechar detalhes">✕</button>
+              </div>
+              <div class="mission-journey-detail-grid">
+                <div><small>Meta</small><span>${escapeHtml(selectedWaypoint.targetTradesText)}</span></div>
+                <div><small>Progresso</small><span>${escapeHtml(selectedWaypoint.progressText)}</span></div>
+                <div><small>Restante</small><span>${escapeHtml(selectedWaypoint.remainingText)}</span></div>
+              </div>
+            </div>
+          ` : ''}
         </section>
 
         <!-- 3 Cards Inferiores Alinhados Horizontalmente (31% / 32% / 37%) -->
@@ -475,7 +471,7 @@
                     <div class="mission-stat-item">
                       <span class="mission-stat-icon" style="color:${progress.totalR >= 0 ? '#16a34a' : '#dc2626'};">📈</span>
                       <div class="mission-stat-content">
-                        <strong style="color:${progress.totalR >= 0 ? '#16a34a' : '#dc2626'};">${progress.totalR >= 0 ? '+' : ''}${progress.totalR.toFixed(2).replace('.', ',')}R</strong>
+                        <strong class="${progress.totalR >= 0 ? 'mission-val-pos' : 'mission-val-neg'}">${progress.totalR >= 0 ? '+' : ''}${progress.totalR.toFixed(2).replace('.', ',')}R</strong>
                         <small>Retorno acumulado</small>
                       </div>
                     </div>
@@ -534,7 +530,7 @@
                         <td><b>${escapeHtml(trade.ticker)}</b></td>
                         <td>
                           <span class="mission-trade-check" title="Trade executado dentro das regras">✓</span>
-                          ${trade.resultR != null ? `<small style="margin-left:4px;color:${trade.resultR >= 0 ? '#16a34a' : '#dc2626'};font-weight:700;">${trade.resultR >= 0 ? '+' : ''}${Number(trade.resultR).toFixed(2).replace('.', ',')}R</small>` : ''}
+                          ${trade.resultR != null ? `<small class="mission-trade-r ${trade.resultR >= 0 ? 'mission-val-pos' : 'mission-val-neg'}">${trade.resultR >= 0 ? '+' : ''}${Number(trade.resultR).toFixed(2).replace('.', ',')}R</small>` : ''}
                         </td>
                       </tr>
                     `).join('')}

@@ -1,265 +1,501 @@
 /* =========================================================================
-   HEALTHY TREND TRADER — OS 12 MANDAMENTOS DO TRADER PROFISSIONAL
-   Redesign Premium: Health Green + Pigeon Light + Gold.
-   Uses existing project tokens without introducing competing palettes.
+   NINJA SWING TRADE — OS 12 MANDAMENTOS DO TRADER PROFISSIONAL
+   Cinema-first, visual-dominant design:
+   MENOS TEXTO. MAIS ARTE. MAIS IDENTIDADE. MAIS IMPACTO.
    ========================================================================= */
 
 #commandments.page.active {
   display: block;
 }
 
-.cmd-shell {
-  max-width: 1560px;
+#commandments .cmd-shell {
+  width: 100%;
+  max-width: 1600px;
   margin: 0 auto;
-  padding: 4px 2px 44px;
-  color: var(--ink, #11251b);
+  padding: 6px 2px 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  box-sizing: border-box;
 }
 
-/* ── 1. EDITORIAL HERO SECTION (Health Green + Mountain Horizon + Gold) ── */
+/* ── 1. HERO PANORÂMICO (Ninja de corpo inteiro + templo na neblina) ────── */
+html body #commandments .cmd-hero {
+  position: relative !important;
+  overflow: hidden !important;
+  border-radius: 20px !important;
+  height: 212px !important;
+  min-height: 212px !important;
+  max-height: 212px !important;
+  padding: 28px 40px !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
+}
 
-.cmd-hero {
-  position: relative;
+html body #commandments .cmd-hero::after {
+  content: none !important;
+  display: none !important;
+}
+
+html body #commandments .cmd-hero-ninja-art {
+  position: absolute !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  right: 0 !important;
+  width: min(62%, 820px) !important;
+  z-index: 0 !important;
+  background-repeat: no-repeat !important;
+  background-position: 82% 18% !important;
+  background-size: cover !important;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 32%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 32%, #000 100%);
+  pointer-events: none !important;
+}
+
+html body #commandments .cmd-hero-scrim {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
+}
+
+html body #commandments .cmd-hero-inner {
+  position: relative !important;
+  z-index: 2 !important;
+  max-width: 600px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+}
+
+html body #commandments .cmd-hero-kicker {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  font-size: 10.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.2em !important;
+  text-transform: uppercase !important;
+  margin: 0 !important;
+}
+
+html body #commandments .cmd-hero-kicker::before {
+  content: '' !important;
+  width: 24px !important;
+  height: 1.5px !important;
+  display: inline-block !important;
+}
+
+html body #commandments .cmd-hero-title {
+  margin: 0 !important;
+  font-family: Georgia, 'Times New Roman', serif !important;
+  font-size: clamp(24px, 2.5vw, 38px) !important;
+  font-weight: 700 !important;
+  line-height: 1.06 !important;
+  letter-spacing: -0.015em !important;
+}
+
+html body #commandments .cmd-hero-title-gold {
+  display: block !important;
+}
+
+html body #commandments .cmd-hero-subtitle {
+  margin: 4px 0 0 !important;
+  font-size: 14px !important;
+  line-height: 1.4 !important;
+  letter-spacing: 0.01em !important;
+}
+
+/* ── 2. EVOLUÇÃO ULTRA-COMPACTA ─────────────────────────────────────────── */
+#commandments .cmd-evolution {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 2px 4px;
+}
+
+#commandments .cmd-evolution-label {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#commandments .cmd-evolution-track {
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
   overflow: hidden;
-  border-radius: 22px;
-  padding: 34px 40px 30px;
-  margin-bottom: 22px;
-  background:
-    linear-gradient(
-      90deg,
-      rgba(6, 23, 15, 0.98) 0%,
-      rgba(7, 28, 19, 0.94) 44%,
-      rgba(7, 28, 19, 0.56) 72%,
-      rgba(7, 28, 19, 0.22) 100%
-    ),
-    url('../assets/courage-hero-landscape.jpg') right center / cover no-repeat;
-  border: 1px solid rgba(214, 170, 80, 0.36);
-  box-shadow: 0 20px 48px rgba(7, 24, 16, 0.18);
-  color: #f6f3ea;
 }
 
-.cmd-hero::after {
-  content: '';
+#commandments .cmd-evolution-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+/* ── 3. QUATRO PILARES — CARDS FOTOGRÁFICOS ─────────────────────────────── */
+#commandments .cmd-pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+#commandments .cmd-pillar-card {
+  position: relative;
+  height: 224px;
+  border-radius: 18px;
+  overflow: hidden;
+  padding: 0;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+  box-sizing: border-box;
+  background: #0c0d11;
+}
+
+#commandments .cmd-pillar-bg {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 22% 0%, rgba(214, 170, 80, 0.1), transparent 55%);
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(0.88) contrast(1.06);
+  transform: scale(1.01);
+  transition: transform 0.4s ease, filter 0.3s ease;
+}
+
+#commandments .cmd-pillar-card:not(.is-active) .cmd-pillar-bg {
+  filter: grayscale(1) brightness(0.62) contrast(1.02);
+}
+
+#commandments .cmd-pillar-card:hover .cmd-pillar-bg {
+  transform: scale(1.05);
+  filter: grayscale(0.75) brightness(0.86) contrast(1.08);
+}
+
+#commandments .cmd-pillar-card.is-active .cmd-pillar-bg {
+  filter: grayscale(0.7) contrast(1.08);
+}
+
+#commandments .cmd-pillar-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8, 9, 12, 0.08) 0%, rgba(8, 9, 12, 0.28) 52%, rgba(8, 9, 12, 0.92) 100%);
   pointer-events: none;
 }
 
-.cmd-hero-inner {
-  position: relative;
-  z-index: 1;
-  max-width: 740px;
-  text-align: left;
-}
-
-.cmd-hero-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #dfb962;
-  margin-bottom: 12px;
-}
-
-.cmd-hero-kicker::before {
-  content: '';
-  width: 22px;
-  height: 1.5px;
-  background: linear-gradient(90deg, #dfb962, transparent);
-}
-
-.cmd-hero-title {
-  margin: 0 0 12px;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(26px, 2.7vw, 40px);
-  font-weight: 700;
-  line-height: 1.12;
-  letter-spacing: -0.01em;
-  color: #ffffff;
-}
-
-.cmd-hero-title-gold {
-  display: block;
-  background: linear-gradient(180deg, #f9e6b3 0%, #dfba63 62%, #ba8d32 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.cmd-hero-subtitle {
-  margin: 0 0 22px;
-  max-width: 590px;
-  font-size: 14.5px;
-  line-height: 1.55;
-  color: #d6e2db;
-}
-
-.cmd-hero-pillars {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-
-.cmd-pillar-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 15px;
-  border-radius: 999px;
-  background: rgba(6, 22, 15, 0.72);
-  border: 1px solid rgba(137, 217, 159, 0.3);
-  color: #e4f3ea;
-  font-size: 12.5px;
-  font-weight: 600;
-  backdrop-filter: blur(6px);
-}
-
-.cmd-pillar-chip-icon {
-  display: inline-flex;
-  color: #89d99f;
-}
-
-.cmd-pillar-chip--gold {
-  background: rgba(24, 24, 14, 0.76);
-  border-color: rgba(214, 170, 80, 0.56);
-  color: #f9e6b3;
-}
-
-.cmd-pillar-chip--gold .cmd-pillar-chip-icon {
-  color: #e5be67;
-}
-
-/* ── 2. 12 COMMANDMENTS GRID (Pigeon Light Body + Health Green Header + Gold) ── */
-
-.cmd-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
-  margin-bottom: 24px;
-  align-items: stretch;
-}
-
-.cmd-card {
+#commandments .cmd-pillar-overlay {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 18px 20px;
   display: flex;
   flex-direction: column;
-  border-radius: 18px;
-  overflow: hidden;
-  background: var(--surface, #fbfcf8);
-  border: 1px solid var(--line, #cfdbd2);
-  box-shadow: 0 8px 24px rgba(17, 37, 27, 0.06);
-  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  gap: 3px;
+  z-index: 2;
 }
 
-.cmd-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(46, 125, 88, 0.38);
-  box-shadow: 0 14px 32px rgba(17, 37, 27, 0.1);
+#commandments .cmd-pillar-num {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: #dfc070;
 }
 
-.cmd-card--pillar {
-  border: 1.5px solid rgba(200, 168, 78, 0.72);
-  box-shadow: 0 12px 30px rgba(17, 37, 27, 0.09), 0 0 0 1px rgba(214, 170, 80, 0.14);
-}
-
-/* Card Header — Deep Health Green */
-.cmd-card-head {
-  position: relative;
-  padding: 16px 18px 15px;
-  background:
-    radial-gradient(ellipse at 90% 0%, rgba(58, 138, 92, 0.34), transparent 58%),
-    linear-gradient(145deg, #071e14 0%, #0d2f20 65%, #082015 100%);
-  border-bottom: 1.5px solid rgba(214, 170, 80, 0.34);
+#commandments .cmd-pillar-title {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
   color: #ffffff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
 }
 
-.cmd-card--pillar .cmd-card-head {
-  background:
-    radial-gradient(ellipse at 90% 0%, rgba(214, 170, 80, 0.24), transparent 55%),
-    linear-gradient(145deg, #082216 0%, #103725 65%, #092418 100%);
-  border-bottom-color: rgba(214, 170, 80, 0.62);
+#commandments .cmd-pillar-range {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.68);
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
 }
 
-.cmd-card-head-top {
+#commandments .cmd-pillar-card:hover {
+  transform: translateY(-3px);
+}
+
+/* ── 4. MANDAMENTOS — CARDS VISUAIS MINIMALISTAS ────────────────────────── */
+#commandments .cmd-active-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#commandments .cmd-active-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 10px;
+  gap: 12px;
+  padding: 2px 2px 0;
 }
 
-.cmd-card-num-group {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.cmd-card-num {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 32px;
-  height: 24px;
-  padding: 0 9px;
-  border-radius: 7px;
-  background: rgba(214, 170, 80, 0.15);
-  border: 1px solid rgba(214, 170, 80, 0.56);
-  color: #f3d589;
-  font-size: 11.5px;
+#commandments .cmd-active-title {
+  margin: 0;
+  font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  font-variant-numeric: tabular-nums;
-}
-
-.cmd-pillar-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: rgba(214, 170, 80, 0.2);
-  border: 1px solid rgba(236, 200, 114, 0.5);
-  color: #fae4a8;
-  font-size: 9.5px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
 }
 
-.cmd-card-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  background: rgba(214, 170, 80, 0.12);
-  border: 1px solid rgba(214, 170, 80, 0.28);
-  color: #e6c16b;
-  flex-shrink: 0;
+#commandments .cmd-view-all-btn {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s ease;
 }
 
-.cmd-card-title {
-  margin: 0;
-  font-size: 14.5px;
+#commandments .cmd-visual-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+#commandments .cmd-visual-grid.is-all {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+#commandments .cmd-visual-card {
+  position: relative;
+  height: 164px;
+  border-radius: 16px;
+  overflow: hidden;
+  cursor: pointer;
+  background: #0f1014;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  box-sizing: border-box;
+}
+
+#commandments .cmd-visual-card:hover {
+  transform: translateY(-3px);
+}
+
+#commandments .cmd-visual-card:focus-visible {
+  outline: 2px solid #dfc070;
+  outline-offset: 2px;
+}
+
+#commandments .cmd-visual-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(0.92) brightness(0.62) contrast(1.06);
+  transition: transform 0.4s ease, filter 0.3s ease;
+}
+
+#commandments .cmd-visual-card:hover .cmd-visual-bg {
+  filter: grayscale(0.75) brightness(0.8) contrast(1.1);
+}
+
+#commandments .cmd-visual-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 11, 14, 0.22) 0%, rgba(10, 11, 14, 0.88) 100%);
+  pointer-events: none;
+}
+
+#commandments .cmd-visual-check {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.42);
+  background: rgba(12, 13, 17, 0.55);
+  color: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  transition: all 0.16s ease;
+}
+
+#commandments .cmd-visual-check:hover {
+  border-color: #dfc070;
+}
+
+#commandments .cmd-visual-check.is-done {
+  background: #dfc070;
+  border-color: #dfc070;
+  color: #111113;
+}
+
+#commandments .cmd-visual-content {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 16px 18px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+#commandments .cmd-visual-num {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  color: #dfc070;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+}
+
+#commandments .cmd-visual-title {
+  margin: 4px 0 0;
+  font-size: 13.5px;
   font-weight: 800;
-  line-height: 1.28;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.08em;
   color: #ffffff;
   text-transform: uppercase;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
 }
 
-/* Card Body — Pigeon Light */
-.cmd-card-body {
-  flex: 1;
-  padding: 18px 18px 19px;
-  background: var(--surface, #fbfcf8);
-  color: var(--ink, #11251b);
+/* ── 5. MODAL CINEMATOGRÁFICO COM ARTE DO PILAR ─────────────────────────── */
+#commandments .cmd-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  backdrop-filter: blur(8px);
+  animation: cmdFadeIn 0.15s ease-out;
 }
 
-.cmd-card-list {
+@keyframes cmdFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+#commandments .cmd-modal-dialog {
+  width: min(640px, 95vw);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+#commandments .cmd-modal-hero {
+  position: relative;
+  height: 185px;
+  flex-shrink: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+}
+
+#commandments .cmd-modal-hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(0.82) contrast(1.08);
+}
+
+#commandments .cmd-modal-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8, 9, 12, 0.18) 0%, rgba(8, 9, 12, 0.9) 100%);
+}
+
+#commandments .cmd-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 3;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(12, 13, 17, 0.65);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+#commandments .cmd-modal-hero-content {
+  position: relative;
+  z-index: 2;
+  padding: 20px 24px;
+}
+
+#commandments .cmd-modal-pillar-tag {
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: #dfc070;
+  margin-bottom: 4px;
+}
+
+#commandments .cmd-modal-title {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 23px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+#commandments .cmd-modal-body {
+  padding: 20px 24px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+#commandments .cmd-modal-fundamental {
+  padding: 13px 16px;
+  border-radius: 12px;
+}
+
+#commandments .cmd-modal-label {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+#commandments .cmd-modal-fundamental p {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+#commandments .cmd-card-list {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -268,223 +504,518 @@
   gap: 10px;
 }
 
-.cmd-card-item {
+#commandments .cmd-card-item,
+#commandments .cmd-sma200-callout {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  font-size: 13px;
-  line-height: 1.46;
-  color: var(--ink-2, #385747);
+  font-size: 13.5px;
+  line-height: 1.5;
 }
 
-.cmd-card-item--highlight {
-  padding: 9px 11px;
-  border-radius: 10px;
-  background: rgba(46, 125, 88, 0.09);
-  border: 1px solid rgba(46, 125, 88, 0.22);
-  color: var(--ink, #11251b);
-  font-weight: 600;
-}
-
-/* Dedicated callout for Mandamento 02 SMA 200 rising rule */
-.cmd-sma200-callout {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 11px 12px;
+#commandments .cmd-card-item--highlight,
+#commandments .cmd-sma200-callout {
+  padding: 11px 13px;
   border-radius: 11px;
-  background: linear-gradient(135deg, rgba(46, 125, 88, 0.14), rgba(214, 170, 80, 0.1));
-  border: 1px solid rgba(46, 125, 88, 0.34);
-  border-left: 3.5px solid #2e7d58;
-  color: #0e2d1e;
-  font-size: 13px;
-  line-height: 1.45;
-  font-weight: 700;
-  box-shadow: 0 3px 10px rgba(17, 37, 27, 0.05);
+  font-weight: 650;
 }
 
-.cmd-sma200-callout-label {
+#commandments .cmd-sma200-callout-label {
   display: block;
   font-size: 9.5px;
   font-weight: 800;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #8f671e;
   margin-bottom: 2px;
 }
 
-.cmd-check {
-  width: 18px;
-  height: 18px;
+#commandments .cmd-check {
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: rgba(46, 125, 88, 0.14);
-  color: #1f7a4f;
   flex-shrink: 0;
   margin-top: 2px;
 }
 
-.cmd-card-item--highlight .cmd-check,
-.cmd-sma200-callout .cmd-check {
-  background: #1f7a4f;
-  color: #ffffff;
+#commandments .cmd-em {
+  font-weight: 800;
 }
 
-.cmd-em {
-  color: #0f3824;
-  font-weight: 700;
+#commandments .cmd-modal-study-row {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 4px;
 }
 
-/* ── 3. BOTTOM INSTITUTIONAL BANNER (Health Green + Gold) ───────────────── */
+#commandments .cmd-modal-study-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+}
 
-.cmd-objective {
-  position: relative;
-  overflow: hidden;
+#commandments .cmd-modal-foot {
   display: flex;
   align-items: center;
-  gap: 22px;
-  padding: 24px 30px;
-  border-radius: 20px;
-  background:
-    radial-gradient(ellipse at 92% 50%, rgba(214, 170, 80, 0.16), transparent 46%),
-    linear-gradient(125deg, #061c13 0%, #0d2f20 55%, #071d14 100%);
-  border: 1.5px solid rgba(214, 170, 80, 0.54);
-  box-shadow: 0 18px 42px rgba(7, 24, 16, 0.18);
-  color: #f6f1e4;
+  justify-content: space-between;
+  padding: 13px 24px;
 }
 
-.cmd-objective-watermark {
-  position: absolute;
-  right: 20px;
-  bottom: -6px;
-  width: 180px;
-  height: 92px;
-  color: #d6aa50;
-  opacity: 0.14;
-  pointer-events: none;
+#commandments .cmd-modal-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
 }
 
-.cmd-objective-icon {
-  position: relative;
-  z-index: 1;
-  width: 56px;
-  height: 56px;
-  border-radius: 15px;
-  display: grid;
-  place-items: center;
-  background: rgba(214, 170, 80, 0.14);
-  border: 1px solid rgba(214, 170, 80, 0.48);
-  color: #ecc977;
-  flex-shrink: 0;
+#commandments .cmd-modal-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
-.cmd-objective-content {
-  position: relative;
-  z-index: 1;
-  flex: 1;
-  min-width: 0;
-}
-
-.cmd-objective-kicker {
-  font-size: 10.5px;
+#commandments .cmd-modal-counter {
+  font-size: 11.5px;
   font-weight: 800;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #dfb962;
-  margin-bottom: 5px;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
 }
 
-.cmd-objective-quote {
-  margin: 0 0 6px;
-  font-size: clamp(17px, 1.65vw, 24px);
-  font-weight: 800;
-  letter-spacing: 0.015em;
+/* ── 6. DESTAQUE FINAL — IMPONENTE & CONCISO ────────────────────────────── */
+html body #commandments .cmd-objective {
+  position: relative !important;
+  overflow: hidden !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 24px 32px !important;
+  border-radius: 18px !important;
+  margin: 0 !important;
+  background: linear-gradient(125deg, #121318 0%, #1c1e26 60%, #101116 100%) !important;
+  border: 1px solid rgba(223, 192, 112, 0.28) !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28) !important;
+}
+
+html body #commandments .cmd-objective-content {
+  position: relative !important;
+  z-index: 1 !important;
+}
+
+html body #commandments .cmd-objective-quote {
+  margin: 0 0 4px !important;
+  font-family: Georgia, 'Times New Roman', serif !important;
+  font-size: clamp(18px, 1.8vw, 25px) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em !important;
+  color: #ffffff !important;
+}
+
+html body #commandments .cmd-objective-desc {
+  margin: 0 !important;
+  font-size: 13px !important;
+  color: #b4b4bc !important;
+}
+
+html body #commandments .cmd-objective-watermark {
+  position: absolute !important;
+  right: 26px !important;
+  bottom: -4px !important;
+  width: 210px !important;
+  height: 90px !important;
+  color: #dfc070 !important;
+  opacity: 0.14 !important;
+  pointer-events: none !important;
+}
+
+/* =========================================================================
+   TEMA BLACK
+   ========================================================================= */
+html[data-theme="black"] body[data-theme="black"] #commandments .cmd-hero {
+  background: #0b0c10 !important;
+  border: 1px solid #262832 !important;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #commandments .cmd-hero-ninja-art {
+  background-image: url('../assets/commandments/commandments-hero-wide-black.jpg') !important;
+  background-position: 82% 20% !important;
+  background-size: cover !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #commandments .cmd-hero-scrim {
+  background: linear-gradient(90deg, #0b0c10 0%, rgba(11, 12, 16, 0.92) 34%, rgba(11, 12, 16, 0.36) 56%, rgba(11, 12, 16, 0.0) 100%) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #commandments .cmd-hero-kicker {
+  color: #dfc070 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #commandments .cmd-hero-kicker::before {
+  background: linear-gradient(90deg, #dfc070, transparent) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #commandments .cmd-hero-title {
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #commandments .cmd-hero-title-gold {
+  background: linear-gradient(180deg, #f6e6b8 0%, #dfc070 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #commandments .cmd-hero-subtitle {
+  color: #b8b8c2 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #commandments .cmd-evolution-label {
+  color: #dfc070;
+}
+
+html[data-theme="black"] body[data-theme="black"] #commandments .cmd-evolution-track {
+  background: #232530;
+}
+
+html[data-theme="black"] body[data-theme="black"] #commandments .cmd-evolution-fill {
+  background: linear-gradient(90deg, #b8943b, #e9cb78);
+}
+
+html[data-theme="black"] body[data-theme="black"] #commandments .cmd-evolution-fill.is-complete {
+  background: linear-gradient(90deg, #16a34a, #4ade80);
+}
+
+html[data-theme="black"] body[data-theme="black"] #commandments .cmd-pillar-card {
+  border-color: #272934;
+}
+
+html[data-theme="black"] body[data-theme="black"] #commandments .cmd-pillar-card.is-active {
+  border-color: #dfc070;
+  box-shadow: 0 0 0 1px rgba(223, 192, 112, 0.35), 0 14px 32px rgba(0, 0, 0, 0.55);
+}
+
+html[data-theme="black"] body[data-theme="black"] #commandments .cmd-active-title {
+  color: #a1a1aa;
+}
+
+html[data-theme="black"] body[data-theme="black"] #commandments .cmd-view-all-btn {
+  background: transparent;
+  border: 1px solid #323542;
+  color: #d4d4d8;
+}
+
+html[data-theme="black"] body[data-theme="black"] #commandments .cmd-view-all-btn:hover,
+html[data-theme="black"] body[data-theme="black"] #commandments .cmd-view-all-btn.is-active {
+  border-color: #dfc070;
+  color: #f6e6b8;
+}
+
+html[data-theme="black"] body[data-theme="black"] #commandments .cmd-visual-card {
+  border: 1px solid #272934;
+}
+
+html[data-theme="black"] body[data-theme="black"] #commandments .cmd-visual-card:hover {
+  border-color: rgba(223, 192, 112, 0.72);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+}
+
+html[data-theme="black"] body[data-theme="black"] #commandments .cmd-visual-card.is-central {
+  border-color: rgba(223, 192, 112, 0.42);
+}
+
+/* Modal — Black */
+html[data-theme="black"] body[data-theme="black"] #commandments .cmd-modal-backdrop {
+  background: rgba(5, 6, 9, 0.8);
+}
+
+html[data-theme="black"] body[data-theme="black"] #commandments .cmd-modal-dialog {
+  background: #14151a;
+  border: 1px solid #2f323f;
+  color: #f4f4f5;
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.72);
+}
+
+html[data-theme="black"] body[data-theme="black"] #commandments .cmd-modal-fundamental,
+html[data-theme="black"] body[data-theme="black"] #commandments .cmd-sma200-callout {
+  background: rgba(223, 192, 112, 0.09) !important;
+  border: 1px solid rgba(223, 192, 112, 0.34) !important;
+  border-left: 3.5px solid #dfc070 !important;
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #commandments .cmd-modal-label,
+html[data-theme="black"] body[data-theme="black"] #commandments .cmd-sma200-callout-label {
+  color: #dfc070 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #commandments .cmd-check {
+  background: #232530 !important;
+  color: #dfc070 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #commandments .cmd-card-item--highlight {
+  background: #1b1d24 !important;
+  border: 1px solid #323542 !important;
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #commandments .cmd-card-item--highlight .cmd-check,
+html[data-theme="black"] body[data-theme="black"] #commandments .cmd-sma200-callout .cmd-check {
+  background: #dfc070 !important;
+  color: #111113 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #commandments .cmd-em {
+  color: #f6e6b8;
+}
+
+html[data-theme="black"] body[data-theme="black"] #commandments .cmd-modal-study-btn {
+  background: #dfc070;
+  border: 1px solid #dfc070;
+  color: #111113;
+}
+
+html[data-theme="black"] body[data-theme="black"] #commandments .cmd-modal-study-btn.is-done {
+  background: rgba(22, 163, 74, 0.2);
+  border-color: rgba(34, 197, 94, 0.48);
+  color: #86efac;
+}
+
+html[data-theme="black"] body[data-theme="black"] #commandments .cmd-modal-foot {
+  border-top: 1px solid #272830;
+  background: #111216;
+}
+
+html[data-theme="black"] body[data-theme="black"] #commandments .cmd-modal-nav-btn {
+  background: #1e2028;
+  border: 1px solid #323542;
+  color: #f4f4f5;
+}
+
+html[data-theme="black"] body[data-theme="black"] #commandments .cmd-modal-counter {
+  color: #a1a1aa;
+}
+
+/* =========================================================================
+   TEMA WHITE
+   ========================================================================= */
+html[data-theme="white"] body[data-theme="white"] #commandments .cmd-hero {
+  background: #f4f5f7 !important;
+  border: 1px solid #e4e4e7 !important;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06) !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #commandments .cmd-hero-ninja-art {
+  background-image: url('../assets/commandments/commandments-hero-wide-white.jpg') !important;
+  background-position: 82% 20% !important;
+  background-size: cover !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #commandments .cmd-hero-scrim {
+  background: linear-gradient(90deg, #f4f5f7 0%, rgba(244, 245, 247, 0.94) 34%, rgba(244, 245, 247, 0.42) 56%, rgba(244, 245, 247, 0.0) 80%) !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #commandments .cmd-hero-kicker {
+  color: #8f6b18 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #commandments .cmd-hero-kicker::before {
+  background: linear-gradient(90deg, #b58d2e, transparent) !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #commandments .cmd-hero-title {
+  color: #111113 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #commandments .cmd-hero-title-gold {
+  background: none !important;
+  color: #8f6b18 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #commandments .cmd-hero-subtitle {
+  color: #52525b !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #commandments .cmd-evolution-label {
+  color: #18181b;
+}
+
+html[data-theme="white"] body[data-theme="white"] #commandments .cmd-evolution-track {
+  background: #e4e4e7;
+}
+
+html[data-theme="white"] body[data-theme="white"] #commandments .cmd-evolution-fill {
+  background: linear-gradient(90deg, #9a721a, #c9a13b);
+}
+
+html[data-theme="white"] body[data-theme="white"] #commandments .cmd-evolution-fill.is-complete {
+  background: linear-gradient(90deg, #16a34a, #22c55e);
+}
+
+html[data-theme="white"] body[data-theme="white"] #commandments .cmd-pillar-card {
+  border-color: #d4d4d8;
+}
+
+html[data-theme="white"] body[data-theme="white"] #commandments .cmd-pillar-card.is-active {
+  border-color: #18181b;
+  box-shadow: 0 0 0 1.5px #18181b, 0 14px 32px rgba(15, 23, 42, 0.16);
+}
+
+html[data-theme="white"] body[data-theme="white"] #commandments .cmd-active-title {
+  color: #52525b;
+}
+
+html[data-theme="white"] body[data-theme="white"] #commandments .cmd-view-all-btn {
+  background: #ffffff;
+  border: 1px solid #d4d4d8;
+  color: #18181b;
+}
+
+html[data-theme="white"] body[data-theme="white"] #commandments .cmd-view-all-btn:hover,
+html[data-theme="white"] body[data-theme="white"] #commandments .cmd-view-all-btn.is-active {
+  background: #18181b;
+  border-color: #18181b;
   color: #ffffff;
 }
 
-.cmd-objective-desc {
-  margin: 0;
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: #d4e3da;
-  max-width: 960px;
+html[data-theme="white"] body[data-theme="white"] #commandments .cmd-visual-card {
+  border: 1px solid #d4d4d8;
 }
 
-/* ── 4. THEME SUPPORT (Strict Isolation: Gold / Healthy / Pigeon) ──────── */
-
-body[data-theme="black"] .cmd-shell {
-  color: #11251b;
+html[data-theme="white"] body[data-theme="white"] #commandments .cmd-visual-card:hover {
+  border-color: #18181b;
+  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.16);
 }
 
-body[data-theme="black"] .cmd-card {
-  background: #fbfaf6;
-  border-color: rgba(200, 168, 78, 0.34);
+html[data-theme="white"] body[data-theme="white"] #commandments .cmd-visual-card.is-central {
+  border-color: rgba(154, 114, 26, 0.65);
 }
 
-body[data-theme="black"] .cmd-card--pillar {
-  border-color: rgba(200, 168, 78, 0.85);
+/* Modal — White */
+html[data-theme="white"] body[data-theme="white"] #commandments .cmd-modal-backdrop {
+  background: rgba(15, 23, 42, 0.48);
 }
 
-body[data-theme="pigeon"] .cmd-card {
+html[data-theme="white"] body[data-theme="white"] #commandments .cmd-modal-dialog {
   background: #ffffff;
-  border-color: rgba(17, 37, 27, 0.1);
+  border: 1px solid #e4e4e7;
+  color: #18181b;
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.24);
 }
 
-body[data-theme="pigeon"] .cmd-card-body {
+html[data-theme="white"] body[data-theme="white"] #commandments .cmd-modal-fundamental,
+html[data-theme="white"] body[data-theme="white"] #commandments .cmd-sma200-callout {
+  background: #fffbeb !important;
+  border: 1px solid #e7d192 !important;
+  border-left: 3.5px solid #9a721a !important;
+  color: #18181b !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #commandments .cmd-modal-label,
+html[data-theme="white"] body[data-theme="white"] #commandments .cmd-sma200-callout-label {
+  color: #8f6b18 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #commandments .cmd-check {
+  background: #f4f4f5 !important;
+  color: #18181b !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #commandments .cmd-card-item--highlight {
+  background: #f8f9fb !important;
+  border: 1px solid #e4e4e7 !important;
+  color: #111113 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #commandments .cmd-card-item--highlight .cmd-check,
+html[data-theme="white"] body[data-theme="white"] #commandments .cmd-sma200-callout .cmd-check {
+  background: #18181b !important;
+  color: #f6e6b8 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #commandments .cmd-em {
+  color: #111113;
+}
+
+html[data-theme="white"] body[data-theme="white"] #commandments .cmd-modal-study-btn {
+  background: #18181b;
+  border: 1px solid #18181b;
+  color: #ffffff;
+}
+
+html[data-theme="white"] body[data-theme="white"] #commandments .cmd-modal-study-btn.is-done {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #166534;
+}
+
+html[data-theme="white"] body[data-theme="white"] #commandments .cmd-modal-foot {
+  border-top: 1px solid #e4e4e7;
+  background: #fafafa;
+}
+
+html[data-theme="white"] body[data-theme="white"] #commandments .cmd-modal-nav-btn {
   background: #ffffff;
+  border: 1px solid #d4d4d8;
+  color: #18181b;
 }
 
-/* ── 5. RESPONSIVE BREAKPOINTS ─────────────────────────────────────────── */
+html[data-theme="white"] body[data-theme="white"] #commandments .cmd-modal-counter {
+  color: #71717a;
+}
 
-@media (max-width: 1260px) {
-  .cmd-grid {
+/* ── 7. RESPONSIVIDADE ─────────────────────────────────────────────────── */
+@media (max-width: 1200px) {
+  #commandments .cmd-pillars-grid,
+  #commandments .cmd-visual-grid.is-all {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 920px) {
-  .cmd-hero {
-    padding: 26px 24px;
-    background:
-      linear-gradient(
-        180deg,
-        rgba(6, 23, 15, 0.94) 0%,
-        rgba(7, 28, 19, 0.88) 60%,
-        rgba(7, 28, 19, 0.72) 100%
-      ),
-      url('../assets/courage-hero-landscape.jpg') right center / cover no-repeat;
+@media (max-width: 760px) {
+  html body #commandments .cmd-hero {
+    height: auto !important;
+    min-height: 196px !important;
+    max-height: none !important;
+    padding: 24px 20px !important;
   }
 
-  .cmd-objective {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 22px;
+  html body #commandments .cmd-hero-ninja-art {
+    width: 100% !important;
+    opacity: 0.36 !important;
+    background-position: 82% 28% !important;
+  }
+
+  #commandments .cmd-pillar-card {
+    height: 190px;
   }
 }
 
-@media (max-width: 600px) {
-  .cmd-grid {
+@media (max-width: 560px) {
+  #commandments .cmd-pillars-grid,
+  #commandments .cmd-visual-grid,
+  #commandments .cmd-visual-grid.is-all {
     grid-template-columns: 1fr;
-    gap: 14px;
   }
 
-  .cmd-hero {
-    padding: 22px 18px;
-    border-radius: 16px;
+  #commandments .cmd-modal-hero {
+    height: 150px;
   }
 
-  .cmd-pillar-chip {
-    width: 100%;
-    justify-content: flex-start;
-  }
-
-  .cmd-card {
-    border-radius: 16px;
-  }
-
-  .cmd-objective {
-    border-radius: 16px;
-    padding: 20px 18px;
+  #commandments .cmd-modal-body,
+  #commandments .cmd-modal-foot {
+    padding-left: 16px;
+    padding-right: 16px;
   }
 }

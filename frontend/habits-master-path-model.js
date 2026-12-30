@@ -9,15 +9,24 @@
 
   /**
    * Computes the user's Caminho do Mestre progression from real habit check-in records.
+   * Excludes future dates (when todayKey is supplied) and ignored records.
    * @param {Record<string, string>|null|undefined} records
+   * @param {{ todayKey?: string }} [options]
    * @returns {object}
    */
-  function computeMasterPathProgress(records) {
+  function computeMasterPathProgress(records, options) {
     const safeRecords = records && typeof records === 'object' ? records : {};
+    const todayKey = options && typeof options.todayKey === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(options.todayKey)
+      ? options.todayKey
+      : null;
     let totalDone = 0;
     let totalSkipped = 0;
 
-    for (const status of Object.values(safeRecords)) {
+    for (const [key, status] of Object.entries(safeRecords)) {
+      if (todayKey && /^\d{4}-\d{2}-\d{2}:/.test(key)) {
+        const recordDate = key.slice(0, 10);
+        if (recordDate > todayKey) continue;
+      }
       if (status === 'done') totalDone += 1;
       else if (status === 'skipped') totalSkipped += 1;
     }

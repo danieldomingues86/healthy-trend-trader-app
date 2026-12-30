@@ -380,27 +380,115 @@
     }
   };
 
-  // --- Resilience Lateral Drawer & Analysis ---
+  // --- Resilience Centered Analytical Modal ---
 
   window.activeResilienceDrawerSymbol = null;
   window.activeResilienceDrawerTab = 'resilience';
+  window.resilienceModalState = {
+    loading: false,
+    error: null
+  };
+  let lastResilienceTriggerEl = null;
 
-  window.openResilienceAnalysis = function (symbol, tab = 'resilience') {
+  function escapeAttr(val) {
+    return String(val ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function isDatasetStale(dataset) {
+    if (!dataset) return false;
+    if (String(dataset.sourceLabel || '').toLowerCase().includes('offline')) return true;
+    const raw = String(dataset.dateLabel || '').trim();
+    const m = raw.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    if (!m) return false;
+    const dt = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+    const diffDays = (Date.now() - dt.getTime()) / 86400000;
+    return Number.isFinite(diffDays) && diffDays > 7;
+  }
+
+  window.openResilienceAnalysis = function (symbol, tab = 'resilience', options = {}) {
     if (!symbol) return;
-    window.activeResilienceDrawerSymbol = String(symbol).trim().toUpperCase();
-    window.activeResilienceDrawerTab = tab;
+    if (typeof document !== 'undefined' && document.activeElement && document.activeElement !== document.body) {
+      lastResilienceTriggerEl = document.activeElement;
+    }
+    const cleanSymbol = String(symbol).trim().toUpperCase();
+    // Evita manter dados do ativo anterior durante troca/carregamento
+    if (window.activeResilienceDrawerSymbol !== cleanSymbol) {
+      window.resilienceModalState = {
+        loading: Boolean(options.loading),
+        error: options.error || null
+      };
+    } else if (options && (options.loading !== undefined || options.error !== undefined)) {
+      window.resilienceModalState = {
+        loading: Boolean(options.loading),
+        error: options.error || null
+      };
+    }
+    window.activeResilienceDrawerSymbol = cleanSymbol;
+    window.activeResilienceDrawerTab = ['summary', 'rs', 'resilience'].includes(tab) ? tab : 'resilience';
     renderResilienceDrawer();
   };
 
   window.closeResilienceDrawer = function () {
-    const drawer = document.getElementById('rsAnalysisDrawer');
     const backdrop = document.getElementById('rsAnalysisDrawerBackdrop');
-    if (drawer) drawer.classList.remove('open');
+    const modal = document.getElementById('rsAnalysisDrawer');
+    if (modal) modal.classList.remove('open');
     if (backdrop) backdrop.classList.remove('open');
+    if (typeof document !== 'undefined' && document.body) {
+      document.body.classList.remove('rs-modal-open');
+    }
     window.activeResilienceDrawerSymbol = null;
+    window.resilienceModalState = { loading: false, error: null };
+    const wrap = document.getElementById('rsAnalysisDrawerWrap');
+    if (wrap) {
+      wrap.setAttribute('aria-hidden', 'true');
+      setTimeout(() => {
+        if (!window.activeResilienceDrawerSymbol && wrap) {
+          wrap.innerHTML = '';
+        }
+      }, 220);
+    }
+    if (lastResilienceTriggerEl && typeof lastResilienceTriggerEl.focus === 'function') {
+      try {
+        lastResilienceTriggerEl.focus();
+      } catch (_) {}
+    }
+    lastResilienceTriggerEl = null;
+  };
+  window.closeResilienceModal = window.closeResilienceDrawer;
+
+  window.retryResilienceModalLoad = async function () {
+    const sym = window.activeResilienceDrawerSymbol;
+    if (!sym) return;
+    window.resilienceModalState = { loading: true, error: null };
+    renderResilienceDrawer();
+    try {
+      const timeframe = window.currentRelativeStrengthTimeframe || 'daily';
+      if (window.currentRelativeStrengthMarket === 'nasdaq' && typeof window.fetchNasdaqData === 'function') {
+        await window.fetchNasdaqData(timeframe, true);
+      } else if (typeof window.loadRelativeStrengthClassesForTimeframe === 'function') {
+        await window.loadRelativeStrengthClassesForTimeframe(timeframe, true);
+      }
+      window.resilienceModalState = { loading: false, error: null };
+    } catch (err) {
+      window.resilienceModalState = {
+        loading: false,
+        error: text(
+          'Não foi possível atualizar os dados de Resiliência no momento. Verifique sua conexão e tente novamente.',
+          'Unable to refresh Resilience data right now. Check your connection and try again.'
+        )
+      };
+    }
+    if (window.activeResilienceDrawerSymbol === sym) {
+      renderResilienceDrawer();
+    }
   };
 
   window.switchResilienceDrawerTab = function (tab) {
+    if (!['summary', 'rs', 'resilience'].includes(tab)) return;
     window.activeResilienceDrawerTab = tab;
     const bodyEl = document.getElementById('rsDrawerBodyContent');
     if (bodyEl && window.activeResilienceDrawerSymbol) {
@@ -433,43 +521,86 @@
     return '<div class="rs-drawer-avatar">' + initials + '</div>';
   }
 
-  function renderDrawerTabContent(symbol, activeTab) {
-    const dataset = getActiveDataset();
-    const item = (dataset.items || []).find(i => i.symbol === symbol) || { symbol };
-    const res = (typeof MarketResilienceModel !== 'undefined' ? MarketResilienceModel.resolve(item) : item.resilience12m) || null;
+  function renderResilienceSkeletonMarkup() {
+    return `
+      <div class="rs-modal-loading-state" role="status" aria-live="polite" aria-label="${text('Carregando análise de Resiliência', 'Loading Resilience analysis')}">
+        <div class="rs-skeleton-line rs-skeleton-intro"></div>
+        <div class="rs-stat-cards-grid rs-resilience-kpi-grid">
+          ${[1, 2, 3, 4].map(() => `
+            <div class="rs-stat-card rs-skeleton-card">
+              <div class="rs-skeleton-line rs-skeleton-label"></div>
+              <div class="rs-skeleton-line rs-skeleton-value"></div>
+              <div class="rs-skeleton-line rs-skeleton-desc"></div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="rs-chart-section rs-skeleton-chart">
+          <div class="rs-skeleton-line rs-skeleton-chart-title"></div>
+          <div class="rs-skeleton-bar"></div>
+          <div class="rs-skeleton-bar rs-skeleton-bar-short"></div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderDrawerTabContent(symbol, activeTab, options = {}) {
+    const dataset = options.dataset || getActiveDataset();
+    const item = options.item || (dataset.items || []).find(i => i.symbol === symbol) || { symbol };
+    const resModel = typeof MarketResilienceModel !== 'undefined'
+      ? MarketResilienceModel
+      : (typeof window !== 'undefined' ? window.MarketResilienceModel : null);
+    const res = options.res !== undefined
+      ? options.res
+      : ((resModel ? resModel.resolve(item) : item.resilience12m) || null);
     const score = Number(item.score ?? item.rsScore ?? 0);
     const leitura = getLeituraInfo(item, window.currentRelativeStrengthTimeframe);
     const company = item.name || item.companyName || symbol;
     const sector = localizedSector(item.sector || '—');
-    const benchmarkLabel = (res && res.benchmark) || dataset.benchmarkLabel || 'IBOV';
+    const benchmarkCode = (res && res.benchmark) || dataset.benchmarkLabel || 'IBOV';
+    const benchmarkName = resModel && typeof resModel.formatBenchmarkName === 'function'
+      ? resModel.formatBenchmarkName(benchmarkCode)
+      : (benchmarkCode === 'IBOV' ? 'Ibovespa' : benchmarkCode);
+    const modalFlags = {
+      loading: Boolean(options.loading ?? window.resilienceModalState?.loading ?? (window.relativeStrengthClassesState?.loading && !res)),
+      error: options.error ?? window.resilienceModalState?.error ?? null
+    };
 
     if (activeTab === 'summary') {
+      const hasValidRes = res && Number.isFinite(Number(res.outperformance)) && Number.isFinite(Number(res.beatRate));
+      const outperfSummary = hasValidRes && resModel ? resModel.formatOutperformance(res.outperformance) : '—';
+      const beatSummary = hasValidRes ? `${Number(res.beatRate).toFixed(1).replace('.', ',')}%` : '—';
+
       return `
         <div class="rs-drawer-summary-view">
           <div class="rs-drawer-hero-metric">
             <div class="rs-d-metric-box">
-              <span class="rs-d-label">${text('Força Relativa', 'Relative Strength')}</span>
+              <span class="rs-d-label">${text('Força Relativa (RS)', 'Relative Strength (RS)')}</span>
               <span class="rs-d-val rs-d-rs">${score}</span>
               <span class="rs-reading-badge ${leitura.tierClass}">${leitura.icon} ${leitura.label}</span>
             </div>
             <div class="rs-d-metric-box">
-              <span class="rs-d-label">${text('Resiliência 12M', 'Resilience 12M')}</span>
-              <span class="rs-d-val rs-d-res">${res ? res.score : '—'}</span>
-              <span class="rs-resilience-pill badge-${res ? res.badgeColor : 'neutral'}">${res ? (res.dot + ' ' + res.label) : '—'}</span>
+              <span class="rs-d-label">${text('Comportamento em quedas (12M)', 'Down-day behavior (12M)')}</span>
+              <span class="rs-d-val ${hasValidRes && Number(res.outperformance) >= 0 ? 'val-positive' : (hasValidRes ? 'val-negative' : 'val-neutral')}">${outperfSummary}</span>
+              <span class="rs-d-sub-note">${hasValidRes
+                ? text(`Superou o ${benchmarkName} em ${beatSummary} dos dias negativos`, `Beat ${benchmarkName} on ${beatSummary} of down days`)
+                : text('Sem dados suficientes no período', 'Insufficient data in period')}</span>
             </div>
           </div>
 
           <div class="rs-summary-details-card">
             <h4>${text('Dados do Ativo', 'Asset Details')}</h4>
-            <div class="rs-summary-row"><span>${text('Empresa', 'Company')}:</span><b>${company}</b></div>
-            <div class="rs-summary-row"><span>${text('Setor / Segmento', 'Sector / Segment')}:</span><b>${sector}</b></div>
-            <div class="rs-summary-row"><span>${text('Retorno 1M', '1M Return')}:</span><b>${formatReturn(item.m1)}</b></div>
-            <div class="rs-summary-row"><span>${text('Retorno 3M', '3M Return')}:</span><b>${formatReturn(item.m3)}</b></div>
-            <div class="rs-summary-row"><span>${text('Benchmark de referência', 'Reference benchmark')}:</span><b>${benchmarkLabel}</b></div>
+            <div class="rs-summary-grid">
+              <div class="rs-summary-row"><span>${text('Empresa', 'Company')}</span><b>${company}</b></div>
+              <div class="rs-summary-row"><span>${text('Setor / Segmento', 'Sector / Segment')}</span><b>${sector}</b></div>
+              <div class="rs-summary-row"><span>${text('Retorno 1M', '1M Return')}</span><b class="${Number(item.m1) >= 0 ? 'val-positive' : 'val-negative'}">${formatReturn(item.m1)}</b></div>
+              <div class="rs-summary-row"><span>${text('Retorno 3M', '3M Return')}</span><b class="${Number(item.m3) >= 0 ? 'val-positive' : 'val-negative'}">${formatReturn(item.m3)}</b></div>
+              <div class="rs-summary-row"><span>${text('Benchmark de referência', 'Reference benchmark')}</span><b>${benchmarkName} (${benchmarkCode})</b></div>
+              <div class="rs-summary-row"><span>${text('Posição no Ranking RS', 'RS Ranking Position')}</span><b>${item.globalRank || item.rank ? '#' + (item.globalRank || item.rank) : '—'}</b></div>
+            </div>
           </div>
 
           <div class="rs-drawer-quick-actions">
-            <button type="button" class="rs-btn-drawer-chart" onclick="window.openTickerAnalysis && window.openTickerAnalysis('${symbol}')">
+            <button type="button" class="rs-btn-drawer-chart" onclick="window.closeResilienceDrawer && window.closeResilienceDrawer(); window.openTickerAnalysis && window.openTickerAnalysis('${symbol}')">
               📊 ${text('Abrir Gráfico Técnico', 'Open Technical Chart')}
             </button>
             <button type="button" class="rs-btn-drawer-wl" onclick="window.addToWatchlist && window.addToWatchlist('${symbol}', { origin: 'relative-strength', rsScore: ${score} })">
@@ -484,173 +615,366 @@
       return `
         <div class="rs-drawer-rs-view">
           <div class="rs-drawer-callout">
-            <span class="rs-callout-arrow">📈</span>
-            <span>${text('A Força Relativa mede o desempenho do ativo comparado ao mercado como um todo.', 'Relative strength measures asset performance compared to the overall market.')}</span>
+            <span class="rs-callout-arrow" aria-hidden="true">↗</span>
+            <span>${text('A Força Relativa mede o desempenho do ativo comparado ao mercado e define exclusivamente o ranking e a classificação de liderança.', 'Relative strength measures asset performance against the market and solely determines ranking and leadership classification.')}</span>
           </div>
 
-          <div class="rs-stat-cards-grid">
+          <div class="rs-stat-cards-grid rs-resilience-kpi-grid">
             <div class="rs-stat-card">
-              <div class="rs-stat-value rs-val-accent">${score} / 100</div>
-              <div class="rs-stat-label">${text('Pontuação RS Oficial', 'Official RS Score')}</div>
+              <div class="rs-stat-label-top">${text('Pontuação RS Oficial', 'Official RS Score')}</div>
+              <div class="rs-stat-value rs-val-accent">${score} <span class="rs-stat-unit">/ 100</span></div>
+              <div class="rs-stat-desc">${text('Percentil de força relativa no universo selecionado.', 'Relative strength percentile in the selected universe.')}</div>
             </div>
             <div class="rs-stat-card">
-              <div class="rs-stat-value">${leitura.icon} ${leitura.label}</div>
-              <div class="rs-stat-label">${text('Classificação RS', 'RS Classification')}</div>
+              <div class="rs-stat-label-top">${text('Classificação RS', 'RS Classification')}</div>
+              <div class="rs-stat-value rs-stat-value-sm">${leitura.icon} ${leitura.label}</div>
+              <div class="rs-stat-desc">${text('Faixa oficial baseada estritamente no score RS.', 'Official tier based strictly on RS score.')}</div>
             </div>
             <div class="rs-stat-card">
+              <div class="rs-stat-label-top">${text('Retorno 1 Mês (21d)', '1 Month Return (21d)')}</div>
               <div class="rs-stat-value ${Number(item.m1) >= 0 ? 'val-positive' : 'val-negative'}">${formatReturn(item.m1)}</div>
-              <div class="rs-stat-label">${text('Retorno 1 Mês (21 dias)', '1 Month Return (21 days)')}</div>
+              <div class="rs-stat-desc">${text('Desempenho acumulado no curto prazo.', 'Cumulative short-term performance.')}</div>
             </div>
             <div class="rs-stat-card">
+              <div class="rs-stat-label-top">${text('Retorno 3 Meses (63d)', '3 Months Return (63d)')}</div>
               <div class="rs-stat-value ${Number(item.m3) >= 0 ? 'val-positive' : 'val-negative'}">${formatReturn(item.m3)}</div>
-              <div class="rs-stat-label">${text('Retorno 3 Meses (63 dias)', '3 Months Return (63 days)')}</div>
+              <div class="rs-stat-desc">${text('Desempenho acumulado no médio prazo.', 'Cumulative medium-term performance.')}</div>
             </div>
           </div>
 
           <div class="rs-drawer-interpretation-card">
-            <span class="rs-interp-bulb">⭐</span>
+            <div class="rs-interp-icon-wrap" aria-hidden="true">★</div>
             <div class="rs-interp-text">
-              <strong>${text('Regra Inviolável:', 'Strict Rule:')}</strong> ${typeof MarketResilienceModel !== 'undefined' ? MarketResilienceModel.TOOLTIPS.rsReading : 'A Força Relativa é o único determinante da classificação do ativo.'}
+              <strong>${text('Regra de Classificação:', 'Classification Rule:')}</strong> ${resModel ? resModel.TOOLTIPS.rsReading : 'Classificação baseada exclusivamente na Força Relativa (RS). A Resiliência não altera o ranking nem a liderança.'}
             </div>
           </div>
         </div>
       `;
     }
 
-    // Default: 'resilience' tab (Exact match with user reference mockup)
-    if (!res) {
+    // Aba 'resilience' — Avaliação rigorosa dos estados do modal
+    const modalStatus = resModel && typeof resModel.evaluateModalState === 'function'
+      ? resModel.evaluateModalState(res, modalFlags)
+      : (modalFlags.loading ? 'loading' : (modalFlags.error ? 'error' : (res ? 'ready' : 'no_data')));
+
+    if (modalStatus === 'loading') {
+      return renderResilienceSkeletonMarkup();
+    }
+
+    if (modalStatus === 'error') {
       return `
-        <div class="rs-drawer-empty">
-          <p>${text('Dados históricos insuficientes para calcular a Resiliência 12M deste ativo.', 'Insufficient historical data to calculate 12M Resilience for this asset.')}</p>
+        <div class="rs-modal-state-card is-error" role="alert">
+          <div class="rs-state-icon" aria-hidden="true">⚠</div>
+          <div class="rs-state-body">
+            <h4>${text('Erro ao carregar dados de Resiliência', 'Error loading Resilience data')}</h4>
+            <p>${escapeAttr(modalFlags.error || text('Ocorreu uma falha ao recuperar os dados históricos deste ativo.', 'Failed to retrieve historical data for this asset.'))}</p>
+            <button type="button" class="rs-btn-retry" onclick="window.retryResilienceModalLoad && window.retryResilienceModalLoad()">
+              ↻ ${text('Tentar novamente', 'Try again')}
+            </button>
+          </div>
         </div>
       `;
     }
 
-    const outperfVal = MarketResilienceModel.formatOutperformance(res.outperformance);
-    const assetDropVal = MarketResilienceModel.formatPercent(res.avgAssetDrop);
-    const benchDropVal = MarketResilienceModel.formatPercent(res.avgBenchDrop);
-    const beatRateVal = `${res.beatRate}%`;
-    const interpText = res.interpretation || (typeof MarketResilienceModel !== 'undefined' ? MarketResilienceModel.getInterpretation(res.score, symbol, benchmarkLabel) : '');
+    if (modalStatus === 'no_data') {
+      return `
+        <div class="rs-modal-state-card is-empty" role="status">
+          <div class="rs-state-icon" aria-hidden="true">ℹ</div>
+          <div class="rs-state-body">
+            <h4>${text('Dados indisponíveis no período', 'Data unavailable for period')}</h4>
+            <p>${text('Não existem dados suficientes para este ativo no período selecionado.', 'There is not enough data for this asset in the selected period.')}</p>
+          </div>
+        </div>
+      `;
+    }
 
-    // Proportional bar calculation for visual comparison
-    const maxVal = Math.max(Math.abs(Number(res.avgAssetDrop) || 0), Math.abs(Number(res.avgBenchDrop) || 0), 2.5);
-    const assetBarPct = Math.min(Math.max((Math.abs(Number(res.avgAssetDrop) || 0) / maxVal) * 100, 15), 100);
-    const benchBarPct = Math.min(Math.max((Math.abs(Number(res.avgBenchDrop) || 0) / maxVal) * 100, 15), 100);
+    const matchedDays = Number(res.matchedDays ?? res.marketDownDays ?? 0);
+    const marketDownDays = Number(res.marketDownDays ?? matchedDays);
+
+    if (modalStatus === 'insufficient_sample') {
+      return `
+        <div class="rs-modal-state-card is-insufficient" role="status">
+          <div class="rs-state-icon" aria-hidden="true">◔</div>
+          <div class="rs-state-body">
+            <h4>${text('Amostra insuficiente para uma análise confiável de Resiliência.', 'Insufficient sample for a reliable Resilience analysis.')}</h4>
+            <p>${text(
+              `Foram observados apenas ${matchedDays} dias negativos do ${benchmarkName} com negociação válida para ${symbol} na janela de 12 meses (mínimo recomendado: ${resModel?.MIN_RELIABLE_SAMPLE_DAYS || 15} observações).`,
+              `Only ${matchedDays} negative ${benchmarkName} sessions with valid trading were observed for ${symbol} in the 12-month window (recommended minimum: ${resModel?.MIN_RELIABLE_SAMPLE_DAYS || 15} observations).`
+            )}</p>
+            <div class="rs-state-sample-pill">${text('Observações disponíveis:', 'Available observations:')} <strong>${matchedDays} ${text('pregões negativos', 'negative sessions')}</strong></div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Estado 'ready' — Dados disponíveis (sem Score de Resiliência concorrente)
+    const outperfNum = Number(res.outperformance);
+    const beatRateNum = Number(res.beatRate);
+    const assetDropNum = Number(res.avgAssetDrop);
+    const benchDropNum = Number(res.avgBenchDrop);
+    const beatCount = Number.isFinite(Number(res.beatCount)) ? Number(res.beatCount) : null;
+
+    const outperfVal = resModel ? resModel.formatOutperformance(outperfNum) : `${outperfNum.toFixed(1).replace('.', ',')} p.p.`;
+    const assetDropVal = resModel ? resModel.formatPercent(assetDropNum) : `${assetDropNum.toFixed(1).replace('.', ',')}%`;
+    const benchDropVal = resModel ? resModel.formatPercent(benchDropNum) : `${benchDropNum.toFixed(1).replace('.', ',')}%`;
+    const beatRateVal = `${beatRateNum.toFixed(1).replace('.', ',')}%`;
+
+    const objectiveReading = resModel && typeof resModel.buildObjectiveReading === 'function'
+      ? resModel.buildObjectiveReading(res, symbol, benchmarkCode)
+      : (res.interpretation || '');
+
+    const scale = resModel && typeof resModel.computeComparativeScale === 'function'
+      ? resModel.computeComparativeScale(assetDropNum, benchDropNum)
+      : {
+          assetValue: assetDropNum,
+          benchValue: benchDropNum,
+          scaleMax: Math.max(Math.abs(assetDropNum), Math.abs(benchDropNum), 1) * 1.15,
+          hasPositive: assetDropNum > 0 || benchDropNum > 0,
+          assetWidthPct: Math.min(100, Math.max(8, (Math.abs(assetDropNum) / Math.max(Math.abs(assetDropNum), Math.abs(benchDropNum), 1)) * 100)),
+          benchWidthPct: Math.min(100, Math.max(8, (Math.abs(benchDropNum) / Math.max(Math.abs(assetDropNum), Math.abs(benchDropNum), 1)) * 100)),
+          assetIsPositive: assetDropNum >= 0,
+          benchIsPositive: benchDropNum >= 0,
+          assetFellMore: assetDropNum < benchDropNum
+        };
+
+    const outperfClass = outperfNum > 0.05 ? 'val-positive' : (outperfNum < -0.05 ? 'val-negative' : 'val-neutral');
+    const assetToneClass = assetDropNum >= 0 ? 'val-positive' : (assetDropNum < benchDropNum ? 'val-negative' : 'val-neutral');
+    const beatTooltip = beatCount !== null && matchedDays > 0
+      ? text(
+          `Percentual calculado sobre ${matchedDays} pregões negativos do ${benchmarkName}: ${symbol} superou o índice em ${beatCount} de ${matchedDays} sessões (${beatRateVal}).`,
+          `Calculated over ${matchedDays} negative ${benchmarkName} sessions: ${symbol} outperformed the index in ${beatCount} of ${matchedDays} sessions (${beatRateVal}).`
+        )
+      : text(
+          `Percentual de pregões negativos do ${benchmarkName} em que o retorno diário do ativo foi superior ao do índice.`,
+          `Percentage of negative ${benchmarkName} sessions where the asset daily return exceeded the index.`
+        );
+    const outperfTooltip = text(
+      'Indica quantos pontos percentuais o ativo superou ou ficou abaixo do índice de referência nos períodos negativos.',
+      'Shows by how many percentage points the asset outperformed or underperformed the benchmark on negative days.'
+    );
+    const assetDropTooltip = text(
+      `Retorno médio diário de ${symbol} exclusivamente nos pregões em que o ${benchmarkName} fechou negativo (< 0%).`,
+      `Average daily return of ${symbol} exclusively on sessions when ${benchmarkName} closed down (< 0%).`
+    );
+    const benchDropTooltip = text(
+      `Retorno médio diário do ${benchmarkName} nos mesmos ${matchedDays || marketDownDays} pregões negativos considerados na amostra.`,
+      `Average daily return of ${benchmarkName} across the same ${matchedDays || marketDownDays} negative sessions in the sample.`
+    );
+
+    const diffLabel = outperfNum >= 0
+      ? text('Diferença média favorável', 'Favorable average spread')
+      : text('Diferença média relativa', 'Relative average spread');
+
+    const assetBarTone = scale.assetIsPositive ? 'fill-positive' : (scale.assetFellMore ? 'fill-asset-worse' : 'fill-asset-better');
+    const scaleMidLabel = `-${(scale.scaleMax / 2).toFixed(1).replace('.', ',')}%`;
+    const scaleMaxLabel = `-${scale.scaleMax.toFixed(1).replace('.', ',')}%`;
+    const scalePosLabel = `+${scale.scaleMax.toFixed(1).replace('.', ',')}%`;
 
     return `
-      <!-- Header Box with Shield in Blue Circle -->
-      <div class="rs-drawer-header-box">
-        <div class="rs-drawer-shield-circle" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-          </svg>
-        </div>
-        <div class="rs-drawer-shield-content">
-          <div class="rs-drawer-shield-title">
-            <span>${text('Resiliência 12M', 'Resilience 12M')}</span>
-            <span class="rs-info-tip" title="${text('Avalia o comportamento exclusivo nos pregões em que o benchmark fechou em queda nos últimos 12 meses.', 'Evaluates behavior exclusively on sessions when the benchmark closed down over the last 12 months.')}">ⓘ</span>
-          </div>
-          <p class="rs-drawer-shield-subtitle">${text('Análise do comportamento do ativo em períodos de queda do mercado.', 'Analysis of asset behavior during market down periods.')}</p>
-        </div>
-      </div>
+      <!-- Introdução contextual curta -->
+      <p class="rs-resilience-intro">
+        ${text(
+          'Análise do comportamento do ativo durante períodos de queda do mercado, comparando sua reação com o índice de referência.',
+          'Analysis of asset behavior during market downturns, comparing its reaction against the reference index.'
+        )}
+      </p>
 
-      <!-- Score Card -->
-      <div class="rs-drawer-score-card">
-        <div class="rs-drawer-score-info">
-          <div class="rs-drawer-score-label">${text('Score de Resiliência', 'Resilience Score')}</div>
-          <div class="rs-drawer-score-row">
-            <span class="rs-drawer-score-number val-${res.badgeColor || 'green'}">${res.score}</span>
-            <span class="rs-drawer-tier-pill badge-${res.badgeColor || 'green'}">
-              <span class="rs-tier-dot">${res.dot || '🟢'}</span> ${res.label}
-            </span>
+      <!-- 4 Indicadores Objetivos em Linha (Desktop) -->
+      <div class="rs-stat-cards-grid rs-resilience-kpi-grid" aria-label="${text('Indicadores de Resiliência', 'Resilience indicators')}">
+        <article class="rs-stat-card rs-kpi-card">
+          <div class="rs-stat-card-head">
+            <span class="rs-stat-label-top">${text('Outperformance média', 'Average outperformance')}</span>
+            <span class="rs-info-tip" tabindex="0" title="${escapeAttr(outperfTooltip)}" aria-label="${escapeAttr(outperfTooltip)}">ⓘ</span>
           </div>
-        </div>
-        <div class="rs-drawer-score-watermark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="46" height="46">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-            <path d="M18 10l-6 6-4-4"/>
-          </svg>
-        </div>
-      </div>
+          <div class="rs-stat-value ${outperfClass}">${outperfVal}</div>
+          <p class="rs-stat-desc">${text(`Diferença média de desempenho entre o ativo e o ${benchmarkName} durante os períodos analisados.`, `Average performance spread between the asset and ${benchmarkName} over the analyzed periods.`)}</p>
+        </article>
 
-      <!-- 4 Stat Cards in 2x2 Grid -->
-      <div class="rs-stat-cards-grid">
-        <div class="rs-stat-card card-outperf">
-          <div class="rs-stat-value val-outperformance">${outperfVal}</div>
-          <div class="rs-stat-label">
-            ${text('Outperformance média', 'Average outperformance')}
-            <span class="rs-info-tip" title="${text('Diferença média entre o retorno diário do ativo e o do índice nos dias de queda do índice.', 'Average difference between asset daily return and benchmark daily return on down days.')}">ⓘ</span>
+        <article class="rs-stat-card rs-kpi-card">
+          <div class="rs-stat-card-head">
+            <span class="rs-stat-label-top">${text('Dias em que superou o índice', 'Days beating the index')}</span>
+            <span class="rs-info-tip" tabindex="0" title="${escapeAttr(beatTooltip)}" aria-label="${escapeAttr(beatTooltip)}">ⓘ</span>
           </div>
-        </div>
-
-        <div class="rs-stat-card card-beatrate">
           <div class="rs-stat-value val-neutral">${beatRateVal}</div>
-          <div class="rs-stat-label">
-            ${text('Dias em que superou o índice', 'Days beating the index')}
-            <span class="rs-info-tip" title="${text(`Superou o índice em ${res.beatCount || '—'} de ${res.marketDownDays || 120} dias de queda do mercado (${beatRateVal}).`, `Beat the index in ${res.beatCount || '—'} of ${res.marketDownDays || 120} market down days (${beatRateVal}).`)}">ⓘ</span>
-          </div>
-        </div>
+          <p class="rs-stat-desc">${text('Percentual de dias negativos do mercado em que o ativo apresentou desempenho superior ao índice.', 'Percentage of negative market days where the asset outperformed the index.')}</p>
+        </article>
 
-        <div class="rs-stat-card ${Number(res.avgAssetDrop) >= 0 ? 'card-positive' : 'card-assetdrop'}">
-          <div class="rs-stat-value ${Number(res.avgAssetDrop) >= 0 ? 'val-positive' : 'val-negative'}">${assetDropVal}</div>
-          <div class="rs-stat-label">
-            ${text('Queda média do ativo (dias negativos)', 'Asset average drop (negative days)')}
-            <span class="rs-info-tip" title="${text('Retorno médio do ativo exclusivamente nos dias em que o índice fechou negativo.', 'Average return of the asset exclusively on days the benchmark closed down.')}">ⓘ</span>
+        <article class="rs-stat-card rs-kpi-card">
+          <div class="rs-stat-card-head">
+            <span class="rs-stat-label-top">${text('Queda média do ativo', 'Asset average drop')}</span>
+            <span class="rs-info-tip" tabindex="0" title="${escapeAttr(assetDropTooltip)}" aria-label="${escapeAttr(assetDropTooltip)}">ⓘ</span>
           </div>
-        </div>
+          <div class="rs-stat-value ${assetToneClass}">${assetDropVal}</div>
+          <p class="rs-stat-desc">${text('Queda média do ativo nos dias negativos do índice.', 'Average asset move on index down days.')}</p>
+        </article>
 
-        <div class="rs-stat-card card-benchdrop">
-          <div class="rs-stat-value val-negative">${benchDropVal}</div>
-          <div class="rs-stat-label">
-            ${text(`Queda média do ${benchmarkLabel} (dias negativos)`, `Average drop of ${benchmarkLabel} (negative days)`)}
-            <span class="rs-info-tip" title="${text('Retorno médio do índice de referência nos seus dias de queda.', 'Average return of the benchmark index on its down days.')}">ⓘ</span>
+        <article class="rs-stat-card rs-kpi-card">
+          <div class="rs-stat-card-head">
+            <span class="rs-stat-label-top">${text(`Queda média do ${benchmarkName}`, `${benchmarkName} average drop`)}</span>
+            <span class="rs-info-tip" tabindex="0" title="${escapeAttr(benchDropTooltip)}" aria-label="${escapeAttr(benchDropTooltip)}">ⓘ</span>
           </div>
-        </div>
+          <div class="rs-stat-value val-bench">${benchDropVal}</div>
+          <p class="rs-stat-desc">${text('Queda média do índice de referência nos mesmos períodos.', 'Average drop of the reference index over the same periods.')}</p>
+        </article>
       </div>
 
-      <!-- Comparative Bar Chart -->
-      <section class="rs-chart-section">
-        <div class="rs-chart-title">
-          <span>${text(`Desempenho Relativo — Dias Negativos do ${benchmarkLabel}`, `Relative Performance — Down Days of ${benchmarkLabel}`)}</span>
-          <span class="rs-info-tip" title="${text('Comparação da retração média nos dias de queda do mercado.', 'Comparison of average drawdown on market down days.')}">ⓘ</span>
+      <!-- Gráfico Comparativo em Escala Comum -->
+      <section class="rs-chart-section rs-comparative-chart-section" aria-label="${text(`Desempenho Relativo — Dias Negativos do ${benchmarkName}`, `Relative Performance — Negative Days of ${benchmarkName}`)}">
+        <div class="rs-chart-header-row">
+          <div>
+            <h4 class="rs-chart-title">
+              <span>${text(`Desempenho Relativo — Dias Negativos do ${benchmarkName}`, `Relative Performance — Negative Days of ${benchmarkName}`)}</span>
+            </h4>
+            <p class="rs-chart-subtitle">${text('Comparação direta na mesma escala percentual de retorno médio diário nos pregões negativos do índice.', 'Direct comparison on a shared percentage scale of average daily return during negative index sessions.')}</p>
+          </div>
+          <div class="rs-chart-diff-callout ${outperfNum >= 0 ? 'is-favorable' : 'is-unfavorable'}">
+            <span class="rs-adv-label">${diffLabel}</span>
+            <span class="rs-adv-val ${outperfClass}">${outperfVal}</span>
+          </div>
         </div>
 
-        <div class="rs-chart-container">
-          <div class="rs-chart-bars-wrap">
-            <div class="rs-chart-bar-row">
-              <span class="rs-chart-bar-ticker">${symbol}</span>
-              <div class="rs-chart-bar-track">
-                <div class="rs-chart-bar-fill fill-asset" style="width: ${assetBarPct}%;"></div>
-              </div>
-              <span class="rs-chart-bar-val">${assetDropVal}</span>
+        <div class="rs-comparative-bars ${scale.hasPositive ? 'has-diverging-axis' : 'is-negative-axis'}">
+          ${scale.hasPositive ? `
+            <div class="rs-comp-scale-header diverging">
+              <span>${scaleMaxLabel}</span>
+              <span class="rs-zero-tick">0,0%</span>
+              <span>${scalePosLabel}</span>
             </div>
-            <div class="rs-chart-bar-row">
-              <span class="rs-chart-bar-ticker">${benchmarkLabel}</span>
-              <div class="rs-chart-bar-track">
-                <div class="rs-chart-bar-fill fill-bench" style="width: ${benchBarPct}%;"></div>
+            <div class="rs-comp-row">
+              <div class="rs-comp-label"><strong>${symbol}</strong><span>${text('Ativo', 'Asset')}</span></div>
+              <div class="rs-comp-diverging-track">
+                <div class="rs-comp-half is-neg">
+                  ${!scale.assetIsPositive ? `<div class="rs-comp-bar ${assetBarTone}" style="width:${scale.assetWidthPct}%;"></div>` : ''}
+                </div>
+                <div class="rs-comp-zero-line" aria-hidden="true"></div>
+                <div class="rs-comp-half is-pos">
+                  ${scale.assetIsPositive ? `<div class="rs-comp-bar ${assetBarTone}" style="width:${scale.assetWidthPct}%;"></div>` : ''}
+                </div>
               </div>
-              <span class="rs-chart-bar-val">${benchDropVal}</span>
+              <span class="rs-comp-val ${assetToneClass}">${assetDropVal}</span>
             </div>
-          </div>
+            <div class="rs-comp-row">
+              <div class="rs-comp-label"><strong>${benchmarkCode}</strong><span>${text('Referência', 'Benchmark')}</span></div>
+              <div class="rs-comp-diverging-track">
+                <div class="rs-comp-half is-neg">
+                  ${!scale.benchIsPositive ? `<div class="rs-comp-bar fill-bench" style="width:${scale.benchWidthPct}%;"></div>` : ''}
+                </div>
+                <div class="rs-comp-zero-line" aria-hidden="true"></div>
+                <div class="rs-comp-half is-pos">
+                  ${scale.benchIsPositive ? `<div class="rs-comp-bar fill-bench" style="width:${scale.benchWidthPct}%;"></div>` : ''}
+                </div>
+              </div>
+              <span class="rs-comp-val val-bench">${benchDropVal}</span>
+            </div>
+          ` : `
+            <div class="rs-comp-scale-header">
+              <span class="rs-zero-tick">0,0%</span>
+              <span>${scaleMidLabel}</span>
+              <span>${scaleMaxLabel}</span>
+            </div>
+            <div class="rs-comp-row">
+              <div class="rs-comp-label"><strong>${symbol}</strong><span>${text('Ativo', 'Asset')}</span></div>
+              <div class="rs-comp-track">
+                <div class="rs-comp-bar ${assetBarTone}" style="width:${scale.assetWidthPct}%;"></div>
+              </div>
+              <span class="rs-comp-val ${assetToneClass}">${assetDropVal}</span>
+            </div>
+            <div class="rs-comp-row">
+              <div class="rs-comp-label"><strong>${benchmarkCode}</strong><span>${text('Referência', 'Benchmark')}</span></div>
+              <div class="rs-comp-track">
+                <div class="rs-comp-bar fill-bench" style="width:${scale.benchWidthPct}%;"></div>
+              </div>
+              <span class="rs-comp-val val-bench">${benchDropVal}</span>
+            </div>
+          `}
+        </div>
 
-          <div class="rs-chart-advantage-badge">
-            <span class="rs-adv-val">${outperfVal}</span>
-            <span class="rs-adv-label">${text('Vantagem média do ativo', 'Asset average advantage')}</span>
+        <!-- Metadados Obrigatórios da Amostra -->
+        <div class="rs-chart-sample-meta" aria-label="${text('Informações da amostra', 'Sample metadata')}">
+          <div class="rs-sample-meta-item">
+            <span class="rs-meta-k">${text('Período analisado', 'Analyzed period')}</span>
+            <strong class="rs-meta-v">${text('Últimos 12 meses (EOD Diário)', 'Last 12 months (Daily EOD)')}</strong>
+          </div>
+          <div class="rs-sample-meta-item">
+            <span class="rs-meta-k">${text('Observações', 'Observations')}</span>
+            <strong class="rs-meta-v">${matchedDays || marketDownDays} ${text('dias negativos', 'negative days')}${beatCount !== null ? ` (${beatCount} ${text('superações', 'outperformances')})` : ''}</strong>
+          </div>
+          <div class="rs-sample-meta-item">
+            <span class="rs-meta-k">${text('Critério', 'Criterion')}</span>
+            <strong class="rs-meta-v">${text(`Fechamento diário do ${benchmarkCode} < 0%`, `${benchmarkCode} daily close < 0%`)}</strong>
+          </div>
+          <div class="rs-sample-meta-item">
+            <span class="rs-meta-k">${text('Benchmark', 'Benchmark')}</span>
+            <strong class="rs-meta-v">${benchmarkName} (${benchmarkCode})</strong>
           </div>
         </div>
       </section>
 
-      <!-- Educational Interpretation Card -->
+      <!-- Leitura Analítica Objetiva -->
       <div class="rs-drawer-interpretation-card">
         <div class="rs-interp-icon-wrap" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
             <circle cx="12" cy="12" r="10"/>
-            <circle cx="12" cy="12" r="6"/>
-            <circle cx="12" cy="12" r="2"/>
+            <line x1="12" y1="16" x2="12" y2="12"/>
+            <line x1="12" y1="8" x2="12.01" y2="8"/>
           </svg>
         </div>
         <div class="rs-interp-text">
-          <strong>${text('Leitura:', 'Reading:')}</strong> ${interpText}
+          <strong>${text('Leitura analítica:', 'Analytical reading:')}</strong> ${objectiveReading}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderResilienceModalMarkup(symbol, activeTab = 'resilience', options = {}) {
+    const dataset = options.dataset || getActiveDataset();
+    const item = options.item || (dataset.items || []).find(i => i.symbol === symbol) || { symbol };
+    const company = item.name || item.companyName || symbol;
+    const sector = localizedSector(item.sector || '—');
+    const stale = options.stale !== undefined ? options.stale : isDatasetStale(dataset);
+    const updatedDate = dataset.dateLabel || '';
+    const sourceLabel = dataset.sourceLabel || '';
+
+    return `
+      <div id="rsAnalysisDrawerBackdrop" class="rs-modal-backdrop open" onclick="if (event.target === this) window.closeResilienceDrawer()">
+        <div id="rsAnalysisDrawer" class="rs-analysis-modal open" role="dialog" aria-labelledby="rsDrawerTitle" aria-modal="true" tabindex="-1">
+          <!-- 1. Cabeçalho do Ativo -->
+          <header class="rs-drawer-header rs-modal-header">
+            <div class="rs-drawer-header-left">
+              ${getTickerAvatarMarkup(symbol)}
+              <div class="rs-drawer-title-group">
+                <div class="rs-modal-title-line">
+                  <h3 id="rsDrawerTitle" class="rs-drawer-symbol">${symbol}</h3>
+                  ${stale ? `<span class="rs-stale-badge" title="${text('Dados baseados em cache ou fechamento anterior', 'Data based on cached or prior close')}">⏱ ${text('Atualizado em', 'Updated')} ${updatedDate}</span>` : ''}
+                </div>
+                <p class="rs-drawer-company">${company} · ${sector}</p>
+              </div>
+            </div>
+            <button type="button" class="rs-drawer-close-btn" id="rsModalCloseBtn" onclick="window.closeResilienceDrawer()" aria-label="${text('Fechar modal analítico', 'Close analytical modal')}">✕</button>
+          </header>
+
+          <!-- 2. Navegação por Abas -->
+          <nav class="rs-drawer-tabs rs-modal-tabs" role="tablist" aria-label="${text('Seções analíticas do ativo', 'Asset analytical sections')}">
+            <button type="button" class="rs-drawer-tab ${activeTab === 'summary' ? 'active' : ''}" data-tab="summary" onclick="window.switchResilienceDrawerTab('summary')" role="tab" aria-selected="${activeTab === 'summary'}">${text('Resumo', 'Summary')}</button>
+            <button type="button" class="rs-drawer-tab ${activeTab === 'rs' ? 'active' : ''}" data-tab="rs" onclick="window.switchResilienceDrawerTab('rs')" role="tab" aria-selected="${activeTab === 'rs'}">${text('Força Relativa', 'Relative Strength')}</button>
+            <button type="button" class="rs-drawer-tab ${activeTab === 'resilience' ? 'active' : ''}" data-tab="resilience" onclick="window.switchResilienceDrawerTab('resilience')" role="tab" aria-selected="${activeTab === 'resilience'}">${text('Resiliência', 'Resilience')}</button>
+          </nav>
+
+          <!-- 3. Conteúdo Analítico -->
+          <div id="rsDrawerBodyContent" class="rs-drawer-body rs-modal-body">
+            ${renderDrawerTabContent(symbol, activeTab, { ...options, dataset, item })}
+          </div>
+
+          <!-- 4. Rodapé -->
+          <footer class="rs-modal-footer">
+            <span class="rs-modal-footer-meta">
+              ${updatedDate ? `${text('Última atualização:', 'Last update:')} <strong>${updatedDate}</strong>` : ''}
+              ${sourceLabel ? ` · ${sourceLabel}` : ''}
+            </span>
+            <button type="button" class="rs-modal-footer-close" onclick="window.closeResilienceDrawer()">
+              ${text('Fechar', 'Close')}
+            </button>
+          </footer>
         </div>
       </div>
     `;
@@ -658,11 +982,7 @@
 
   function renderResilienceDrawer() {
     const symbol = window.activeResilienceDrawerSymbol;
-    if (!symbol) return;
-    const dataset = getActiveDataset();
-    const item = (dataset.items || []).find(i => i.symbol === symbol) || { symbol };
-    const company = item.name || item.companyName || symbol;
-    const sector = localizedSector(item.sector || '—');
+    if (!symbol || typeof document === 'undefined') return;
     const activeTab = window.activeResilienceDrawerTab || 'resilience';
 
     let container = document.getElementById('rsAnalysisDrawerWrap');
@@ -672,34 +992,17 @@
       document.body.appendChild(container);
     }
 
-    container.innerHTML = `
-      <div id="rsAnalysisDrawerBackdrop" class="rs-drawer-backdrop open" onclick="window.closeResilienceDrawer()"></div>
-      <aside id="rsAnalysisDrawer" class="rs-analysis-drawer open" role="dialog" aria-labelledby="rsDrawerTitle" aria-modal="true">
-        <!-- Drawer Header -->
-        <header class="rs-drawer-header">
-          <div class="rs-drawer-header-left">
-            ${getTickerAvatarMarkup(symbol)}
-            <div class="rs-drawer-title-group">
-              <h3 id="rsDrawerTitle" class="rs-drawer-symbol">${symbol}</h3>
-              <p class="rs-drawer-company">${company} • ${sector}</p>
-            </div>
-          </div>
-          <button type="button" class="rs-drawer-close-btn" onclick="window.closeResilienceDrawer()" aria-label="${text('Fechar painel lateral', 'Close side panel')}">✕</button>
-        </header>
-
-        <!-- Navigation Tabs -->
-        <nav class="rs-drawer-tabs" role="tablist">
-          <button type="button" class="rs-drawer-tab ${activeTab === 'summary' ? 'active' : ''}" data-tab="summary" onclick="window.switchResilienceDrawerTab('summary')" role="tab" aria-selected="${activeTab === 'summary'}">${text('Resumo', 'Summary')}</button>
-          <button type="button" class="rs-drawer-tab ${activeTab === 'rs' ? 'active' : ''}" data-tab="rs" onclick="window.switchResilienceDrawerTab('rs')" role="tab" aria-selected="${activeTab === 'rs'}">${text('Força Relativa', 'Relative Strength')}</button>
-          <button type="button" class="rs-drawer-tab ${activeTab === 'resilience' ? 'active' : ''}" data-tab="resilience" onclick="window.switchResilienceDrawerTab('resilience')" role="tab" aria-selected="${activeTab === 'resilience'}">${text('Resiliência', 'Resilience')}</button>
-        </nav>
-
-        <!-- Tab Body Content -->
-        <div id="rsDrawerBodyContent" class="rs-drawer-body">
-          ${renderDrawerTabContent(symbol, activeTab)}
-        </div>
-      </aside>
-    `;
+    container.removeAttribute('aria-hidden');
+    container.innerHTML = renderResilienceModalMarkup(symbol, activeTab);
+    if (document.body) {
+      document.body.classList.add('rs-modal-open');
+    }
+    const dialogEl = document.getElementById('rsAnalysisDrawer');
+    if (dialogEl && typeof dialogEl.focus === 'function') {
+      try {
+        dialogEl.focus({ preventScroll: true });
+      } catch (_) {}
+    }
   }
 
 
@@ -1423,7 +1726,7 @@
             </span>
           </td>
           <td class="td-resilience-col">
-            <button type="button" class="rs-icon-btn-resilience" onclick="event.stopPropagation(); window.openResilienceAnalysis && window.openResilienceAnalysis('${symbol}')" title="${text('Ver resiliência (12M)', 'View resilience (12M)')}" aria-label="${text(`Ver resiliência de ${symbol}`, `View resilience for ${symbol}`)}">
+            <button type="button" class="rs-icon-btn-resilience" onclick="event.stopPropagation(); window.openResilienceAnalysis && window.openResilienceAnalysis('${symbol}')" title="${text('Ver análise de Resiliência.', 'View Resilience analysis.')}" aria-label="${text(`Ver análise de Resiliência de ${symbol}`, `View Resilience analysis for ${symbol}`)}">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
               </svg>
@@ -1530,10 +1833,6 @@
     if (bottomSelect) {
       bottomSelect.value = String(window.relativeStrengthPageSize);
     }
-    const resSelect = document.getElementById('rsResilienceSelect');
-    if (resSelect) {
-      resSelect.value = window.relativeStrengthSelectedResilience || '';
-    }
   }
 
   // --- Main Full Layout Renderer ---
@@ -1594,7 +1893,7 @@
               <div class="rs-header-info">
                 <div class="rs-header-title-wrap">
                   <h1 class="rs-header-title">${text('Força Relativa', 'Relative Strength')}</h1>
-                  <span class="rs-info-badge" title="${text('A Força Relativa identifica ativos que sobem mais que o mercado em altas e caem menos em correções.', 'Relative Strength identifies assets outperforming the market.')}" aria-label="Informações sobre Força Relativa">ⓘ</span>
+                  <span class="rs-info-badge" title="${text('A Força Relativa identifica ativos que sobem mais que o mercado em altas e caem menos em correções. A força relativa é contexto, não recomendação de compra ou venda.', 'Relative Strength identifies assets outperforming the market. Relative strength is context, not a buy or sell recommendation.')}" aria-label="Informações sobre Força Relativa">ⓘ</span>
                 </div>
                 <p class="rs-header-subtitle">${subtitleText}</p>
               </div>
@@ -1622,12 +1921,6 @@
             <!-- 5 Classification Strip Cards -->
             ${renderClassificationStripMarkup(activeTimeframe)}
 
-            <!-- Context Disclaimer Banner -->
-            <div class="rs-context-disclaimer" role="note">
-              <span class="rs-disclaimer-icon">ⓘ</span>
-              <span class="rs-disclaimer-text">${text('A força relativa é contexto, não recomendação de compra ou venda.', 'Relative strength is context, not a buy or sell recommendation.')}</span>
-            </div>
-
             <!-- Ranking Table Card -->
             <section class="rs-ranking-card" aria-label="${text('Ranking de Força Relativa', 'Relative Strength Ranking')}">
               <div class="rs-ranking-card-header">
@@ -1653,15 +1946,6 @@
                     <select id="rsGroupSelect" class="rs-select-group" onchange="window.handleRelativeStrengthGroupChange(this.value)" aria-label="${text('Filtrar por grupo ou setor', 'Filter by group or sector')}">
                       <option value="">${isFii ? text('Todos os segmentos', 'All segments') : text('Todos os grupos', 'All groups')}</option>
                       ${sectorOptions}
-                    </select>
-                  </div>
-                  <div class="rs-select-wrap">
-                    <select id="rsResilienceSelect" class="rs-select-resilience" onchange="window.handleRelativeStrengthResilienceChange(this.value)" aria-label="${text('Filtrar por Resiliência 12M', 'Filter by Resilience 12M')}">
-                      <option value="">${text('Todas as resiliências', 'All resilience tiers')}</option>
-                      <option value="excelente" ${window.relativeStrengthSelectedResilience === 'excelente' ? 'selected' : ''}>🟢 ${text('Excelente — 80 a 100', 'Excellent — 80 to 100')}</option>
-                      <option value="forte" ${window.relativeStrengthSelectedResilience === 'forte' ? 'selected' : ''}>🟡 ${text('Forte — 60 a 79', 'Strong — 60 to 79')}</option>
-                      <option value="moderada" ${window.relativeStrengthSelectedResilience === 'moderada' ? 'selected' : ''}>🟡 ${text('Moderada — 40 a 59', 'Moderate — 40 to 59')}</option>
-                      <option value="fraca" ${window.relativeStrengthSelectedResilience === 'fraca' ? 'selected' : ''}>🔴 ${text('Fraca — 0 a 39', 'Weak — 0 to 39')}</option>
                     </select>
                   </div>
                 </div>
@@ -1743,11 +2027,14 @@
                         <th colspan="4" class="th-super-header th-super-rs">
                           <span class="rs-super-header-title">${text('Força Relativa (RS)', 'Relative Strength (RS)')}</span>
                         </th>
-                        <th rowspan="2" class="th-resilience-col" title="${text('Ver resiliência (12M)', 'View resilience (12M)')}">
-                          <span class="rs-header-shield-icon" aria-label="${text('Ver resiliência (12M)', 'View resilience (12M)')}">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
-                              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                            </svg>
+                        <th rowspan="2" class="th-resilience-col" title="${text('Ver análise de Resiliência.', 'View Resilience analysis.')}">
+                          <span class="rs-header-resilience-label">
+                            <span class="rs-header-shield-icon" aria-hidden="true">
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" width="13" height="13">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                              </svg>
+                            </span>
+                            <span>${text('Resiliência', 'Resilience')}</span>
                           </span>
                         </th>
                         <th rowspan="2" class="th-actions">${text('Ações', 'Actions')}</th>
@@ -1798,20 +2085,9 @@
 
   // Initial call if document is already ready — carrega dados frescos da API automaticamente
   if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
-    // Delegated click handler to open drawer when clicking a table row
-    document.addEventListener('click', (e) => {
-      const row = e.target.closest && e.target.closest('.rs-data-row');
-      if (row && !e.target.closest('button') && !e.target.closest('a') && !e.target.closest('input') && !e.target.closest('select')) {
-        const symbol = row.getAttribute('data-symbol');
-        if (symbol && typeof window.openResilienceAnalysis === 'function') {
-          window.openResilienceAnalysis(symbol, 'resilience');
-        }
-      }
-    });
-
-    // ESC key listener to close drawer
+    // ESC key listener to close modal (modal só abre ao clicar no ícone de Resiliência)
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' || e.key === 'Esc') {
+      if ((e.key === 'Escape' || e.key === 'Esc') && window.activeResilienceDrawerSymbol) {
         if (typeof window.closeResilienceDrawer === 'function') {
           window.closeResilienceDrawer();
         }
@@ -1844,7 +2120,9 @@
       getScoreBadgeClass,
       localizedSector,
       renderTableRows,
-      renderPaginationControls
+      renderPaginationControls,
+      renderDrawerTabContent,
+      renderResilienceModalMarkup
     };
   }
 }());

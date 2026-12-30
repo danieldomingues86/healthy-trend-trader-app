@@ -30,30 +30,55 @@ body:has(#mission.page.active) #marketFocusGuard {
   display: none !important;
 }
 
-/* ── Adaptação da Topbar para Tema Claro quando Missão está ativa ─────────── */
-body:has(#mission.active) .topbar,
-body:has(#mission.page.active) .topbar {
+/* ── Adaptação da Topbar ao tema ativo quando Missão está ativa ──────────── */
+html[data-theme="white"] body[data-theme="white"]:has(#mission.active) .topbar,
+html[data-theme="white"] body[data-theme="white"]:has(#mission.page.active) .topbar {
   background: rgba(255, 255, 255, 0.92) !important;
   backdrop-filter: blur(12px) !important;
   border-bottom: 1px solid #E2E8F0 !important;
   color: #17212F !important;
 }
 
-body:has(#mission.active) .topbar .crumb,
-body:has(#mission.page.active) .topbar .crumb {
+html[data-theme="white"] body[data-theme="white"]:has(#mission.active) .topbar .crumb,
+html[data-theme="white"] body[data-theme="white"]:has(#mission.page.active) .topbar .crumb {
   color: #64748B !important;
 }
 
-body:has(#mission.active) .topbar .crumb b,
-body:has(#mission.page.active) .topbar .crumb b {
+html[data-theme="white"] body[data-theme="white"]:has(#mission.active) .topbar .crumb b,
+html[data-theme="white"] body[data-theme="white"]:has(#mission.page.active) .topbar .crumb b {
   color: #17212F !important;
 }
 
-body:has(#mission.active) .topbar .pill,
-body:has(#mission.page.active) .topbar .pill {
+html[data-theme="white"] body[data-theme="white"]:has(#mission.active) .topbar .pill,
+html[data-theme="white"] body[data-theme="white"]:has(#mission.page.active) .topbar .pill {
   background: #FFFFFF !important;
   border: 1px solid #E2E8F0 !important;
   color: #17212F !important;
+}
+
+html[data-theme="black"] body[data-theme="black"]:has(#mission.active) .topbar,
+html[data-theme="black"] body[data-theme="black"]:has(#mission.page.active) .topbar {
+  background: rgba(11, 12, 16, 0.94) !important;
+  backdrop-filter: blur(12px) !important;
+  border-bottom: 1px solid #272830 !important;
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"]:has(#mission.active) .topbar .crumb,
+html[data-theme="black"] body[data-theme="black"]:has(#mission.page.active) .topbar .crumb {
+  color: #a1a1aa !important;
+}
+
+html[data-theme="black"] body[data-theme="black"]:has(#mission.active) .topbar .crumb b,
+html[data-theme="black"] body[data-theme="black"]:has(#mission.page.active) .topbar .crumb b {
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"]:has(#mission.active) .topbar .pill,
+html[data-theme="black"] body[data-theme="black"]:has(#mission.page.active) .topbar .pill {
+  background: #18191f !important;
+  border: 1px solid #2e303c !important;
+  color: #f4f4f5 !important;
 }
 
 /* ── Shell da Página (Aproveita 100% da Largura do Monitor Widescreen) ───── */
@@ -1800,5 +1825,1078 @@ body:has(#mission.page.active) .topbar .pill {
   #mission .mission-progress-top-grid {
     grid-template-columns: 1fr;
     justify-items: center;
+  }
+}
+
+/* ==========================================================================
+   REVISÃO UX/UI — TELA MISSÃO ("NINJA TÁTICO URBANO")
+   - Hero limpo com nova identidade Ninja urbana noturna (Luz & Sombra)
+   - Componente independente: JORNADA DA MISSÃO (separado fisicamente do Hero)
+   - Tema Black 100% consistente (zero cards/inputs/tabelas brancas residuais)
+   - Tema White preservado em grafite monocromático
+   - Responsivo desktop → notebook → tablet → mobile
+   ========================================================================== */
+
+html body #mission.page.active {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  padding: 16px clamp(16px, 2.4vw, 40px) 40px !important;
+  box-sizing: border-box !important;
+  overflow-x: clip;
+}
+
+#mission .mission-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  max-width: 1760px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+/* ── 1. HERO CINEMATOGRÁFICO NINJA ──────────────────────────────────────── */
+html body #mission .mission-hero-panorama,
+html body #mission .mission-hero-panorama.yy-hero-surface {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 20px !important;
+  aspect-ratio: auto !important;
+  --yy-scene-aspect: auto !important;
+  min-height: 208px !important;
+  max-height: 208px !important;
+  height: 208px !important;
+  padding: 22px 28px !important;
+  border-radius: 18px !important;
+  overflow: hidden !important;
+  background-image: none !important;
+  box-sizing: border-box !important;
+}
+
+html body #mission .mission-hero-panorama > .yy-scene-media {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+html body #mission .mission-hero-panorama::before,
+html body #mission .mission-hero-panorama::after {
+  content: none !important;
+  display: none !important;
+}
+
+html body #mission .mission-hero-ninja-art {
+  position: absolute !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  left: 12% !important;
+  right: 22% !important;
+  z-index: 0 !important;
+  background-image: var(--yy-asset-mission-hero) !important;
+  background-repeat: no-repeat !important;
+  background-position: 60% 24% !important;
+  background-size: cover !important;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 84%, transparent 100%);
+  pointer-events: none !important;
+}
+
+html body #mission .mission-hero-readability-overlay {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
+}
+
+html body #mission .mission-hero-briefing {
+  position: relative !important;
+  z-index: 2 !important;
+  flex: 1 1 320px !important;
+  max-width: 440px !important;
+  width: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+html body #mission .mission-hero-nav-row {
+  margin: 0 !important;
+}
+
+html body #mission .mission-hero-breadcrumb-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+html body #mission .mission-hero-briefing h1,
+html body #mission .mission-hero-title-rebuild {
+  margin: 0 !important;
+  font-size: clamp(24px, 2.2vw, 34px) !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.025em !important;
+  line-height: 1.04 !important;
+}
+
+html body #mission .mission-hero-quote-rebuild,
+html body #mission .mission-hero-quote-standard {
+  margin: 0 !important;
+  font-size: 12.5px !important;
+  line-height: 1.38 !important;
+  font-style: italic !important;
+}
+
+html body #mission .mission-recovery-principles {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  margin: 4px 0 0 !important;
+}
+
+html body #mission .mission-principle-tag {
+  padding: 3px 9px !important;
+  border-radius: 999px !important;
+  font-size: 9.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.08em !important;
+}
+
+html body #mission .mission-center-card {
+  position: relative !important;
+  z-index: 2 !important;
+  flex: 0 1 420px !important;
+  width: min(420px, 34%) !important;
+  max-width: 440px !important;
+  min-width: 320px !important;
+  margin: 0 !important;
+  padding: 14px 16px !important;
+  border-radius: 14px !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+}
+
+html body #mission .mission-center-head {
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
+
+html body #mission .mission-goal-text {
+  margin: 0 !important;
+  font-size: 15px !important;
+  font-weight: 800 !important;
+  line-height: 1.25 !important;
+}
+
+html body #mission .mission-reason-text {
+  margin: 0 !important;
+  font-size: 12px !important;
+  line-height: 1.38 !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
+
+html body #mission .mission-rebuild-meta-row {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  margin: 4px 0 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+
+html body #mission .mission-meta-chip {
+  padding: 3px 9px !important;
+  border-radius: 8px !important;
+  font-size: 10.5px !important;
+  white-space: nowrap !important;
+}
+
+html body #mission .mission-edit-btn {
+  padding: 4px 10px !important;
+  font-size: 11px !important;
+  border-radius: 8px !important;
+}
+
+html body #mission .mission-reward-destination {
+  display: none !important;
+}
+
+/* Remove qualquer resíduo da trilha antiga dentro do hero */
+#mission .mission-interactive-trail {
+  display: none !important;
+}
+
+/* ── 2. COMPONENTE INDEPENDENTE: JORNADA DA MISSÃO ──────────────────────── */
+#mission .mission-journey-section {
+  border-radius: 18px;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-sizing: border-box;
+}
+
+#mission .mission-journey-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+#mission .mission-journey-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+#mission .mission-journey-eyebrow {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+#mission .mission-journey-heading {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+#mission .mission-journey-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#mission .mission-journey-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+#mission .mission-journey-track {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(112px, 1fr));
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+#mission .mission-journey-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 14px 10px 12px;
+  border-radius: 13px;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+  box-sizing: border-box;
+}
+
+#mission .mission-journey-step:hover {
+  transform: translateY(-2px);
+}
+
+#mission .mission-journey-node {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+#mission .mission-journey-step-label {
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+#mission .mission-journey-step-range {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+#mission .mission-journey-step-status {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+#mission .mission-journey-detail {
+  border-radius: 13px;
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#mission .mission-journey-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#mission .mission-journey-detail-head strong {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+#mission .mission-journey-detail-badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+#mission .mission-journey-detail-close {
+  margin-left: auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+#mission .mission-journey-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+#mission .mission-journey-detail-grid div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+#mission .mission-journey-detail-grid small {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+#mission .mission-journey-detail-grid span {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ── 3. PAINÉIS INFERIORES (3 COLUNAS) ──────────────────────────────────── */
+html body #mission .mission-cards-grid {
+  display: grid !important;
+  grid-template-columns: minmax(290px, 0.95fr) minmax(320px, 1.05fr) minmax(340px, 1.15fr) !important;
+  gap: 16px !important;
+  align-items: stretch !important;
+  width: 100% !important;
+}
+
+html body #mission .mission-card {
+  border-radius: 18px !important;
+  padding: 20px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  box-sizing: border-box !important;
+  min-width: 0 !important;
+}
+
+html body #mission .mission-trades-table-wrap {
+  flex: 1 1 auto;
+  max-height: 360px;
+  overflow-y: auto;
+  overflow-x: auto;
+  border-radius: 12px;
+}
+
+html body #mission .mission-trade-r {
+  margin-left: 6px;
+  font-weight: 700;
+}
+
+.mission-val-pos {
+  color: #16a34a !important;
+}
+
+.mission-val-neg {
+  color: #dc2626 !important;
+}
+
+/* ==========================================================================
+   TEMA BLACK — 100% CONSISTENTE (ZERO FUNDOS BRANCOS RESIDUAIS)
+   ========================================================================== */
+html[data-theme="black"] body[data-theme="black"]:has(#mission.active),
+html[data-theme="black"] body[data-theme="black"]:has(#mission.active) .main,
+html[data-theme="black"] body[data-theme="black"]:has(#mission.active) .content,
+html[data-theme="black"] body[data-theme="black"] #mission.page.active {
+  background: #0b0c10 !important;
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-hero-panorama {
+  background: #0c0d11 !important;
+  border: 1px solid #27272e !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-hero-readability-overlay {
+  background: linear-gradient(90deg, #101116 0%, #101116 24%, rgba(16, 17, 22, 0.72) 34%, rgba(16, 17, 22, 0.08) 46%, rgba(16, 17, 22, 0.08) 64%, rgba(16, 17, 22, 0.45) 78%, rgba(16, 17, 22, 0.78) 100%) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-hero-breadcrumb-btn {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  color: #e4e4e7 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-hero-breadcrumb-btn:hover {
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-hero-briefing h1,
+html[data-theme="black"] body[data-theme="black"] #mission .mission-hero-title-rebuild {
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-hero-quote-rebuild,
+html[data-theme="black"] body[data-theme="black"] #mission .mission-hero-quote-standard {
+  color: #d4d4d8 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-principle-tag {
+  background: rgba(24, 24, 28, 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-center-card,
+html[data-theme="black"] body[data-theme="black"] #mission .mission-reward-destination {
+  background: rgba(18, 19, 24, 0.88) !important;
+  backdrop-filter: blur(8px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #f4f4f5 !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-center-kicker,
+html[data-theme="black"] body[data-theme="black"] #mission .mission-reward-kicker,
+html[data-theme="black"] body[data-theme="black"] #mission .mission-reason-label {
+  color: #e9c462 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-goal-text,
+html[data-theme="black"] body[data-theme="black"] #mission .mission-reward-sub,
+html[data-theme="black"] body[data-theme="black"] #mission .mission-reward-preview {
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-reason-text {
+  color: #d4d4d8 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-edit-btn {
+  background: #27272e !important;
+  border: 1px solid #3f3f48 !important;
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-meta-chip {
+  background: #202128 !important;
+  border: 1px solid #343640 !important;
+  color: #e4e4e7 !important;
+}
+
+/* Jornada da Missão — Black */
+html[data-theme="black"] body[data-theme="black"] #mission .mission-journey-section {
+  background: #14151a !important;
+  border: 1px solid #272830 !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-journey-eyebrow {
+  color: #e9c462 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-journey-heading {
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-journey-pill {
+  background: #1e2028 !important;
+  border: 1px solid #323542 !important;
+  color: #d4d4d8 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-journey-pill.is-active {
+  border-color: rgba(233, 196, 98, 0.45) !important;
+  background: rgba(233, 196, 98, 0.12) !important;
+  color: #f6dc8d !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-journey-pill.is-done {
+  border-color: rgba(34, 197, 94, 0.4) !important;
+  background: rgba(22, 163, 74, 0.15) !important;
+  color: #86efac !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-journey-step {
+  background: #1b1d24 !important;
+  border: 1px solid #2c2f3a !important;
+  color: #e4e4e7 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-journey-step.is-completed {
+  background: rgba(22, 163, 74, 0.1) !important;
+  border-color: rgba(34, 197, 94, 0.38) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-journey-step.is-completed .mission-journey-node {
+  background: #16a34a !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-journey-step.is-completed .mission-journey-step-status {
+  background: rgba(22, 163, 74, 0.2) !important;
+  color: #86efac !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-journey-step.is-active {
+  background: rgba(233, 196, 98, 0.12) !important;
+  border-color: rgba(233, 196, 98, 0.6) !important;
+  box-shadow: 0 0 0 1px rgba(233, 196, 98, 0.25), 0 8px 22px rgba(0, 0, 0, 0.35) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-journey-step.is-active .mission-journey-node {
+  background: linear-gradient(135deg, #c99b3a, #f1cf70) !important;
+  color: #111111 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-journey-step.is-active .mission-journey-step-status {
+  background: rgba(233, 196, 98, 0.24) !important;
+  color: #f6dc8d !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-journey-step.is-locked .mission-journey-node {
+  background: #252730 !important;
+  border: 1px solid #3c3f4d !important;
+  color: #71717a !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-journey-step.is-locked .mission-journey-step-status {
+  background: #252730 !important;
+  color: #a1a1aa !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-journey-step.is-selected {
+  outline: 2px solid #e9c462 !important;
+  outline-offset: 1px;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-journey-detail {
+  background: #1b1d24 !important;
+  border: 1px solid #343744 !important;
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-journey-detail-close {
+  color: #a1a1aa !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-journey-detail-grid small {
+  color: #a1a1aa !important;
+}
+
+/* Cards Inferiores, Formulários, Alertas, Tabelas & Modais — Black */
+html[data-theme="black"] body[data-theme="black"] #mission .mission-card {
+  background: #14151a !important;
+  border: 1px solid #272830 !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42) !important;
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-card .mission-card-title,
+html[data-theme="black"] body[data-theme="black"] #mission .mission-card .mission-card-title > span:first-child,
+html[data-theme="black"] body[data-theme="black"] #mission .mission-card .mission-card-title span:not(.mission-card-mode-badge) {
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-card .mission-card-title {
+  border-bottom-color: #272830 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-card .mission-card-mode-badge,
+html[data-theme="black"] body[data-theme="black"] #mission .mission-card .mission-card-mode-badge.standard,
+html[data-theme="black"] body[data-theme="black"] #mission .mission-card .mission-card-mode-badge.rebuild {
+  background: #22242d !important;
+  border: 1px solid #383b48 !important;
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-card .mission-card-mode-badge.rebuild {
+  background: rgba(233, 196, 98, 0.14) !important;
+  border-color: rgba(233, 196, 98, 0.4) !important;
+  color: #f6dc8d !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-config-field label {
+  color: #d4d4d8 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-config-field input,
+html[data-theme="black"] body[data-theme="black"] #mission .mission-config-field select,
+html[data-theme="black"] body[data-theme="black"] #mission .mission-modal-dialog input,
+html[data-theme="black"] body[data-theme="black"] #mission .mission-modal-dialog select,
+html[data-theme="black"] body[data-theme="black"] #mission .mission-modal-dialog textarea {
+  background: #0f1014 !important;
+  border: 1px solid #343744 !important;
+  color: #f8fafc !important;
+  color-scheme: dark;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-rebuild-rules-badge {
+  background: rgba(233, 196, 98, 0.1) !important;
+  border: 1px solid rgba(233, 196, 98, 0.32) !important;
+  color: #f6dc8d !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-rebuild-rules-badge small {
+  color: #d4d4d8 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-stopped-badge,
+html[data-theme="black"] body[data-theme="black"] #mission .mission-rebuild-open-alert {
+  background: rgba(239, 68, 68, 0.12) !important;
+  border: 1px solid rgba(239, 68, 68, 0.35) !important;
+  color: #fca5a5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-stopped-badge small {
+  color: #e4e4e7 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-card .mission-start-btn,
+html[data-theme="black"] body[data-theme="black"] #mission .mission-card .mission-start-btn.is-active,
+html[data-theme="black"] body[data-theme="black"] #mission .mission-card .mission-start-btn.active-mission {
+  background: #16a34a !important;
+  border: 1px solid #22c55e !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(22, 163, 74, 0.28) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-card .mission-start-btn:hover {
+  background: #15803d !important;
+  border-color: #22c55e !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-new-modal-btn,
+html[data-theme="black"] body[data-theme="black"] #mission .mission-reset-btn {
+  background: #1e2028 !important;
+  border: 1px solid #343744 !important;
+  color: #e4e4e7 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-stop-btn {
+  background: rgba(239, 68, 68, 0.14) !important;
+  border: 1px solid rgba(239, 68, 68, 0.38) !important;
+  color: #fca5a5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-config-hint {
+  color: #a1a1aa !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-gauge-bg {
+  stroke: #272933 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-gauge-fill {
+  stroke: #22c55e !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-gauge-fill.rebuild-stroke {
+  stroke: #e9c462 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-gauge-text strong,
+html[data-theme="black"] body[data-theme="black"] #mission .mission-stat-content strong {
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-gauge-text small,
+html[data-theme="black"] body[data-theme="black"] #mission .mission-stat-content small {
+  color: #a1a1aa !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-stat-item {
+  background: #1b1d24 !important;
+  border: 1px solid #2a2d38 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-stat-icon {
+  background: #232530 !important;
+  border: 1px solid #343744 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-trade-check {
+  background: rgba(22, 163, 74, 0.2) !important;
+  color: #4ade80 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-card-quote-box {
+  background: #1b1d24 !important;
+  border: 1px solid #2d303c !important;
+  border-left: 3px solid #e9c462 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-card-quote-text {
+  color: #e4e4e7 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-card-quote-sub {
+  color: #e9c462 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-trades-table-wrap {
+  background: #111216 !important;
+  border: 1px solid #272830 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-trades-table thead th {
+  background: #1b1d24 !important;
+  color: #a1a1aa !important;
+  border-bottom: 1px solid #2c2f3a !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-trades-table tbody td {
+  background: transparent !important;
+  color: #e4e4e7 !important;
+  border-bottom: 1px solid #22242c !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-trades-table tbody tr:hover td {
+  background: #1a1c23 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-card .mission-mark-trade-btn,
+html[data-theme="black"] body[data-theme="black"] #mission .mission-card .theme-rebuild-mark-btn {
+  background: #e9c462 !important;
+  color: #111113 !important;
+  border: 1px solid #e9c462 !important;
+  box-shadow: 0 4px 12px rgba(233, 196, 98, 0.22) !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-card .mission-mark-trade-btn:hover,
+html[data-theme="black"] body[data-theme="black"] #mission .mission-card .theme-rebuild-mark-btn:hover {
+  background: #f3d47f !important;
+  color: #111113 !important;
+  border-color: #f3d47f !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-empty-trades-title {
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-empty-trades-desc {
+  color: #a1a1aa !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-val-pos {
+  color: #4ade80 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] #mission .mission-val-neg {
+  color: #f87171 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .mission-modal-dialog,
+html[data-theme="black"] body[data-theme="black"] .mission-choice-card,
+html[data-theme="black"] body[data-theme="black"] .mission-celebrate-dialog {
+  background: #18191f !important;
+  border-color: #2f313c !important;
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .mission-modal-head h3,
+html[data-theme="black"] body[data-theme="black"] .mission-celebrate-reward-box strong {
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .mission-modal-close-btn,
+html[data-theme="black"] body[data-theme="black"] .mission-form-help,
+html[data-theme="black"] body[data-theme="black"] .mission-modal-lead,
+html[data-theme="black"] body[data-theme="black"] .mission-celebrate-desc {
+  color: #a1a1aa !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .mission-modal-close-btn:hover {
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .mission-form-group label {
+  color: #d4d4d8 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .mission-form-group input,
+html[data-theme="black"] body[data-theme="black"] .mission-form-group select,
+html[data-theme="black"] body[data-theme="black"] .mission-form-group textarea {
+  background: #0f1014 !important;
+  border: 1px solid #343744 !important;
+  color: #f8fafc !important;
+  color-scheme: dark;
+}
+
+html[data-theme="black"] body[data-theme="black"] .mission-btn-secondary {
+  background: #232530 !important;
+  border: 1px solid #343744 !important;
+  color: #e4e4e7 !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .mission-btn-primary {
+  background: #16a34a !important;
+  border: 1px solid #22c55e !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .mission-modal-rebuild-rules-box,
+html[data-theme="black"] body[data-theme="black"] .mission-celebrate-reward-box {
+  background: rgba(233, 196, 98, 0.1) !important;
+  border: 1px solid rgba(233, 196, 98, 0.35) !important;
+  color: #f6dc8d !important;
+}
+
+html[data-theme="black"] body[data-theme="black"] .mission-inline-error {
+  background: rgba(239, 68, 68, 0.12) !important;
+  border: 1px solid rgba(239, 68, 68, 0.35) !important;
+  color: #fca5a5 !important;
+}
+
+/* ==========================================================================
+   TEMA WHITE — INTEGRADO AO HERO NINJA GRAFITE MONOCROMÁTICO
+   ========================================================================== */
+html[data-theme="white"] body[data-theme="white"] #mission .mission-hero-panorama {
+  background: #f6f6f7 !important;
+  border: 1px solid #e4e4e7 !important;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06) !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #mission .mission-hero-readability-overlay {
+  background: linear-gradient(90deg, #f8fafc 0%, #f8fafc 24%, rgba(248, 250, 252, 0.72) 34%, rgba(248, 250, 252, 0.05) 45%, rgba(248, 250, 252, 0.0) 64%, rgba(248, 250, 252, 0.25) 100%) !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #mission .mission-hero-breadcrumb-btn {
+  background: rgba(24, 24, 27, 0.06) !important;
+  border: 1px solid rgba(24, 24, 27, 0.14) !important;
+  color: #18181b !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #mission .mission-principle-tag {
+  background: rgba(255, 255, 255, 0.82) !important;
+  border: 1px solid #d4d4d8 !important;
+  color: #18181b !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #mission .mission-center-card,
+html[data-theme="white"] body[data-theme="white"] #mission .mission-reward-destination {
+  background: rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(8px) !important;
+  border: 1px solid #e4e4e7 !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06) !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #mission .mission-journey-section {
+  background: #ffffff !important;
+  border: 1px solid #e4e4e7 !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05) !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #mission .mission-journey-eyebrow {
+  color: #71717a !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #mission .mission-journey-heading {
+  color: #111113 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #mission .mission-journey-pill {
+  background: #f4f4f5 !important;
+  border: 1px solid #e4e4e7 !important;
+  color: #3f3f46 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #mission .mission-journey-pill.is-active {
+  background: #fef3c7 !important;
+  border-color: #fcd34d !important;
+  color: #92400e !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #mission .mission-journey-pill.is-done {
+  background: #dcfce7 !important;
+  border-color: #86efac !important;
+  color: #166534 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #mission .mission-journey-step {
+  background: #fafafa !important;
+  border: 1px solid #e4e4e7 !important;
+  color: #18181b !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #mission .mission-journey-step.is-completed {
+  background: #f0fdf4 !important;
+  border-color: #86efac !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #mission .mission-journey-step.is-completed .mission-journey-node {
+  background: #16a34a !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #mission .mission-journey-step.is-completed .mission-journey-step-status {
+  background: #dcfce7 !important;
+  color: #166534 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #mission .mission-journey-step.is-active {
+  background: #fffbeb !important;
+  border-color: #f59e0b !important;
+  box-shadow: 0 6px 18px rgba(245, 158, 11, 0.16) !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #mission .mission-journey-step.is-active .mission-journey-node {
+  background: #f59e0b !important;
+  color: #111111 !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #mission .mission-journey-step.is-active .mission-journey-step-status {
+  background: #fef3c7 !important;
+  color: #92400e !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #mission .mission-journey-step.is-locked .mission-journey-node {
+  background: #e4e4e7 !important;
+  color: #71717a !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #mission .mission-journey-step.is-locked .mission-journey-step-status {
+  background: #e4e4e7 !important;
+  color: #52525b !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #mission .mission-journey-step.is-selected {
+  outline: 2px solid #18181b !important;
+  outline-offset: 1px;
+}
+
+html[data-theme="white"] body[data-theme="white"] #mission .mission-journey-detail {
+  background: #f8f8fa !important;
+  border: 1px solid #e4e4e7 !important;
+  color: #18181b !important;
+}
+
+html[data-theme="white"] body[data-theme="white"] #mission .mission-journey-detail-grid small {
+  color: #71717a !important;
+}
+
+/* ==========================================================================
+   RESPONSIVIDADE
+   ========================================================================== */
+@media (max-width: 1220px) {
+  html body #mission .mission-cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  html body #mission .mission-trades-card {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 1080px) {
+  html body #mission .mission-hero-panorama,
+  html body #mission .mission-hero-panorama.yy-hero-surface {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    min-height: auto !important;
+    max-height: none !important;
+    height: auto !important;
+    gap: 14px !important;
+  }
+
+  html body #mission .mission-hero-briefing {
+    max-width: 100% !important;
+    flex: none !important;
+  }
+
+  html body #mission .mission-center-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: none !important;
+  }
+
+  html body #mission .mission-hero-ninja-art {
+    left: 0 !important;
+    background-position: 78% 22% !important;
+    opacity: 0.42 !important;
+  }
+
+  #mission .mission-journey-track {
+    grid-template-columns: repeat(7, minmax(140px, 1fr));
+  }
+
+  #mission .mission-journey-step-status {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 720px) {
+  html body #mission .mission-cards-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  #mission .mission-journey-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  html body #mission .mission-hero-ninja-art {
+    background-position: 78% 18% !important;
+    opacity: 0.35 !important;
   }
 }

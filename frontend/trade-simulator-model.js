@@ -13935,6 +13935,46 @@ if (marketPermission && !marketPermission.isPermitted && !allowDefensiveCycle) {
   }
 
   function resolveSimulationStrategyInfo(input = {}) {
+    if (input && typeof input === 'object') {
+      if (typeof input.strategyLabel === 'string' && input.strategyLabel.trim()) {
+        return {
+          id: String(input.scenarioId || input.strategy || 'METODO_OURO').trim().toUpperCase(),
+          label: input.strategyLabel.trim(),
+          artImage: 'assets/simulator-processing-bull-hero.jpg',
+          artAlt: `Touro dourado sobre montanha iluminada representando ${input.strategyLabel.trim()}`,
+          themeVariant: 'golden'
+        };
+      }
+      const scRaw = String(input.scenarioId || '').trim().toUpperCase();
+      if (scRaw === 'CENARIO_01_CONTRACAO_RETOMADA' || scRaw === 'CENARIO_01') {
+        return {
+          id: 'CENARIO_01_CONTRACAO_RETOMADA',
+          label: 'Cenário 01 · Contração e Retomada',
+          artImage: 'assets/simulator-processing-bull-hero.jpg',
+          artAlt: 'Touro dourado sobre montanha iluminada representando Método Ouro — Cenário 01 Contração e Retomada',
+          themeVariant: 'golden'
+        };
+      }
+      if (scRaw === 'CENARIO_02_ROMPIMENTO_EXPANSAO' || scRaw === 'CENARIO_02') {
+        return {
+          id: 'CENARIO_02_ROMPIMENTO_EXPANSAO',
+          label: 'Cenário 02 · Rompimento e Expansão',
+          artImage: 'assets/simulator-processing-bull-hero.jpg',
+          artAlt: 'Touro dourado sobre montanha iluminada representando Método Ouro — Cenário 02 Rompimento e Expansão',
+          themeVariant: 'golden'
+        };
+      }
+      if (scRaw === 'SYSTEM_COMPARISON' || scRaw === 'COMPARACAO') {
+        return {
+          id: 'SYSTEM_COMPARISON',
+          label: 'Método Ouro · Comparação',
+          artImage: 'assets/simulator-processing-bull-hero.jpg',
+          artAlt: 'Touro dourado sobre montanha iluminada representando Comparação entre Cenários do Método Ouro',
+          themeVariant: 'golden'
+        };
+      }
+    }
+
     const raw = typeof input === 'string'
       ? input
       : (input?.strategy || input?.operationalWorld || input?.strategyType || input?.mode || 'TREND_FOLLOWING');
@@ -13947,7 +13987,7 @@ if (marketPermission && !marketPermission.isPermitted && !allowDefensiveCycle) {
 
     return {
       id: isSma200Stoch ? 'EXPERIMENT_SMA200_STOCH' : (isVolatility ? 'VOLATILITY_TRADING' : 'TREND_FOLLOWING'),
-      label: isSma200Stoch ? 'SMA 200 + SMA 20 + Keltner + Estocástico' : (isVolatility ? 'Volatility Trading' : 'Trend Following'),
+      label: isSma200Stoch ? 'Método Ouro · SMA 200 · SMA 20 · Keltner' : (isVolatility ? 'Volatility Trading' : 'Trend Following'),
       artImage: 'assets/simulator-processing-bull-hero.jpg',
       artAlt: isVolatility
         ? 'Touro dourado sobre montanha iluminada com candles de mercado representando Volatility Trading'

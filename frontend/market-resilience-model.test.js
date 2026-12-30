@@ -102,3 +102,51 @@ test('MarketResilienceModel: resolve recupera resilience12m de forma defensiva',
 
   assert.equal(MarketResilienceModel.resolve(null), null);
 });
+
+test('MarketResilienceModel: evaluateModalState distingue loading, error, no_data, insufficient_sample e ready', () => {
+  assert.equal(MarketResilienceModel.evaluateModalState(null, { loading: true }), 'loading');
+  assert.equal(MarketResilienceModel.evaluateModalState(null, { error: 'Falha de rede' }), 'error');
+  assert.equal(MarketResilienceModel.evaluateModalState(null), 'no_data');
+  assert.equal(
+    MarketResilienceModel.evaluateModalState({
+      outperformance: -1.1,
+      beatRate: 35.8,
+      avgAssetDrop: -2.0,
+      avgBenchDrop: -0.9,
+      matchedDays: 8
+    }),
+    'insufficient_sample'
+  );
+  assert.equal(
+    MarketResilienceModel.evaluateModalState({
+      outperformance: -1.1,
+      beatRate: 35.8,
+      avgAssetDrop: -2.0,
+      avgBenchDrop: -0.9,
+      matchedDays: 120
+    }),
+    'ready'
+  );
+});
+
+test('MarketResilienceModel: buildObjectiveReading e computeComparativeScale refletem os dados reais sem recomendação', () => {
+  const resWeak = {
+    outperformance: -1.1,
+    beatRate: 35.8,
+    avgAssetDrop: -2.0,
+    avgBenchDrop: -0.9,
+    matchedDays: 120,
+    benchmark: 'IBOV'
+  };
+  const reading = MarketResilienceModel.buildObjectiveReading(resWeak, 'MGLU3', 'IBOV');
+  assert.match(reading, /MGLU3/);
+  assert.match(reading, /Ibovespa/);
+  assert.match(reading, /retração média superior/);
+  assert.ok(!/compra|venda/i.test(reading), 'Leitura analítica não deve recomendar compra ou venda');
+
+  const scale = MarketResilienceModel.computeComparativeScale(-2.0, -0.9);
+  assert.equal(scale.assetValue, -2.0);
+  assert.equal(scale.benchValue, -0.9);
+  assert.equal(scale.assetFellMore, true);
+  assert.ok(scale.assetWidthPct > scale.benchWidthPct, 'Barra de queda maior deve ser proporcionalmente mais longa na escala comum');
+});

@@ -4,7 +4,7 @@
   let loading = false;
   let loadedAt = 0;
   const dashboardStorageKey = 'healthy-home-widget-dashboard-v4';
-  const dashboardLayoutVersion = 6;
+  const dashboardLayoutVersion = 7;
   const widgetRegistry = window.HomeWidgetRegistry;
   const defaultWidgetLayout = window.DesktopLayout.normalize([], widgetRegistry.all());
   let layoutEngine = null;
@@ -88,18 +88,105 @@
     return 'Boa noite';
   }
 
+  function getMarketOpenState() {
+    try {
+      const fgState = window.FocusGuardianController?.getState?.();
+      if (fgState?.evalResult && typeof fgState.evalResult.isMarketOpen === 'boolean') {
+        return fgState.evalResult.isMarketOpen;
+      }
+      if (window.FocusGuardianModel?.isMarketOpen) {
+        const cfg = window.FocusGuardianController?.resolveActiveMarketConfig?.() || {};
+        return Boolean(window.FocusGuardianModel.isMarketOpen(Date.now(), cfg));
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function buildEquitySvg(points) {
+    if (!Array.isArray(points) || points.length < 2) return '';
+    const values = points.map((p) => p.value);
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    const range = max - min || 1;
+    const w = 160;
+    const h = 34;
+    const padX = 4;
+    const padY = 5;
+    const coords = points.map((p, idx) => {
+      const x = padX + (idx / (points.length - 1)) * (w - padX * 2);
+      const y = padY + (1 - (p.value - min) / range) * (h - padY * 2);
+      return { x, y, point: p };
+    });
+    const pathD = coords.map((c, i) => `${i === 0 ? 'M' : 'L'}${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
+    const areaD = `${pathD} L${coords[coords.length - 1].x.toFixed(1)} ${h} L${coords[0].x.toFixed(1)} ${h} Z`;
+    const last = coords[coords.length - 1];
+    const dots = coords.slice(-12).map((c) => {
+      const brl = c.point.value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+      return `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3" class="kpi-svg-hit"><title>${esc(c.point.date)} — ${esc(brl)}</title></circle>`;
+    }).join('');
+    return `<svg class="kpi-chart-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Evolução patrimonial baseada em trades encerrados"><path d="${areaD}" class="kpi-area-fill"/><path d="${pathD}" class="kpi-line-stroke"/><circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="2.8" class="kpi-line-dot"/>${dots}</svg>`;
+  }
+
+  function buildMonthlyBarsSvg(buckets) {
+    if (!Array.isArray(buckets) || !buckets.length) return '';
+    const maxCount = Math.max(1, ...buckets.map((b) => b.count));
+    const w = 160;
+    const h = 34;
+    const gap = 5;
+    const count = buckets.length;
+    const barW = Math.max(10, Math.min(26, Math.floor((w - gap * (count - 1)) / count)));
+    const totalW = count * barW + (count - 1) * gap;
+    const startX = Math.max(0, Math.floor((w - totalW) / 2));
+    const rects = buckets.map((b, i) => {
+      const bh = Math.max(5, Math.round((b.count / maxCount) * (h - 6)));
+      const x = startX + i * (barW + gap);
+      const y = h - bh;
+      const tip = `${b.label}: ${b.count} trade(s) (${b.wins} gain / ${b.losses} loss)`;
+      return `<rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="2" class="kpi-bar-rect${i === count - 1 ? ' is-latest' : ''}"><title>${esc(tip)}</title></rect>`;
+    }).join('');
+    return `<svg class="kpi-chart-svg kpi-chart-bars" viewBox="0 0 ${w} ${h}" role="img" aria-label="Distribuição mensal de trades encerrados">${rects}</svg>`;
+  }
+
+  function buildCumulativeRSvg(series) {
+    if (!Array.isArray(series) || series.length < 1) return '';
+    const pts = [{ index: 0, date: 'Início', ticker: '', r: 0, cumR: 0 }, ...series];
+    const values = pts.map((p) => p.cumR);
+    const min = Math.min(0, ...values);
+    const max = Math.max(0, ...values);
+    const range = (max - min) || 1;
+    const w = 160;
+    const h = 34;
+    const padX = 4;
+    const padY = 4;
+    const yZero = padY + (1 - (0 - min) / range) * (h - padY * 2);
+    const coords = pts.map((p, idx) => {
+      const x = padX + (idx / Math.max(1, pts.length - 1)) * (w - padX * 2);
+      const y = padY + (1 - (p.cumR - min) / range) * (h - padY * 2);
+      return { x, y, point: p };
+    });
+    const pathD = coords.map((c, i) => `${i === 0 ? 'M' : 'L'}${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
+    const last = coords[coords.length - 1];
+    const toneClass = last.point.cumR >= 0 ? 'is-pos' : 'is-neg';
+    const hits = coords.slice(1).slice(-12).map((c) => {
+      const rStr = `${c.point.cumR >= 0 ? '+' : ''}${c.point.cumR.toFixed(2).replace('.', ',')}R`;
+      return `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3" class="kpi-svg-hit"><title>${esc(c.point.date)} · ${esc(c.point.ticker)}: ${esc(rStr)}</title></circle>`;
+    }).join('');
+    return `<svg class="kpi-chart-svg ${toneClass}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Curva acumulada em múltiplos de risco R"><line x1="0" y1="${yZero.toFixed(1)}" x2="${w}" y2="${yZero.toFixed(1)}" class="kpi-zero-line"/><path d="${pathD}" class="kpi-line-stroke"/><circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="2.8" class="kpi-line-dot"/>${hits}</svg>`;
+  }
+
   function statStripMarkup() {
-    const snap = typeof window.portfolioHeatSnapshot === 'function' ? window.portfolioHeatSnapshot() : null;
     const allPos = operationalState?.positions || [];
+    const realOpenPos = allPos.filter((p) => p.mode === 'real' && !operationMetrics(p).closed);
     const realPos = allPos.filter((p) => p.mode === 'real');
     const syncTrades = Array.isArray(window.synchronizedTrades) ? window.synchronizedTrades : [];
     const closedSync = syncTrades.filter((t) => t && String(t.status || '').toLowerCase() === 'closed');
+    const closedFallback = closedSync.length ? closedSync : realPos.filter((p) => operationMetrics(p).closed);
     const initialCapital = typeof window.getOperationalEquity === 'function' ? window.getOperationalEquity() : 100000;
     const overview = (window.TruthPanelModel && typeof window.TruthPanelModel.calculateOverview === 'function')
       ? window.TruthPanelModel.calculateOverview(closedSync, initialCapital)
       : null;
 
-    const tradesCount = overview ? overview.totalTrades : closedSync.length;
+    const tradesCount = overview ? overview.totalTrades : closedFallback.length;
     const winRateStr = overview && overview.totalTrades > 0
       ? overview.winRatePct.toFixed(1).replace('.', ',') + '% de acerto'
       : 'Sem trades encerrados';
@@ -109,9 +196,10 @@
       : '0,00R';
     const netProfitVal = overview ? Number(overview.netProfit || 0) : 0;
     const netProfitStr = overview && overview.totalTrades > 0
-      ? netProfitVal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })
+      ? (netProfitVal < 0 ? '-' : '') + Math.abs(netProfitVal).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })
       : 'R$ 0';
-    const netProfitClass = netProfitVal >= 0 ? 'positive' : 'negative';
+    const totalRTone = overview && overview.totalTrades > 0 ? (totalRVal >= 0 ? 'is-pos' : 'is-neg') : '';
+    const netProfitTone = overview && overview.totalTrades > 0 ? (netProfitVal >= 0 ? 'is-pos' : 'is-neg') : '';
 
     const fin = (typeof window !== 'undefined' && window.healthyTrendFinancials) || (typeof window !== 'undefined' && window.DailyUpdateHub?.model) || null;
     const patrimonio = (fin && typeof fin.getConsolidatedRealWealth === 'function')
@@ -133,96 +221,93 @@
       ? patrimonio.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })
       : '—';
 
-    let bestR = -Infinity;
-    let bestTradeTicker = '—';
-    let bestTradeCompany = 'Nenhum trade encerrado';
-    let bestTradeDays = null;
+    const series = window.TodayCockpitModel.buildKpiSeries(closedFallback, initialCapital, patrimonio);
+    const equityDeltaStr = series.equityChangePct != null
+      ? `${series.equityChangePct >= 0 ? '+' : ''}${series.equityChangePct.toFixed(1).replace('.', ',')}%`
+      : null;
+    const equitySvg = buildEquitySvg(series.equityCurve);
+    const monthlySvg = buildMonthlyBarsSvg(series.monthlyTrades);
+    const rSvg = buildCumulativeRSvg(series.cumulativeR);
 
-    const tradeSource = closedSync.length ? closedSync : realPos.filter((p) => operationMetrics(p).closed);
-    tradeSource.forEach((t) => {
-      const m = !t.ticker && typeof operationMetrics === 'function' ? operationMetrics(t) : null;
-      const meta = t.metadata && typeof t.metadata === 'object' ? t.metadata : {};
-      const riskAmt = Number(t.risk_amount ?? t.riskAmount ?? meta.riskAmount ?? 0);
-      const pnlVal = Number(t.pnl ?? t.net_profit ?? t.netProfit ?? t.result ?? meta.netProfit ?? 0);
-      const rVal = Number(
-        t.r_multiple ?? t.rMultiple ?? meta.rMultiple ?? (m ? m.rMultiple : null) ?? (riskAmt > 0 ? pnlVal / riskAmt : 0)
-      );
-      if (Number.isFinite(rVal) && rVal > bestR) {
-        bestR = rVal;
-        bestTradeTicker = t.ticker || t.asset || '—';
-        bestTradeCompany = t.company || meta.company || bestTradeTicker;
-        const dStart = t.entry_date || t.entryDate || t.created_at;
-        const dEnd = t.exit_date || t.exitDate || t.closed_at;
-        if (dStart && dEnd) {
-          const d1 = new Date(dStart);
-          const d2 = new Date(dEnd);
-          if (!isNaN(d1) && !isNaN(d2)) {
-            bestTradeDays = Math.max(1, Math.round(Math.abs((d2 - d1) / (1000 * 60 * 60 * 24))));
-          }
-        }
-      }
-    });
-
-    const hasBestTrade = Number.isFinite(bestR) && bestR > -Infinity;
+    const best = series.bestTrade;
+    const hasBestTrade = Boolean(best && Number.isFinite(best.r));
     const bestRStr = hasBestTrade
-      ? (bestR >= 0 ? '+' : '') + bestR.toFixed(1).replace('.', ',') + 'R'
+      ? `${best.r >= 0 ? '+' : ''}${best.r.toFixed(2).replace('.', ',')}R`
       : '—';
-    const bestTradePill = hasBestTrade
-      ? (bestTradeTicker + (bestTradeDays != null ? ' · ' + bestTradeDays + ' dias' : ''))
-      : 'Sem histórico';
+    const bestMetaParts = hasBestTrade
+      ? [best.ticker, best.days != null ? `${best.days}d` : null, best.exitDate].filter(Boolean)
+      : [];
+    const bestMetaStr = bestMetaParts.length ? bestMetaParts.join(' · ') : 'Sem histórico';
+
+    const monthRangeStr = series.monthlyTrades.length
+      ? `${series.monthlyTrades[0].label}–${series.monthlyTrades[series.monthlyTrades.length - 1].label}`
+      : 'Sem período';
+
+    const activePosLabel = realOpenPos.length === 1 ? '1 ativa' : `${realOpenPos.length} ativas`;
 
     return [
-      '<div class="desktop-stat-item stat-patrimonio">',
-        '<div class="desktop-stat-head">',
-          '<svg class="stat-icon-shield" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
-          '<span class="desktop-stat-label">Patrimônio Total</span>',
-        '</div>',
-        '<div class="desktop-stat-value-row">',
-          '<strong class="desktop-stat-value">' + patrimonioStr + '</strong>',
-          '<span class="desktop-stat-pill positive">' + realPos.length + ' ativa(s)</span>',
-        '</div>',
-        '<div class="desktop-stat-chart">',
-          '<svg class="stat-sparkline theme-stat-sparkline" viewBox="0 0 100 20" preserveAspectRatio="none"><path fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" d="M2 16 L18 14 L34 18 L50 9 L66 12 L82 5 L98 3"/></svg>',
-        '</div>',
-      '</div>',
-      '<div class="desktop-stat-item stat-trades">',
-        '<div class="desktop-stat-head">',
-          '<span class="desktop-stat-label">Trades Encerrados</span>',
-        '</div>',
-        '<div class="desktop-stat-value-row">',
-          '<strong class="desktop-stat-value">' + tradesCount + '</strong>',
-        '</div>',
-        '<div class="desktop-stat-chart-bars">',
-          '<svg class="stat-bars theme-stat-bars" viewBox="0 0 46 16" aria-hidden="true"><rect x="2" y="10" width="4" height="6" rx="1" fill="#10b981" opacity="0.4"/><rect x="9" y="6" width="4" height="10" rx="1" fill="#10b981" opacity="0.7"/><rect x="16" y="3" width="4" height="13" rx="1" fill="#10b981"/><rect x="23" y="8" width="4" height="8" rx="1" fill="#10b981" opacity="0.5"/><rect x="30" y="2" width="4" height="14" rx="1" fill="#10b981"/><rect x="37" y="5" width="4" height="11" rx="1" fill="#10b981" opacity="0.8"/></svg>',
-          '<span class="desktop-stat-sub">' + winRateStr + '</span>',
-        '</div>',
-      '</div>',
-      '<div class="desktop-stat-item stat-resultado">',
-        '<div class="desktop-stat-head">',
-          '<span class="desktop-stat-label">Resultado Acumulado</span>',
-        '</div>',
-        '<div class="desktop-stat-value-row">',
-          '<strong class="desktop-stat-value">' + totalRStr + '</strong>',
-          '<span class="desktop-stat-pill ' + netProfitClass + '">' + netProfitStr + '</span>',
-        '</div>',
-        '<div class="desktop-stat-chart-bars">',
-          '<svg class="stat-bars theme-stat-bars" viewBox="0 0 60 16" aria-hidden="true"><rect x="2" y="12" width="4" height="4" rx="1" fill="#10b981" opacity="0.3"/><rect x="9" y="10" width="4" height="6" rx="1" fill="#10b981" opacity="0.45"/><rect x="16" y="8" width="4" height="8" rx="1" fill="#10b981" opacity="0.6"/><rect x="23" y="6" width="4" height="10" rx="1" fill="#10b981" opacity="0.75"/><rect x="30" y="4" width="4" height="12" rx="1" fill="#10b981" opacity="0.9"/><rect x="37" y="2" width="4" height="14" rx="1" fill="#10b981"/><rect x="44" y="1" width="4" height="15" rx="1" fill="#34d399"/></svg>',
-        '</div>',
-      '</div>',
-      '<div class="desktop-stat-item stat-maior-trade">',
-        '<div class="desktop-stat-head">',
-          '<svg class="stat-icon-shield" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7a6 6 0 0 1-12 0z M6 4H3a2 2 0 0 0-2 2v1a4 4 0 0 0 4 4h1 M18 4h3a2 2 0 0 1 2 2v1a4 4 0 0 1-4 4h-1 M12 16v4 M8 22h8"/></svg>',
-          '<span class="desktop-stat-label">Maior Trade</span>',
-        '</div>',
-        '<div class="desktop-stat-value-row">',
-          '<strong class="desktop-stat-value">' + bestRStr + '</strong>',
-          '<span class="desktop-stat-pill positive">' + bestTradePill + '</span>',
-        '</div>',
-        '<div class="desktop-stat-chart">',
-          '<svg class="stat-sparkline theme-stat-sparkline" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" d="M2 17 L14 15 L26 17 L38 11 L50 13 L62 9 L74 10 L86 5 L98 2"/></svg>',
-          '<span class="desktop-stat-sub">' + bestTradeCompany + (hasBestTrade ? ' · Retorno Máximo' : '') + '</span>',
-        '</div>',
-      '</div>'
+      `<article class="kpi-card kpi-patrimonio" role="button" tabindex="0" data-kpi-route="dashboard" title="Abrir painel de Patrimônio">`
+        + `<div class="kpi-card-head">`
+          + `<span class="kpi-card-label">Patrimônio Total</span>`
+          + `<span class="kpi-chip">${activePosLabel}</span>`
+        + `</div>`
+        + `<div class="kpi-card-value-row">`
+          + `<strong class="kpi-card-value">${patrimonioStr}</strong>`
+          + (equityDeltaStr ? `<span class="kpi-delta ${series.equityChangePct >= 0 ? 'is-pos' : 'is-neg'}">${equityDeltaStr}</span>` : '')
+        + `</div>`
+        + `<div class="kpi-card-visual">`
+          + (equitySvg || `<span class="kpi-empty-note">Curva disponível após trades encerrados.</span>`)
+        + `</div>`
+        + `<div class="kpi-card-foot"><span>${esc(series.equityPeriod)}</span><span>Real consolidado</span></div>`
+      + `</article>`,
+
+      `<article class="kpi-card kpi-trades" role="button" tabindex="0" data-kpi-route="closedpositions" title="Abrir Posições Encerradas">`
+        + `<div class="kpi-card-head">`
+          + `<span class="kpi-card-label">Trades Encerrados</span>`
+          + `<span class="kpi-chip">${esc(monthRangeStr)}</span>`
+        + `</div>`
+        + `<div class="kpi-card-value-row">`
+          + `<strong class="kpi-card-value">${tradesCount}</strong>`
+          + `<span class="kpi-sub-metric">${esc(winRateStr)}</span>`
+        + `</div>`
+        + `<div class="kpi-card-visual">`
+          + (monthlySvg || `<span class="kpi-empty-note">Distribuição mensal aparecerá aqui.</span>`)
+        + `</div>`
+        + `<div class="kpi-card-foot"><span>${series.monthlyTrades.length ? `${series.monthlyTrades.length} mês(es) com operações` : 'Aguardando registros'}</span><span>Por mês</span></div>`
+      + `</article>`,
+
+      `<article class="kpi-card kpi-resultado" role="button" tabindex="0" data-kpi-route="analytics" title="Abrir Analytics & Performance">`
+        + `<div class="kpi-card-head">`
+          + `<span class="kpi-card-label">Resultado Acumulado</span>`
+          + `<span class="kpi-chip">Múltiplo R</span>`
+        + `</div>`
+        + `<div class="kpi-card-value-row">`
+          + `<strong class="kpi-card-value ${totalRTone}">${totalRStr}</strong>`
+          + `<span class="kpi-money-chip ${netProfitTone}" title="Resultado financeiro em reais (separado do múltiplo R)">${netProfitStr}</span>`
+        + `</div>`
+        + `<div class="kpi-card-visual">`
+          + (rSvg || `<span class="kpi-empty-note">Curva em R disponível após fechamentos.</span>`)
+        + `</div>`
+        + `<div class="kpi-card-foot"><span>${esc(series.periodLabel)}</span><span>Em R vs R$</span></div>`
+      + `</article>`,
+
+      `<article class="kpi-card kpi-maior-trade" role="button" tabindex="0" data-kpi-route="closedpositions" title="Ver histórico de operações">`
+        + `<div class="kpi-card-head">`
+          + `<span class="kpi-card-label">Maior Trade</span>`
+          + `<span class="kpi-chip">${hasBestTrade ? 'Recorde em R' : 'Sem recorde'}</span>`
+        + `</div>`
+        + `<div class="kpi-card-value-row">`
+          + `<strong class="kpi-card-value ${hasBestTrade && best.r >= 0 ? 'is-pos' : ''}">${bestRStr}</strong>`
+          + (hasBestTrade ? `<span class="kpi-ticker-chip">${esc(best.ticker)}</span>` : '')
+        + `</div>`
+        + `<div class="kpi-card-visual kpi-record-detail">`
+          + (hasBestTrade
+              ? `<div class="kpi-record-row"><b>${esc(best.company || best.ticker)}</b><span>${best.days != null ? `${best.days} dia(s)` : '—'}</span></div>`
+                + `<div class="kpi-record-bar"><i style="width:100%"></i></div>`
+              : `<span class="kpi-empty-note">Seu melhor resultado em R aparecerá aqui.</span>`)
+        + `</div>`
+        + `<div class="kpi-card-foot"><span>${esc(bestMetaStr)}</span><span>${hasBestTrade ? 'Histórico total' : 'Aguardando'}</span></div>`
+      + `</article>`
     ].join('');
   }
 
@@ -249,8 +334,8 @@
     let source = [];
     try {
       const stored = JSON.parse(localStorage.getItem(dashboardStorageKey));
-      // Existing selections/order survive the height-enabled layout migration.
-      if ([4, 5, 6].includes(stored?.layoutVersion) && Array.isArray(stored.items)) source = stored.items;
+      // Only preserve user customizations from the 12-column v7 layout.
+      if (stored?.layoutVersion === dashboardLayoutVersion && Array.isArray(stored.items)) source = stored.items;
     } catch (_) { /* Malformed storage falls back to the registry defaults. */ }
     widgetLayout = window.DesktopLayout.normalize(source, widgetRegistry.all());
     saveWidgetLayout(widgetLayout);
@@ -299,8 +384,10 @@
     const details = widget.route ? `<button class="dashboard-widget-details" type="button" data-widget-page="${esc(widget.route)}">Ver detalhes <span>→</span></button>` : '';
     const editControls = dashboardEditing ? `<div class="dashboard-widget-edit-controls" aria-label="Editar ${esc(widget.name)}"><span class="dashboard-widget-drag-handle" title="Arraste pelo cabeçalho para reorganizar">⠿</span><button type="button" class="danger" data-widget-remove="${item.id}" aria-label="Remover ${esc(widget.name)}">×</button></div>` : '';
     const resizeHandles = dashboardEditing ? `<span class="dashboard-widget-resize-handle dashboard-widget-resize-handle--horizontal" aria-label="Ajustar largura de ${esc(widget.name)}"></span><span class="dashboard-widget-resize-handle dashboard-widget-resize-handle--vertical" aria-label="Ajustar altura de ${esc(widget.name)}"></span><span class="dashboard-widget-resize-handle dashboard-widget-resize-handle--corner" aria-label="Ajustar largura e altura de ${esc(widget.name)}"></span>` : '';
-    const artwork = desktopArtwork(item.id);
-    return `<article class="dashboard-widget${checklistClass}" data-widget-id="${item.id}" data-columns="${item.columns}"${cycleAttr}${checklistAttr} data-custom-height="${item.customHeight === true}"${item.customHeight ? ` data-rows="${item.rows}"` : ''}><div class="desktop-widget-art" aria-hidden="true">${artwork}</div><div class="desktop-widget-body"><header class="dashboard-widget-header"><div><span class="dashboard-widget-kicker">${esc(widget.category)}</span><h2>${esc(widget.name)}${donePill}</h2></div>${editControls}</header><div class="dashboard-widget-content">${content}</div>${details}</div>${resizeHandles}</article>`;
+    const artwork = ['market-cycle', 'focus-guardian', 'daily-wisdom'].includes(item.id)
+      ? `<div class="desktop-widget-sumie desktop-widget-sumie--${item.id}" aria-hidden="true"></div>`
+      : '';
+    return `<article class="dashboard-widget${checklistClass}" data-widget-id="${item.id}" data-columns="${item.columns}"${cycleAttr}${checklistAttr} data-custom-height="${item.customHeight === true}"${item.customHeight ? ` data-rows="${item.rows}"` : ''}>${artwork}<div class="desktop-widget-body"><header class="dashboard-widget-header"><div><span class="dashboard-widget-kicker">${esc(widget.category)}</span><h2>${esc(widget.name)}${donePill}</h2></div>${editControls}</header><div class="dashboard-widget-content">${content}</div>${details}</div>${resizeHandles}</article>`;
 
   }
 
@@ -404,6 +491,16 @@
         }
       });
     });
+    root.querySelectorAll('[data-kpi-route]').forEach((card) => {
+      const navigate = () => { if (card.dataset.kpiRoute) go(card.dataset.kpiRoute); };
+      card.addEventListener('click', navigate);
+      card.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          navigate();
+        }
+      });
+    });
     root.querySelectorAll('[data-widget-page]').forEach((button) => button.addEventListener('click', () => {
       const page = button.dataset.widgetPage;
       if (page === 'marketcycle' && typeof window.loadMarketCycleV2 === 'function') {
@@ -474,7 +571,7 @@
       + '<strong>' + pct(currentHeat) + '</strong>'
       + '<small>Limite: ' + pct(limit) + '</small>'
       + '</div>'
-      + '<div class="dashboard-progress"><i style="width:' + usage + '%"></i></div>'
+      + '<div class="dashboard-progress" role="progressbar" aria-valuenow="' + currentHeat.toFixed(2) + '" aria-valuemin="0" aria-valuemax="' + limit.toFixed(2) + '" aria-label="Exposição de Portfolio Heat"><i style="width:' + usage + '%"></i><span class="heat-threshold-tick" title="Zona de alerta (80% do limite)" style="left:80%"></span></div>'
       + '<div class="dashboard-heat-grid">'
       + '<div><span>' + positions.length + '</span><small>Posições</small></div>'
       + '<div><span>' + (positions.length ? pct(largestPos) : '—') + '</span><small>Maior posição</small></div>'
@@ -483,7 +580,7 @@
       + '</div>';
     const opportunitiesContent = loading && !market.ranking && !market.scans ? `<div class="dashboard-widget-state">Carregando leitura de mercado…</div>` : `<p>Leituras compactas dos filtros atuais; a decisão completa continua nas telas oficiais.</p><div class="dashboard-opportunity-metrics"><div><strong>${market.ranking ? leaders : '—'}</strong><span>Líderes RS</span></div><div><strong>${market.scans ? candidates : '—'}</strong><span>Ativos nos scans</span></div><div><strong>${market.scans ? scanSummary.available : '—'}</strong><span>Scans ativos</span></div></div>`;
     const actionContent = `<span class="dashboard-action-kind">${esc(action.kind)}</span><h3>${esc(action.title)}</h3><p>${esc(action.detail)}</p><button class="dashboard-primary-action" type="button" data-dashboard-action>${esc(action.action)} <span>→</span></button>`;
-    const rankingItems = Array.isArray(market.ranking?.items) ? market.ranking.items.slice(0, 3) : [];
+    const rankingItems = Array.isArray(market.ranking?.items) ? market.ranking.items.slice(0, 5) : [];
     const watchlistItems = typeof window.getWatchlistOpportunities === 'function'
       ? window.getWatchlistOpportunities().slice(0, 3)
       : (Array.isArray(operationalState?.watchlist) ? operationalState.watchlist.slice(0, 3) : []);
@@ -504,7 +601,13 @@
       renderPortfolio: () => portfolioContent,
       renderOpportunities: () => opportunitiesContent,
       renderNextAction: () => actionContent,
-      renderRelativeStrength: () => rankingItems.length ? `<div class="dashboard-rs-list">${rankingItems.map((item, index) => `<div><span>${index + 1}</span><b>${esc(item.symbol || item.ticker || '—')}</b><i class="desktop-strength-track" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, Number(item.score) || 0))}%"></i></i><strong>${Number(item.score || 0).toFixed(0)}</strong></div>`).join('')}</div>` : empty('O ranking de Relative Strength ainda não está disponível.'),
+      renderRelativeStrength: () => rankingItems.length
+        ? `<div class="dashboard-rs-wrap"><div class="dashboard-rs-meta"><span>Ranking atual</span><span>Escala 0–100</span></div><div class="dashboard-rs-list">${rankingItems.map((item, index) => {
+            const scoreVal = Math.max(0, Math.min(100, Number(item.score) || 0));
+            const sym = esc(item.symbol || item.ticker || '—');
+            return `<div class="${index === 0 ? 'is-leader' : ''}" title="${sym}: pontuação RS ${scoreVal.toFixed(0)} de 100"><span class="rs-pos">${index + 1}</span><b>${sym}</b><i class="desktop-strength-track" aria-hidden="true"><i style="width:${scoreVal}%"></i></i><strong>${scoreVal.toFixed(0)}</strong></div>`;
+          }).join('')}</div></div>`
+        : empty('O ranking de Relative Strength ainda não está disponível.'),
             renderMarketCycle: () => {
         const current = getActiveCycleData(selectedCycleMarket);
         if (!current) return empty('A leitura do Ciclo de Mercado ainda não está disponível.');
@@ -549,16 +652,16 @@
           + '<p class="today-cycle-narrative">' + descText + '</p>'
           + '</div>'
           + '<div class="today-cycle-kpis">'
-          + '<div class="today-cycle-kpi-item">'
+          + '<div class="today-cycle-kpi-item" title="Cotação ou pontuação atual do benchmark de referência">'
           + '<span class="kpi-label">' + esc(current.benchmarkSymbol) + '</span>'
           + '<strong class="kpi-val">' + priceStr + '</strong>'
           + '</div>'
-          + '<div class="today-cycle-kpi-item">'
-          + '<span class="kpi-label">vs Média 20</span>'
+          + '<div class="today-cycle-kpi-item" title="Distância percentual em relação à média móvel simples de 20 períodos">'
+          + '<span class="kpi-label">vs SMA 20</span>'
           + '<strong class="kpi-val ' + (current.vsEma20 >= 0 ? 'is-pos' : 'is-neg') + '">' + vsEma20Str + '</strong>'
           + '</div>'
-          + '<div class="today-cycle-kpi-item">'
-          + '<span class="kpi-label">vs Média 200</span>'
+          + '<div class="today-cycle-kpi-item" title="Distância percentual em relação à média móvel simples de 200 períodos">'
+          + '<span class="kpi-label">vs SMA 200</span>'
           + '<strong class="kpi-val ' + (current.vsEma200 >= 0 ? 'is-pos' : 'is-neg') + '">' + vsEma200Str + '</strong>'
           + '</div>'
           + '</div>'
@@ -632,8 +735,20 @@
           </div>
         `;
       },
-      renderChallenge: function() { return this.renderMission(); }
-      ,renderChecklist: () => routineItems.length ? `<div class="personal-checklist">${routineItems.slice(0,6).map(item => `<label class="${item.completed ? 'is-completed' : ''}"><input type="checkbox" data-routine-toggle="${item.id}" ${item.completed ? 'checked' : ''}><span>${esc(item.name)}</span></label>`).join('')}</div>` : empty('Configure a Rotina Diária para começar seu checklist.')
+      renderChallenge: function() { return this.renderMission(); },
+      renderChecklist: () => {
+        if (!routineItems.length) return empty('Configure a Rotina Diária para começar seu checklist.');
+        const visibleItems = routineItems.slice(0, 6);
+        const progress = window.TodayCockpitModel.normalizeChecklistProgress(visibleItems);
+        return `<div class="cockpit-checklist">`
+          + `<div class="cockpit-checklist-meta">`
+            + `<span><b>${progress.done}</b> de ${progress.total} concluídas</span>`
+            + `<strong>${progress.pct}%</strong>`
+          + `</div>`
+          + `<div class="cockpit-checklist-bar" aria-hidden="true"><i style="width:${progress.pct}%"></i></div>`
+          + `<div class="personal-checklist cockpit-checklist-list">${visibleItems.map((item) => `<label class="${item.completed ? 'is-completed' : ''}"><input type="checkbox" data-routine-toggle="${item.id}" ${item.completed ? 'checked' : ''}><span>${esc(item.name)}</span></label>`).join('')}</div>`
+        + `</div>`;
+      }
       ,renderPriorities: () => `<div class="personal-list">${personal.priorities.map(item => `<label><input type="checkbox" data-priority-toggle="${item.id}" ${item.done ? 'checked' : ''}><span>${esc(item.text)}</span><button type="button" data-priority-remove="${item.id}">×</button></label>`).join('') || '<p>Nenhuma prioridade definida. Escolha até três coisas importantes.</p>'}<form data-priority-form><input maxlength="90" placeholder="Adicionar prioridade" ${personal.priorities.length >= 3 ? 'disabled' : ''}><button ${personal.priorities.length >= 3 ? 'disabled' : ''}>+</button></form></div>`
       ,renderNotes: () => `<textarea class="personal-notes" data-personal-notes placeholder="Escreva uma nota rápida…">${esc(personal.note)}</textarea><small class="personal-muted">Salvo automaticamente.</small>`
       ,renderReminders: () => `<div class="personal-list">${personal.reminders.map(item => `<span>${esc(item.text)}<button type="button" data-reminder-remove="${item.id}">×</button></span>`).join('') || '<p>Nenhum lembrete para hoje.</p>'}<form data-reminder-form><input maxlength="80" placeholder="Novo lembrete"><button>+</button></form></div>`
@@ -642,10 +757,14 @@
       ,renderFocusGuardian: () => window.FocusGuardianController ? window.FocusGuardianController.renderWidget() : '<div class="dashboard-widget-state">Carregando Guardião do Foco…</div>'
       ,renderDailyWisdom: () => window.DailyWisdomController ? window.DailyWisdomController.renderWidget() : '<div class="dashboard-widget-state">Carregando Sabedoria do Dia…</div>'
     };
+    const headerContext = window.TodayCockpitModel.buildHeaderContext({
+      marketOpen: getMarketOpenState(),
+      openPositionsCount: positions.length
+    });
     const layout = getWidgetLayout();
     const activeLayout = layout.filter((item) => item.active);
     const widgetsMarkup = activeLayout.map((item) => { const widget = widgetRegistry.get(item.id); return widget ? widgetShell(item, widget, widget.render(renderContext)) : ''; }).join('');
-    root.innerHTML = `<main class="today-dashboard"><header class="today-dashboard-header"><div class="today-header-identity"><span class="eyebrow">TRADING DESKTOP</span><h1>${greetingText()}, ${esc(firstName())}.</h1><p>Disciplina hoje. Liberdade amanhã.</p></div><div class="today-header-right"><div class="desktop-header-badge" aria-hidden="true"><span>TENDÊNICA</span><span>DISCIPLINA</span><span>RESULTADOS</span></div><div class="today-dashboard-actions"><button type="button" class="dashboard-edit-toggle ${dashboardEditing ? 'active' : ''}" data-dashboard-edit>${dashboardEditing ? '✓ Concluir personalização' : '⚙ Personalizar painel'}</button>${dashboardEditing ? '<span class="dashboard-edit-status-pill">Arraste para mover · Bordas redimensionam</span><button type="button" class="dashboard-add-widget" data-gallery-open>+ Adicionar Widget</button><button type="button" class="dashboard-reset" data-dashboard-reset>Restaurar padrão</button>' : ''}</div></div></header><div class="desktop-stat-strip">${statStripMarkup()}</div><div class="today-dashboard-context"><span class="today-source ${source.kind}">${source.label}</span><span>${healthy() ? 'Mercado saudável para observar cenários A' : 'Mercado defensivo: priorize proteção e gestão'}</span><span>Atualizado: ${esc(updateText(market.cycle?.updatedAt || market.scans?.updatedAt))}</span></div><section class="dashboard-grid" aria-label="Widgets do painel">${widgetsMarkup}</section>${!activeLayout.length ? '<section class="dashboard-empty"><h2>Seu painel está vazio</h2><p>Abra a galeria ou restaure o painel padrão para exibir os widgets.</p><button type="button" data-gallery-open>Adicionar widget</button></section>' : ''}</main>${galleryMarkup(layout)}`;
+    root.innerHTML = `<main class="today-dashboard"><header class="today-dashboard-header"><div class="today-header-art" aria-hidden="true"></div><div class="today-header-identity"><span class="eyebrow">TRADING DESKTOP</span><h1>${greetingText()}, ${esc(firstName())}.</h1><p>${esc(headerContext.combined)}</p></div><div class="today-header-right"><div class="desktop-header-badge" aria-hidden="true"><span>TENDÊNCIA</span><span>DISCIPLINA</span><span>RESULTADOS</span></div><div class="today-dashboard-actions"><button type="button" class="dashboard-edit-toggle ${dashboardEditing ? 'active' : ''}" data-dashboard-edit>${dashboardEditing ? '✓ Concluir personalização' : '⚙ Personalizar painel'}</button>${dashboardEditing ? '<span class="dashboard-edit-status-pill">Arraste para mover · Bordas redimensionam</span><button type="button" class="dashboard-add-widget" data-gallery-open>+ Adicionar Widget</button><button type="button" class="dashboard-reset" data-dashboard-reset>Restaurar padrão</button>' : ''}</div></div></header><div class="desktop-stat-strip">${statStripMarkup()}</div><div class="today-dashboard-context"></div><section class="dashboard-grid" aria-label="Widgets do painel">${widgetsMarkup}</section>${!activeLayout.length ? '<section class="dashboard-empty"><h2>Seu painel está vazio</h2><p>Abra a galeria ou restaure o painel padrão para exibir os widgets.</p><button type="button" data-gallery-open>Adicionar widget</button></section>' : ''}</main>${galleryMarkup(layout)}`;
     // subtitle is baked into the header template
     root.querySelector('.today-dashboard-context').outerHTML = `<section class="desktop-telemetry-bar ${market.cycle?.cycle ? (healthy() ? 'pulse-healthy' : 'pulse-transition') : ''}" aria-label="Status do Sistema"><div class="telemetry-item"><span class="today-source ${source.kind}">${source.label}</span></div><div class="telemetry-item telemetry-pulse"><svg viewBox="0 0 24 16" width="20" height="14" aria-hidden="true"><path d="M1 8h4l3-6 4 12 3-8 3 4h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><b>${market.cycle?.cycle ? (healthy() ? 'Mercado Saudável (Tendência)' : (Number(market.cycle.cycle.price) > Number(market.cycle.cycle.ema200) ? 'Mercado em Transição (Seletividade)' : 'Mercado Defensivo (Proteção)')) : 'Aguardando telemetria...'}</b></div><div class="telemetry-metrics">${market.ranking ? `<span><b>${leaders}</b> líderes RS</span>` : ''}${market.scans ? `<span><b>${candidates}</b> ativos nos scans</span>` : ''}</div><div class="telemetry-time"><small>Atualizado: ${esc(updateText(market.cycle?.updatedAt || market.scans?.updatedAt))}</small></div></section>`;
     bindDashboard(root, action);

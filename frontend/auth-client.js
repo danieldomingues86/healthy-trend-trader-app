@@ -63,7 +63,10 @@
   }
 
   async function request(path, options = {}) {
-    const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+    const headers = { ...(options.headers || {}) };
+    if (options.body !== undefined && !Object.keys(headers).some(k => k.toLowerCase() === 'content-type')) {
+      headers['Content-Type'] = 'application/json';
+    }
     if (token()) headers.Authorization = `Bearer ${token()}`;
     const timeoutMs = Number.isFinite(Number(options.timeoutMs))
       ? Number(options.timeoutMs)
